@@ -59,6 +59,7 @@ class YouTubeParser(TaskParser):
             videoCodec=ytDlpConfig.videoCodec.value,
             maxAudioBitrate=ytDlpConfig.defaultAudioQuality.value,
             isPlaylist=isPlaylist,
+            subworkerCount=options.subworkerCount,
         )
         task.updateSteps()
         return task
