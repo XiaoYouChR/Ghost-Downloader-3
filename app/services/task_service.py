@@ -397,6 +397,8 @@ class TaskService:
         return work.progress if work else None
 
     def startChecksum(self, task: Task, algorithm: str) -> None:
+        if not task.hasOutputFile or task.isOutputFolder or task.status != TaskStatus.COMPLETED:
+            return
         work = ChecksumWork()
         self._checksums[task.taskId] = work
         work.workId = self._coroutineRunner.submit(
@@ -474,6 +476,7 @@ class TaskService:
 
         def apply():
             previous = task.selectedIndexes
+            previousOutput = task.outputPath
             task.setSelection(selectedSet)
             try:
                 self._store.updatePlaceholders(task)
@@ -481,6 +484,9 @@ class TaskService:
                 task.setSelection(previous)
                 self.editFailed.emit(task, e)
                 return
+            if task.outputPath != previousOutput:
+                self.cancelChecksum(task)
+                task.checksums = {}
             if wasCompleted and task.files and any(f.selected and not f.completed for f in task.files):
                 task.completedAt = 0
                 self._unwatchFile(task)
