@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import zipfile
 from datetime import datetime
@@ -263,3 +264,48 @@ async def test_relink_other_archive_rejects(engine, features, startServer):
 
     with pytest.raises(TaskError):
         engine.taskService.edit(task, {}, otherTask)
+
+
+async def test_checksum_whole_archive_matches_archive_bytes(engine, features, startServer):
+    archive = buildArchive()
+    task = await features.parse(TaskOptions(url=await startArchive(startServer, archive)))
+    engine.taskService.add(task)
+    await runToCompletion(engine, task)
+
+    engine.taskService.startChecksum(task, "sha256")
+    await waitUntil(lambda: "sha256" in task.checksums, timeout=10)
+
+    assert task.checksums == {"sha256": hashlib.sha256(archive).hexdigest()}
+
+
+async def test_update_selection_to_folder_clears_checksums(engine, features, startServer):
+    archive = buildArchive()
+    task = await features.parse(TaskOptions(url=await startArchive(startServer, archive)))
+    engine.taskService.add(task)
+    await runToCompletion(engine, task)
+    engine.taskService.startChecksum(task, "sha256")
+    await waitUntil(lambda: "sha256" in task.checksums, timeout=10)
+
+    engine.taskService.updateSelection(task, {1})
+    await runToCompletion(engine, task)
+
+    assert task.checksums == {}
+    engine.taskService.startChecksum(task, "sha256")
+    assert engine.taskService.checksumProgress(task) is None
+    assert task.checksums == {}
+
+
+async def test_update_selection_to_folder_cancels_running_checksum(engine, features, startServer):
+    archive = buildArchive()
+    task = await features.parse(TaskOptions(url=await startArchive(startServer, archive)))
+    engine.taskService.add(task)
+    await runToCompletion(engine, task)
+    stops = []
+    engine.taskService.checksumStopped.connect(lambda t, error: stops.append((t, error)))
+
+    engine.taskService.startChecksum(task, "sha256")
+    engine.taskService.updateSelection(task, {1})
+    await runToCompletion(engine, task)
+
+    assert stops == [(task, None)]
+    assert task.checksums == {}

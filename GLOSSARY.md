@@ -72,7 +72,7 @@ Task 的可暂停性，派生属性。取决于当前运行 Step 是否支持断
 _Avoid_: stop（指停止执行，不含转为完成）
 
 **Checksum**:
-用户为已完成成品按选定算法算出的校验值。每种算法各存一份，随 Task Record 持久化，重新下载时清空。
+用户为已完成的单文件成品按选定算法算出的校验值。每种算法各存一份，随 Task Record 持久化，重新下载或成品路径变化时清空。
 计算 Checksum 不是 Task Run，不改变 Task 状态。
 _Avoid_: hash、digest、哈希值
 

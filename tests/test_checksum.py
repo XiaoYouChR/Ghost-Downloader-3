@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from app.checksum import matchChecksum, parseChecksum
-from app.models.task import Task, TaskStatus
+from app.models.task import Task, TaskFile, TaskStatus
 from tests.conftest import FakeStep
 from tests.helpers import waitUntil
 
@@ -39,6 +39,26 @@ async def test_start_saves_checksum_on_task(engine):
     await waitUntil(lambda: completed == [(task, "sha256")])
     assert task.checksums == {"sha256": SHA256}
     assert engine.taskService.checksumProgress(task) is None
+
+
+async def test_start_on_folder_task_does_nothing(engine):
+    task = Task(
+        name="bundle",
+        url="http://test/bundle",
+        packId="test",
+        files=[TaskFile(index=0, relativePath="a.bin"), TaskFile(index=1, relativePath="b.bin")],
+        steps=[FakeStep(stepIndex=0, fileIndex=0), FakeStep(stepIndex=1, fileIndex=1)],
+    )
+    engine.taskService.add(task)
+    await waitUntil(lambda: task.status == TaskStatus.COMPLETED)
+    started = []
+    engine.taskService.checksumStarted.connect(started.append)
+
+    engine.taskService.startChecksum(task, "sha256")
+
+    assert started == []
+    assert engine.taskService.checksumProgress(task) is None
+    assert task.checksums == {}
 
 
 async def test_start_on_missing_file_reports_error(engine):
