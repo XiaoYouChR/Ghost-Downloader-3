@@ -15,6 +15,7 @@ from app.client import buildClient, toEmulation
 from app.config.cfg import cfg
 from app.format import toBytes
 from app.models.task import Task, TaskError, TaskStep, TaskStatus, deletePlaceholder
+from app.platform.android import IS_ANDROID
 from app.platform.filesystem import deletePath, toPosixPath, toSafeFilename
 from .config import m3u8Runtime
 from .vimeo import buildVimeoFiles, matchVimeoPlaylist
@@ -464,6 +465,10 @@ class M3U8TaskStep(TaskStep):
         if not execPath:
             raise TaskError("{name} 未安装，请在设置中安装", name="N_m3u8DL-RE")
 
+        if IS_ANDROID:
+            # 避免 Android 媒体库收录分片，合并删除时进入相册回收站
+            self.task.partPath.mkdir(parents=True, exist_ok=True)
+            (self.task.partPath / ".nomedia").touch(exist_ok=True)
         Path(self._tempFolder).mkdir(parents=True, exist_ok=True)
 
         env = None
