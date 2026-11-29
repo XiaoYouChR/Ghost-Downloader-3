@@ -150,6 +150,25 @@ Visit [Open issues](https://github.com/XiaoYouChR/Ghost-Downloader-3/issues) to 
 | <a href="https://signpath.org/"><img src="https://signpath.org/assets/favicon-50x50.png" width="50" height="50" alt="SignPath" /></a> | Free code signing provided by [SignPath.io](https://about.signpath.io/), with certificates by [SignPath Foundation](https://signpath.org/) |
 | <a href="https://i0ntempest.com/"><img src="https://pbs.twimg.com/profile_images/1970235828552265728/tCvxOrZY_400x400.jpg" width="50" height="50" alt="i0ntempest" /></a> | Free code signing provided by [i0ntempest.com](https://i0ntempest.com/) |
 
+<!-- AGENT SKILLS -->
+## Agent skills marketplace
+
+This repository ships an agent-agnostic skills marketplace for Ghost Downloader (install from source, add tasks, configure engines and proxies, build releases, develop FeaturePacks). Primary catalog: [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json). Plugin: [`plugins/ghost-downloader/`](plugins/ghost-downloader/).
+
+```sh
+# Any agent that reads .agents/plugins/marketplace.json: add this repo as a marketplace, then install ghost-downloader@ghost-downloader
+```
+
+Codex and Claude Code can use the same marketplace (manifests included, not required):
+
+```sh
+codex plugin marketplace add XiaoYouChR/Ghost-Downloader-3
+codex plugin add ghost-downloader@ghost-downloader
+
+claude plugin marketplace add XiaoYouChR/Ghost-Downloader-3
+claude plugin install ghost-downloader@ghost-downloader
+```
+
 <!-- CONTRIBUTING -->
 ## Contributing
 

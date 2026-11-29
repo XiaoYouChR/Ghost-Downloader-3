@@ -151,6 +151,25 @@ ghd wait tsk_0123
 | <a href="https://signpath.org/"><img src="https://signpath.org/assets/favicon-50x50.png" width="50" height="50" alt="SignPath" /></a> | 由 [SignPath.io](https://about.signpath.io/) 提供免费代码签名，由 [SignPath Foundation](https://signpath.org/) 提供证书 |
 | <a href="https://i0ntempest.com/"><img src="https://pbs.twimg.com/profile_images/1970235828552265728/tCvxOrZY_400x400.jpg" width="50" height="50" alt="i0ntempest" /></a> | 由 [i0ntempest.com](https://i0ntempest.com/) 提供免费代码签名 |
 
+<!-- AGENT SKILLS -->
+## Agent 技能市场
+
+本仓库提供面向 Ghost Downloader 的通用 Agent 技能市场（从源码安装与运行、添加下载任务、配置引擎与代理、构建发布、开发 FeaturePack）。主目录：[`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)。插件：[`plugins/ghost-downloader/`](plugins/ghost-downloader/)。
+
+```sh
+# 任何读取 .agents/plugins/marketplace.json 的 Agent：将本仓库添加为市场，然后安装 ghost-downloader@ghost-downloader
+```
+
+Codex 与 Claude Code 可使用同一市场（已附带清单，非必需）：
+
+```sh
+codex plugin marketplace add XiaoYouChR/Ghost-Downloader-3
+codex plugin add ghost-downloader@ghost-downloader
+
+claude plugin marketplace add XiaoYouChR/Ghost-Downloader-3
+claude plugin install ghost-downloader@ghost-downloader
+```
+
 <!-- CONTRIBUTING -->
 ## 贡献
 

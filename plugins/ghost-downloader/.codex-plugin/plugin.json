@@ -1,0 +1,41 @@
+{
+  "name": "ghost-downloader",
+  "version": "0.1.0",
+  "description": "Skills for installing, running, configuring, building, and extending Ghost Downloader.",
+  "author": {
+    "name": "XiaoYouChR",
+    "email": "XiaoYouChR@qq.com",
+    "url": "https://github.com/XiaoYouChR"
+  },
+  "homepage": "https://gd.xychr.com",
+  "repository": "https://github.com/XiaoYouChR/Ghost-Downloader-3",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "ghost-downloader",
+    "download",
+    "ghd",
+    "http",
+    "bittorrent",
+    "m3u8",
+    "featurepack",
+    "pyside6",
+    "agent-skills"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Ghost Downloader",
+    "shortDescription": "Build, run, and extend Ghost Downloader",
+    "longDescription": "Agent skills for Ghost Downloader, a multi-protocol download manager (HTTP, BitTorrent, FTP, M3U8, eD2k, and site packs). Covers installing and running from source with uv, adding and controlling tasks via ghd, configuring proxies and TLS fingerprints, packaging desktop releases and FeaturePacks, and developing new FeaturePacks against the signal-driven Engine. Grounded in https://gd.xychr.com/docs/ and this repository's README, CONTRIBUTING, and GLOSSARY.",
+    "category": "Productivity",
+    "developerName": "XiaoYouChR",
+    "websiteURL": "https://gd.xychr.com",
+    "logo": "./assets/logo.png",
+    "defaultPrompt": [
+      "Set up Ghost Downloader from source and start the desktop app.",
+      "Probe a torrent URL with ghd and download selected files.",
+      "Configure a SOCKS5 proxy and a per-domain TLS fingerprint preset.",
+      "Build a local desktop release and a FeaturePack zip.",
+      "Scaffold a FeaturePack that matches a custom hostname."
+    ]
+  }
+}

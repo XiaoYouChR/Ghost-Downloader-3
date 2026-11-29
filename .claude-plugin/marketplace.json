@@ -1,0 +1,25 @@
+{
+  "name": "ghost-downloader",
+  "description": "Agent skills for Ghost Downloader: run from source, add tasks, configure engines and proxies, build releases, and develop FeaturePacks.",
+  "owner": {
+    "name": "XiaoYouChR",
+    "email": "XiaoYouChR@qq.com"
+  },
+  "plugins": [
+    {
+      "name": "ghost-downloader",
+      "displayName": "Ghost Downloader",
+      "source": "./plugins/ghost-downloader",
+      "description": "Skills for installing, running, configuring, building, and extending Ghost Downloader.",
+      "category": "development",
+      "keywords": [
+        "ghost-downloader",
+        "download",
+        "ghd",
+        "featurepack",
+        "pyside6",
+        "agent-skills"
+      ]
+    }
+  ]
+}

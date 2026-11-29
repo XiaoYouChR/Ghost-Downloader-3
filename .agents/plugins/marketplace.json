@@ -1,0 +1,20 @@
+{
+  "name": "ghost-downloader",
+  "interface": {
+    "displayName": "Ghost Downloader"
+  },
+  "plugins": [
+    {
+      "name": "ghost-downloader",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ghost-downloader"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
