@@ -47,6 +47,21 @@ def test_ftruncate_shorter_keeps_only_head(tmp_path):
     assert path.read_bytes() == b"ghost"
 
 
+def test_ftruncate_longer_keeps_head_and_zero_pads_tail(tmp_path):
+    path = tmp_path / "grow.bin"
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | O_BINARY)
+    try:
+        pwrite(fd, b"ghost", 0)
+        ftruncate(fd, 128 * 1024)
+    finally:
+        os.close(fd)
+
+    data = path.read_bytes()
+    assert len(data) == 128 * 1024
+    assert data[:5] == b"ghost"
+    assert data[5:] == bytes(128 * 1024 - 5)
+
+
 def test_pwrite_to_readonly_file_fails_like_os(tmp_path):
     path = tmp_path / "out.bin"
     path.write_bytes(b"")
