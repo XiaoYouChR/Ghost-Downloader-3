@@ -16,7 +16,7 @@ status: accepted
    - `updateDynamicStyle(widget)` 原地改为 `style.unpolish` -> `style.polish` -> `update`，替换全库全部 `setStyle(QApplication.style())` 调用。
    - 系统配色优先使用 Qt 6 `QGuiApplication.styleHints().colorScheme()` 与 `colorSchemeChanged`（无 `QGuiApplication` 时懒回退 `darkdetect`）；`common/icon.py` 保留上游 `QDomDocument` 仅改为函数内懒导入（与 `QSvgRenderer` 一并延迟，避免启动期加载），读取 SVG 改用无 `QObject` 开销的 `QResource` / `Path` 并对 `:/` 资源按 `(iconPath, indexes, attrs)` 单层 LRU 缓存 `QSvgRenderer`（在 `unload()` 清空），消除 `paintEvent` 热路径每帧构造 `QFile` 与 `QSvgRenderer`；单次异步回调统一采用三参数 `QTimer.singleShot(ms, receiver, slot)`；跨层级事件过滤器在 `showEvent` / `hideEvent` 成对装卸。
 4. **边界清晰，校验止于入口**：
-   - QFW Fork 只管通用控件的懒导出、`.rcc` 与样式引擎、对象生命周期和通用缺陷（收编 `unregisterRouter` 与 `patchStackedWidgetAnimation`）；Ghost Downloader 宿主负责启动顺序（`qconfig.load` -> `Application` -> `qfluentwidgets.load(app)`）、关窗退托盘销毁重建、Win32 DWM / macOS Cocoa 材质、`patchMaskDialogAnimation` 与容器精确选择器纪律（`.MainWindow` / `.QWidget`）。
+   - QFW Fork 只管通用控件的懒导出、`.rcc` 与样式引擎、对象生命周期和通用缺陷（收编 `unregisterRouter`、`patchStackedWidgetAnimation` 与 `MaskDialogBase` 开合/滑入滑出动画）；Ghost Downloader 宿主负责启动顺序（`qconfig.load` -> `Application` -> `qfluentwidgets.load(app)`）、关窗退托盘销毁重建、Win32 DWM / macOS Cocoa 材质与容器精确选择器纪律（`.MainWindow` / `.QWidget`）。
    - 参数与资源校验止于 `load(app)` 入口，内部信任启动不变量；不建单调用方浅包装类，不留兼容别名，不保留可派生的冗余状态变量。
 
 ## 延迟导入与资源瘦身
