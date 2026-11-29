@@ -407,7 +407,7 @@ class Task:
         for step in steps:
             if step.status == TaskStatus.COMPLETED:
                 continue
-            if status == TaskStatus.RUNNING and step.status == TaskStatus.FAILED:
+            if status in {TaskStatus.WAITING, TaskStatus.RUNNING} and step.status == TaskStatus.FAILED:
                 step.status = TaskStatus.WAITING
                 step.progress = 0
                 step.receivedBytes = 0

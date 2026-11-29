@@ -13,7 +13,7 @@
 _Avoid_: download、job；Name 不叫 title 或 filename；Output Folder 不叫 directory
 
 **Saved Tasks**:
-应用启动时从上次运行加载的 Task Record。
+应用启动时从上次运行加载的 Task Record。退出时处于 WAITING 或 RUNNING 且可暂停的 Task 在启动时自动继续；PAUSED 和 FAILED 的保持原状。
 
 **Task Files**:
 一个 Task 产生的下载文件和分片临时文件。

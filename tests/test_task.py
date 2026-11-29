@@ -361,6 +361,7 @@ async def test_resume_paused_multi_step_task_stays_paused(engine, startEngine):
     task = buildTask("v.mp4", steps=[FakeStep(stepIndex=0), FakeStep(stepIndex=1, sideSuffix="en.srt", outcome="hang")])
     engine.taskService.add(task)
     await waitUntil(lambda: task.steps[0].status == TaskStatus.COMPLETED and task.status == TaskStatus.RUNNING)
+    engine.taskService.pause(task)
 
     restarted = startEngine()
 
@@ -368,19 +369,34 @@ async def test_resume_paused_multi_step_task_stays_paused(engine, startEngine):
     assert restarted.taskService.runningCount() == 0 and restarted.taskService.waitingOrder() == []
 
 
-async def test_resume_after_crash_keeps_task_paused(engine, startEngine, monkeypatch, downloadFolder):
-    task = buildTask(steps=[FakeStep(stepIndex=0, outcome="hang")])
+async def test_resume_running_task_continues(engine, startEngine, downloadFolder):
+    step = FakeStep(stepIndex=0, outcome="hang")
+    task = buildTask(steps=[step])
     engine.taskService.add(task)
     await waitUntil(lambda: (downloadFolder / "a.zip").read_bytes() == b"half")
-    stop = engine.taskService.stop
+    step.outcome = "complete"
 
-    def crash() -> None:
-        stop()
-        # 崩溃时 aboutToQuit 不触发，Task Record 停在 RUNNING
-        task.setStatus(TaskStatus.RUNNING)
-    monkeypatch.setattr(engine.taskService, "stop", crash)
+    restarted = startEngine()
+    resumed = restarted.taskService.taskById(task.taskId)
+    await waitUntil(lambda: resumed.status == TaskStatus.COMPLETED)
+
+    assert (downloadFolder / "a.zip").read_bytes() == b"downloaded"
+
+
+async def test_resume_waiting_task_keeps_running_ahead(engine, startEngine):
+    cfg.set(cfg.maxTaskNum, 1)
+    first = buildTask("first.zip", steps=[FakeStep(stepIndex=0, outcome="hang")])
+    second = buildTask("second.zip", steps=[FakeStep(stepIndex=0, outcome="hang")])
+    engine.taskService.add(first)
+    engine.taskService.add(second)
+    await waitUntil(lambda: first.status == TaskStatus.RUNNING and second.status == TaskStatus.WAITING)
+    engine.taskService.pause(first)
+    await waitUntil(lambda: second.status == TaskStatus.RUNNING)
+    engine.taskService.start(first)
+    await waitUntil(lambda: first.status == TaskStatus.WAITING)
 
     restarted = startEngine()
 
-    assert restarted.taskService.taskById(task.taskId).status == TaskStatus.PAUSED
-    assert restarted.taskService.runningCount() == 0 and restarted.taskService.waitingOrder() == []
+    assert restarted.taskService.taskById(second.taskId).status == TaskStatus.RUNNING
+    assert restarted.taskService.taskById(first.taskId).status == TaskStatus.WAITING
+    assert restarted.taskService.waitingOrder() == [first.taskId]

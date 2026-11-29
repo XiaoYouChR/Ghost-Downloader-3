@@ -519,18 +519,25 @@ class TaskService:
                 self.pause(task)
 
     def resumeSaved(self) -> None:
+        running: list[Task] = []
+        waiting: list[Task] = []
         for task in self._store.loadSaved():
             # 不可续传的 Step 若被退出打断，重来会覆盖已写入的数据
             for step in task.steps:
                 if step.status in {TaskStatus.RUNNING, TaskStatus.PAUSED} and not step.canPause and step.receivedBytes > 0:
                     step.setError(TaskError("无法续传，重试将从头开始"))
+            if task.status == TaskStatus.RUNNING:
+                running.append(task)
+                task.setStatus(TaskStatus.WAITING)
+            elif task.status == TaskStatus.WAITING:
+                waiting.append(task)
             self.taskAdded.emit(task)
             if task.status == TaskStatus.COMPLETED and task.hasOutputFile and isExisting(task.outputPath):
                 self._watchFile(task)
                 if task.canSeed and task.shouldSeed:
                     self._seed(task)
-            elif task.status in {TaskStatus.WAITING, TaskStatus.RUNNING}:
-                task.setStatus(TaskStatus.PAUSED)
+        for task in (*running, *waiting):
+            self._schedule(task)
         if cfg.shouldRemoveMissingTasks.value:
             self.removeMissing()
 
@@ -546,9 +553,6 @@ class TaskService:
     def stop(self) -> None:
         cfg.maxTaskNum.valueChanged.disconnect(self._rebalance)
         cfg.shouldRemoveMissingTasks.valueChanged.disconnect(self._onShouldRemoveMissingTasksChanged)
-        for task in self._store.tasks.values():
-            if task.status in {TaskStatus.RUNNING, TaskStatus.WAITING}:
-                task.setStatus(TaskStatus.PAUSED)
 
     def waitingOrder(self) -> list[str]:
         return self._queue.waitingOrder()
@@ -578,6 +582,7 @@ class TaskService:
         logger.error("Flush failed: {}", error)
 
     def _schedule(self, task: Task) -> None:
+        task.setStatus(TaskStatus.WAITING)
         self._queue.wait(task.taskId)
         self._pump()
 
