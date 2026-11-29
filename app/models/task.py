@@ -15,6 +15,7 @@ from uuid import uuid4
 from loguru import logger
 
 from app.config.cfg import cfg, currentHeaders, currentOutputFolder
+from app.platform.android import IS_ANDROID
 from app.platform.filesystem import deletePath, splitStemExt, toSafeFilename
 
 # urllib 遇到方括号会抛 ValueError（如 ed2k 文件名），链接文本一律经 toScheme / toHost 取协议头和 host
@@ -487,7 +488,12 @@ class Task:
             for step in self.pendingSteps():
                 currentStep = step
                 if step.outputPath:
-                    Path(step.outputPath).parent.mkdir(parents=True, exist_ok=True)
+                    parent = Path(step.outputPath).parent
+                    if IS_ANDROID and parent.is_relative_to(self.partPath):
+                        # 避免 Android 媒体库收录中间文件，删除时进入相册回收站
+                        self.partPath.mkdir(parents=True, exist_ok=True)
+                        (self.partPath / ".nomedia").touch(exist_ok=True)
+                    parent.mkdir(parents=True, exist_ok=True)
                 await step.run(reportSpeed, waitForSpeedLimit)
                 step.setStatus(TaskStatus.COMPLETED)
             if self.status == TaskStatus.COMPLETED:
