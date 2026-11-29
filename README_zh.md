@@ -179,7 +179,7 @@ ghd wait tsk_0123
           <br />
           <sub><b>XiaoYouChR</b></sub></a>
         <br />
-        <sub><b>324057 words</b></sub>
+        <sub><b>324123 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/hzzmonet"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17541058/medium/6d2519b5176d5dc224526a18f945002e.jpeg" />
@@ -206,7 +206,7 @@ ghd wait tsk_0123
           <br />
           <sub><b>(Havokdan)</b></sub></a>
         <br />
-        <sub><b>4753 words</b></sub>
+        <sub><b>4768 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/i0ntempest"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17636930/medium/f6bf4e67c7b87221f2e7e04345f8c6b2.jpeg" />
@@ -250,6 +250,15 @@ ghd wait tsk_0123
           <sub><b>(mediaket)</b></sub></a>
         <br />
         <sub><b>245 words</b></sub>
+      </td>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/hoanghuy309"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/16083826/medium/409c731780c82e349d5e2570c5c7191f.png" />
+          <br />
+          <sub><b>Huy Võ</b></sub>
+          <br />
+          <sub><b>(hoanghuy309)</b></sub></a>
+        <br />
+        <sub><b>125 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/Dima88888"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/16304162/medium/706302f8224fffaf9d81f8cc4168ed24_default.png" />
