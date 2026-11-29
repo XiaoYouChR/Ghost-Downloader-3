@@ -295,6 +295,9 @@ class HttpTaskStep(TaskStep):
         except CancelledError:
             pass
         finally:
+            self.receivedBytes = sum(sw.receivedBytes for sw in self.subworkers)
+            if self.fileSize > 0:
+                self.progress = (self.receivedBytes / self.fileSize) * 100
             if recordFile is not None:
                 recordFile.close()
 
@@ -341,8 +344,6 @@ class HttpTaskStep(TaskStep):
             while True:
                 client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
                 try:
-                    await writer.truncate(0)
-                    subworker.receivedBytes = 0
                     response = await client.get(self._effectiveUrl, headers=dict(self._effectiveHeaders))
                     try:
                         status = response.status.as_int()
@@ -350,6 +351,8 @@ class HttpTaskStep(TaskStep):
                             raise PermanentDownloadError(status)
                         if status != 200:
                             raise Exception(f"服务器返回了异常状态码：{status}")
+                        await writer.truncate(0)
+                        subworker.receivedBytes = 0
                         async for chunk in response.stream():
                             if isinstance(chunk, HeaderMap) or not chunk:
                                 continue
@@ -373,6 +376,9 @@ class HttpTaskStep(TaskStep):
                     if self.isFinishing:
                         await writer.truncate(subworker.receivedBytes)
                         return
+                    if subworker.receivedBytes > 0:
+                        await writer.truncate(subworker.receivedBytes)
+                        raise TaskError("连接已中断，已下载的内容已保留（{detail}）", detail=str(e) or type(e).__name__) from e
                     logger.opt(exception=e).error("下载分片失败，将在 5 秒后重试 {}", self.outputPath)
                     await asyncio.sleep(5)
                 finally:
@@ -469,6 +475,9 @@ class HttpTaskStep(TaskStep):
                         await writer.truncate(subworker.position)
                         return
                     if not self.canUseRangeRequests:
+                        if subworker.receivedBytes > 0:
+                            await writer.truncate(subworker.position)
+                            raise TaskError("连接已中断，已下载的内容已保留（{detail}）", detail=str(e) or type(e).__name__) from e
                         raise RangeNotSupportedError() from e
                     # 服务器限流时仅拒绝新连接，尚未收到数据的分片留待左侧分片并入
                     if not subworker.receivedBytes and self.subworkers[0] is not subworker:
