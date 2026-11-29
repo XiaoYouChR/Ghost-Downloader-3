@@ -16,17 +16,6 @@ def resizableEdges(window: QWidget, edges: Qt.Edge) -> Qt.Edge:
     return edges
 
 
-def patchMaskDialogAnimation() -> None:
-    from qfluentwidgets.components.dialog_box.mask_dialog_base import MaskDialogBase
-
-    from app.view.components import dialog_animation
-
-    # 子类设成 Qt.Edge 时，面板从这条边滑入滑出
-    MaskDialogBase.slideEdge = None
-    MaskDialogBase.showEvent = dialog_animation.showEvent
-    MaskDialogBase.done = dialog_animation.done
-
-
 def patchLinuxFrameless() -> None:
     # Wayland 无法获取窗口位置，改在 QWindow 上按窗口内坐标判断边框 #508
     from PySide6.QtCore import QEvent, Qt

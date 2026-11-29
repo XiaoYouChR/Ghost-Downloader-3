@@ -93,6 +93,7 @@ class CookieSettingCard(SettingCard):
             if text:
                 saveCookies(text)
                 self._refresh()
+        dialog.deleteLater()
 
     def _onClearClicked(self) -> None:
         clearCookies()

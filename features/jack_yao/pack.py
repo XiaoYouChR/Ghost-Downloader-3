@@ -111,7 +111,9 @@ class CatalogPage(PackPage, ScrollArea):
         self._loadingWidget.setError(self.tr("加载失败，请检查网络后重试\n") + str(error))
 
     def _onDownloadRequested(self, items: list[dict]):
-        CatalogDownloadDialog(self._pack, self.window(), items).exec()
+        dialog = CatalogDownloadDialog(self._pack, self.window(), items)
+        dialog.exec()
+        dialog.deleteLater()
 
 
 class LoadingWidget(QWidget):
