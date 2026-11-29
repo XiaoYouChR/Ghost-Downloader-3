@@ -96,7 +96,7 @@ class TaskPopup(Popup):
         buttons.addWidget(self.cancelButton)
         bottom.addLayout(buttons)
         self.vBoxLayout.addLayout(bottom)
-        self.adjustSize()
+        self.setFixedHeight(self.sizeHint().height())
 
     def _bind(self) -> None:
         super()._bind()

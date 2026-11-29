@@ -220,3 +220,28 @@ def test_click_with_nested_event_loop_closes_without_error(qtbot, popupNotifier)
     qtbot.mouseClick(shownPopups()[0], Qt.MouseButton.LeftButton)
 
     qtbot.waitUntil(lambda: events == ["opened"] and not shownPopups(), timeout=3000)
+
+
+def test_send_locks_popup_size_and_primary_screen(qtbot, popupNotifier):
+    popupNotifier.send(buildNotice("下载完成"))
+    qtbot.waitUntil(lambda: len(shownPopups()) == 1 and isSettled())
+    popup = shownPopups()[0]
+    size = popup.size()
+
+    popup.resize(size.width() + 100, size.height() + 100)
+
+    assert popup.size() == size
+    assert popup.windowHandle().screen() == QApplication.primaryScreen()
+
+
+def test_open_on_taskbar_restores_to_bottom_right(qtbot, popupStack):
+    popup = NotificationPopup(buildNotice("任务", timeout=0))
+    popup.openOnTaskbar = True
+    popupStack.add(popup)
+    qtbot.waitUntil(popup.isMinimized)
+
+    popup.showNormal()
+    qtbot.waitUntil(lambda: popup in shownPopups() and isSettled())
+    area = QApplication.primaryScreen().availableGeometry()
+    assert popup.geometry().bottom() == area.bottom() - SCREEN_MARGIN
+    assert popup.geometry().right() == area.right() - SCREEN_MARGIN

@@ -454,6 +454,8 @@ class Popup(QWidget):
         self.winId()
         if handle := self.windowHandle():
             handle.setTransientParent(None)
+            if screen := QGuiApplication.primaryScreen():
+                handle.setScreen(screen)
 
     def showAt(self, pos: QPoint) -> None:
         self._targetPos = pos
@@ -660,7 +662,7 @@ class NotificationPopup(Popup):
             for pushButton, _ in self.buttons:
                 buttons.addWidget(pushButton)
             self.vBoxLayout.addLayout(buttons)
-        self.adjustSize()
+        self.setFixedHeight(self.sizeHint().height())
 
     def _bind(self) -> None:
         super()._bind()
