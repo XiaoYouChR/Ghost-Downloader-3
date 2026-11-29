@@ -480,3 +480,46 @@ async def test_run_finishes_when_rejection_arrives_after_left_subworker_ends(sta
         await runStep(step)
 
     assert (tmp_path / "test.bin").read_bytes() == content
+
+
+async def test_run_exits_subworker_absorbed_during_write(startServer, tmp_path, monkeypatch):
+    from app.platform.file_writer import FileWriter
+    from features.http_pack import task as httpTaskModule
+
+    content = buildFileContent(20_000)
+    midpoint = len(content) // 2
+    rightWriting = asyncio.Event()
+    leftAbsorbed = asyncio.Event()
+
+    class CoordinatedWriter(FileWriter):
+
+        async def write(self, offset: int, data) -> None:
+            if offset == midpoint and not rightWriting.is_set():
+                rightWriting.set()
+                await leftAbsorbed.wait()
+            await super().write(offset, data)
+            if offset < midpoint <= offset + len(data):
+                leftAbsorbed.set()
+
+    async def chunkedRange(request: web.Request) -> web.StreamResponse:
+        first, _, last = request.headers.get("Range", f"bytes=0-{len(content) - 1}").removeprefix("bytes=").partition("-")
+        start, end = int(first), int(last) if last else len(content) - 1
+        headers = {"Content-Range": f"bytes {start}-{end}/{len(content)}"} if "Range" in request.headers else {}
+        response = web.StreamResponse(status=206 if headers else 200, headers=headers)
+        response.content_length = end - start + 1
+        await response.prepare(request)
+        if start == 0:
+            await rightWriting.wait()
+        for offset in range(start, end + 1, 4096):
+            await response.write(content[offset:min(offset + 4096, end + 1)])
+            await asyncio.sleep(0)
+        return response
+
+    monkeypatch.setattr(httpTaskModule, "FileWriter", CoordinatedWriter)
+    url = await startServer(chunkedRange)
+    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=2)
+
+    async with asyncio.timeout(3):
+        await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content

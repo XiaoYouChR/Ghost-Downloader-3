@@ -434,7 +434,7 @@ class HttpTaskStep(TaskStep):
                         async for chunk in response.stream():
                             if isinstance(chunk, HeaderMap) or not chunk:
                                 continue
-                            if not subworker.receivedBytes and subworker not in self.subworkers:
+                            if subworker not in self.subworkers:
                                 return
                             while subworker.end < subworker.position + len(chunk) and (right := self._emptyRightOf(subworker)):
                                 subworker.end = right.end
@@ -442,6 +442,8 @@ class HttpTaskStep(TaskStep):
                             remaining = subworker.end - subworker.position + 1
                             view = memoryview(chunk)[:remaining] if len(chunk) > remaining else chunk
                             await writer.write(subworker.position, view)
+                            if subworker not in self.subworkers:
+                                return
                             subworker.receivedBytes += len(view)
                             self._reportSpeed(len(view))
                             await self._waitForSpeedLimit()
