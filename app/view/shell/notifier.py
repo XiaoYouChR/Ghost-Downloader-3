@@ -136,9 +136,13 @@ class Notifier:
         self._openTaskPopup(task, minimized=cfg.taskPopupPlace.value == TaskPopupPlace.TASKBAR)
 
     def _onTaskRemoved(self, taskId: str) -> None:
+        from app.view.shell.task_popup import TaskPopup
+
         self._candidates.discard(taskId)
-        if self._popupStack is not None:
-            self._popupStack.close(f"{TASK_POPUP_PREFIX}{taskId}")
+        popupId = f"{TASK_POPUP_PREFIX}{taskId}"
+        # 结果提示沿用进度弹窗的 popupId 但不依赖任务记录，自动移除已完成的任务后仍要保留
+        if self._popupStack is not None and isinstance(self._popupStack.popup(popupId), TaskPopup):
+            self._popupStack.close(popupId)
 
     def _onTaskCompleted(self, task: Task) -> None:
         if self._isClosed:

@@ -220,3 +220,25 @@ def test_click_with_nested_event_loop_closes_without_error(qtbot, popupNotifier)
     qtbot.mouseClick(shownPopups()[0], Qt.MouseButton.LeftButton)
 
     qtbot.waitUntil(lambda: events == ["opened"] and not shownPopups(), timeout=3000)
+
+
+async def test_complete_with_auto_remove_keeps_result_popup(qtbot, engine):
+    from app.config.cfg import NoticeStyle, TaskPopupPlace, cfg
+    from app.models.task import TaskStatus
+    from app.view.shell.notifier import Notifier
+    from tests.conftest import FakeStep
+    from tests.helpers import waitUntil
+    cfg.set(cfg.noticeStyle, NoticeStyle.POPUP)
+    cfg.set(cfg.taskPopupPlace, TaskPopupPlace.CORNER)
+    cfg.set(cfg.isNoticeSoundEnabled, False)
+    cfg.set(cfg.shouldRemoveCompletedTasks, True)
+    notifier = Notifier(engine.taskService, engine.speedMeter.speedChanged, engine.coroutineRunner.submit,
+                        lambda: None, isWindowAway=lambda: True)
+    task = Task(name="a.zip", url="http://test/a.zip", packId="test", steps=[FakeStep(stepIndex=0)])
+
+    engine.taskService.add(task)
+    await waitUntil(lambda: task.status == TaskStatus.COMPLETED)
+    await waitUntil(lambda: engine.taskService.taskById(task.taskId) is None)
+
+    await waitUntil(lambda: [type(popup) for popup in shownPopups()] == [NotificationPopup])
+    notifier.close()
