@@ -280,7 +280,10 @@ class CollapsibleSettingCardGroup(CardWidget):
         siblings = self._siblings()
         target = siblings[siblings.index(self) + offset]
         layout = self.parentWidget().layout()
-        layout.insertWidget(layout.indexOf(target), self)
+        idx = layout.indexOf(target)
+        # PySide6 直接对已在布局中的控件调 insertWidget 会让 C++ 静默释放旧 QWidgetItem，Shiboken 仍保留悬垂包装器
+        layout.removeWidget(self)
+        layout.insertWidget(idx, self)
         self._saveOrder()
         for s in self._siblings():
             s.updateArrows()
@@ -319,7 +322,10 @@ def restoreGroupOrder(layout: QVBoxLayout, tailKey: str = "about") -> None:
         rest.append(tailKey)
     order += rest
     for idx, key in enumerate(order):
-        layout.insertWidget(idx, keyToWidget[key])
+        widget = keyToWidget[key]
+        if layout.indexOf(widget) != idx:
+            layout.removeWidget(widget)
+            layout.insertWidget(idx, widget)
     for g in groups:
         g.updateArrows()
 
