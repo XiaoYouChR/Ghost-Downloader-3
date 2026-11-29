@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import os
+from collections.abc import Buffer, Sequence
 from sys import platform
 
 if platform == "win32":
     import msvcrt
-    from collections.abc import Buffer
 
     import pywintypes
     import win32file
@@ -33,5 +34,14 @@ if platform == "win32":
             raise OSError(None, e.strerror, None, e.winerror) from None
 
 else:
-    # noinspection PyUnresolvedReferences
-    from os import pwrite, ftruncate
+    from os import ftruncate, pwrite
+
+if hasattr(os, "pwritev"):
+    from os import pwritev
+else:
+    def pwritev(fd: int, buffers: Sequence[Buffer], offset: int) -> int:
+        if not buffers:
+            return 0
+        # 合并多块为单次 WriteFile，减少系统调用与 Windows Defender 过滤驱动开销
+        data = buffers[0] if len(buffers) == 1 else b"".join(buffers)
+        return pwrite(fd, data, offset)
