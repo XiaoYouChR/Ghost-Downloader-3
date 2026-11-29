@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 
 # Popup 是真窗口，在 offscreen 平台上测，不打扰桌面；须在 QApplication 创建前设置
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -235,6 +236,8 @@ def test_send_locks_popup_size_and_primary_screen(qtbot, popupNotifier):
 
 
 def test_open_on_taskbar_restores_to_bottom_right(qtbot, popupStack):
+    if sys.platform == "win32" and QApplication.platformName() == "offscreen":
+        pytest.skip("Windows offscreen 平台无原生 HWND，无法执行 Win32 SetWindowPlacement")
     popup = NotificationPopup(buildNotice("任务", timeout=0))
     popup.openOnTaskbar = True
     popupStack.add(popup)
