@@ -4,6 +4,7 @@ import asyncio
 import errno
 import os
 from collections.abc import Buffer
+from operator import itemgetter
 
 from app.platform.sysio import ftruncate, pwritev
 
@@ -32,7 +33,20 @@ def writeAll(fd: int, views: list[Buffer], offset: int) -> None:
             views[index] = memoryview(views[index])[written:]
 
 
+def hasOverlap(ordered: list[tuple[int, Buffer]]) -> bool:
+    prevEnd = -1
+    for offset, view in ordered:
+        if offset < prevEnd:
+            return True
+        prevEnd = offset + len(view)
+    return False
+
+
 def writeBatch(fd: int, batch: list[tuple[int, Buffer]]) -> None:
+    if len(batch) > 1:
+        ordered = sorted(batch, key=itemgetter(0))
+        if not hasOverlap(ordered):
+            batch = ordered
     index = 0
     count = len(batch)
     while index < count:
