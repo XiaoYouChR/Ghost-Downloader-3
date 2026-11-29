@@ -401,3 +401,30 @@ async def test_write_coalesces_batches_while_worker_is_busy(tmp_path: Path, monk
 
     assert batchSizes == [1, 4]
     assert path.read_bytes() == b"AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEE"
+
+
+async def test_write_splits_busy_batch_at_max_batch_cap(tmp_path: Path, monkeypatch):
+    gate = threading.Event()
+    entered = threading.Event()
+    batchSizes: list[int] = []
+
+    def recordingWriteBatch(inner, batch):
+        batchSizes.append(len(batch))
+        if len(batchSizes) == 1:
+            entered.set()
+            gate.wait(timeout=5)
+        inner.writeBatch(batch)
+
+    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=recordingWriteBatch))
+    path = tmp_path / "split_busy.bin"
+    async with FileWriter(path, maxBufferedBytes=64, flushThreshold=8, maxBatchBytes=16) as writer:
+        await writer.write(0, b"AAAAAAAA")
+        await asyncio.to_thread(entered.wait, 5)
+        await writer.write(8, b"BBBBBBBB")
+        await writer.write(16, b"CCCCCCCC")
+        await writer.write(24, b"DDDDDDDD")
+        await writer.write(32, b"EEEEEEEE")
+        gate.set()
+
+    assert batchSizes == [1, 2, 2]
+    assert path.read_bytes() == b"AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEE"

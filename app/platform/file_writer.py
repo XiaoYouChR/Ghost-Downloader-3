@@ -10,6 +10,7 @@ from functools import partial
 from app.platform.sysio import FileHandle
 
 DEFAULT_MAX_BUFFERED_BYTES = 16 * 1024 * 1024
+DEFAULT_MAX_BATCH_BYTES = 4 * 1024 * 1024
 DEFAULT_FLUSH_THRESHOLD = 512 * 1024
 
 
@@ -33,10 +34,12 @@ class FileWriter:
         *,
         maxBufferedBytes: int = DEFAULT_MAX_BUFFERED_BYTES,
         flushThreshold: int = DEFAULT_FLUSH_THRESHOLD,
+        maxBatchBytes: int = DEFAULT_MAX_BATCH_BYTES,
     ) -> None:
         self._path = os.fspath(path)
         self._maxBufferedBytes = maxBufferedBytes
         self._flushThreshold = min(max(flushThreshold, 1), maxBufferedBytes)
+        self._maxBatchBytes = min(max(maxBatchBytes, self._flushThreshold), maxBufferedBytes)
         self._queued: list[tuple[int, Buffer]] = []
         self._queuedBytes = 0
         self._totalBytes = 0
@@ -122,7 +125,8 @@ class FileWriter:
     def _submit(self, *, force: bool = False) -> None:
         if not self._queued or self._error is not None:
             return
-        if not force and (self._lastTask is not None or self._queuedBytes < self._flushThreshold):
+        limit = self._flushThreshold if self._lastTask is None else self._maxBatchBytes
+        if not force and self._queuedBytes < limit:
             return
         batch = self._queued
         batchBytes = self._queuedBytes
