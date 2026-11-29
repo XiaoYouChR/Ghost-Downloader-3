@@ -41,6 +41,10 @@ jobs:
           uv python install 3.13
           uv sync --locked
 
+      - name: Build Windows sysio C extension
+        if: runner.os == 'Windows'
+        run: uv run python scripts/build_sysio.py
+
       - name: Run tests
         run: uv run pytest
 
