@@ -17,7 +17,7 @@ from wreq import HeaderMap
 from app.client import buildClient, toEmulation
 from app.config.cfg import cfg
 from app.models.task import Task, TaskError, TaskStep, TaskStatus, SpecialFileSize
-from app.platform.sysio import ftruncate, pwrite
+from app.platform.file_writer import FileWriter
 
 STREAM_READ_TIMEOUT = 30
 PERMANENT_STATUS = frozenset({400, 401, 403, 404, 405, 410, 451})
@@ -220,7 +220,7 @@ class HttpTaskStep(TaskStep):
         if slowest.end - slowest.position + 1 < cfg.maxReassignSize.value * 1024:
             return
         for newSw in self._splitSlowest():
-            self._taskGroup.create_task(self._runSubworker(newSw, self._fd))
+            self._taskGroup.create_task(self._runSubworker(newSw, self._writer))
 
     def _autoSpeedUp(self) -> None:
         if self.isAccelerated or not cfg.autoSpeedUp.value:
@@ -264,7 +264,7 @@ class HttpTaskStep(TaskStep):
                 logger.info("继续自动加速，subworker 增加比: {:.2%}, 速度提升比: {:.2%}",
                             workerRatio, speedRatio)
 
-    async def _supervise(self) -> None:
+    async def _supervise(self, writer: FileWriter) -> None:
         recordFile = None
         if self.canUseRangeRequests:
             recordFile = open(self.recordPath, "wb")
@@ -276,6 +276,7 @@ class HttpTaskStep(TaskStep):
                         val for sw in self.subworkers
                         for val in (sw.start, sw.position, sw.end)
                     )
+                    await writer.flush()
                     recordFile.seek(0)
                     recordFile.write(pack("<" + "Q" * len(data), *data))
                     recordFile.flush()
@@ -297,7 +298,7 @@ class HttpTaskStep(TaskStep):
             if recordFile is not None:
                 recordFile.close()
 
-    async def _runSubworker(self, subworker: HttpSubworker, fd: int) -> None:
+    async def _runSubworker(self, subworker: HttpSubworker, writer: FileWriter) -> None:
         if subworker.end == SpecialFileSize.UNKNOWN:
             while True:
                 client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
@@ -317,7 +318,7 @@ class HttpTaskStep(TaskStep):
                             # 服务器发送 HTTP trailer 时，wreq 在流末尾以 HeaderMap 交出
                             if isinstance(chunk, HeaderMap) or not chunk:
                                 continue
-                            pwrite(fd, chunk, subworker.position)
+                            await writer.write(subworker.position, chunk)
                             subworker.receivedBytes += len(chunk)
                             self._reportSpeed(len(chunk))
                             await self._waitForSpeedLimit()
@@ -340,7 +341,7 @@ class HttpTaskStep(TaskStep):
             while True:
                 client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
                 try:
-                    ftruncate(fd, 0)
+                    await writer.truncate(0)
                     subworker.receivedBytes = 0
                     response = await client.get(self._effectiveUrl, headers=dict(self._effectiveHeaders))
                     try:
@@ -352,7 +353,7 @@ class HttpTaskStep(TaskStep):
                         async for chunk in response.stream():
                             if isinstance(chunk, HeaderMap) or not chunk:
                                 continue
-                            pwrite(fd, chunk, subworker.receivedBytes)
+                            await writer.write(subworker.receivedBytes, chunk)
                             subworker.receivedBytes += len(chunk)
                             self._reportSpeed(len(chunk))
                             await self._waitForSpeedLimit()
@@ -360,7 +361,7 @@ class HttpTaskStep(TaskStep):
                                 break
                     finally:
                         response.close()
-                    ftruncate(fd, subworker.receivedBytes)
+                    await writer.truncate(subworker.receivedBytes)
                     return
                 except CancelledError:
                     raise
@@ -370,7 +371,7 @@ class HttpTaskStep(TaskStep):
                     if isinstance(e, OSError) and e.errno in FATAL_IO_ERRNO:
                         raise
                     if self.isFinishing:
-                        ftruncate(fd, subworker.receivedBytes)
+                        await writer.truncate(subworker.receivedBytes)
                         return
                     logger.opt(exception=e).error("下载分片失败，将在 5 秒后重试 {}", self.outputPath)
                     await asyncio.sleep(5)
@@ -409,7 +410,7 @@ class HttpTaskStep(TaskStep):
                             if length.isdigit():
                                 self.fileSize = self.task.fileSize = int(length)
                                 subworker.end = self.fileSize - 1
-                                ftruncate(fd, self.fileSize)
+                                await writer.truncate(self.fileSize)
                             else:
                                 # 缺少 Content-Length 时无法校验 Range
                                 self.canUseRangeRequests = False
@@ -426,7 +427,7 @@ class HttpTaskStep(TaskStep):
                         self._effectiveUrl = str(response.url)
                         if len(self.subworkers) == 1 and self.canUseRangeRequests:
                             for newSw in self._splitSlowest(self.subworkerCount):
-                                self._taskGroup.create_task(self._runSubworker(newSw, fd))
+                                self._taskGroup.create_task(self._runSubworker(newSw, writer))
                         async for chunk in response.stream():
                             if isinstance(chunk, HeaderMap) or not chunk:
                                 continue
@@ -436,11 +437,10 @@ class HttpTaskStep(TaskStep):
                                 subworker.end = right.end
                                 self.subworkers.remove(right)
                             remaining = subworker.end - subworker.position + 1
-                            if len(chunk) > remaining:
-                                chunk = chunk[:remaining]
-                            pwrite(fd, chunk, subworker.position)
-                            subworker.receivedBytes += len(chunk)
-                            self._reportSpeed(len(chunk))
+                            view = memoryview(chunk)[:remaining] if len(chunk) > remaining else chunk
+                            await writer.write(subworker.position, view)
+                            subworker.receivedBytes += len(view)
+                            self._reportSpeed(len(view))
                             await self._waitForSpeedLimit()
                             if subworker.position > subworker.end or self.isFinishing:
                                 break
@@ -448,7 +448,7 @@ class HttpTaskStep(TaskStep):
                         response.close()
 
                     if not self.canUseRangeRequests:
-                        ftruncate(fd, subworker.position)
+                        await writer.truncate(subworker.position)
                         return
                     if subworker.position > subworker.end:
                         subworker.receivedBytes = subworker.end - subworker.start + 1
@@ -461,7 +461,7 @@ class HttpTaskStep(TaskStep):
                     if isinstance(e, OSError) and e.errno in FATAL_IO_ERRNO:
                         raise
                     if self.isFinishing:
-                        ftruncate(fd, subworker.position)
+                        await writer.truncate(subworker.position)
                         return
                     if not self.canUseRangeRequests:
                         raise RangeNotSupportedError() from e
@@ -501,63 +501,66 @@ class HttpTaskStep(TaskStep):
             self._deleteRecord()
             self.subworkers = self._buildSubworkers()
 
-        openMode = os.O_RDWR | os.O_CREAT
-        if not self.canUseRangeRequests:
-            openMode |= os.O_TRUNC
-        self._fd = os.open(self.outputPath, openMode, 0o666)
-
-        if not isResuming and self.fileSize > 0:
-            try:
-                ftruncate(self._fd, self.fileSize)
-            except Exception as e:
-                logger.opt(exception=e).error("{} 预分配文件大小失败", self.outputPath)
-
         try:
-            while True:
-                supervisor = asyncio.create_task(self._supervise())
-                try:
-                    self._taskGroup = TaskGroup()
-                    async with self._taskGroup:
-                        for subworker in list(self.subworkers):
-                            self._taskGroup.create_task(self._runSubworker(subworker, self._fd))
-                        if isResuming:
-                            for newSw in self._splitSlowest(self.subworkerCount - len(self.subworkers) + 1):
-                                self._taskGroup.create_task(self._runSubworker(newSw, self._fd))
+            async with FileWriter(self.outputPath) as writer:
+                self._writer = writer
+                if not isResuming and self.fileSize > 0:
+                    try:
+                        await writer.truncate(self.fileSize)
+                    except Exception as e:
+                        logger.opt(exception=e).error("{} 预分配文件大小失败", self.outputPath)
 
-                    shouldDeleteRecord = True
-                    break
-                except CancelledError:
-                    self.setStatus(TaskStatus.PAUSED)
-                    raise
-                except ExceptionGroup as eg:
-                    if any(isinstance(e, RangeNotSupportedError) for e in eg.exceptions):
-                        if isResuming:
-                            # https://github.com/XiaoYouChR/Ghost-Downloader-3/issues/377
-                            logger.warning("续传的范围对不上，重新下载 {}", self.outputPath)
-                            isResuming = False
-                        else:
-                            logger.warning("服务器不支持范围请求，降级为单流下载 {}", self.outputPath)
-                            self.canUseRangeRequests = False
-                        self.subworkers = self._buildSubworkers()
-                        ftruncate(self._fd, 0)
-                        self._deleteRecord()
-                        self._speedHistory.clear()
-                        self._accelCheckTime = 0
-                        continue
+                while True:
+                    supervisor = asyncio.create_task(self._supervise(writer))
+                    try:
+                        try:
+                            self._taskGroup = TaskGroup()
+                            async with self._taskGroup:
+                                for subworker in list(self.subworkers):
+                                    self._taskGroup.create_task(self._runSubworker(subworker, writer))
+                                if isResuming:
+                                    for newSw in self._splitSlowest(self.subworkerCount - len(self.subworkers) + 1):
+                                        self._taskGroup.create_task(self._runSubworker(newSw, writer))
+                        finally:
+                            if not supervisor.done():
+                                supervisor.cancel()
+                            with suppress(CancelledError, OSError):
+                                await supervisor
 
-                    cause = eg.exceptions[0]
-                    if isinstance(cause, PermanentDownloadError):
-                        raise TaskError("服务器返回了错误（{status}）", status=cause.status) from eg
-                    if isinstance(cause, OSError) and cause.errno in FATAL_IO_ERRNO:
-                        raise TaskError("磁盘空间不足") from eg
-                    raise cause from eg
-                finally:
-                    if not supervisor.done():
-                        supervisor.cancel()
-                        with suppress(CancelledError):
-                            await supervisor
+                        break
+                    except CancelledError:
+                        self.setStatus(TaskStatus.PAUSED)
+                        raise
+                    except ExceptionGroup as eg:
+                        if any(isinstance(e, RangeNotSupportedError) for e in eg.exceptions):
+                            if isResuming:
+                                # https://github.com/XiaoYouChR/Ghost-Downloader-3/issues/377
+                                logger.warning("续传的范围对不上，重新下载 {}", self.outputPath)
+                                isResuming = False
+                            else:
+                                logger.warning("服务器不支持范围请求，降级为单流下载 {}", self.outputPath)
+                                self.canUseRangeRequests = False
+                            self.subworkers = self._buildSubworkers()
+                            await writer.truncate(0)
+                            self._deleteRecord()
+                            self._speedHistory.clear()
+                            self._accelCheckTime = 0
+                            continue
+
+                        cause = eg.exceptions[0]
+                        if isinstance(cause, PermanentDownloadError):
+                            raise TaskError("服务器返回了错误（{status}）", status=cause.status) from eg
+                        if isinstance(cause, OSError) and cause.errno in FATAL_IO_ERRNO:
+                            raise TaskError("磁盘空间不足") from eg
+                        raise cause from eg
+
+            shouldDeleteRecord = True
+        except OSError as e:
+            if e.errno in FATAL_IO_ERRNO:
+                raise TaskError("磁盘空间不足") from e
+            raise
         finally:
-            os.close(self._fd)
+            self._writer = None
             if shouldDeleteRecord:
                 self._deleteRecord()
                 if cfg.shouldPreserveLastModified.value and self.lastModified:
