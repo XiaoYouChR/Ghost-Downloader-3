@@ -783,9 +783,9 @@ class PopupStack:
         if screen is None:
             return
         area = screen.availableGeometry()
-        right = area.x() + area.width() - SCREEN_MARGIN
-        bottom = area.y() + area.height() - SCREEN_MARGIN
-        top = area.y() + SCREEN_MARGIN
+        right = area.right() - SCREEN_MARGIN
+        bottom = area.bottom() - SCREEN_MARGIN
+        top = area.top() + SCREEN_MARGIN
         shown = [p for p in self._popups if not p.isExiting and not p.isMinimized()]
         isFull = False
         for popup in [*reversed([p for p in shown if p.isLongLived]),
@@ -795,6 +795,7 @@ class PopupStack:
                 isFull = True
                 popup.exit(isDismissed=True)
                 continue
+            popup.moveTo(QPoint(0, 0))
             popup.moveTo(QPoint(right - popup.width(), y))
             bottom = y - SPACING
 
