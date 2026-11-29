@@ -53,8 +53,7 @@ class FileWriter:
     async def __aexit__(self, excType, exc, tb) -> None:
         isCancelled = False
         try:
-            if self._queued and self._error is None:
-                self._submitQueued()
+            self._submit(force=True)
             if self._lastTask is not None:
                 isCancelled = await waitUninterruptible(self._lastTask)
         finally:
@@ -86,8 +85,7 @@ class FileWriter:
             return
 
         while self._totalBytes > 0 and self._totalBytes >= self._maxBufferedBytes:
-            if self._queued:
-                self._submitQueued()
+            self._submit()
             self._drainEvent.clear()
             await self._drainEvent.wait()
             if self._error is not None:
@@ -96,14 +94,12 @@ class FileWriter:
         self._queued.append((offset, data))
         self._queuedBytes += size
         self._totalBytes += size
-        if self._queuedBytes >= self._flushThreshold:
-            self._submitQueued()
+        self._submit()
 
     async def flush(self) -> None:
         if self._error is not None:
             raise self._error
-        if self._queued:
-            self._submitQueued()
+        self._submit(force=True)
         if self._lastTask is not None:
             with suppress(Exception):
                 await asyncio.shield(self._lastTask)
@@ -112,11 +108,10 @@ class FileWriter:
 
     async def truncate(self, size: int) -> None:
         await self.flush()
-        if self._queued:
-            self._submitQueued()
+        self._submit(force=True)
         task = self._loop.run_in_executor(self._executor, self._runTruncate, size)
         self._lastTask = task
-        task.add_done_callback(self._onTruncateDone)
+        task.add_done_callback(partial(self._onTaskDone, 0))
         await asyncio.shield(task)
 
     def _runTruncate(self, size: int) -> None:
@@ -124,13 +119,17 @@ class FileWriter:
             raise self._error
         self._handle.truncate(size)
 
-    def _submitQueued(self) -> None:
+    def _submit(self, *, force: bool = False) -> None:
+        if not self._queued or self._error is not None:
+            return
+        if not force and (self._lastTask is not None or self._queuedBytes < self._flushThreshold):
+            return
         batch = self._queued
         batchBytes = self._queuedBytes
         self._queued = []
         self._queuedBytes = 0
         task = self._loop.run_in_executor(self._executor, self._runWrite, batch)
-        task.add_done_callback(partial(self._onWriteDone, batchBytes))
+        task.add_done_callback(partial(self._onTaskDone, batchBytes))
         self._lastTask = task
 
     def _runWrite(self, batch: list[tuple[int, Buffer]]) -> None:
@@ -142,16 +141,11 @@ class FileWriter:
             self._error = error
             raise
 
-    def _onWriteDone(self, batchBytes: int, task: asyncio.Future[None]) -> None:
+    def _onTaskDone(self, batchBytes: int, task: asyncio.Future[None]) -> None:
         self._totalBytes -= batchBytes
         if not task.cancelled():
             task.exception()
         if self._lastTask is task:
             self._lastTask = None
         self._drainEvent.set()
-
-    def _onTruncateDone(self, task: asyncio.Future[None]) -> None:
-        if not task.cancelled():
-            task.exception()
-        if self._lastTask is task:
-            self._lastTask = None
+        self._submit()
