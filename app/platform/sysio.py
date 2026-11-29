@@ -39,9 +39,18 @@ else:
 if hasattr(os, "pwritev"):
     from os import pwritev
 else:
+    MAX_COALESCE_BYTES = 1024 * 1024
+
     def pwritev(fd: int, buffers: Sequence[Buffer], offset: int) -> int:
         if not buffers:
             return 0
-        # 合并多块为单次 WriteFile，减少系统调用与 Windows Defender 过滤驱动开销
-        data = buffers[0] if len(buffers) == 1 else b"".join(buffers)
+        # 限制单次合并字节数，控制峰值内存同时减少系统调用与 Windows Defender 过滤驱动开销
+        chunk = [buffers[0]]
+        total = len(buffers[0])
+        for buf in buffers[1:]:
+            if total + len(buf) > MAX_COALESCE_BYTES:
+                break
+            chunk.append(buf)
+            total += len(buf)
+        data = chunk[0] if len(chunk) == 1 else b"".join(chunk)
         return pwrite(fd, data, offset)

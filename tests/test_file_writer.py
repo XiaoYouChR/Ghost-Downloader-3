@@ -269,3 +269,54 @@ async def test_write_backpressure_wakes_after_concurrent_truncate(tmp_path, monk
         await blockedWrite
 
     assert path.read_bytes() == b"12345678ABCDEFGH"
+
+
+async def test_write_interleaved_offsets_coalesces_contiguous_ranges(tmp_path, monkeypatch):
+    calls = 0
+    realPwritev = file_writer.pwritev
+
+    def countingPwritev(fd, buffers, offset):
+        nonlocal calls
+        calls += 1
+        return realPwritev(fd, buffers, offset)
+
+    monkeypatch.setattr(file_writer, "pwritev", countingPwritev)
+    path = tmp_path / "interleaved.bin"
+    async with FileWriter(path, flushThreshold=1024 * 1024) as writer:
+        await writer.truncate(112)
+        for i in range(4):
+            await writer.write(i * 4, f"A{i:03d}".encode())
+            await writer.write(32 + i * 4, f"B{i:03d}".encode())
+            await writer.write(64 + i * 4, f"C{i:03d}".encode())
+            await writer.write(96 + i * 4, f"D{i:03d}".encode())
+
+    raw = path.read_bytes()
+    assert raw[0:16] == b"A000A001A002A003"
+    assert raw[32:48] == b"B000B001B002B003"
+    assert raw[64:80] == b"C000C001C002C003"
+    assert raw[96:112] == b"D000D001D002D003"
+    assert calls == 4
+
+
+async def test_write_overlapping_offsets_preserves_call_order(tmp_path):
+    path = tmp_path / "overlap.bin"
+    async with FileWriter(path, flushThreshold=1024 * 1024) as writer:
+        await writer.write(5, b"12345")
+        await writer.write(0, b"ABCDE12")
+        await writer.write(10, b"OLD")
+        await writer.write(10, b"NEW")
+        await writer.write(13, b"0123456789")
+        await writer.write(15, b"XX")
+
+    assert path.read_bytes() == b"ABCDE12345NEW01XX456789"
+
+
+async def test_write_large_contiguous_batch_persists_exact_bytes(tmp_path):
+    path = tmp_path / "large_batch.bin"
+    chunk = bytes(range(256)) * 256  # 64 KiB
+    count = 32  # 2 MiB > Windows 1 MiB coalesce limit
+    async with FileWriter(path, maxBufferedBytes=4 * 1024 * 1024, flushThreshold=4 * 1024 * 1024) as writer:
+        for i in range(count):
+            await writer.write(i * len(chunk), chunk)
+
+    assert path.read_bytes() == chunk * count
