@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import errno
 import ssl
-from asyncio import CancelledError
+from asyncio import CancelledError, TaskGroup
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from dataclasses import dataclass
@@ -234,7 +234,7 @@ class FtpStep(TaskStep):
             end=oldEnd,
         )
         self._subworkers.insert(self._subworkers.index(slowest) + 1, newSubworker)
-        self._startSubworkerTask(newSubworker)
+        self._taskGroup.create_task(self._runSubworker(newSubworker, self._writer))
 
     def _autoSpeedUp(self) -> None:
         if self.isAccelerated or not cfg.autoSpeedUp.value:
@@ -342,7 +342,7 @@ class FtpStep(TaskStep):
                 except Exception as e:
                     if isinstance(e, OSError) and e.errno in FATAL_IO_ERRNO:
                         raise
-                    if self._stopping or self.task.status != TaskStatus.RUNNING:
+                    if self.task.status != TaskStatus.RUNNING:
                         raise CancelledError
                     logger.opt(exception=e).error("{} 的未知大小分片连接中断，5 秒后重试", self.outputPath)
                     await asyncio.sleep(FTP_RETRY_DELAY)
@@ -370,7 +370,7 @@ class FtpStep(TaskStep):
                 except Exception as e:
                     if isinstance(e, OSError) and e.errno in FATAL_IO_ERRNO:
                         raise
-                    if self._stopping or self.task.status != TaskStatus.RUNNING:
+                    if self.task.status != TaskStatus.RUNNING:
                         raise CancelledError
                     logger.opt(exception=e).error("{} 不支持断点续传，已从头开始重试", self.outputPath)
                     await asyncio.sleep(FTP_RETRY_DELAY)
@@ -387,22 +387,24 @@ class FtpStep(TaskStep):
                         PurePosixPath(self.remotePath),
                         offset=subworker.position,
                     )
-                    remaining = subworker.end - subworker.position + 1
-                    while remaining > 0:
+                    while (remaining := subworker.end - subworker.position + 1) > 0:
                         chunk = await stream.read(min(65536, remaining))
                         if not chunk:
                             raise RuntimeError("FTP 数据流提前结束")
-                        await writer.write(subworker.position, chunk)
-                        chunkSize = len(chunk)
+                        remaining = subworker.end - subworker.position + 1
+                        if remaining <= 0:
+                            break
+                        view = memoryview(chunk)[:remaining] if len(chunk) > remaining else chunk
+                        await writer.write(subworker.position, view)
+                        chunkSize = len(view)
                         subworker.receivedBytes += chunkSize
-                        remaining -= chunkSize
                         self._reportSpeed(chunkSize)
                         await self._waitForSpeedLimit()
                     break
                 except Exception as e:
                     if isinstance(e, OSError) and e.errno in FATAL_IO_ERRNO:
                         raise
-                    if self._stopping or self.task.status != TaskStatus.RUNNING:
+                    if self.task.status != TaskStatus.RUNNING:
                         raise CancelledError
                     logger.opt(exception=e).error("{} 的分片连接中断，5 秒后重试", self.outputPath)
                     await asyncio.sleep(FTP_RETRY_DELAY)
@@ -414,26 +416,6 @@ class FtpStep(TaskStep):
 
             self._reassignSubworker()
 
-    def _startSubworkerTask(self, subworker: FtpSubworker):
-        if self._stopping:
-            return
-        task = asyncio.create_task(self._runSubworker(subworker, self._writer))
-        self._subworkerTasks.add(task)
-        task.add_done_callback(self._subworkerTasks.discard)
-
-    async def _stopSubworkerTasks(self):
-        if self._stopping:
-            return
-        self._stopping = True
-        running = tuple(t for t in self._subworkerTasks if not t.done())
-        for t in running:
-            t.cancel()
-        if running:
-            done, _ = await asyncio.wait(running, timeout=5)
-            for t in done:
-                with suppress(Exception, CancelledError):
-                    t.result()
-
     async def run(
         self,
         reportSpeed: Callable[[int], None],
@@ -442,10 +424,8 @@ class FtpStep(TaskStep):
         self._reportSpeed = reportSpeed
         self._waitForSpeedLimit = waitForSpeedLimit
         self._subworkers: list[FtpSubworker] = []
-        self._subworkerTasks: set[asyncio.Task] = set()
         self._speedHistory: list[int] = []
         self._accelCheckTime = 0.0
-        self._stopping = False
         shouldDeleteRecord = False
 
         restored = False
@@ -470,33 +450,24 @@ class FtpStep(TaskStep):
                         logger.opt(exception=e).error("{} 预分配文件大小失败", self.outputPath)
 
                 supervisor = asyncio.create_task(self._supervise(writer))
-
                 try:
-                    for subworker in self._subworkers:
-                        self._startSubworkerTask(subworker)
-
-                    while self._subworkerTasks:
-                        currentTasks = tuple(self._subworkerTasks)
-                        done, _ = await asyncio.wait(currentTasks, return_when=asyncio.FIRST_EXCEPTION)
-                        for finished in done:
-                            if finished.cancelled():
-                                raise CancelledError
-                            exc = finished.exception()
-                            if exc is not None:
-                                raise exc
+                    self._taskGroup = TaskGroup()
+                    async with self._taskGroup:
+                        for subworker in list(self._subworkers):
+                            self._taskGroup.create_task(self._runSubworker(subworker, writer))
                 except CancelledError:
-                    await self._stopSubworkerTasks()
                     self.setStatus(TaskStatus.PAUSED)
                     raise
-                except Exception:
-                    await self._stopSubworkerTasks()
-                    raise
+                except ExceptionGroup as eg:
+                    for exc in eg.exceptions:
+                        if isinstance(exc, OSError) and exc.errno in FATAL_IO_ERRNO:
+                            raise TaskError("磁盘空间不足") from eg
+                    raise eg.exceptions[0] from eg
                 finally:
                     if not supervisor.done():
                         supervisor.cancel()
                     with suppress(CancelledError, OSError):
                         await supervisor
-                    self._subworkerTasks.clear()
 
             shouldDeleteRecord = True
         except OSError as e:

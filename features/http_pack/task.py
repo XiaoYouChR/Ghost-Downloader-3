@@ -409,6 +409,9 @@ class HttpTaskStep(TaskStep):
                             length = bytes(response.headers.get("content-length") or b"")
                             if length.isdigit():
                                 self.fileSize = self.task.fileSize = int(length)
+                                if self.fileSize == 0:
+                                    await writer.truncate(0)
+                                    return
                                 subworker.end = self.fileSize - 1
                                 await writer.truncate(self.fileSize)
                             else:
@@ -460,7 +463,7 @@ class HttpTaskStep(TaskStep):
                 except Exception as e:
                     if isinstance(e, OSError) and e.errno in FATAL_IO_ERRNO:
                         raise
-                    if self.isFinishing:
+                    if self.isFinishing and not self.canUseRangeRequests:
                         await writer.truncate(subworker.position)
                         return
                     if not self.canUseRangeRequests:
@@ -547,12 +550,12 @@ class HttpTaskStep(TaskStep):
                             self._accelCheckTime = 0
                             continue
 
-                        cause = eg.exceptions[0]
-                        if isinstance(cause, PermanentDownloadError):
-                            raise TaskError("服务器返回了错误（{status}）", status=cause.status) from eg
-                        if isinstance(cause, OSError) and cause.errno in FATAL_IO_ERRNO:
-                            raise TaskError("磁盘空间不足") from eg
-                        raise cause from eg
+                        for exc in eg.exceptions:
+                            if isinstance(exc, PermanentDownloadError):
+                                raise TaskError("服务器返回了错误（{status}）", status=exc.status) from eg
+                            if isinstance(exc, OSError) and exc.errno in FATAL_IO_ERRNO:
+                                raise TaskError("磁盘空间不足") from eg
+                        raise eg.exceptions[0] from eg
 
             shouldDeleteRecord = True
         except OSError as e:
