@@ -139,6 +139,7 @@ class DraftCardGroup(TitledCardGroup):
         for i, url in enumerate(u for u in urls if u in self._cardByUrl):
             card = self._cardByUrl[url]
             if self.scrollLayout.indexOf(card) != i:
+                self.scrollLayout.removeWidget(card)
                 self.scrollLayout.insertWidget(i, card, alignment=Qt.AlignmentFlag.AlignTop)
         self.updateGeometry()
 
