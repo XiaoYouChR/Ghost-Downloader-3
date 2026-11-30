@@ -115,11 +115,40 @@ def patchMacFrameless() -> None:
     from qframelesswindow.mac import MacFramelessWindowBase
     from qframelesswindow.utils.mac_utils import getNSWindow
 
+    def observeFullScreen(window, nsWindow) -> None:
+        window._macFullScreenWindow = nsWindow
+        window._isMacFullScreen = bool(nsWindow.styleMask() & Cocoa.NSWindowStyleMaskFullScreen)
+        center = Cocoa.NSNotificationCenter.defaultCenter()
+        tokens: list = []
+
+        def onWillEnter(_note) -> None:
+            window._isMacFullScreen = True
+            # 卸载空 NSToolbar，避免全屏时生成 NSToolbarFullScreenWindow 盖住自绘标题栏
+            nsWindow.setToolbar_(None)
+
+        def onDidExit(_note) -> None:
+            window._isMacFullScreen = False
+            window._updateSystemTitleBar()
+
+        def onWillClose(_note) -> None:
+            for token in tokens:
+                center.removeObserver_(token)
+            tokens.clear()
+
+        for name, callback in (
+            (Cocoa.NSWindowWillEnterFullScreenNotification, onWillEnter),
+            (Cocoa.NSWindowDidExitFullScreenNotification, onDidExit),
+            (Cocoa.NSWindowWillCloseNotification, onWillClose),
+        ):
+            tokens.append(center.addObserverForName_object_queue_usingBlock_(name, nsWindow, None, callback))
+
     def _extendTitleBarToClientArea(self) -> None:
         nsWindow = getNSWindow(self.winId())
         if nsWindow is None:
             return
         self._MacFramelessWindowBase__nsWindow = nsWindow
+        if getattr(self, "_macFullScreenWindow", None) is not nsWindow:
+            observeFullScreen(self, nsWindow)
         mask = nsWindow.styleMask()
         if not (mask & Cocoa.NSWindowStyleMaskFullSizeContentView):
             nsWindow.setStyleMask_(mask | Cocoa.NSWindowStyleMaskFullSizeContentView)
@@ -129,6 +158,8 @@ def patchMacFrameless() -> None:
             nsWindow.setTitleVisibility_(Cocoa.NSWindowTitleHidden)
         nsWindow.setMovableByWindowBackground_(False)
         nsWindow.setMovable_(False)
+        if self._isMacFullScreen:
+            return
         if nsWindow.toolbar() is None:
             toolbar = Cocoa.NSToolbar.alloc().initWithIdentifier_("GhostDownloaderTitlebar")
             toolbar.setShowsBaselineSeparator_(False)
@@ -139,7 +170,7 @@ def patchMacFrameless() -> None:
             nsWindow.setTitlebarSeparatorStyle_(Cocoa.NSTitlebarSeparatorStyleNone)
 
     def _updateSystemButtonRect(self) -> None:
-        if not self.isSystemButtonVisible():
+        if not self.isSystemButtonVisible() or getattr(self, "_isMacFullScreen", False):
             return
         nsWindow = getattr(self, "_MacFramelessWindowBase__nsWindow", None) or getNSWindow(self.winId())
         if nsWindow is None:
