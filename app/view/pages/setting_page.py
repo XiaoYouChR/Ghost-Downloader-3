@@ -298,9 +298,11 @@ class SettingPage(QWidget):
             )
             browserCards.append(self.urlSchemeCard)
         browserCards.extend([
-            SwitchSettingCard(FluentIcon.CHAT, self.tr("接管下载时进入草稿模式"),
-                              self.tr("自动接管浏览器下载时先进入草稿，方便您调整下载路径和文件名"),
-                              cfg.shouldDraftTakenDownload),
+            ComboBoxSettingCard(
+                cfg.shouldDraftTakenDownload, FluentIcon.CHAT, self.tr("收到外部任务时"),
+                self.tr("浏览器扩展或 Aria2 RPC 发来任务时，按默认设置直接开始，或先弹窗修改保存位置、文件名等选项"),
+                texts=[self.tr("直接开始下载"), self.tr("弹窗确认后再下载")],
+            ),
             self.chromiumInstallCard,
             self.storeInstallCard,
             self.browserPairTokenCard,
