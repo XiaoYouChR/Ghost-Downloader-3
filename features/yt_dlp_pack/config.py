@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from app.config.cfg import BoolValidator, ConfigItem
+from app.config.cfg import BoolValidator, ConfigItem, OptionsConfigItem, OptionsValidator
 from app.i18n import N
 
 from app.config.serializers import PathSerializer
@@ -25,67 +25,26 @@ if TYPE_CHECKING:
     from app.view.components.setting_card_group import CollapsibleSettingCardGroup
 
 QJS_REPO = Repo("quickjs-ng/quickjs", mirrors={"gitcode": "XiaoYouChR/quickjs-mirror"})
-COOKIE_DOMAIN = ".youtube.com"
-AUTH_COOKIE_NAMES = ("LOGIN_INFO", "SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID")
-
-
-def cookieFile() -> Path:
-    return APP_DATA_DIR / "YtDlp" / "cookies.txt"
-
-
-def hasCookieFile() -> bool:
-    path = cookieFile()
-    return path.is_file() and path.stat().st_size > 0
-
-
-def saveCookies(cookieString: str) -> None:
-    lines = ["# Netscape HTTP Cookie File"]
-    for pair in cookieString.split(";"):
-        pair = pair.strip()
-        if not pair or "=" not in pair:
-            continue
-        name, _, value = pair.partition("=")
-        lines.append(f"{COOKIE_DOMAIN}\tTRUE\t/\tTRUE\t0\t{name.strip()}\t{value.strip()}")
-    path = cookieFile()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def saveCookiesIfBetter(cookieString: str) -> None:
-    if any(name in cookieString for name in AUTH_COOKIE_NAMES):
-        saveCookies(cookieString)
-
-
-def loadCookieHeader() -> str:
-    path = cookieFile()
-    if not path.is_file():
-        return ""
-    pairs = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split("\t")
-        if len(parts) >= 7:
-            pairs.append(f"{parts[5]}={parts[6]}")
-    return "; ".join(pairs)
-
-
-def clearCookies() -> None:
-    path = cookieFile()
-    if path.is_file():
-        path.unlink()
+QUALITY_VALUES = [0, 2160, 1440, 1080, 720, 480, 360]
+QUALITY_LABELS = [N("YtDlpConfig", "最高"), "4K", "2K", "1080P", "720P", "480P", "360P"]
+VIDEO_CODEC_VALUES = ["auto", "h264", "vp9", "av1"]
+VIDEO_CODEC_LABELS = [N("YtDlpConfig", "自动"), N("YtDlpConfig", "H.264（兼容优先）"), "VP9", "AV1"]
+AUDIO_QUALITY_VALUES = [0, 256, 160, 128, 64]
+AUDIO_QUALITY_LABELS = [N("YtDlpConfig", "最高"), "256K", "160K", "128K", "64K"]
 
 
 class YtDlpConfig(PackConfig):
     installFolder = ConfigItem("YtDlp", "InstallFolder", f"{APP_DATA_DIR}/YtDlp", serializer=PathSerializer(APP_DATA_DIR))
+    userCookie = ConfigItem("YtDlp", "UserCookie", "")
     subtitleLanguages = ConfigItem("YtDlp", "SubtitleLanguages", "en")
-    shouldPreferMp4 = ConfigItem("YtDlp", "PreferMp4", True, BoolValidator())
+    defaultQuality = OptionsConfigItem("YtDlp", "DefaultQuality", 0, OptionsValidator(QUALITY_VALUES))
+    videoCodec = OptionsConfigItem("YtDlp", "VideoCodec", "auto", OptionsValidator(VIDEO_CODEC_VALUES))
+    defaultAudioQuality = OptionsConfigItem("YtDlp", "DefaultAudioQuality", 0, OptionsValidator(AUDIO_QUALITY_VALUES))
     shouldEmbedMetadata = ConfigItem("YtDlp", "EmbedMetadata", True, BoolValidator())
     shouldEmbedChapters = ConfigItem("YtDlp", "EmbedChapters", True, BoolValidator())
 
     def settingGroups(self, parent: QWidget) -> list[CollapsibleSettingCardGroup]:
-        from qfluentwidgets import FluentIcon, SwitchSettingCard
+        from qfluentwidgets import ComboBoxSettingCard, FluentIcon, SwitchSettingCard
         from app.view.components.setting_card_group import CollapsibleSettingCardGroup
         from app.view.components.setting_cards import SelectFolderSettingCard
 
@@ -107,12 +66,29 @@ class YtDlpConfig(PackConfig):
         cards.append(CookieSettingCard(group))
 
         cards.extend([
-            SwitchSettingCard(
+            ComboBoxSettingCard(
+                self.defaultQuality,
                 FluentIcon.VIDEO,
-                self.tr("优先 MP4 格式"),
-                self.tr("优先选择 H.264/MP4 编码，避免输出 WebM/MKV"),
-                self.shouldPreferMp4,
-                group,
+                self.tr("默认画质"),
+                self.tr("选择偏好的最高视频画质"),
+                texts=[self.tr(x) for x in QUALITY_LABELS],
+                parent=group,
+            ),
+            ComboBoxSettingCard(
+                self.videoCodec,
+                FluentIcon.CODE,
+                self.tr("首选视频编码"),
+                self.tr("选择同画质下优先使用的视频编码"),
+                texts=[self.tr(x) for x in VIDEO_CODEC_LABELS],
+                parent=group,
+            ),
+            ComboBoxSettingCard(
+                self.defaultAudioQuality,
+                FluentIcon.MUSIC,
+                self.tr("默认音质"),
+                self.tr("选择偏好的最高音质"),
+                texts=[self.tr(x) for x in AUDIO_QUALITY_LABELS],
+                parent=group,
             ),
             SwitchSettingCard(
                 FluentIcon.INFO,

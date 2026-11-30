@@ -86,8 +86,11 @@ def test_merge_step_builds_per_source_trim_args(tmp_path):
     assert mergeStep._buildTrimArgs(mergeStep._audioPath) == (["-ss", "0.5"], ["-t", "30"])
 
 
-def test_probe_formats_retries_without_cookies():
-    from yt_dlp_pack.config import clearCookies, saveCookies
+def test_probe_formats_retries_without_cookies(config):
+    import json
+    from app.config.cfg import cfg
+    from app.config.paths import APP_DATA_DIR
+    import yt_dlp_pack.config  # noqa: F401
     from yt_dlp_pack.task import probeFormats
 
     calls: list[bool] = []
@@ -100,18 +103,23 @@ def test_probe_formats_retries_without_cookies():
             raise RuntimeError("ERROR: [youtube] wYSncx9zLIU: Requested format is not available.")
         return {"id": "wYSncx9zLIU", "formats": [{"format_id": "18"}]}
 
-    saveCookies("SID=1")
-    try:
-        info = probeFormats("https://www.youtube.com/watch?v=wYSncx9zLIU", extract=fakeExtract)
-    finally:
-        clearCookies()
+    configFile = APP_DATA_DIR / "UserConfig.json"
+    data = json.loads(configFile.read_text(encoding="utf-8"))
+    data["YtDlp"] = {"UserCookie": "SID=1"}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+
+    info = probeFormats("https://www.youtube.com/watch?v=wYSncx9zLIU", extract=fakeExtract)
 
     assert calls == [True, False]
     assert info["id"] == "wYSncx9zLIU"
 
 
-def test_probe_formats_keeps_auth_error_with_cookies():
-    from yt_dlp_pack.config import clearCookies, saveCookies
+def test_probe_formats_keeps_auth_error_with_cookies(config):
+    import json
+    from app.config.cfg import cfg
+    from app.config.paths import APP_DATA_DIR
+    import yt_dlp_pack.config  # noqa: F401
     from yt_dlp_pack.task import probeFormats
 
     calls: list[bool] = []
@@ -120,12 +128,14 @@ def test_probe_formats_keeps_auth_error_with_cookies():
         calls.append("cookiefile" in opts)
         raise RuntimeError("ERROR: [youtube] abc: Private video. Sign in if you've been granted access")
 
-    saveCookies("SID=1")
-    try:
-        with pytest.raises(TaskError, match="私密视频"):
-            probeFormats("https://www.youtube.com/watch?v=abc", extract=fakeExtract)
-    finally:
-        clearCookies()
+    configFile = APP_DATA_DIR / "UserConfig.json"
+    data = json.loads(configFile.read_text(encoding="utf-8"))
+    data["YtDlp"] = {"UserCookie": "SID=1"}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+
+    with pytest.raises(TaskError, match="私密视频"):
+        probeFormats("https://www.youtube.com/watch?v=abc", extract=fakeExtract)
 
     assert calls == [True]
 
@@ -140,11 +150,9 @@ def test_probe_formats_keeps_auth_error_with_cookies():
         ("", "更新 yt-dlp"),
     ],
 )
-def test_probe_formats_reports_root_cause_from_warnings(warning, expectedMatch):
-    from yt_dlp_pack.config import clearCookies
+def test_probe_formats_reports_root_cause_from_warnings(config, warning, expectedMatch):
+    import yt_dlp_pack.config  # noqa: F401
     from yt_dlp_pack.task import probeFormats
-
-    clearCookies()
 
     def fakeExtract(url: str, opts: dict) -> dict:
         if warning:
@@ -227,6 +235,167 @@ def test_load_legacy_trimmed_single_video_preserves_time_range(tmp_path):
     roundTripped = fromDict(toDict(current), Task)
     assert roundTripped.timeRange(0) == (20, 80)
     assert roundTripped.files is None
+
+
+@pytest.mark.parametrize("platform", ["desktop", "android"])
+async def test_parse_applies_default_quality_settings(platform, startEngine, startServer, downloadFolder):
+    import json
+    from aiohttp import web
+    from app.config.cfg import cfg
+    from app.config.paths import APP_DATA_DIR
+    from app.models.pack import PackServices
+    from app.models.task import TaskOptions
+    from tests.yt_dlp_pack.test_choices import SAMPLE_INFO
+    from yt_dlp_pack.pack import YouTubePack
+    from yt_dlp_pack.task import YouTubeTask, buildFormatPair
+
+    async def oembed(request: web.Request) -> web.Response:
+        return web.json_response({"title": "Demo"})
+
+    oembedUrl = await startServer(oembed)
+    engine = startEngine(platform)
+    configFile = APP_DATA_DIR / "UserConfig.json"
+    data = json.loads(configFile.read_text(encoding="utf-8"))
+    data["YtDlp"] = {"DefaultQuality": 1080, "VideoCodec": "h264", "DefaultAudioQuality": 128}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+
+    services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
+    engine.featureService.register(YouTubePack(services, oembedUrl=oembedUrl))
+
+    task = await engine.featureService.parse(
+        TaskOptions(url="https://www.youtube.com/watch?v=abc", outputFolder=downloadFolder)
+    )
+
+    assert isinstance(task, YouTubeTask)
+    assert task.name == "Demo.mp4"
+    video, audio = buildFormatPair(SAMPLE_INFO, task)
+    assert video["format_id"] == "299"
+    assert audio["format_id"] == "140"
+
+
+def test_load_legacy_record_preserves_quality_selection(tmp_path):
+    from app.models.serialization import fromDict, toDict
+    from app.models.task import Task
+    from tests.yt_dlp_pack.test_choices import SAMPLE_INFO
+    from yt_dlp_pack.task import YouTubeTask, buildFormatPair
+
+    legacy = {
+        "type": "yt_dlp_pack.task.YouTubeTask",
+        "name": "old.mp4",
+        "url": "https://www.youtube.com/watch?v=abc",
+        "packId": "ytdlp",
+        "outputFolder": str(tmp_path),
+        "maxVideoHeight": 1080,
+        "maxAudioBitrate": 128,
+        "steps": [],
+    }
+    restored = fromDict(legacy, Task)
+    assert isinstance(restored, YouTubeTask)
+    video, audio = buildFormatPair(SAMPLE_INFO, restored)
+    assert video["height"] == 1080
+    assert audio["format_id"] == "251"
+
+    restored.setVideoFormat("315", SAMPLE_INFO)
+    roundTripped = fromDict(toDict(restored), Task)
+    video, _ = buildFormatPair(SAMPLE_INFO, roundTripped)
+    assert video["format_id"] == "315"
+
+
+def test_pending_steps_skips_extract_for_completed_playlist_entries(tmp_path):
+    from app.models.task import TaskStatus
+    from yt_dlp_pack.task import YouTubeExtractStep, YouTubeTask
+
+    task = YouTubeTask(
+        name="list.mp4",
+        url="https://www.youtube.com/playlist?list=PL123",
+        outputFolder=tmp_path,
+        isPlaylist=True,
+    )
+    task.setVideos([
+        {"id": "vidA", "title": "First", "duration": 120},
+        {"id": "vidB", "title": "Second", "duration": 200},
+    ])
+    assert task.name == "list"
+
+    for step in task.steps:
+        if step.fileIndex == 0:
+            step.status = TaskStatus.COMPLETED
+    task.status = TaskStatus.RUNNING
+
+    pendingExtracts = [s.fileIndex for s in task.pendingSteps() if isinstance(s, YouTubeExtractStep)]
+    assert pendingExtracts == [1]
+
+
+def test_build_yt_dlp_options_ignores_blank_cookies_and_strips_newlines(config):
+    import json
+    from app.config.cfg import cfg
+    from app.config.paths import APP_DATA_DIR
+    import yt_dlp_pack.config  # noqa: F401
+    from yt_dlp_pack.task import buildYtDlpOptions
+
+    configFile = APP_DATA_DIR / "UserConfig.json"
+    data = json.loads(configFile.read_text(encoding="utf-8"))
+    data["YtDlp"] = {"UserCookie": "   ;;;  "}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+    assert "cookiefile" not in buildYtDlpOptions()
+
+    data["YtDlp"] = {"UserCookie": "SID=abc\r\n; HSID=xyz"}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+    netscape = buildYtDlpOptions()["cookiefile"].read()
+    assert "\r" not in netscape
+    assert "\tSID\tabc\n" in netscape
+    assert "\tHSID\txyz\n" in netscape
+
+
+async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(startEngine, startServer, downloadFolder):
+    import asyncio
+    import json
+    from aiohttp import web
+    from app.config.cfg import cfg
+    from app.config.paths import APP_DATA_DIR
+    from app.models.pack import PackServices
+    from app.models.task import TaskOptions
+    from yt_dlp_pack.config import ytDlpConfig
+    from yt_dlp_pack.pack import YouTubePack
+
+    async def oembed(request: web.Request) -> web.Response:
+        return web.json_response({"title": "Demo"})
+
+    oembedUrl = await startServer(oembed)
+    engine = startEngine("desktop")
+    configFile = APP_DATA_DIR / "UserConfig.json"
+    data = json.loads(configFile.read_text(encoding="utf-8"))
+    data["YtDlp"] = {"UserCookie": "SAPISID=original"}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+
+    services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
+    engine.featureService.register(YouTubePack(services, oembedUrl=oembedUrl))
+
+    # 空值 LOGIN_INFO= 不得覆盖已保存的有效 Cookie
+    await engine.featureService.parse(
+        TaskOptions(
+            url="https://www.youtube.com/watch?v=abc",
+            outputFolder=downloadFolder,
+            headers={"COOKIE": "LOGIN_INFO=; VISITOR_INFO1_LIVE=SAPISID_fake"},
+        )
+    )
+    await asyncio.sleep(0.05)
+    assert ytDlpConfig.userCookie.value == "SAPISID=original"
+
+    # 有效登录态 Cookie（大小写无关）通过主线程更新
+    await engine.featureService.parse(
+        TaskOptions(
+            url="https://www.youtube.com/watch?v=abc",
+            outputFolder=downloadFolder,
+            headers={"COOKIE": "SAPISID=fresh_token;\nPREF=tz=UTC"},
+        )
+    )
+    await asyncio.sleep(0.05)
+    assert ytDlpConfig.userCookie.value == "SAPISID=fresh_token; PREF=tz=UTC"
 
 
 

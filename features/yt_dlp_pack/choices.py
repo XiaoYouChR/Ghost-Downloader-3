@@ -1,105 +1,166 @@
 from __future__ import annotations
 
-from .task import DIRECT_PROTOCOLS
+from typing import TYPE_CHECKING
+
+from .task import AUTO_VIDEO_CODEC_ORDER, DIRECT_PROTOCOLS, buildFormatPair, parseLanguages, toCodecKey
+
+if TYPE_CHECKING:
+    from .task import YouTubeTask
+
+CODEC_LABELS = {
+    "av1": "AV1",
+    "vp9": "VP9",
+    "h265": "H.265",
+    "h264": "H.264",
+    "opus": "Opus",
+    "aac": "AAC",
+}
 
 
 def toCodecName(codec: str) -> str:
-    if not codec or codec == "none":
-        return ""
-    c = codec.lower()
-    if c.startswith("av01"):
-        return "AV1"
-    if c.startswith("vp9") or c.startswith("vp09"):
-        return "VP9"
-    if c.startswith("avc") or c.startswith("h264"):
-        return "H.264"
-    if c.startswith("hev") or c.startswith("hvc") or c.startswith("h265"):
-        return "H.265"
-    if c == "opus":
-        return "Opus"
-    if c.startswith("mp4a"):
-        return "AAC"
-    return ""
+    return CODEC_LABELS.get(toCodecKey(codec), "")
 
 
 def toCodecLabel(fmt: dict) -> str:
-    codec = toCodecName(fmt.get("vcodec", "")) or toCodecName(fmt.get("acodec", ""))
-    br = fmt.get("vbr") or fmt.get("abr") or fmt.get("tbr") or 0
+    vcodec = fmt.get("vcodec") or "none"
+    if vcodec != "none":
+        codec = toCodecName(vcodec)
+        br = float(fmt.get("vbr") or fmt.get("tbr") or 0)
+    else:
+        codec = toCodecName(fmt.get("acodec") or "")
+        br = float(fmt.get("abr") or fmt.get("tbr") or 0)
     parts = []
     if codec:
         parts.append(codec)
     if br >= 1000:
         parts.append(f"{br / 1000:.1f}Mbps")
     elif br > 0:
-        parts.append(f"{int(br)}Kbps")
+        parts.append(f"{max(1, int(round(br)))}Kbps")
     return ", ".join(parts)
 
 
-def buildVideoTiers(mediaInfo: dict, bestLabel: str) -> list[tuple[str, str]]:
-    formats = mediaInfo.get("formats") or []
-    best: dict[int, dict] = {}
+def buildVideoTiers(mediaInfo: dict, task: YouTubeTask) -> list[tuple[str, str]]:
+    formats = [
+        f for f in (mediaInfo.get("formats") or [])
+        if f.get("protocol") in DIRECT_PROTOCOLS and f.get("url")
+    ]
+    candidates = [
+        f for f in formats
+        if (f.get("vcodec") or "none") != "none" and (f.get("acodec") or "none") == "none"
+    ]
+    if not candidates:
+        candidates = [f for f in formats if (f.get("vcodec") or "none") != "none"]
 
-    for f in formats:
-        if f.get("vcodec") in (None, "none"):
-            continue
-        height = f.get("height") or 0
-        if height <= 0:
-            continue
-        vbr = f.get("vbr") or f.get("tbr") or 0
-        if height not in best or vbr > (best[height].get("vbr") or best[height].get("tbr") or 0):
-            best[height] = f
+    def hdrRank(f: dict) -> int:
+        dr = (f.get("dynamic_range") or "SDR").upper()
+        if dr == "DV" or dr.startswith(("DV ", "DOLBY")):
+            return 0
+        if dr == "SDR":
+            return 1
+        return 2
 
-    tiers = sorted(best.keys(), reverse=True)
+    best: dict[tuple[int, int, str], dict] = {}
+    for f in candidates:
+        height = int(f.get("height") or 0)
+        formatId = str(f.get("format_id") or "")
+        if height <= 0 or not formatId:
+            continue
+        key = (height, hdrRank(f), toCodecKey(f.get("vcodec") or ""))
+        score = (float(f.get("fps") or 0), float(f.get("vbr") or f.get("tbr") or 0))
+        prev = best.get(key)
+        if prev is None or score > (float(prev.get("fps") or 0), float(prev.get("vbr") or prev.get("tbr") or 0)):
+            best[key] = f
+
+    matchedVideo, _ = buildFormatPair(mediaInfo, task)
+    if matchedVideo and matchedVideo.get("format_id") and (matchedVideo.get("height") or 0) > 0:
+        best[(int(matchedVideo["height"]), hdrRank(matchedVideo), toCodecKey(matchedVideo.get("vcodec") or ""))] = matchedVideo
+
+    def tierOrder(f: dict) -> tuple:
+        height = int(f.get("height") or 0)
+        fps = float(f.get("fps") or 0)
+        hdr = hdrRank(f)
+        codecKey = toCodecKey(f.get("vcodec") or "")
+        codec = 10 if codecKey and codecKey == task.videoCodec else AUTO_VIDEO_CODEC_ORDER.get(codecKey, 0)
+        bitrate = float(f.get("vbr") or f.get("tbr") or 0)
+        if task.videoCodec and task.videoCodec != "auto":
+            return (height, codec, fps, hdr, bitrate)
+        return (height, fps, hdr, codec, bitrate)
 
     result: list[tuple[str, str]] = []
-    if tiers:
-        fmt = best[tiers[0]]
-        fps = fmt.get("fps") or 0
-        fpsLabel = "60" if fps > 30 else ""
-        info = toCodecLabel(fmt)
-        label = bestLabel + (f" ({tiers[0]}p{fpsLabel}, {info})" if info else f" ({tiers[0]}p{fpsLabel})")
-        result.append(("0", label))
-
-    for height in tiers:
-        fmt = best[height]
-        fps = fmt.get("fps") or 0
-        fpsLabel = "60" if fps > 30 else ""
-        info = toCodecLabel(fmt)
-        label = f"{height}p{fpsLabel} ({info})" if info else f"{height}p{fpsLabel}"
-        result.append((str(height), label))
-
+    for f in sorted(best.values(), key=tierOrder, reverse=True):
+        height = int(f["height"])
+        fps = float(f.get("fps") or 0)
+        fpsLabel = str(int(round(fps))) if fps > 30 else ""
+        dr = (f.get("dynamic_range") or "SDR").upper()
+        if dr == "DV" or dr.startswith(("DV ", "DOLBY")):
+            hdrLabel = " DV"
+        elif dr == "SDR":
+            hdrLabel = ""
+        else:
+            hdrLabel = " HDR"
+        info = toCodecLabel(f)
+        label = f"{height}p{fpsLabel}{hdrLabel} ({info})" if info else f"{height}p{fpsLabel}{hdrLabel}"
+        result.append((str(f["format_id"]), label))
     return result
 
 
-def buildAudioTiers(mediaInfo: dict, bestLabel: str) -> list[tuple[str, str]]:
-    formats = mediaInfo.get("formats") or []
-    best: dict[int, dict] = {}
+def buildAudioTiers(mediaInfo: dict, task: YouTubeTask) -> list[tuple[str, str]]:
+    formats = [
+        f for f in (mediaInfo.get("formats") or [])
+        if f.get("protocol") in DIRECT_PROTOCOLS and f.get("url")
+    ]
+    audioFormats = [
+        f for f in formats
+        if (f.get("acodec") or "none") != "none" and (f.get("vcodec") or "none") == "none"
+    ]
+    if not audioFormats:
+        audioFormats = [f for f in formats if (f.get("acodec") or "none") != "none"]
 
-    for f in formats:
-        if f.get("acodec") in (None, "none"):
-            continue
-        if f.get("vcodec", "none") != "none":
-            continue
-        abr = int(f.get("abr") or f.get("tbr") or 0)
-        if abr <= 0:
-            continue
-        bucket = round(abr / 16) * 16
-        if bucket not in best or abr > int(best[bucket].get("abr") or best[bucket].get("tbr") or 0):
-            best[bucket] = f
+    primaryLang = next(iter(parseLanguages(task.audioLanguages)), "")
+    if primaryLang:
+        langFormats = [f for f in audioFormats if f.get("language") == primaryLang]
+        if langFormats:
+            audioFormats = langFormats
+        else:
+            origFormats = [f for f in audioFormats if (f.get("language_preference") or 0) >= 10]
+            audioFormats = origFormats or audioFormats
+    else:
+        origFormats = [f for f in audioFormats if (f.get("language_preference") or 0) >= 10]
+        audioFormats = origFormats or audioFormats
 
-    tiers = sorted(best.keys(), reverse=True)
+    best: dict[tuple[int, str], dict] = {}
+    for f in audioFormats:
+        abr = float(f.get("abr") or f.get("tbr") or 0)
+        formatId = str(f.get("format_id") or "")
+        if abr <= 0 or not formatId:
+            continue
+        key = (round(abr / 16) * 16, toCodecKey(f.get("acodec") or ""))
+        prev = best.get(key)
+        if prev is None or abr > float(prev.get("abr") or prev.get("tbr") or 0):
+            best[key] = f
 
+    _, matchedAudio = buildFormatPair(mediaInfo, task)
+    if matchedAudio and matchedAudio.get("format_id"):
+        matchedAbr = float(matchedAudio.get("abr") or matchedAudio.get("tbr") or 0)
+        if matchedAbr > 0:
+            best[(round(matchedAbr / 16) * 16, toCodecKey(matchedAudio.get("acodec") or ""))] = matchedAudio
+
+    codecOrder = {"aac": 2, "opus": 1} if task.videoCodec == "h264" else {"opus": 2, "aac": 1}
+    ordered = sorted(
+        best.values(),
+        key=lambda f: (
+            round(float(f.get("abr") or f.get("tbr") or 0) / 32) * 32,
+            codecOrder.get(toCodecKey(f.get("acodec") or ""), 0),
+            float(f.get("abr") or f.get("tbr") or 0),
+        ),
+        reverse=True,
+    )
     result: list[tuple[str, str]] = []
-    if tiers:
-        info = toCodecLabel(best[tiers[0]])
-        result.append(("0", bestLabel + f" ({info})" if info else bestLabel))
-    for bucket in tiers:
-        fmt = best[bucket]
-        abr = int(fmt.get("abr") or fmt.get("tbr") or 0)
-        codec = toCodecName(fmt.get("acodec", ""))
+    for f in ordered:
+        abr = max(1, int(round(float(f.get("abr") or f.get("tbr") or 0))))
+        codec = toCodecName(f.get("acodec") or "")
         label = f"{abr}Kbps ({codec})" if codec else f"{abr}Kbps"
-        result.append((str(abr), label))
-
+        result.append((str(f["format_id"]), label))
     return result
 
 
@@ -127,9 +188,9 @@ def buildAudioLanguageChoices(mediaInfo: dict) -> list[tuple[str, str]]:
     seen: dict[str, tuple[str, int]] = {}
 
     for f in formats:
-        if f.get("acodec", "none") == "none" or f.get("vcodec", "none") != "none":
+        if (f.get("acodec") or "none") == "none" or (f.get("vcodec") or "none") != "none":
             continue
-        if f.get("protocol") not in DIRECT_PROTOCOLS:
+        if f.get("protocol") not in DIRECT_PROTOCOLS or not f.get("url"):
             continue
         lang = f.get("language")
         if not lang or lang in seen:

@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from app.models.pack import BinaryRuntime, PackServices
 
 YOUTUBE_HOSTS = ("youtube.com", "youtu.be")
+OEMBED_URL = "https://www.youtube.com/oembed"
+AUTH_COOKIE_NAMES = ("LOGIN_INFO", "SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID")
 
 
 class YouTubeParser(TaskParser):
@@ -33,10 +35,20 @@ class YouTubeParser(TaskParser):
         url = options.url.strip()
         isPlaylist = bool(parse_qs(urlparse(url).query).get("list"))
 
-        cookieHeader = options.headers.get("cookie") or options.headers.get("Cookie")
-        if cookieHeader:
-            from .config import saveCookiesIfBetter
-            saveCookiesIfBetter(cookieHeader)
+        rawCookie = next((v for k, v in options.headers.items() if k.lower() == "cookie" and v), "")
+        cleaned = " ".join(rawCookie.splitlines()).strip()
+        if cleaned and any(
+            name.strip() in AUTH_COOKIE_NAMES and sep and value.strip()
+            for pair in cleaned.split(";")
+            for name, sep, value in (pair.strip().partition("="),)
+        ):
+            from app.config.cfg import cfg
+            services = getattr(self.pack, "_services", None)
+            runner = getattr(services, "coroutineRunner", None)
+            if runner is not None:
+                runner.post(cfg.set, ytDlpConfig.userCookie, cleaned)
+            else:
+                cfg.set(ytDlpConfig.userCookie, cleaned)
 
         title = await self._fetchTitle(url)
         name = toSafeFilename(title) if title else "YouTube 视频"
@@ -46,6 +58,9 @@ class YouTubeParser(TaskParser):
             url=url,
             fileSize=SpecialFileSize.UNKNOWN,
             outputFolder=options.outputFolder,
+            maxVideoHeight=ytDlpConfig.defaultQuality.value,
+            videoCodec=ytDlpConfig.videoCodec.value,
+            maxAudioBitrate=ytDlpConfig.defaultAudioQuality.value,
             isPlaylist=isPlaylist,
         )
         task.updateSteps()
@@ -53,7 +68,8 @@ class YouTubeParser(TaskParser):
 
     async def _fetchTitle(self, url: str) -> str:
         from app.client import buildClient
-        oembedUrl = f"https://www.youtube.com/oembed?url={quote(url, safe='')}&format=json"
+        baseUrl = getattr(self.pack, "oembedUrl", OEMBED_URL)
+        oembedUrl = f"{baseUrl}?url={quote(url, safe='')}&format=json"
         client = buildClient(timeout=5)
         try:
             response = await client.get(oembedUrl)
@@ -79,8 +95,9 @@ class YouTubePack(FeaturePack):
         from .cards import YtDlpDraftCard
         return YtDlpDraftCard
 
-    def __init__(self, services: PackServices) -> None:
+    def __init__(self, services: PackServices, *, oembedUrl: str = OEMBED_URL) -> None:
         self.config = ytDlpConfig
+        self.oembedUrl = oembedUrl
         super().__init__(services)
 
     def runtimes(self) -> list[BinaryRuntime]:

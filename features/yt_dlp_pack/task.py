@@ -104,7 +104,7 @@ def buildYtDlpOptions(
     useCookies: bool = True,
     ytLogger: YtDlpLogger | None = None,
 ) -> dict:
-    from .config import cookieFile, hasCookieFile, youTubeRuntime
+    from .config import youTubeRuntime, ytDlpConfig
     from app.config.cfg import cfg, proxy
 
     opts: dict = {
@@ -123,8 +123,16 @@ def buildYtDlpOptions(
     proxyUrl = proxy()
     if proxyUrl:
         opts["proxy"] = proxyUrl
-    if useCookies and hasCookieFile():
-        opts["cookiefile"] = io.StringIO(cookieFile().read_text(encoding="utf-8"))
+    if useCookies and ytDlpConfig.userCookie.value:
+        cleaned = " ".join(ytDlpConfig.userCookie.value.replace("\t", " ").splitlines())
+        lines = ["# Netscape HTTP Cookie File"]
+        for pair in cleaned.split(";"):
+            name, sep, value = pair.strip().partition("=")
+            name, value = name.strip(), value.strip()
+            if sep and name:
+                lines.append(f".youtube.com\tTRUE\t/\tTRUE\t0\t{name}\t{value}")
+        if len(lines) > 1:
+            opts["cookiefile"] = io.StringIO("\n".join(lines) + "\n")
     return opts
 
 
@@ -177,72 +185,129 @@ def probePlaylist(url: str) -> list[dict]:
 
 
 DIRECT_PROTOCOLS = {"https", "http"}
+AUTO_VIDEO_CODEC_ORDER = {"av1": 4, "vp9": 3, "h265": 2, "h264": 1}
 
 
-def buildFormatPair(info: dict, task: YouTubeTask) -> tuple[dict | None, dict | None]:
-    from .config import ytDlpConfig
-    formats = [f for f in (info.get("formats") or []) if f.get("protocol") in DIRECT_PROTOCOLS]
-    shouldPreferMp4 = ytDlpConfig.shouldPreferMp4.value
+def toCodecKey(codec: str) -> str:
+    if not codec or codec == "none":
+        return ""
+    c = codec.lower()
+    if c.startswith(("av01", "av1")):
+        return "av1"
+    if c.startswith(("vp9", "vp09")):
+        return "vp9"
+    if c.startswith(("hev", "hvc", "h265")):
+        return "h265"
+    if c.startswith(("avc", "h264")):
+        return "h264"
+    if c == "opus":
+        return "opus"
+    if c.startswith(("mp4a", "aac")):
+        return "aac"
+    return ""
+
+
+def buildFormatPair(
+    info: dict,
+    task: YouTubeTask,
+    *,
+    audioLanguage: str | None = None,
+) -> tuple[dict | None, dict | None]:
+    formats = [
+        f for f in (info.get("formats") or [])
+        if f.get("protocol") in DIRECT_PROTOCOLS and f.get("url")
+    ]
+
+    def hdrRank(f: dict) -> int:
+        # yt-dlp hdr:12 将 Dolby Vision 排在 SDR 之后，避免常见播放器偏色
+        dr = (f.get("dynamic_range") or "SDR").upper()
+        if dr == "DV" or dr.startswith(("DV ", "DOLBY")):
+            return 0
+        if dr == "SDR":
+            return 1
+        return 2
+
+    def videoSortKey(f: dict) -> tuple:
+        height = int(f.get("height") or 0)
+        isWithin = height > 0 and (task.maxVideoHeight <= 0 or height <= task.maxVideoHeight)
+        res = (height > 0, isWithin, height if isWithin else -height)
+        fps = float(f.get("fps") or 0)
+        hdr = hdrRank(f)
+        codecKey = toCodecKey(f.get("vcodec") or "")
+        codec = 10 if codecKey and codecKey == task.videoCodec else AUTO_VIDEO_CODEC_ORDER.get(codecKey, 0)
+        bitrate = float(f.get("vbr") or f.get("tbr") or 0)
+        if task.videoCodec and task.videoCodec != "auto":
+            return (res, codec, fps, hdr, bitrate)
+        return (res, fps, hdr, codec, bitrate)
+
+    def audioSortKey(f: dict) -> tuple:
+        abr = float(f.get("abr") or f.get("tbr") or 0)
+        # YouTube 动态码率常略高于标称档位（如 128K AAC 实测约 129.5Kbps）
+        isWithin = abr > 0 and (task.maxAudioBitrate <= 0 or abr <= task.maxAudioBitrate * 1.1)
+        orderedAbr = abr if isWithin else -abr
+        codecOrder = {"aac": 2, "opus": 1} if task.videoCodec == "h264" else {"opus": 2, "aac": 1}
+        codec = codecOrder.get(toCodecKey(f.get("acodec") or ""), 0)
+        # 同档位（如 128K-160K）按偏好选编码，更高档位（如 256K）仍以码率优先
+        tier = round(abr / 32) * 32 if isWithin else -abr
+        return (abr > 0, isWithin, tier, codec, orderedAbr)
 
     audioFormats = [
         f for f in formats
-        if f.get("acodec", "none") != "none"
-        and f.get("vcodec", "none") == "none"
+        if (f.get("acodec") or "none") != "none" and (f.get("vcodec") or "none") == "none"
     ]
-
-    primaryLang = next(iter(parseLanguages(task.audioLanguages)), "")
-    if primaryLang:
-        langFormats = [f for f in audioFormats if f.get("language") == primaryLang]
-        if langFormats:
-            audioFormats = langFormats
-        else:
-            logger.warning("audio language '{}' not available, falling back to original", primaryLang)
-            origFormats = [f for f in audioFormats if (f.get("language_preference") or 0) >= 10]
-            audioFormats = origFormats or audioFormats
+    if not audioFormats:
+        audioFormats = [f for f in formats if (f.get("acodec") or "none") != "none"]
+    if audioLanguage is not None:
+        audioFormats = [f for f in audioFormats if f.get("language") == audioLanguage]
     else:
-        origFormats = [f for f in audioFormats if (f.get("language_preference") or 0) >= 10]
-        if origFormats:
-            audioFormats = origFormats
+        primaryLang = next(iter(parseLanguages(task.audioLanguages)), "")
+        if primaryLang:
+            langFormats = [f for f in audioFormats if f.get("language") == primaryLang]
+            if langFormats:
+                audioFormats = langFormats
+            else:
+                logger.warning("audio language '{}' not available, falling back to original", primaryLang)
+                origFormats = [f for f in audioFormats if (f.get("language_preference") or 0) >= 10]
+                audioFormats = origFormats or audioFormats
+        else:
+            origFormats = [f for f in audioFormats if (f.get("language_preference") or 0) >= 10]
+            if origFormats:
+                audioFormats = origFormats
 
-    if task.maxAudioBitrate > 0:
-        audioFormats = [f for f in audioFormats
-                       if (f.get("abr") or f.get("tbr") or 0) <= task.maxAudioBitrate]
+    audioFmt: dict | None = None
+    if task.isAudioEnabled and audioFormats:
+        if task.audioFormatId:
+            targetAudioId = str(task.audioFormatId)
+            audioFmt = next((f for f in audioFormats if str(f.get("format_id") or "") == targetAudioId), None)
+            if audioFmt is None:
+                baseId = targetAudioId.split("-", 1)[0]
+                if baseId:
+                    prefixMatches = [
+                        f for f in audioFormats
+                        if str(f.get("format_id") or "").split("-", 1)[0] == baseId
+                    ]
+                    if prefixMatches:
+                        audioFmt = max(prefixMatches, key=audioSortKey)
+        if audioFmt is None:
+            audioFmt = max(audioFormats, key=audioSortKey)
 
-    audioFormats.sort(
-        key=lambda f: (shouldPreferMp4 and f.get("ext") in ("mp4", "m4a"), f.get("abr") or f.get("tbr") or 0),
-        reverse=True,
-    )
-    audioFmt = audioFormats[0] if audioFormats else None
-
-    if not task.isVideoEnabled:
-        return None, audioFmt if task.isAudioEnabled else None
-
-    if not task.isAudioEnabled:
-        audioFmt = None
+    if audioLanguage is not None or not task.isVideoEnabled:
+        return None, audioFmt
 
     videoFormats = [
         f for f in formats
-        if f.get("vcodec", "none") != "none"
-        and f.get("acodec", "none") == "none"
+        if (f.get("vcodec") or "none") != "none" and (f.get("acodec") or "none") == "none"
     ]
+    if not videoFormats:
+        videoFormats = [f for f in formats if (f.get("vcodec") or "none") != "none"]
 
-    if task.maxVideoHeight > 0:
-        videoFormats = [f for f in videoFormats if (f.get("height") or 0) <= task.maxVideoHeight]
-
-    videoFormats.sort(
-        key=lambda f: (shouldPreferMp4 and f.get("ext") in ("mp4", "m4a"), f.get("height") or 0, f.get("tbr") or 0),
-        reverse=True,
-    )
-    videoFmt = videoFormats[0] if videoFormats else None
-
-    if not videoFmt:
-        combined = [f for f in formats if f.get("vcodec", "none") != "none"]
-        combined.sort(
-            key=lambda f: (f.get("height") or 0, f.get("tbr") or 0),
-            reverse=True,
-        )
-        if combined:
-            videoFmt = combined[0]
+    videoFmt: dict | None = None
+    if videoFormats:
+        if task.videoFormatId:
+            targetVideoId = str(task.videoFormatId)
+            videoFmt = next((f for f in videoFormats if str(f.get("format_id") or "") == targetVideoId), None)
+        if videoFmt is None:
+            videoFmt = max(videoFormats, key=videoSortKey)
 
     return videoFmt, audioFmt
 
@@ -290,7 +355,10 @@ class YouTubeTask(Task):
     canEdit = True
     fileType = YouTubeFile
     maxVideoHeight: int = 0
+    videoCodec: str = "auto"
+    videoFormatId: str = ""
     maxAudioBitrate: int = 0
+    audioFormatId: str = ""
     isVideoEnabled: bool = True
     isAudioEnabled: bool = True
     audioLanguages: str = ""
@@ -301,6 +369,31 @@ class YouTubeTask(Task):
     isPlaylist: bool = False
     startTime: int = 0
     endTime: int = 0
+
+    def setVideoFormat(self, formatId: str, mediaInfo: dict | None = None) -> None:
+        if not formatId:
+            return
+        targetId = str(formatId)
+        self.videoFormatId = targetId
+        info = mediaInfo if mediaInfo is not None else getattr(self, "_mediaInfo", None)
+        fmt = next((f for f in ((info or {}).get("formats") or []) if str(f.get("format_id") or "") == targetId), None)
+        if fmt:
+            height = int(fmt.get("height") or 0)
+            if height > 0:
+                self.maxVideoHeight = height
+            self.videoCodec = toCodecKey(fmt.get("vcodec") or "") or self.videoCodec
+
+    def setAudioFormat(self, formatId: str, mediaInfo: dict | None = None) -> None:
+        if not formatId:
+            return
+        targetId = str(formatId)
+        self.audioFormatId = targetId
+        info = mediaInfo if mediaInfo is not None else getattr(self, "_mediaInfo", None)
+        fmt = next((f for f in ((info or {}).get("formats") or []) if str(f.get("format_id") or "") == targetId), None)
+        if fmt:
+            abr = int(round(float(fmt.get("abr") or fmt.get("tbr") or 0)))
+            if abr > 0:
+                self.maxAudioBitrate = abr
 
     def timeRange(self, fileIndex: int) -> tuple[int, int]:
         for file in self.files or []:
@@ -317,9 +410,10 @@ class YouTubeTask(Task):
         if (isVideoEnabled, isAudioEnabled, isCoverEnabled) == (self.isVideoEnabled, self.isAudioEnabled, self.isCoverEnabled):
             return
         self.isVideoEnabled, self.isAudioEnabled, self.isCoverEnabled = isVideoEnabled, isAudioEnabled, isCoverEnabled
-        extension = "mp4" if isVideoEnabled else "m4a" if isAudioEnabled else "jpg" if isCoverEnabled else ""
-        if extension:
-            self.setName(f"{splitStemExt(self.name)[0]}.{extension}")
+        if not self.isOutputFolder:
+            extension = "mp4" if isVideoEnabled else "m4a" if isAudioEnabled else "jpg" if isCoverEnabled else ""
+            if extension:
+                self.setName(f"{splitStemExt(self.name)[0]}.{extension}")
         self.updateSteps()
 
     def setAudioLanguages(self, languages: str) -> None:
@@ -354,6 +448,10 @@ class YouTubeTask(Task):
                 videoId=str(video.get("id") or ""),
                 duration=int(video.get("duration") or 0),
             ))
+        if self.isOutputFolder:
+            stem, ext = splitStemExt(self.name)
+            if ext.lower() in {".mp4", ".m4a", ".jpg"} and stem:
+                self.setName(stem)
         self.updateSteps()
 
     def toDisplayPath(self, file: YouTubeFile) -> str:
@@ -393,10 +491,19 @@ class YouTubeTask(Task):
         for step in self.steps:
             if self.status != TaskStatus.RUNNING:
                 break
-            if not self.isStepSelected(step, self.selectedIndexes):
+            selectedIndexes = self.selectedIndexes
+            if not self.isStepSelected(step, selectedIndexes):
                 continue
             if isinstance(step, YouTubeExtractStep):
-                yield step
+                hasPendingSibling = any(
+                    s is not step
+                    and s.fileIndex == step.fileIndex
+                    and s.status != TaskStatus.COMPLETED
+                    and self.isStepSelected(s, selectedIndexes)
+                    for s in self.steps
+                )
+                if hasPendingSibling:
+                    yield step
                 continue
             if step.status == TaskStatus.COMPLETED:
                 continue
@@ -452,6 +559,7 @@ class YouTubeExtractStep(TaskStep):
             raise TaskError("未找到可用的视频格式")
 
         self._updateSiblingSteps(videoFmt, audioFmt, info)
+        self._updateSubtitleSteps(info)
         logger.info("selected video={} audio={} for {}",
                      videoFmt.get("format_id") if videoFmt else None,
                      audioFmt.get("format_id") if audioFmt else None, url)
@@ -460,11 +568,9 @@ class YouTubeExtractStep(TaskStep):
         if startTime or endTime:
             await self._updateSegmentRanges(startTime, endTime)
 
-        self._updateSubtitleSteps(info)
-
     def _updateSubtitleSteps(self, info: dict) -> None:
-        from .config import loadCookieHeader
-        cookieHeader = loadCookieHeader()
+        from .config import ytDlpConfig
+        cookieHeader = " ".join((ytDlpConfig.userCookie.value or "").splitlines()).strip()
         for step in self.task.steps:
             if not isinstance(step, YouTubeSubtitleStep) or step.fileIndex != self.fileIndex:
                 continue
@@ -547,31 +653,14 @@ class YouTubeExtractStep(TaskStep):
         self.task.fileSize = totalSize if totalSize > 0 else 0
 
     def _updateExtraAudioSteps(self, info: dict, subworkerCount: int) -> None:
-        from .config import ytDlpConfig
-
-        formats = [f for f in (info.get("formats") or []) if f.get("protocol") in DIRECT_PROTOCOLS]
-        audioFormats = [
-            f for f in formats
-            if f.get("acodec", "none") != "none" and f.get("vcodec", "none") == "none"
-        ]
-        shouldPreferMp4 = ytDlpConfig.shouldPreferMp4.value
-
         for step in self.task.steps:
             if not isinstance(step, YouTubeResourceStep) or not step.language or step.fileIndex != self.fileIndex:
                 continue
-            langFormats = sorted(
-                (f for f in audioFormats if f.get("language") == step.language),
-                key=lambda f: (
-                    shouldPreferMp4 and f.get("ext") in ("mp4", "m4a"),
-                    f.get("abr") or f.get("tbr") or 0,
-                ),
-                reverse=True,
-            )
-            if not langFormats:
+            _, fmt = buildFormatPair(info, self.task, audioLanguage=step.language)
+            if not fmt:
                 logger.warning("audio language '{}' not available for extra track, skipping", step.language)
                 step.url = ""
                 continue
-            fmt = langFormats[0]
             step.url = fmt["url"]
             step.rawFileSize = fmt.get("filesize") or fmt.get("filesize_approx") or 0
             step.fileSize = step.rawFileSize

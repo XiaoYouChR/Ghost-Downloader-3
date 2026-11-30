@@ -1,4 +1,3 @@
-"""yt-dlp 的设置卡片（View）。config.py 只留配置数据。"""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -9,7 +8,8 @@ from qfluentwidgets import (
     CaptionLabel, FluentIcon, PushButton, SettingCard, ToolButton, ToolTipFilter,
 )
 
-from .config import clearCookies, hasCookieFile, saveCookies
+from app.config.cfg import cfg
+from .config import ytDlpConfig
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
@@ -33,7 +33,7 @@ class CookieSettingCard(SettingCard):
             QCoreApplication.translate("YtDlpConfig", "清除 Cookie")
         )
         self._clearButton.installEventFilter(ToolTipFilter(self._clearButton))
-        self._clearButton.setVisible(hasCookieFile())
+        self._clearButton.setVisible(bool(ytDlpConfig.userCookie.value))
 
         buttonLayout = QHBoxLayout()
         buttonLayout.setContentsMargins(0, 0, 0, 0)
@@ -45,9 +45,10 @@ class CookieSettingCard(SettingCard):
 
         self._importButton.clicked.connect(self._onImportClicked)
         self._clearButton.clicked.connect(self._onClearClicked)
+        ytDlpConfig.userCookie.valueChanged.connect(self._refresh)
 
     def _statusText(self) -> str:
-        if hasCookieFile():
+        if ytDlpConfig.userCookie.value:
             return QCoreApplication.translate("YtDlpConfig", "已导入")
         return QCoreApplication.translate(
             "YtDlpConfig", "下载需要登录的内容时需要 Cookie，推荐通过浏览器扩展自动导入"
@@ -59,7 +60,7 @@ class CookieSettingCard(SettingCard):
 
     def _refresh(self) -> None:
         self.setContent(self._statusText())
-        self._clearButton.setVisible(hasCookieFile())
+        self._clearButton.setVisible(bool(ytDlpConfig.userCookie.value))
 
     def _onImportClicked(self) -> None:
         from qfluentwidgets import MessageBoxBase, SubtitleLabel, PlainTextEdit
@@ -89,12 +90,12 @@ class CookieSettingCard(SettingCard):
         dialog.viewLayout.addWidget(editor)
 
         if dialog.exec():
-            text = editor.toPlainText().strip()
+            text = " ".join(editor.toPlainText().splitlines()).strip()
             if text:
-                saveCookies(text)
+                cfg.set(ytDlpConfig.userCookie, text)
                 self._refresh()
         dialog.deleteLater()
 
     def _onClearClicked(self) -> None:
-        clearCookies()
+        cfg.set(ytDlpConfig.userCookie, "")
         self._refresh()

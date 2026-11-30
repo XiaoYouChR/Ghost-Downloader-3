@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from app.i18n import N
+from app.platform.filesystem import toSafeFilename
 
 from .choices import buildAudioLanguageChoices, buildAudioTiers, buildSubtitleChoices, buildVideoTiers
 from .task import buildFormatPair, probeFormats, probePlaylist, parseLanguages
@@ -23,32 +24,46 @@ def draftFields(task: YouTubeTask) -> dict:
     info = getattr(task, "_mediaInfo", {})
     hasInfo = bool(info.get("formats"))
     subtitles, _ = buildSubtitleChoices(info, "{auto}")
-    videoTiers = buildVideoTiers(info, "{best}") if hasInfo else [("0", "{best}")]
-    audioTiers = buildAudioTiers(info, "{best}") if hasInfo else [("0", "{best}")]
+    videoLabel = f"{task.maxVideoHeight}P" if task.maxVideoHeight > 0 else "{best}"
+    audioLabel = f"{task.maxAudioBitrate}K" if task.maxAudioBitrate > 0 else "{best}"
+    videoOptions = toDraftOptions([("0", videoLabel)], best=N("YtDlpDraftCard", "最佳画质"))
+    audioOptions = toDraftOptions([("0", audioLabel)], best=N("YtDlpDraftCard", "最佳音质"))
+    videoValue = "0"
+    audioValue = "0"
+    if hasInfo:
+        videoFmt, audioFmt = buildFormatPair(info, task)
+        videoTiers = buildVideoTiers(info, task)
+        audioTiers = buildAudioTiers(info, task)
+        if videoTiers:
+            videoOptions = toDraftOptions(videoTiers)
+            videoValue = str(videoFmt.get("format_id") or "") if videoFmt else ""
+        if audioTiers:
+            audioOptions = toDraftOptions(audioTiers)
+            audioValue = str(audioFmt.get("format_id") or "") if audioFmt else ""
     return {
         "canProbeMedia": True,
         "hasMediaInfo": hasInfo,
-        "canProbePlaylist": task.isPlaylist,
+        "canProbePlaylist": task.isPlaylist and not task.files,
         "controls": [
             {
                 "id": "video",
                 "title": N("TrackBar", "视频"),
-                "value": str(task.maxVideoHeight) if task.isVideoEnabled else "",
-                "options": toDraftOptions(videoTiers, best=N("YtDlpDraftCard", "最佳画质")),
-                "isOptional": task.isAudioEnabled,
+                "value": videoValue if task.isVideoEnabled else "",
+                "options": videoOptions,
+                "isOptional": task.isAudioEnabled or task.isCoverEnabled,
             },
             {
                 "id": "audio",
                 "title": N("TrackBar", "音频"),
-                "value": str(task.maxAudioBitrate) if task.isAudioEnabled else "",
-                "options": toDraftOptions(audioTiers, best=N("YtDlpDraftCard", "最佳音质")),
-                "isOptional": task.isVideoEnabled,
+                "value": audioValue if task.isAudioEnabled else "",
+                "options": audioOptions,
+                "isOptional": task.isVideoEnabled or task.isCoverEnabled,
             },
             {
                 "id": "language",
                 "title": N("YtDlpDraftCard", "音频语言"),
                 "value": task.audioLanguages if task.isAudioEnabled else "",
-                "options": toDraftOptions(buildAudioLanguageChoices(info)),
+                "options": toDraftOptions(buildAudioLanguageChoices(info)) if task.isAudioEnabled else [],
                 "isMultiple": True,
                 "isOptional": True,
             },
@@ -72,6 +87,9 @@ def probe(url: str, kind: str) -> Callable[[YouTubeTask], None]:
 
         def apply(task: YouTubeTask) -> None:
             task._mediaInfo = info
+            if title := info.get("title") or "":
+                ext = "mp4" if task.isVideoEnabled else "m4a" if task.isAudioEnabled else "jpg"
+                task.setName(toSafeFilename(title if task.isOutputFolder else f"{title}.{ext}"))
             choices = buildAudioLanguageChoices(info)
             if choices and not task.audioLanguages:
                 task.setAudioLanguages(choices[0][0])
@@ -100,12 +118,12 @@ def updateSize(task: YouTubeTask) -> None:
 
 def setControl(task: YouTubeTask, controlId: str, value: str) -> None:
     if controlId == "video":
-        if value:
-            task.maxVideoHeight = int(value)
+        if value and value != "0":
+            task.setVideoFormat(value)
         task.setTracks(bool(value), task.isAudioEnabled, task.isCoverEnabled)
     elif controlId == "audio":
-        if value:
-            task.maxAudioBitrate = int(value)
+        if value and value != "0":
+            task.setAudioFormat(value)
         task.setTracks(task.isVideoEnabled, bool(value), task.isCoverEnabled)
     elif controlId == "language":
         task.setAudioLanguages(value)
@@ -173,18 +191,21 @@ async def probePreview(task: YouTubeTask) -> dict:
 
 
 def cookieState() -> dict[str, bool]:
-    from .config import hasCookieFile
+    from .config import ytDlpConfig
 
-    return {"hasCookies": hasCookieFile()}
+    return {"hasCookies": bool(ytDlpConfig.userCookie.value)}
 
 
 def saveCookies(cookieText: str) -> None:
-    from .config import saveCookies as _saveCookies
+    from app.config.cfg import cfg
+    from .config import ytDlpConfig
 
-    _saveCookies(cookieText)
+    cleaned = " ".join(cookieText.splitlines()).strip()
+    cfg.set(ytDlpConfig.userCookie, cleaned)
 
 
 def clearCookies() -> None:
-    from .config import clearCookies as _clearCookies
+    from app.config.cfg import cfg
+    from .config import ytDlpConfig
 
-    _clearCookies()
+    cfg.set(ytDlpConfig.userCookie, "")

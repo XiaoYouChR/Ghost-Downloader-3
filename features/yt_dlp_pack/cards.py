@@ -251,24 +251,16 @@ class YtDlpDraftCard(DraftCard):
         barLayout.insertWidget(barLayout.indexOf(self._trackBar.audioButton) + 1, self._audioLanguageButton)
 
         if hasMediaInfo:
-            self._trackBar.videoButton.setOptions(buildVideoTiers(mediaInfo, self.tr("最佳画质")))
-            self._trackBar.audioButton.setOptions(buildAudioTiers(mediaInfo, self.tr("最佳音质")))
-            self._audioLanguageChoices = buildAudioLanguageChoices(mediaInfo)
-            self._audioLanguageButton.setTrackEnabled(bool(self._audioLanguageChoices))
-            if self._audioLanguageChoices and not task.audioLanguages:
-                task.setAudioLanguages(self._audioLanguageChoices[0][0])
-                self._audioLanguageButton.setChecked(True)
-            choices, autoLangs = buildSubtitleChoices(mediaInfo, self.tr("自动"))
-            self._subtitleChoices = choices
-            self._autoLangs = autoLangs
-            self._trackBar.subtitleButton.setTrackEnabled(bool(choices))
-            thumbnailUrl = mediaInfo.get("thumbnail") or ""
-            if thumbnailUrl:
-                task.setCoverUrl(thumbnailUrl)
-                self._trackBar.coverButton.setTrackEnabled(True)
+            self._trackBar.coverButton.setChecked(task.isCoverEnabled)
+            self._trackBar.videoButton.setChecked(task.isVideoEnabled)
+            self._trackBar.audioButton.setChecked(task.isAudioEnabled)
+            self._updateMediaInfo(mediaInfo)
+            self._refreshSummary()
         else:
-            self._trackBar.videoButton.setOptions([("0", self.tr("最佳画质"))])
-            self._trackBar.audioButton.setOptions([("0", self.tr("最佳音质"))])
+            videoPlaceholder = f"{task.maxVideoHeight}P" if task.maxVideoHeight > 0 else self.tr("最佳画质")
+            audioPlaceholder = f"{task.maxAudioBitrate}K" if task.maxAudioBitrate > 0 else self.tr("最佳音质")
+            self._trackBar.videoButton.setOptions([("0", videoPlaceholder)], selected="0")
+            self._trackBar.audioButton.setOptions([("0", audioPlaceholder)], selected="0")
             self._audioLanguageButton.setTrackEnabled(False)
             self._trackBar.subtitleButton.setTrackEnabled(False)
             self._trackBar.coverButton.setTrackEnabled(False)
@@ -366,6 +358,9 @@ class YtDlpDraftCard(DraftCard):
             w.updateGeometry()
 
     def _onRangeChanged(self, start: int, end: int) -> None:
+        duration = int((getattr(self._task, "_mediaInfo", None) or {}).get("duration") or 0)
+        if start <= 0 and duration > 0 and end >= duration:
+            start, end = 0, 0
         self._task.startTime = start
         self._task.endTime = end
 
@@ -374,11 +369,21 @@ class YtDlpDraftCard(DraftCard):
         self._rangeSlider.setGeometry(10, 37, self.width() - 20, 50)
 
     def _onVideoQualityPicked(self, value: str) -> None:
-        self._task.maxVideoHeight = int(value)
+        if value and value != "0":
+            self._task.setVideoFormat(value)
+            if not self._task.audioFormatId and (mediaInfo := getattr(self._task, "_mediaInfo", None)):
+                audioTiers = buildAudioTiers(mediaInfo, self._task)
+                if audioTiers:
+                    _, audioFmt = buildFormatPair(mediaInfo, self._task)
+                    self._trackBar.audioButton.setOptions(
+                        audioTiers,
+                        selected=str(audioFmt["format_id"]) if audioFmt and audioFmt.get("format_id") else None,
+                    )
         self._refreshSummary()
 
     def _onAudioQualityPicked(self, value: str) -> None:
-        self._task.maxAudioBitrate = int(value)
+        if value and value != "0":
+            self._task.setAudioFormat(value)
         self._refreshSummary()
 
     def _onAudioLanguageClicked(self) -> None:
@@ -390,9 +395,52 @@ class YtDlpDraftCard(DraftCard):
                 selected = dialog.selectedLanguages()
                 self._task.setAudioLanguages(",".join(selected))
                 self._audioLanguageButton.setChecked(bool(selected))
+                mediaInfo = getattr(self._task, "_mediaInfo", None)
+                if mediaInfo:
+                    audioTiers = buildAudioTiers(mediaInfo, self._task)
+                    if audioTiers:
+                        _, audioFmt = buildFormatPair(mediaInfo, self._task)
+                        self._trackBar.audioButton.setOptions(
+                            audioTiers,
+                            selected=str(audioFmt["format_id"]) if audioFmt and audioFmt.get("format_id") else None,
+                        )
                 self._refreshSummary()
         finally:
             dialog.deleteLater()
+
+    def _updateMediaInfo(self, mediaInfo: dict) -> None:
+        task: YouTubeTask = self._task
+        self._audioLanguageChoices = buildAudioLanguageChoices(mediaInfo)
+        self._audioLanguageButton.setTrackEnabled(task.isAudioEnabled and bool(self._audioLanguageChoices))
+        if self._audioLanguageChoices and not task.audioLanguages:
+            task.setAudioLanguages(self._audioLanguageChoices[0][0])
+        if self._audioLanguageButton.isEnabled():
+            self._audioLanguageButton.setChecked(bool(task.audioLanguages.strip()))
+
+        videoFmt, audioFmt = buildFormatPair(mediaInfo, task)
+        videoTiers = buildVideoTiers(mediaInfo, task)
+        if videoTiers:
+            self._trackBar.videoButton.setOptions(
+                videoTiers,
+                selected=str(videoFmt["format_id"]) if videoFmt and videoFmt.get("format_id") else None,
+            )
+        audioTiers = buildAudioTiers(mediaInfo, task)
+        if audioTiers:
+            self._trackBar.audioButton.setOptions(
+                audioTiers,
+                selected=str(audioFmt["format_id"]) if audioFmt and audioFmt.get("format_id") else None,
+            )
+
+        choices, autoLangs = buildSubtitleChoices(mediaInfo, self.tr("自动"))
+        self._subtitleChoices = choices
+        self._autoLangs = autoLangs
+        self._trackBar.subtitleButton.setTrackEnabled((task.isVideoEnabled or task.isAudioEnabled) and bool(choices))
+        if task.subtitleLanguages.strip() and self._trackBar.subtitleButton.isEnabled():
+            self._trackBar.subtitleButton.setChecked(True)
+        thumbnailUrl = mediaInfo.get("thumbnail") or ""
+        if thumbnailUrl:
+            task.setCoverUrl(thumbnailUrl)
+            self._trackBar.coverButton.setTrackEnabled(True)
 
     def _refreshSummary(self) -> None:
         task: YouTubeTask = self._task
@@ -423,25 +471,13 @@ class YtDlpDraftCard(DraftCard):
 
         title = mediaInfo.get("title") or ""
         if title:
-            ext = "mp4" if task.isVideoEnabled else "m4a" if task.isAudioEnabled else "jpg"
-            task.setName(toSafeFilename(f"{title}.{ext}"))
+            if task.isOutputFolder:
+                task.setName(toSafeFilename(title))
+            else:
+                ext = "mp4" if task.isVideoEnabled else "m4a" if task.isAudioEnabled else "jpg"
+                task.setName(toSafeFilename(f"{title}.{ext}"))
 
-        self._trackBar.videoButton.setOptions(buildVideoTiers(mediaInfo, self.tr("最佳画质")))
-        self._trackBar.audioButton.setOptions(buildAudioTiers(mediaInfo, self.tr("最佳音质")))
-        self._audioLanguageChoices = buildAudioLanguageChoices(mediaInfo)
-        self._audioLanguageButton.setTrackEnabled(bool(self._audioLanguageChoices))
-        if self._audioLanguageChoices and not task.audioLanguages:
-            task.setAudioLanguages(self._audioLanguageChoices[0][0])
-            self._audioLanguageButton.setChecked(True)
-
-        choices, autoLangs = buildSubtitleChoices(mediaInfo, self.tr("自动"))
-        self._subtitleChoices = choices
-        self._autoLangs = autoLangs
-        self._trackBar.subtitleButton.setTrackEnabled(bool(choices))
-        thumbnailUrl = mediaInfo.get("thumbnail") or ""
-        if thumbnailUrl:
-            task.setCoverUrl(thumbnailUrl)
-            self._trackBar.coverButton.setTrackEnabled(True)
+        self._updateMediaInfo(mediaInfo)
 
         duration = int(mediaInfo.get("duration", 0))
         if duration > 0:
@@ -462,18 +498,19 @@ class YtDlpDraftCard(DraftCard):
         fragments = fmt.get("fragments") or []
         if not fragments:
             return
-        columns = fmt.get("columns", 5)
-        rows = fmt.get("rows", 5)
+        columns = int(fmt.get("columns", 5) or 0)
+        rows = int(fmt.get("rows", 5) or 0)
         framesPerSheet = columns * rows
-        firstDuration = fragments[0].get("duration", 5.0)
+        firstDuration = float(fragments[0].get("duration") or 0)
+        if firstDuration <= 0 or columns <= 0 or rows <= 0 or framesPerSheet <= 0:
+            return
         interval = firstDuration / framesPerSheet
 
-        async def download():
-            from PySide6.QtGui import QPixmap
+        async def download() -> list[bytes]:
             from app.client import buildClient
             client = buildClient()
             try:
-                sheets: list[QPixmap] = []
+                rawSheets: list[bytes] = []
                 for frag in fragments:
                     url = frag.get("url") or frag.get("path", "")
                     if not url:
@@ -483,27 +520,35 @@ class YtDlpDraftCard(DraftCard):
                         data = bytes(await response.bytes())
                     finally:
                         response.close()
-                    pm = QPixmap()
-                    pm.loadFromData(data)
-                    if not pm.isNull():
-                        sheets.append(pm)
-                return sheets
+                    if data:
+                        rawSheets.append(data)
+                return rawSheets
             finally:
                 client.close()
 
         self._coroutineRunner.submit(
             download(),
-            done=lambda sheets: self._onStoryboardLoaded(sheets, interval, columns, rows),
+            done=lambda rawSheets: self._onStoryboardLoaded(rawSheets, interval, columns, rows),
             owner=self,
         )
 
-    def _onStoryboardLoaded(self, sheets, interval, columns, rows) -> None:
+    def _onStoryboardLoaded(self, rawSheets: list[bytes], interval: float, columns: int, rows: int) -> None:
+        if not rawSheets or interval <= 0 or columns <= 0 or rows <= 0:
+            return
+        from PySide6.QtGui import QPixmap
+        sheets: list[QPixmap] = []
+        for data in rawSheets:
+            pm = QPixmap()
+            pm.loadFromData(data)
+            if not pm.isNull():
+                sheets.append(pm)
         if not sheets:
             return
         framesPerSheet = columns * rows
 
         def provider(value: int):
-            from PySide6.QtGui import QPixmap
+            if interval <= 0:
+                return None
             frameIndex = int(value / interval)
             sheetIdx = frameIndex // framesPerSheet
             if sheetIdx >= len(sheets):
@@ -549,14 +594,15 @@ class YtDlpDraftCard(DraftCard):
             if dialog.exec():
                 dialog.updateTimeRanges(task.files)
                 task.setSelection(dialog.selectedIndexes())
-                self.nameLabel.setText(task.name)
+                self._refreshSummary()
         finally:
             dialog.deleteLater()
 
     def _onPlaylistLoaded(self, videos: list[dict]) -> None:
         self._playlistSpinner.hide()
-        self._videoSelectButton.show()
         task: YouTubeTask = self._task
+        if task.isVideoEnabled or task.isAudioEnabled:
+            self._videoSelectButton.show()
         if videos:
             task.setVideos(videos)
             self._onVideoSelectClicked()
@@ -566,7 +612,8 @@ class YtDlpDraftCard(DraftCard):
 
     def _onPlaylistFailed(self, error: str) -> None:
         self._playlistSpinner.hide()
-        self._videoSelectButton.show()
+        if self._task.isVideoEnabled or self._task.isAudioEnabled:
+            self._videoSelectButton.show()
         self._videoSelectButton.setToolTip(self.tr("加载播放列表失败"))
 
 
