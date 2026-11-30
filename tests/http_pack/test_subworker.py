@@ -569,3 +569,153 @@ async def test_run_exits_subworker_absorbed_during_write(startServer, tmp_path, 
         await runStep(step)
 
     assert (tmp_path / "test.bin").read_bytes() == content
+
+
+async def test_run_keeps_progress_and_pausable_when_tail_subworker_gets_200(startServer, tmp_path):
+    size = 2_000_000
+    content = buildFileContent(size)
+    fullGets = 0
+    slowHalfStarted = asyncio.Event()
+
+    async def tailReturns200(request: web.Request) -> web.StreamResponse:
+        nonlocal fullGets
+        if "Range" not in request.headers:
+            fullGets += 1
+            response = web.StreamResponse(status=200, headers={"Content-Length": str(size)})
+            await response.prepare(request)
+            await slowHalfStarted.wait()
+            await response.write(content)
+            return response
+        if request.headers["Range"] != f"bytes={size // 2}-{size - 1}":
+            return web.Response(status=200, body=content, headers={"Content-Length": str(size)})
+        response = web.StreamResponse(status=206, headers={
+            "Content-Range": f"bytes {size // 2}-{size - 1}/{size}", "Content-Length": str(size // 2)})
+        await response.prepare(request)
+        for offset in range(size // 2, size, 65536):
+            await response.write(content[offset:min(offset + 65536, size)])
+            await asyncio.sleep(0.05)
+            slowHalfStarted.set()
+        return response
+
+    url = await startServer(tailReturns200)
+    task, step = buildStep(url, tmp_path, fileSize=size, subworkerCount=2)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert task.canPause is True
+    assert fullGets == 1
+
+
+@pytest.mark.parametrize("lateStatus", [200, 403])
+async def test_run_ignores_error_from_subworker_absorbed_in_flight(startServer, tmp_path, lateStatus):
+    content = buildFileContent(20_000)
+    fullBody = buildFullBodyHandler(content)
+
+    async def lateResponse(request: web.Request) -> web.StreamResponse:
+        if "Range" not in request.headers:
+            return await fullBody(request)
+        await asyncio.sleep(0.3)
+        if lateStatus == 200:
+            return web.Response(status=200, body=content, headers={"Content-Length": str(len(content))})
+        return web.Response(status=lateStatus, text="Forbidden")
+
+    url = await startServer(lateResponse)
+    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=2)
+
+    async with asyncio.timeout(3):
+        await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert task.canPause is True
+
+
+async def test_run_retries_and_preserves_progress_when_active_subworker_gets_200(startServer, tmp_path):
+    content = buildFileContent(20_000)
+    rangeAttempts = 0
+    secondHalfReceived = asyncio.Event()
+
+    async def glitchOnce(request: web.Request) -> web.StreamResponse:
+        nonlocal rangeAttempts
+        if "Range" not in request.headers:
+            response = web.StreamResponse(status=200, headers={"Content-Length": str(len(content))})
+            await response.prepare(request)
+            await secondHalfReceived.wait()
+            await response.write(content)
+            return response
+        rangeAttempts += 1
+        first, _, last = request.headers["Range"].removeprefix("bytes=").partition("-")
+        start, end = int(first), int(last) if last else len(content) - 1
+        if rangeAttempts == 1:
+            response = web.StreamResponse(status=206, headers={
+                "Content-Range": f"bytes {start}-{end}/{len(content)}",
+                "Content-Length": str(end - start + 1),
+            })
+            await response.prepare(request)
+            await response.write(content[start:start + 4096])
+            await asyncio.sleep(0.05)
+            secondHalfReceived.set()
+            request.transport.close()
+            return response
+        if rangeAttempts == 2:
+            return web.Response(status=200, body=content, headers={"Content-Length": str(len(content))})
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(glitchOnce)
+    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=2)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert task.canPause is True
+    assert rangeAttempts == 3
+
+
+async def test_resume_fails_keeping_record_when_server_returns_200(startServer, tmp_path):
+    content = buildFileContent(1000)
+    url = await startServer(buildFullBodyHandler(content))
+    path = tmp_path / "test.bin"
+    path.write_bytes(content[:700] + bytes(300))
+    createRecord(path, (0, 500, 499), (500, 700, 999))
+    task, step = buildStep(url, tmp_path, fileSize=1000, subworkerCount=2)
+
+    with pytest.raises(TaskError, match="范围响应"):
+        await runStep(step)
+
+    assert task.canPause is True
+    assert Path(f"{path}.ghd").exists()
+    assert path.read_bytes()[:700] == content[:700]
+
+
+async def test_run_keeps_progress_on_unknown_size_range_when_reconnect_gets_200(startServer, tmp_path):
+    content = buildFileContent(10_000)
+    attempts = 0
+
+    async def unknownSizeWith200Glitch(request: web.Request) -> web.StreamResponse:
+        nonlocal attempts
+        attempts += 1
+        first = int(request.headers["Range"].removeprefix("bytes=").partition("-")[0])
+        if attempts == 1:
+            response = web.StreamResponse(status=206, headers={"Content-Range": f"bytes {first}-{len(content) - 1}/*"})
+            response.content_length = len(content) - first
+            await response.prepare(request)
+            await response.write(content[first:first + 4000])
+            request.transport.close()
+            return response
+        if attempts == 2:
+            return web.Response(status=200, body=content, headers={"Content-Length": str(len(content))})
+        body = content[first:]
+        return web.Response(
+            status=206,
+            body=body,
+            headers={"Content-Range": f"bytes {first}-{len(content) - 1}/*", "Content-Length": str(len(body))},
+        )
+
+    url = await startServer(unknownSizeWith200Glitch)
+    task, step = buildStep(url, tmp_path, fileSize=SpecialFileSize.UNKNOWN, subworkerCount=1)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert task.canPause is True
+    assert attempts == 3

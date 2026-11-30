@@ -85,20 +85,21 @@ class GitHubHttpTaskStep(HttpTaskStep):
             except CancelledError:
                 raise
             except Exception:
-                if not self.fallbackUrls:
+                if not self.fallbackUrls or (not self.canUseRangeRequests and self.receivedBytes > 0):
                     raise
                 nextUrl, *self.fallbackUrls = self.fallbackUrls
                 logger.warning("GitHub 下载 fallback: {} -> {}", self.url, nextUrl)
                 self.url = nextUrl
                 self.headers = toProxyHeaders(self.headers)
                 self.subworkers = []
-                self.receivedBytes = 0
-                self.progress = 0
                 self.speed = 0
                 self.error = None
-                self.canUseRangeRequests = True
                 self.isAccelerated = False
-                self._deleteRecord()
+                if not self.canUseRangeRequests:
+                    self.receivedBytes = 0
+                    self.progress = 0
+                    self.canUseRangeRequests = True
+                    self._deleteRecord()
 
 
 class GitHubParser(TaskParser):

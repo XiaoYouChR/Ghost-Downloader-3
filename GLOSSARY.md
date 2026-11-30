@@ -64,7 +64,7 @@ Missing 的 Task 仍是 COMPLETED，用户可以移除它，也可以开启自�
 _Avoid_: 已删除、文件不存在
 
 **Pausable**:
-Task 的可暂停性，派生属性。取决于当前运行 Step 是否支持断点恢复。
+Task 的可暂停性，派生属性。取决于当前运行 Step 是否支持断点恢复。一旦在 Task Run 中证实支持断点恢复，中途传输异常不降级为不可暂停，也不清空已有进度。
 不可暂停的 Task Run 中断（退出、崩溃、断网）后 Task 为 FAILED，不会自动重来；重试从头开始。M3U8 直播除外：中断即录制结束，Task 为 COMPLETED。
 
 **Finish**:
