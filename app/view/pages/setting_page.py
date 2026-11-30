@@ -720,6 +720,10 @@ class SettingPage(QWidget):
     def searchPlaceholder(self) -> str:
         return self.tr("搜索设置")
 
+    @property
+    def loadingText(self) -> str:
+        return self.tr("正在加载设置...")
+
     def setSearchText(self, text: str) -> None:
         hasMatch = False
         for group in groupsIn(self.vBoxLayout):
@@ -758,4 +762,4 @@ def createSettingPage(
         featureService, browserService, browserListener, aria2RpcListener,
         coroutineRunner, categoryService, taskService, updateService,
     )
-    return LoadingPage(page, page.buildSteps(), page.tr("正在加载设置..."), parent=parent)
+    return LoadingPage(page, page.buildSteps(), page.loadingText, parent=parent)

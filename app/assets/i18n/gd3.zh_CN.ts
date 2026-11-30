@@ -3971,6 +3971,11 @@ http://example.com/{mp4,mkv}/video</source>
 <context>
     <name>SettingPage</name>
     <message>
+        <location filename="../../view/pages/setting_page.py" line="725"/>
+        <source>正在加载设置...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../view/pages/setting_page.py" line="236"/>
         <source>浏览器扩展</source>
         <translation type="unfinished"></translation>
@@ -6409,14 +6414,6 @@ http://example.com/{mp4,mkv}/video</source>
     <message>
         <location filename="../../../features/yt_dlp_pack/cards.py" line="44"/>
         <source>下载字幕</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>page</name>
-    <message>
-        <location filename="../../view/pages/setting_page.py" line="759"/>
-        <source>正在加载设置...</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
