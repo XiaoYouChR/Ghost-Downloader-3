@@ -22,6 +22,7 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 SourceDir=..
 DefaultDirName={autopf}\{#MyAppName}
+UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed={#MyAppArchitectures}
 ArchitecturesInstallIn64BitMode={#MyAppArchitectures}
@@ -59,10 +60,12 @@ Root: HKCU; Subkey: "Software\Classes\GhostDownloader.torrent"; Flags: dontcreat
 Root: HKCU; Subkey: "Software\Classes\GhostDownloader.m3u8"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\GhostDownloader.m3u"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\GhostDownloader.mpd"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\GhostDownloader.ismc"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: none; ValueName: "GhostDownloader.torrent"; Flags: dontcreatekey uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.m3u8\OpenWithProgids"; ValueType: none; ValueName: "GhostDownloader.m3u8"; Flags: dontcreatekey uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.m3u\OpenWithProgids"; ValueType: none; ValueName: "GhostDownloader.m3u"; Flags: dontcreatekey uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.mpd\OpenWithProgids"; ValueType: none; ValueName: "GhostDownloader.mpd"; Flags: dontcreatekey uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.ismc\OpenWithProgids"; ValueType: none; ValueName: "GhostDownloader.ismc"; Flags: dontcreatekey uninsdeletevalue
 ; URI scheme handlers registered at runtime
 Root: HKCU; Subkey: "Software\Classes\ghostdownloader"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\magnet"; Flags: dontcreatekey uninsdeletekey

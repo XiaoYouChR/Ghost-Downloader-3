@@ -26,6 +26,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "application/dash+xml": "mpd",
   "application/mpegurl": "m3u8",
   "application/vnd.apple.mpegurl": "m3u8",
+  "application/vnd.ms-sstr+xml": "ismc",
   "application/x-mpegurl": "m3u8",
   "audio/aac": "aac",
   "audio/flac": "flac",

@@ -1,4 +1,4 @@
-from features.m3u8_pack.task import decodeText, parseDiagnostic, parseError
+from m3u8_pack.task import decodeText, parseDiagnostic, parseError
 
 
 # -- parseDiagnostic ----------------------------------------------------------
@@ -193,6 +193,76 @@ def test_parse_success_returns_none():
         "19:18:15.736 INFO : Done"
     )
     assert parseError(output, 0) is None
+
+
+def test_parse_generic_failure_despite_zero_exit():
+    output = (
+        "20:18:49.000 WARN : Segment count mismatch\n"
+        "20:18:50.056 ERROR: Failed\n"
+    )
+    error = parseError(output, 0)
+    assert error is not None
+    assert "下载失败" in error.message
+    assert error.params["detail"] == "Segment count mismatch"
+
+    bareOutput = "20:18:50.056 ERROR : Failed\n"
+    bareError = parseError(bareOutput, 0)
+    assert bareError is not None
+    assert "下载失败" in bareError.message
+    assert bareError.params["detail"] == "N_m3u8DL-RE"
+
+
+def test_parse_selected_cenc_without_key_returns_encryption_error():
+    output = (
+        "12:00:00.100 INFO : Selected streams:\n"
+        "12:00:00.101 INFO : Vid *CENC 1920x1080 | 6000 Kbps | avc1.640028\n"
+        "12:00:05.000 INFO : Done\n"
+    )
+    error = parseError(output, 0, hasDecryptionKey=False)
+    assert error is not None
+    assert "流受加密保护" in error.message
+
+
+def test_parse_selected_cenc_with_key_returns_none():
+    output = (
+        "12:00:00.100 INFO : Selected streams:\n"
+        "12:00:00.101 INFO : Vid *CENC 1920x1080 | 6000 Kbps | avc1.640028\n"
+        "12:00:05.000 INFO : Done\n"
+    )
+    assert parseError(output, 0, hasDecryptionKey=True) is None
+
+
+def test_parse_unselected_cenc_before_selected_streams_returns_none():
+    output = (
+        "12:00:00.050 INFO : Vid *CENC 1920x1080 | 6000 Kbps | avc1.640028\n"
+        "12:00:00.051 INFO : Aud 192 Kbps | en | mp4a.40.2\n"
+        "12:00:00.100 INFO : Selected streams:\n"
+        "12:00:00.101 INFO : Aud 192 Kbps | en | mp4a.40.2\n"
+        "12:00:05.000 INFO : Done\n"
+    )
+    assert parseError(output, 0, hasDecryptionKey=False) is None
+
+
+def test_parse_selected_traditional_chinese_and_sample_aes_without_key_returns_encryption_error():
+    zhTwOutput = (
+        "12:00:00.100 INFO : 已選擇的流:\n"
+        "12:00:00.101 INFO : Vid *CENC 1920x1080 | 6000 Kbps | avc1.640028\n"
+        "12:00:05.000 INFO : Done\n"
+    )
+    zhTwError = parseError(zhTwOutput, 0, hasDecryptionKey=False)
+    assert zhTwError is not None
+    assert "流受加密保护" in zhTwError.message
+
+    for marker in ("*SAMPLE_AES", "*SAMPLE_AES_CTR"):
+        output = (
+            "12:00:00.100 INFO : Selected streams:\n"
+            f"12:00:00.101 INFO : Vid {marker} 1920x1080 | 6000 Kbps | avc1.640028\n"
+            "12:00:05.000 INFO : Done\n"
+        )
+        error = parseError(output, 0, hasDecryptionKey=False)
+        assert error is not None
+        assert "流受加密保护" in error.message
+        assert parseError(output, 0, hasDecryptionKey=True) is None
 
 
 def test_parse_glued_logs_takes_last_warning():

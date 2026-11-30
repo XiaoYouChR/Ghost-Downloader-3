@@ -17,6 +17,7 @@ MACOS_DOCUMENT_TYPES = [
     {"name": "种子文件", "extensions": ["torrent"], "icon": "torrent"},
     {"name": "M3U8 播放列表", "extensions": ["m3u8", "m3u"], "icon": "m3u8"},
     {"name": "DASH 清单", "extensions": ["mpd"], "icon": "m3u8"},
+    {"name": "Smooth Streaming 清单", "extensions": ["ismc"], "icon": "m3u8"},
 ]
 
 EXCLUDED_PACKS = {"jack_yao"}
