@@ -150,7 +150,7 @@ class UpdateService:
                 return False
             from app.platform.android import installApk
             return installApk(apkPath)
-        return self._startUpdater()
+        return self._startUpdater(appInfo.latestVersion)
 
     # ── Private ──
 
@@ -312,6 +312,7 @@ class UpdateService:
             self._emit("app", UpdateState.READY, progress=100)
             return
 
+        (STAGING_DIR / "patch.hdiff").unlink(missing_ok=True)
         newDir = STAGING_DIR / "app_new"
         if newDir.exists():
             await asyncio.to_thread(shutil.rmtree, newDir)
@@ -353,7 +354,7 @@ class UpdateService:
         zipPath.unlink()
         logger.info("Pack 更新已暂存: {}", packId)
 
-    def _startUpdater(self) -> bool:
+    def _startUpdater(self, version: str) -> bool:
         if not UPDATER_PATH.is_file():
             logger.error("updater not found: {}", UPDATER_PATH)
             return False
@@ -370,6 +371,8 @@ class UpdateService:
         else:
             logger.error("no patch or newDir found for update")
             return False
+        if version:
+            args.append(version)
 
         kwargs = {}
         if sys.platform == "win32":

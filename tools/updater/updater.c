@@ -1,5 +1,5 @@
 /*
- * Usage:  updater <appPID> <appDir> <appExe> [patchFile]
+ * Usage:  updater <appPID> <appDir> <appExe> [patchFile [version]]
  * Exit:   0 ok · 1 patch · 2 rename · 3 timeout · 4 launch · 5 args
  */
 
@@ -450,6 +450,65 @@ static void installUninstaller(const wchar_t *appDir, const wchar_t *newDir) {
     } while (FindNextFileW(h, &fd));
     FindClose(h);
 }
+
+static void setUninstallVersion(const wchar_t *appDir, const wchar_t *version) {
+    static const wchar_t subkey[] =
+        L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{C7E5C3F5-8579-4C76-BC5F-2D18D82FD9B8}_is1";
+    static const wchar_t displayName[] = L"Ghost Downloader";
+    HKEY roots[] = { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE };
+
+    wchar_t longApp[PATH_BUF];
+    DWORD appNormLen = GetLongPathNameW(appDir, longApp, PATH_BUF);
+    if (appNormLen > 0 && appNormLen < PATH_BUF)
+        appDir = longApp;
+    size_t appLen = wcslen(appDir);
+    while (appLen > 0 && (appDir[appLen - 1] == L'\\' || appDir[appLen - 1] == L'/'))
+        appLen--;
+    if (appLen == 0)
+        return;
+
+    for (int i = 0; i < 2; i++) {
+        HKEY readKey = NULL;
+        if (RegOpenKeyExW(roots[i], subkey, 0, KEY_QUERY_VALUE, &readKey) != ERROR_SUCCESS)
+            continue;
+
+        wchar_t regPath[PATH_BUF];
+        DWORD type = 0, size = sizeof(regPath) - sizeof(wchar_t);
+        int matched = 0;
+        if (RegQueryValueExW(readKey, L"InstallLocation", NULL, &type, (BYTE *)regPath, &size) == ERROR_SUCCESS
+            && type == REG_SZ) {
+            regPath[size / sizeof(wchar_t)] = L'\0';
+            wchar_t longReg[PATH_BUF];
+            DWORD regNormLen = GetLongPathNameW(regPath, longReg, PATH_BUF);
+            const wchar_t *installed = (regNormLen > 0 && regNormLen < PATH_BUF) ? longReg : regPath;
+            size_t len = wcslen(installed);
+            while (len > 0 && (installed[len - 1] == L'\\' || installed[len - 1] == L'/'))
+                len--;
+            matched = (len == appLen && _wcsnicmp(installed, appDir, appLen) == 0);
+        }
+        RegCloseKey(readKey);
+        if (!matched)
+            continue;
+
+        HKEY writeKey = NULL;
+        LSTATUS err = RegOpenKeyExW(roots[i], subkey, 0, KEY_SET_VALUE, &writeKey);
+        if (err != ERROR_SUCCESS) {
+            logMsg("open uninstall key for write failed (root=%d, err=%ld)", i, err);
+            continue;
+        }
+        LSTATUS verErr = RegSetValueExW(
+            writeKey, L"DisplayVersion", 0, REG_SZ,
+            (const BYTE *)version, (DWORD)((wcslen(version) + 1) * sizeof(wchar_t)));
+        LSTATUS nameErr = RegSetValueExW(
+            writeKey, L"DisplayName", 0, REG_SZ,
+            (const BYTE *)displayName, sizeof(displayName));
+        if (verErr == ERROR_SUCCESS && nameErr == ERROR_SUCCESS)
+            logMsg("updated uninstall DisplayVersion -> " PFMT, version);
+        else
+            logMsg("write uninstall metadata failed (ver=%ld, name=%ld)", verErr, nameErr);
+        RegCloseKey(writeKey);
+    }
+}
 #else
 static int copyFile(const char *from, const char *to, mode_t mode) {
     FILE *in = fopen(from, "rb");
@@ -887,7 +946,7 @@ static int restartFromTemp(const wchar_t *appDir, int wargc, wchar_t **wargv) {
     int truncated = 0;
     for (int i = 1; i < wargc && (size_t)pos < cmdSize; i++) {
         int n = _snwprintf(cmd + pos, cmdSize - pos, L" \"%ls\"", wargv[i]);
-        if (n < 0) { truncated = 1; break; }
+        if (n < 0 || (size_t)pos + (size_t)n >= cmdSize) { truncated = 1; break; }
         pos += n;
     }
     cmd[cmdSize - 1] = L'\0';
@@ -907,8 +966,8 @@ static int restartFromTemp(const wchar_t *appDir, int wargc, wchar_t **wargv) {
 #endif
 
 int main(int argc, char *argv[]) {
-    if (argc < 4 || argc > 5) {
-        fprintf(stderr, "usage: updater <appPID> <appDir> <appExe> [patchFile]\n");
+    if (argc < 4 || argc > 6) {
+        fprintf(stderr, "usage: updater <appPID> <appDir> <appExe> [patchFile [version]]\n");
         return EXIT_BAD_ARGS;
     }
 
@@ -925,6 +984,7 @@ int main(int argc, char *argv[]) {
     const wchar_t *appDir    = wargv[2];
     const wchar_t *appExe    = wargv[3];
     const wchar_t *patchFile = wargc >= 5 ? wargv[4] : NULL;
+    const wchar_t *version   = wargc >= 6 ? wargv[5] : NULL;
 
     wchar_t longAppExe[PATH_BUF];
     if (GetLongPathNameW(appExe, longAppExe, PATH_BUF))
@@ -933,7 +993,7 @@ int main(int argc, char *argv[]) {
     unsigned long appPid = strtoul(argv[1], NULL, 10);
     const char   *appDir    = argv[2];
     const char   *appExe    = argv[3];
-    const char   *patchFile = argc == 5 ? argv[4] : NULL;
+    const char   *patchFile = argc >= 5 ? argv[4] : NULL;
 #endif
 
     pchar newDir[PATH_BUF], backupDir[PATH_BUF], updaterDir[PATH_BUF], exeDir[PATH_BUF];
@@ -1104,6 +1164,11 @@ int main(int argc, char *argv[]) {
         }
         return EXIT_LAUNCH_FAILED;
     }
+
+#ifdef _WIN32
+    if (version && version[0])
+        setUninstallVersion(appDir, version);
+#endif
 
     deleteDir(backupDir);
     logMsg("ok");
