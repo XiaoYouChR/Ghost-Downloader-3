@@ -117,6 +117,9 @@ class MacStatusItem:
             image = NSImage.imageWithSystemSymbolName_accessibilityDescription_(symbol, None)
             if image:
                 item.setImage_(image)
+                # macOS 27 对 macOS 26+ SDK 链接的应用默认隐藏菜单项图标，显式设为 NSMenuItemImageVisibilityVisible (1)
+                if item.respondsToSelector_("setPreferredImageVisibility:"):
+                    item.setPreferredImageVisibility_(1)
             menu.addItem_(item)
         return menu
 
