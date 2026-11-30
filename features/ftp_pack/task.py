@@ -151,7 +151,7 @@ class FtpStep(TaskStep):
             self.subworkerCount = options["subworkerCount"]
 
     def setStatus(self, status: TaskStatus) -> None:
-        if status == TaskStatus.COMPLETED:
+        if status == TaskStatus.COMPLETED and self.fileSize > 0:
             self.receivedBytes = self.fileSize
         super().setStatus(status)
 
@@ -280,7 +280,7 @@ class FtpStep(TaskStep):
     async def _supervise(self, writer: FileWriter) -> None:
         recordFile = None
         if self.canUseRangeRequests:
-            recordFile = open(self.recordPath, "wb")
+            recordFile = open(self.recordPath, "r+b" if self.recordPath.exists() else "wb")
         try:
             self.receivedBytes = sum(sw.receivedBytes for sw in self._subworkers)
             while True:
@@ -324,7 +324,7 @@ class FtpStep(TaskStep):
     async def _runSubworker(self, subworker: FtpSubworker, writer: FileWriter) -> None:
         ftpTask = self.task
 
-        if subworker.end == SpecialFileSize.UNKNOWN:
+        if self.canUseRangeRequests and self.fileSize <= 0:
             while True:
                 client = None
                 stream = None
@@ -352,7 +352,7 @@ class FtpStep(TaskStep):
                 finally:
                     self._closeTransfer(client, stream)
 
-        elif subworker.end == SpecialFileSize.NOT_SUPPORTED:
+        elif not self.canUseRangeRequests:
             while True:
                 client = None
                 stream = None

@@ -719,3 +719,46 @@ async def test_run_keeps_progress_on_unknown_size_range_when_reconnect_gets_200(
     assert (tmp_path / "test.bin").read_bytes() == content
     assert task.canPause is True
     assert attempts == 3
+
+
+async def test_resume_keeps_record_when_first_subworker_is_empty_and_gets_200(startServer, tmp_path):
+    content = buildFileContent(1000)
+    url = await startServer(buildFullBodyHandler(content))
+    path = tmp_path / "test.bin"
+    path.write_bytes(bytes(500) + content[500:800] + bytes(200))
+    createRecord(path, (0, 0, 499), (500, 800, 999))
+    task, step = buildStep(url, tmp_path, fileSize=1000, subworkerCount=2)
+
+    with pytest.raises(TaskError, match="范围响应"):
+        await runStep(step)
+
+    assert task.canPause is True
+    assert Path(f"{path}.ghd").exists()
+    assert path.read_bytes()[500:800] == content[500:800]
+
+
+async def test_run_range_step_does_not_fall_back_to_full_file_on_200(startServer, tmp_path):
+    content = buildFileContent(1000)
+    url = await startServer(buildFullBodyHandler(content))
+    step = HttpTaskStep(stepIndex=0, url=url, fileSize=300, httpByteOffset=200,
+                        subworkerCount=2, canUseRangeRequests=True, clientProfile="raw")
+    task = Task(name="test.bin", url=url, packId="zip", outputFolder=tmp_path, fileSize=300, steps=[step])
+    task.setStatus(TaskStatus.RUNNING)
+
+    with pytest.raises(TaskError, match="范围响应"):
+        await runStep(step)
+
+    assert step.canUseRangeRequests is True
+
+
+async def test_run_single_byte_range_step_reads_only_one_byte(startServer, tmp_path):
+    content = buildFileContent(1000)
+    url = await startServer(buildRangeHandler(content))
+    step = HttpTaskStep(stepIndex=0, url=url, fileSize=1, httpByteOffset=500,
+                        subworkerCount=1, canUseRangeRequests=True, clientProfile="raw")
+    task = Task(name="test.bin", url=url, packId="zip", outputFolder=tmp_path, fileSize=1, steps=[step])
+    task.setStatus(TaskStatus.RUNNING)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content[500:501]

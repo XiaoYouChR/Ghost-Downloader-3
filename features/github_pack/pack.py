@@ -3,6 +3,7 @@ from __future__ import annotations
 from asyncio import CancelledError
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, fields as dc_fields, replace
+import errno
 from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse
@@ -16,6 +17,16 @@ from http_pack.pack import buildEditCards, buildOptionCards
 from http_pack.task import HttpTask, HttpTaskStep
 from .config import githubConfig, selectedProxySite, GITHUB_PROXY_SITES
 from .probe import probeUrls, toProxyHeaders
+
+FATAL_IO_ERRNO = frozenset({errno.ENOSPC, errno.EDQUOT, errno.EROFS, errno.EIO})
+
+
+def isFatalIo(error: BaseException | None) -> bool:
+    if isinstance(error, OSError):
+        return error.errno in FATAL_IO_ERRNO
+    if isinstance(error, ExceptionGroup):
+        return any(isFatalIo(exc) for exc in error.exceptions)
+    return isFatalIo(error.__cause__) if error is not None else False
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
@@ -84,8 +95,8 @@ class GitHubHttpTaskStep(HttpTaskStep):
                 return
             except CancelledError:
                 raise
-            except Exception:
-                if not self.fallbackUrls or (not self.canUseRangeRequests and self.receivedBytes > 0):
+            except Exception as e:
+                if not self.fallbackUrls or isFatalIo(e) or (not self.canUseRangeRequests and self.receivedBytes > 0):
                     raise
                 nextUrl, *self.fallbackUrls = self.fallbackUrls
                 logger.warning("GitHub 下载 fallback: {} -> {}", self.url, nextUrl)

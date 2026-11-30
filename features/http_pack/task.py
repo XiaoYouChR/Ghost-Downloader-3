@@ -268,7 +268,7 @@ class HttpTaskStep(TaskStep):
     async def _supervise(self, writer: FileWriter) -> None:
         recordFile = None
         if self.canUseRangeRequests:
-            recordFile = open(self.recordPath, "wb")
+            recordFile = open(self.recordPath, "r+b" if self.recordPath.exists() else "wb")
         try:
             self.receivedBytes = sum(sw.receivedBytes for sw in self.subworkers)
             while True:
@@ -303,7 +303,7 @@ class HttpTaskStep(TaskStep):
                 recordFile.close()
 
     async def _runSubworker(self, subworker: HttpSubworker, writer: FileWriter) -> None:
-        if subworker.end == SpecialFileSize.UNKNOWN:
+        if self.canUseRangeRequests and self.fileSize == SpecialFileSize.UNKNOWN:
             badRangeCount = 0
             while True:
                 client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
@@ -348,7 +348,7 @@ class HttpTaskStep(TaskStep):
                 finally:
                     client.close()
 
-        elif subworker.end == SpecialFileSize.NOT_SUPPORTED:
+        elif not self.canUseRangeRequests:
             while True:
                 client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
                 try:
@@ -445,8 +445,10 @@ class HttpTaskStep(TaskStep):
                             elif status in {200, 206}:
                                 if not subworker.receivedBytes and self.subworkers[0] is not subworker:
                                     raise Exception(f"范围请求返回异常响应，状态码：{status}")
-                                # 已证实 206，或已有进度的分片仅收到 200 -> 绝不清盘，重试满上限后保进度报错
-                                if self._isRangeConfirmed or (status == 200 and subworker.receivedBytes > 0):
+                                # 已证实 206、局部区间下载，或已有进度时仅收到 200 -> 绝不清盘，重试满上限后保进度报错
+                                if self._isRangeConfirmed or self.httpByteOffset > 0 or (
+                                    status == 200 and any(sw.receivedBytes > 0 for sw in self.subworkers)
+                                ):
                                     badRangeCount += 1
                                     if badRangeCount >= MAX_BAD_RANGE_RESPONSES:
                                         raise TaskError("服务器返回了异常的范围响应")
@@ -570,6 +572,13 @@ class HttpTaskStep(TaskStep):
                         self.setStatus(TaskStatus.PAUSED)
                         raise
                     except ExceptionGroup as eg:
+                        for exc in eg.exceptions:
+                            if isinstance(exc, PermanentDownloadError):
+                                raise TaskError("服务器返回了错误（{status}）", status=exc.status) from eg
+                            if isinstance(exc, OSError) and exc.errno in FATAL_IO_ERRNO:
+                                raise TaskError("磁盘空间不足") from eg
+                            if isinstance(exc, TaskError):
+                                raise exc from eg
                         if any(isinstance(e, RangeNotSupportedError) for e in eg.exceptions):
                             if isResuming:
                                 # https://github.com/XiaoYouChR/Ghost-Downloader-3/issues/377
@@ -584,14 +593,6 @@ class HttpTaskStep(TaskStep):
                             self._speedHistory.clear()
                             self._accelCheckTime = 0
                             continue
-
-                        for exc in eg.exceptions:
-                            if isinstance(exc, PermanentDownloadError):
-                                raise TaskError("服务器返回了错误（{status}）", status=exc.status) from eg
-                            if isinstance(exc, OSError) and exc.errno in FATAL_IO_ERRNO:
-                                raise TaskError("磁盘空间不足") from eg
-                            if isinstance(exc, TaskError):
-                                raise exc from eg
                         raise eg.exceptions[0] from eg
 
             shouldDeleteRecord = True
