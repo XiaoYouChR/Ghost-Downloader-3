@@ -344,7 +344,7 @@ class TaskCard(CardWidget):
 
     def _setStatus(self, text: str) -> None:
         self.statusLabel.setTextColor()
-        self.statusLabel.setText(text)
+        self.statusLabel.setText(" ".join(text.splitlines()))
         self.statusLabel.show()
 
     def _refreshIcon(self) -> None:

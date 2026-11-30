@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import re
 import shutil
+import sys
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -321,6 +322,7 @@ class FFmpegStep(TaskStep):
 
             if process.returncode != 0:
                 stderr = (await process.stderr.read()).decode("utf-8", errors="ignore").strip()
+                logger.warning("FFmpeg 合并失败 ({}) [{}]: {}", process.returncode, ffmpegPath, stderr or "unknown error")
                 for source in sources:
                     if source.exists():
                         with open(source, "rb") as f:
@@ -333,6 +335,10 @@ class FFmpegStep(TaskStep):
                                 "文件不是有效的媒体格式，可能受 DRM 保护或下载不完整：{name}",
                                 name=source.name,
                             )
+                if process.returncode in {-13, 4294967283} or "permission denied" in stderr.lower():
+                    if sys.platform == "win32":
+                        raise TaskError("无权限写入成品文件，请更换下载目录或以管理员身份运行后重试")
+                    raise TaskError("无权限写入成品文件，请检查目录权限或更换下载目录")
                 raise TaskError(
                     "FFmpeg 合并失败（{code}）：{detail}",
                     code=process.returncode,
