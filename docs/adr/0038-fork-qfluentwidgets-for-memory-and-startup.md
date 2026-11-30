@@ -8,7 +8,7 @@ status: accepted
 
 ## 统一实施原则
 
-1. **所有权即生命周期**：进程级 UI 资源（`.rcc`、应用级 QSS 块与 `common/icon.py` 内的内置 SVG 着色/渲染器缓存）归 `QApplication`，由顶层唯一两个新函数 `qfluentwidgets.load(app)` / `unload()` 显式装卸并挂接 `app.aboutToQuit`；控件级子对象、动画、定时器、样式绑定（`StyleSheetBinding`）与浮层动画组一律挂在父 `QObject` 树上由 Qt 析构连带回收；`QListWidget` 统一由 Python 创建 `QListWidgetItem` 交由控件接管所有权，避免 PySide6 6.10 下 C++ 侧创建项在销毁后于 Shiboken `BindingManager` 残留 stale wrapper；短期浮窗（`ToolTip`）借 `destroyed -> deleteLater` 联动销毁；跨树全局索引（`qrouter`）仅存弱引用并在 `destroyed` 自动摘除。
+1. **所有权即生命周期**：进程级 UI 资源（`.rcc`、应用级 QSS 块与 `common/icon.py` 内的内置 SVG 着色/渲染器缓存）归 `QApplication`，由顶层唯一两个新函数 `qfluentwidgets.load(app)` / `unload()` 显式装卸（`load(app)` 不挂接 `app.aboutToQuit`，退出时进程级易失资源由操作系统直接回收，避免存活控件树触发全局 QSS 重算；`unload()` 仅用于显式热卸载与测试）；控件级子对象、动画、定时器、样式绑定（`StyleSheetBinding`）与浮层动画组一律挂在父 `QObject` 树上由 Qt 析构连带回收；`QListWidget` 统一由 Python 创建 `QListWidgetItem` 交由控件接管所有权，避免 PySide6 6.10 下 C++ 侧创建项在销毁后于 Shiboken `BindingManager` 残留 stale wrapper；短期浮窗（`ToolTip`）借 `destroyed -> deleteLater` 联动销毁；跨树全局索引（`qrouter`）仅存弱引用并在 `destroyed` 自动摘除。
 2. **工作跟随可见性**：无限动画与周期定时器（`IndeterminateProgressBar`、`IndeterminateProgressRing`、`StateToolTip`、背景过渡动画）由 `showEvent` / `hideEvent` 门控停机，隐藏态零空转；背景过渡动画按需分配，悬停提示延迟用 `QObject.startTimer` 零堆分配，一次性过渡动画一律 `DeleteWhenStopped`。
 3. **优先 Qt 原生机制，不造平行轮子**：
    - 16 份无裸选择器且无通用 ID 冲突的 `FluentStyleSheet` 合并为单一受管块（`/* qfw:begin */ ... /* qfw:end */`）写入 `QApplication.setStyleSheet()`；其余 18 份非提升样式与自定义样式挂控件自有 `StyleSheetBinding(parent=widget)`，在 Qt 原生 `StyleChange` / `Show` 时按 `(theme, color, fonts)` 更新，替代全局样式表注册表与 `DirtyStyleSheetWatcher`。
@@ -34,7 +34,7 @@ status: accepted
 
 ## Consequences
 
-- Ghost Downloader 宿主在 `app/startup.py` 的 `loadResources(application)` 中显式调用 `qfluentwidgets.load(application)`，退出时由 `aboutToQuit` 自动执行 `unload()`；`app/view/qfw_patch.py` 删除 `unregisterRouter` 与 `patchStackedWidgetAnimation`。
+- Ghost Downloader 宿主在 `app/startup.py` 的 `loadResources(application)` 中显式调用 `qfluentwidgets.load(application)`，退出时不再执行 `unload()`；`app/view/qfw_patch.py` 删除 `unregisterRouter` 与 `patchStackedWidgetAnimation`。
 - 主仓与 `FeaturePack` 须遵守应用级 QSS 纪律：容器透明样式只能使用精确类选择器（`.QWidget` / `.MainWindow`）、对象 ID 选择器或 `setAutoFillBackground(False)`，禁止非限定 `setStyleSheet("background: transparent")`。
 - `scripts/deploy.py` 接入 Fork 时须同步三项 Nuitka 配置：`EXTRA_INCLUDE_PACKAGES` 加入 `"qfluentwidgets"`（确保独立 Publish 的 FeaturePack 可按需导入任意控件），配套 `--nofollow-import-to=qfluentwidgets.multimedia`（遵守 [ADR 0028](./0028-notice-sound-without-qtmultimedia.md)，避免带入 `QtMultimedia` 与 FFmpeg），以及 `dataArgs` 附带 `qfluentwidgets/_rc/resource.rcc`。
 - 上游升级时重跑 Fork 构建脚本再生 `_symbols.py` 与 `resource.rcc`，并以 `pytest` 验收：12 个包导出符号集与上游一致（仅多 `load` / `unload`）、16 份提升 `.qss` 无裸选择器、透明容器不击穿 Button 背景、显式 `load` / `unload` 与 `MainWindow` 关窗重建零泄漏。

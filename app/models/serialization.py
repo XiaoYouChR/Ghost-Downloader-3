@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+import json
 from dataclasses import fields as dataclass_fields, is_dataclass
 from pathlib import Path
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
-if TYPE_CHECKING:
-    from app.models.task import Task, TaskStep
+from app.models.task import Task, TaskFile, TaskStatus, TaskStep
 
 
 def _typeByName(registry: dict[str, type], typeName: str, fallback: type) -> type:
@@ -20,8 +20,6 @@ def _typeByName(registry: dict[str, type], typeName: str, fallback: type) -> typ
 
 
 def toDict(obj: Any) -> Any:
-    from app.models.task import Task, TaskStep, TaskStatus
-
     if isinstance(obj, TaskStatus):
         return obj.name
     if isinstance(obj, Path):
@@ -49,10 +47,7 @@ def toDict(obj: Any) -> Any:
 
 
 def fromDict(data: Any, cls: type) -> Any:
-    from app.models.task import Task, TaskStep, TaskStatus, TaskFile
-
     if isinstance(data, (bytes, bytearray, str)):
-        import json
         obj = json.loads(data)
     else:
         obj = dict(data)
