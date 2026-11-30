@@ -58,8 +58,7 @@ jobs:
           crowdin upload sources --no-progress
           (cd android && crowdin upload sources --no-progress)
 
-      - name: Machine translate English
-        if: inputs.api_key != ''
+      - name: Sync English
         env:
           TRANSLATE_BASE_URL: ${{ inputs.base_url }}
           TRANSLATE_MODEL: ${{ inputs.model }}
@@ -68,8 +67,8 @@ jobs:
           crowdin download -l en-US --no-progress
           (cd android && crowdin download -l en-US --no-progress)
           python scripts/translate_i18n.py
-          crowdin upload translations -l en-US --no-progress
-          (cd android && crowdin upload translations -l en-US --no-progress)
+          crowdin upload translations -l en-US --import-eq-suggestions --no-progress
+          (cd android && crowdin upload translations -l en-US --import-eq-suggestions --no-progress)
 
       - name: Download translations
         run: |

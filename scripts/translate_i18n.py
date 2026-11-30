@@ -1,437 +1,380 @@
 import json
 import os
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 REPO = Path(__file__).resolve().parent.parent
-I18N_DIR = REPO / "app" / "assets" / "i18n"
-BROWSER_I18N_DIR = REPO / "browser_extension" / "app" / "public" / "_locales"
-
-ANDROID_RES_DIR = REPO / "android" / "app" / "src" / "main" / "res"
+LOCALE = "en_US"
+BROWSER_LOCALE = "en"
 ANDROID_FOLDER = "values-en"
 ANDROID_GENERATED_FILES = {"strings_engine.xml", "strings_fallback.xml"}
 
-BASE_URL = os.environ.get("TRANSLATE_BASE_URL", "").rstrip("/")
-MODEL = os.environ.get("TRANSLATE_MODEL", "")
-API_KEY = os.environ.get("TRANSLATE_API_KEY", "")
+SYSTEM_PROMPT = """\
+Localize Ghost Downloader 3 UI strings from Simplified Chinese into concise, idiomatic US English.
 
-LOCALE = "en_US"
-LOCALE_NAME = "English (United States)"
-BROWSER_LOCALE = "en"
+Style & Consistency:
+- Match the terminology, tone, and casing of "Existing" in the same group (Title Case for desktop/extension labels and headings; Sentence case for descriptions, errors, and Android strings).
+- Convert Chinese full-width punctuation to natural ASCII English punctuation; omit trailing periods on short labels and subtitles when "Existing" does.
+- Keep product, protocol, and proper names verbatim (e.g., Ghost Downloader, BitTorrent, eD2k, M3U8, Aria2, FFmpeg, yt-dlp, arXiv, GitHub, HuggingFace).
 
-SYSTEM_PROMPT_DESKTOP = """\
-将下载管理器 Ghost Downloader 3 的 UI 文本从简体中文翻译为 {locale_name}。
+Preservation:
+- Preserve all placeholders ({0}, {detail}, $1, $NAME$, %1$s, %d%%), HTML tags, leading/trailing spaces, and \\n verbatim.
+- A trailing "  # ..." suffix on a source line is translator context; translate only the source text before it.
 
-翻译「待翻译」中的每一条，参考「已有翻译」的术语和语气。
-占位符 {{0}} {{1}} 和 HTML 标签原样保留。\\n 保留在译文相同位置。
-
-输出格式与输入相同：=== Context === 分组，每行 源文 = 译文。只输出「待翻译」部分。"""
-
-SYSTEM_PROMPT_BROWSER = """\
-将 Ghost Downloader 浏览器扩展的 UI 文本从简体中文翻译为 {locale_name}。
-
-「已有翻译」格式：key = 源文 → 译文（参考术语和语气）
-「待翻译」格式：key = 源文（行尾 # 注释是上下文提示，保留原文）
-
-翻译「待翻译」中的每一条。占位符 $1 $2 $NAME$ 原样保留。
-
-输出格式：每行 key = 译文。只输出「待翻译」部分。"""
-
-SYSTEM_PROMPT_ANDROID = """\
-将下载管理器 Ghost Downloader 3 的 Android 端 UI 文本从简体中文翻译为 {locale_name}。
-
-翻译「待翻译」中的每一条，参考「已有翻译」的术语和语气。
-占位符 %1$s %2$d %d%% 等原样保留。\\n 保留在译文相同位置。
-
-输出格式：每行 name = 译文。只输出「待翻译」部分。"""
+Output:
+- Plain text only: emit exactly one "id = translation" line for every entry in "To Translate", in the same order, covering every id."""
 
 
-def escapeNewlines(s: str) -> str:
-    return s.replace("\\", "\\\\").replace("\n", "\\n")
+@dataclass(frozen=True)
+class Message:
+    id: str
+    group: str
+    source: str
+    note: str = ""
 
 
-def unescapeNewlines(s: str) -> str:
-    return re.sub(r"\\([n\\])", lambda m: "\n" if m[1] == "n" else "\\", s)
+def loadGitFile(repoFolder: Path, relativeFile: str) -> bytes | None:
+    result = subprocess.run(
+        ["git", "show", f"HEAD:{relativeFile}"],
+        cwd=repoFolder,
+        capture_output=True,
+    )
+    return result.stdout if result.returncode == 0 else None
 
 
-def parseTs(path: Path):
-    tree = ET.parse(path)
-
-    finished = []
-    unfinished = []
-
-    for ctx in tree.getroot().findall("context"):
-        name = ctx.findtext("name") or ""
-        for msg in ctx.findall("message"):
-            source = msg.findtext("source") or ""
-            t = msg.find("translation")
-            text = t.text or ""
-            if t.get("type") == "unfinished":
-                unfinished.append((name, source, text))
-            else:
-                finished.append((name, source, text))
-
-    return tree, finished, unfinished
-
-
-def buildPrompt(finished, unfinished) -> str:
-    lines = []
-
-    if finished:
-        lines.append("## 已有翻译")
-        currentContext = None
-        for ctx, src, trans in finished:
-            if ctx != currentContext:
-                lines.append(f"=== {ctx} ===")
-                currentContext = ctx
-            lines.append(f"{escapeNewlines(src)} = {escapeNewlines(trans)}")
-        lines.append("")
-
-    lines.append("## 待翻译")
-    currentContext = None
-    for ctx, src, existing in unfinished:
-        if ctx != currentContext:
-            lines.append(f"=== {ctx} ===")
-            currentContext = ctx
-        rhs = escapeNewlines(existing) if existing else ""
-        lines.append(f"{escapeNewlines(src)} = {rhs}")
-
-    return "\n".join(lines)
-
-
-def fetchTranslation(system: str, user: str) -> str:
+def fetchTranslation(
+    system: str,
+    user: str,
+    *,
+    baseUrl: str,
+    model: str,
+    apiKey: str,
+) -> str:
     payload = {
-        "model": MODEL,
+        "model": model,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
         "reasoning_effort": "low",
     }
-    req = Request(
-        f"{BASE_URL}/chat/completions",
+    request = Request(
+        f"{baseUrl.rstrip('/')}/chat/completions",
         data=json.dumps(payload).encode(),
         headers={
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {API_KEY}",
+            "Authorization": f"Bearer {apiKey}",
         },
     )
-    with urlopen(req, timeout=600) as resp:
-        body = json.loads(resp.read())
-    return body["choices"][0]["message"]["content"]
+    with urlopen(request, timeout=600) as response:
+        return json.load(response)["choices"][0]["message"]["content"]
 
 
-def parseResponse(text: str) -> dict[tuple[str, str], str]:
-    translations = {}
-    currentContext = ""
-    for raw in text.split("\n"):
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("=== ") and line.endswith(" ==="):
-            currentContext = line[4:-4]
-            continue
-        if " = " in line:
-            srcEsc, transEsc = line.split(" = ", 1)
-            transEsc = transEsc.strip()
-            if transEsc:
-                src = unescapeNewlines(srcEsc.strip())
-                trans = unescapeNewlines(transEsc)
-                translations[(currentContext, src)] = trans
-    return translations
+def buildPrompt(reference: list[tuple[Message, str]], missing: list[Message]) -> str:
+    lines: list[str] = []
 
-
-def setTranslations(tree: ET.ElementTree, translations: dict) -> int:
-    count = 0
-    for ctx in tree.getroot().findall("context"):
-        name = ctx.findtext("name") or ""
-        for msg in ctx.findall("message"):
-            t = msg.find("translation")
-            if t.get("type") != "unfinished":
-                continue
-            source = msg.findtext("source") or ""
-            key = (name, source)
-            if key in translations:
-                t.text = translations[key]
-                del t.attrib["type"]
-                count += 1
-    return count
-
-
-def saveTs(tree: ET.ElementTree, path: Path) -> None:
-    ET.indent(tree.getroot(), space="    ")
-    raw = ET.tostring(tree.getroot(), encoding="unicode")
-    path.write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<!DOCTYPE TS>\n"
-        f"{raw}\n",
-        encoding="utf-8",
-    )
-
-
-def translateLocale(locale: str, localeName: str) -> None:
-    tsPath = I18N_DIR / f"gd3.{locale}.ts"
-    if not tsPath.exists():
-        print(f"[{locale}] .ts not found — run sync_i18n_res.py first")
-        return
-
-    tree, finished, unfinished = parseTs(tsPath)
-    if not unfinished:
-        print(f"[{locale}] Nothing to translate")
-        return
-
-    print(f"[{locale}] {len(unfinished)} unfinished, {len(finished)} reference …")
-
-    system = SYSTEM_PROMPT_DESKTOP.format(locale_name=localeName)
-    user = buildPrompt(finished, unfinished)
-    print(f"[{locale}] Calling API ({len(user)} chars) …")
-
-    response = fetchTranslation(system, user)
-    translations = parseResponse(response)
-    count = setTranslations(tree, translations)
-    saveTs(tree, tsPath)
-
-    missed = len(unfinished) - count
-    status = "done" if missed == 0 else f"done ({missed} missed)"
-    print(f"[{locale}] {status}: {count}/{len(unfinished)} filled")
-
-
-def parseBrowserMessages(path: Path) -> dict[str, dict]:
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def buildBrowserPrompt(
-    source: dict[str, dict],
-    existing: dict[str, dict],
-    untranslated: dict[str, dict],
-) -> str:
-    lines = []
-
-    if existing:
-        lines.append("## 已有翻译")
-        for key, entry in existing.items():
-            src = source.get(key, {}).get("message", "")
-            lines.append(f"{key} = {src} → {entry['message']}")
+    if reference:
+        lines.append("## Existing")
+        currentGroup = None
+        for message, text in reference:
+            if message.group and message.group != currentGroup:
+                lines.append(f"=== {message.group} ===")
+                currentGroup = message.group
+            lines.append(f"{message.source.replace('\n', '\\n')} -> {text.replace('\n', '\\n')}")
         lines.append("")
 
-    lines.append("## 待翻译")
-    for key, entry in untranslated.items():
-        desc = entry.get("description")
-        hint = f"  # {desc}" if desc else ""
-        lines.append(f"{key} = {entry['message']}{hint}")
+    lines.append("## To Translate")
+    currentGroup = None
+    for message in missing:
+        if message.group and message.group != currentGroup:
+            lines.append(f"=== {message.group} ===")
+            currentGroup = message.group
+        hint = f"  # {message.note.replace('\n', ' ')}" if message.note else ""
+        lines.append(f"{message.id} = {message.source.replace('\n', '\\n')}{hint}")
 
     return "\n".join(lines)
 
 
-def parseBrowserResponse(text: str) -> dict[str, str]:
-    translations = {}
-    for raw in text.split("\n"):
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        if " = " in line:
-            key, trans = line.split(" = ", 1)
-            trans = trans.strip()
-            if trans:
-                translations[key.strip()] = trans
+def parseResponse(text: str) -> dict[str, str]:
+    translations: dict[str, str] = {}
+    for line in text.splitlines():
+        messageId, sep, translated = line.partition(" = ")
+        if sep and translated.strip():
+            translations[messageId.strip()] = translated.replace("\\n", "\n")
     return translations
 
 
-def translateBrowserLocale(locale: str, localeName: str) -> None:
-    sourceDir = BROWSER_I18N_DIR / "zh_CN"
-    targetDir = BROWSER_I18N_DIR / BROWSER_LOCALE
-
-    source = parseBrowserMessages(sourceDir / "messages.json")
-    if not source:
-        print(f"[browser:{locale}] source messages.json not found")
-        return
-
-    existing = parseBrowserMessages(targetDir / "messages.json")
-    untranslated = {k: v for k, v in source.items() if k not in existing}
-    if not untranslated:
-        print(f"[browser:{locale}] Nothing to translate")
-        return
-
-    print(f"[browser:{locale}] {len(untranslated)} untranslated, {len(existing)} reference …")
-
-    system = SYSTEM_PROMPT_BROWSER.format(locale_name=localeName)
-    user = buildBrowserPrompt(source, existing, untranslated)
-    print(f"[browser:{locale}] Calling API ({len(user)} chars) …")
-
-    response = fetchTranslation(system, user)
-    translations = parseBrowserResponse(response)
-
-    merged = {k: v for k, v in existing.items() if k in source}
-    filled = 0
-    for key, trans in translations.items():
-        if key in source:
-            merged[key] = {"message": trans}
-            if desc := source[key].get("description"):
-                merged[key]["description"] = desc
-            filled += 1
-
-    targetDir.mkdir(parents=True, exist_ok=True)
-    (targetDir / "messages.json").write_text(
-        json.dumps(merged, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-
-    missed = len(untranslated) - filled
-    status = "done" if missed == 0 else f"done ({missed} missed)"
-    print(f"[browser:{locale}] {status}: {filled}/{len(untranslated)} filled")
-
-
-def parseAndroidStrings(path: Path) -> dict[str, str]:
-    if not path.exists():
+def fetchMissingTranslations(
+    label: str,
+    reference: list[tuple[Message, str]],
+    missing: list[Message],
+    translate: Callable[[str, str], str] | None,
+) -> dict[str, str]:
+    if not missing:
         return {}
-    root = ET.parse(path).getroot()
-    entries = {}
-    for elem in root.findall("string"):
-        if elem.get("translatable") == "false":
-            continue
-        name = elem.get("name")
-        text = elem.text or ""
-        if name and text:
-            entries[name] = text
+    if translate is None:
+        print(f"[{label}] {len(missing)} untranslated (no API key)")
+        return {}
+
+    user = buildPrompt(reference, missing)
+    print(f"[{label}] {len(missing)} untranslated, {len(reference)} reference; calling API ({len(user)} chars)...")
+    parsed = parseResponse(translate(SYSTEM_PROMPT, user))
+    missingIds = {message.id for message in missing}
+    filled = {messageId: text for messageId, text in parsed.items() if messageId in missingIds}
+    print(f"[{label}] {len(filled)}/{len(missing)} filled")
+    return filled
+
+
+def toAndroidText(text: str) -> str:
+    text = re.sub(r"(?<!\\)'", r"\'", text)
+    text = re.sub(r'(?<!\\)"', r'\"', text)
+    return text.replace("\n", r"\n")
+
+
+def parseTsTranslations(raw: bytes | None) -> dict[tuple[str, str], str]:
+    if not raw:
+        return {}
+    entries: dict[tuple[str, str], str] = {}
+    for context in ET.fromstring(raw).findall("context"):
+        contextName = context.findtext("name", "")
+        for message in context.findall("message"):
+            node = message.find("translation")
+            if node is None or node.get("type") or not (node.text or "").strip():
+                continue
+            entries[(contextName, message.findtext("source", ""))] = node.text
     return entries
 
 
-def buildAndroidPrompt(
-    existing: dict[str, tuple[str, str]],
-    untranslated: dict[str, tuple[str, str]],
-) -> str:
-    lines = []
-    if existing:
-        lines.append("## 已有翻译")
-        currentFile = None
-        for name, (fname, text) in existing.items():
-            if fname != currentFile:
-                lines.append(f"=== {fname} ===")
-                currentFile = fname
-            lines.append(f"{name} = {escapeNewlines(text)}")
-        lines.append("")
-
-    lines.append("## 待翻译")
-    currentFile = None
-    for name, (fname, text) in untranslated.items():
-        if fname != currentFile:
-            lines.append(f"=== {fname} ===")
-            currentFile = fname
-        lines.append(f"{name} = {escapeNewlines(text)}")
-
-    return "\n".join(lines)
-
-
-def parseAndroidResponse(text: str) -> dict[str, str]:
-    translations = {}
-    for raw in text.split("\n"):
-        line = raw.strip()
-        if not line or line.startswith("#") or line.startswith("==="):
-            continue
-        if " = " in line:
-            name, trans = line.split(" = ", 1)
-            trans = trans.strip()
-            if trans:
-                translations[name.strip()] = unescapeNewlines(trans)
-    return translations
-
-
-def escapeAndroidXml(text: str) -> str:
-    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    text = re.sub(r"(?<!\\)'", "\\'", text)
-    text = re.sub(r'(?<!\\)"', '\\"', text)
-    return text.replace("\n", "\\n")
-
-
-def translateAndroidLocale(locale: str, localeName: str) -> None:
-    sourceDir = ANDROID_RES_DIR / "values"
-    localeDir = ANDROID_RES_DIR / ANDROID_FOLDER
-    sourceFiles = [path.name for path in sorted(sourceDir.glob("strings*.xml"))
-                   if path.name not in ANDROID_GENERATED_FILES]
-
-    allSource: dict[str, tuple[str, str]] = {}
-    allExisting: dict[str, tuple[str, str]] = {}
-    untranslated: dict[str, tuple[str, str]] = {}
-
-    for fname in sourceFiles:
-        source = parseAndroidStrings(sourceDir / fname)
-        existing = parseAndroidStrings(localeDir / fname)
-        for name, text in source.items():
-            allSource[name] = (fname, text)
-            if name in existing:
-                allExisting[name] = (fname, existing[name])
-            else:
-                untranslated[name] = (fname, text)
-
-    if not untranslated:
-        print(f"[android:{locale}] Nothing to translate")
+def updateDesktop(repoFolder: Path, translate: Callable[[str, str], str] | None) -> None:
+    relativeFile = f"app/assets/i18n/gd3.{LOCALE}.ts"
+    tsFile = repoFolder / relativeFile
+    if not tsFile.exists():
         return
 
-    print(f"[android:{locale}] {len(untranslated)} untranslated, {len(allExisting)} reference …")
+    root = ET.parse(tsFile).getroot()
+    gitTranslations = parseTsTranslations(loadGitFile(repoFolder, relativeFile))
 
-    system = SYSTEM_PROMPT_ANDROID.format(locale_name=localeName)
-    user = buildAndroidPrompt(allExisting, untranslated)
-    print(f"[android:{locale}] Calling API ({len(user)} chars) …")
+    reference: list[tuple[Message, str]] = []
+    missing: list[Message] = []
+    missingNodes: dict[str, ET.Element] = {}
+    gitFilled = 0
 
-    response = fetchTranslation(system, user)
-    translations = parseAndroidResponse(response)
+    for context in root.findall("context"):
+        contextName = context.findtext("name", "")
+        for item in context.findall("message"):
+            source = item.findtext("source", "")
+            node = item.find("translation")
+            if not node.get("type") and (node.text or "").strip():
+                reference.append((Message("", contextName, source), node.text))
+                continue
 
-    fileEntries: dict[str, dict[str, str]] = {}
-    filled = 0
-    for name, trans in translations.items():
-        if name in allSource:
-            fname = allSource[name][0]
-            fileEntries.setdefault(fname, {})
-            fileEntries[fname][name] = trans
-            filled += 1
+            gitText = gitTranslations.get((contextName, source))
+            if gitText:
+                node.text = gitText
+                node.attrib.pop("type", None)
+                gitFilled += 1
+                reference.append((Message("", contextName, source), gitText))
+            else:
+                messageId = str(len(missing) + 1)
+                missing.append(Message(messageId, contextName, source))
+                missingNodes[messageId] = node
 
-    localeDir.mkdir(parents=True, exist_ok=True)
-    for fname in sourceFiles:
-        source = parseAndroidStrings(sourceDir / fname)
-        existing = parseAndroidStrings(localeDir / fname)
-        newTranslations = fileEntries.get(fname, {})
-        merged = {**existing, **newTranslations}
-        final = {k: v for k, v in merged.items() if k in source}
-        if not final:
+    if gitFilled:
+        print(f"[{LOCALE}] {gitFilled} restored from git")
+
+    fetched = fetchMissingTranslations(LOCALE, reference, missing, translate)
+    for messageId, text in fetched.items():
+        node = missingNodes[messageId]
+        node.text = text
+        node.attrib.pop("type", None)
+
+    if gitFilled or fetched:
+        ET.indent(root, space="    ")
+        tsFile.write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<!DOCTYPE TS>\n"
+            f"{ET.tostring(root, encoding='unicode')}\n",
+            encoding="utf-8",
+        )
+
+
+def updateBrowser(repoFolder: Path, translate: Callable[[str, str], str] | None) -> None:
+    localesRelative = "browser_extension/app/public/_locales"
+    sourceFile = repoFolder / localesRelative / "zh_CN" / "messages.json"
+    if not sourceFile.exists():
+        return
+
+    relativeFile = f"{localesRelative}/{BROWSER_LOCALE}/messages.json"
+    crowdinFile = repoFolder / relativeFile
+    source = json.loads(sourceFile.read_text(encoding="utf-8"))
+    crowdin = json.loads(crowdinFile.read_text(encoding="utf-8")) if crowdinFile.exists() else {}
+    gitRaw = loadGitFile(repoFolder, relativeFile)
+    git = json.loads(gitRaw) if gitRaw else {}
+
+    reference: list[tuple[Message, str]] = []
+    missing: list[Message] = []
+    gitFilled = 0
+
+    for key, sourceEntry in source.items():
+        message = Message(key, "", sourceEntry["message"], sourceEntry.get("description", ""))
+        crowdinText = crowdin.get(key, {}).get("message", "")
+        if crowdinText.strip():
+            reference.append((message, crowdinText))
             continue
-        xmlLines = ["<?xml version=\"1.0\" encoding=\"utf-8\"?>", "<resources>"]
-        for name in sorted(final):
-            text = escapeAndroidXml(final[name])
-            xmlLines.append(f'    <string name="{name}">{text}</string>')
-        xmlLines.append("</resources>")
-        (localeDir / fname).write_text("\n".join(xmlLines) + "\n", encoding="utf-8")
 
-    missed = len(untranslated) - filled
-    status = "done" if missed == 0 else f"done ({missed} missed)"
-    print(f"[android:{locale}] {status}: {filled}/{len(untranslated)} filled")
+        gitText = git.get(key, {}).get("message", "")
+        if gitText.strip():
+            crowdin[key] = {**sourceEntry, "message": gitText}
+            gitFilled += 1
+            reference.append((message, gitText))
+        else:
+            missing.append(message)
+
+    label = f"browser:{LOCALE}"
+    if gitFilled:
+        print(f"[{label}] {gitFilled} restored from git")
+
+    fetched = fetchMissingTranslations(label, reference, missing, translate)
+    for key, text in fetched.items():
+        crowdin[key] = {**source[key], "message": text}
+
+    if gitFilled or fetched:
+        crowdinFile.parent.mkdir(parents=True, exist_ok=True)
+        crowdinFile.write_text(
+            json.dumps(crowdin, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+
+def parseAndroidElements(root: ET.Element | None) -> dict[tuple[str, str], ET.Element]:
+    if root is None:
+        return {}
+    return {
+        (elem.tag, name): elem
+        for elem in root
+        if (name := elem.get("name")) and (
+            (elem.tag == "string" and (elem.text or "").strip())
+            or (elem.tag == "plurals" and elem.findall("item"))
+        )
+    }
+
+
+def replaceAndroidElement(root: ET.Element, element: ET.Element) -> None:
+    name = element.get("name")
+    for existing in list(root):
+        if existing.tag == element.tag and existing.get("name") == name:
+            root.remove(existing)
+    root.append(element)
+
+
+def updateAndroid(repoFolder: Path, translate: Callable[[str, str], str] | None) -> None:
+    androidRepo = repoFolder / "android"
+    resFolder = androidRepo / "app" / "src" / "main" / "res"
+    sourceFolder = resFolder / "values"
+    if not sourceFolder.exists():
+        return
+
+    crowdinFolder = resFolder / ANDROID_FOLDER
+    sourceFiles = [
+        path.name for path in sorted(sourceFolder.glob("strings*.xml"))
+        if path.name not in ANDROID_GENERATED_FILES
+    ]
+
+    roots: dict[str, ET.Element] = {}
+    changedFiles: set[str] = set()
+    reference: list[tuple[Message, str]] = []
+    missing: list[Message] = []
+    missingTargets: dict[str, tuple[str, ET.Element]] = {}
+    gitFilled = 0
+
+    for fileName in sourceFiles:
+        crowdinFile = crowdinFolder / fileName
+        crowdinRoot = ET.parse(crowdinFile).getroot() if crowdinFile.exists() else ET.Element("resources")
+        roots[fileName] = crowdinRoot
+
+        crowdinElements = parseAndroidElements(crowdinRoot)
+        gitRaw = loadGitFile(androidRepo, f"app/src/main/res/{ANDROID_FOLDER}/{fileName}")
+        gitElements = parseAndroidElements(ET.fromstring(gitRaw) if gitRaw else None)
+
+        for elem in ET.parse(sourceFolder / fileName).getroot():
+            if elem.get("translatable") == "false" or not (name := elem.get("name")):
+                continue
+
+            key = (elem.tag, name)
+            if elem.tag == "plurals":
+                if key not in crowdinElements and key in gitElements:
+                    replaceAndroidElement(crowdinRoot, gitElements[key])
+                    changedFiles.add(fileName)
+                    gitFilled += 1
+                continue
+
+            if elem.tag != "string" or not (elem.text or "").strip():
+                continue
+
+            message = Message(name, fileName, elem.text)
+            if key in crowdinElements:
+                reference.append((message, crowdinElements[key].text))
+            elif key in gitElements:
+                replaceAndroidElement(crowdinRoot, gitElements[key])
+                changedFiles.add(fileName)
+                gitFilled += 1
+                reference.append((message, gitElements[key].text))
+            else:
+                missing.append(message)
+                missingTargets[name] = (fileName, elem)
+
+    label = f"android:{LOCALE}"
+    if gitFilled:
+        print(f"[{label}] {gitFilled} restored from git")
+
+    fetched = fetchMissingTranslations(label, reference, missing, translate)
+    for name, text in fetched.items():
+        fileName, sourceElem = missingTargets[name]
+        newElem = ET.Element("string", dict(sourceElem.attrib))
+        newElem.text = toAndroidText(text)
+        replaceAndroidElement(roots[fileName], newElem)
+        changedFiles.add(fileName)
+
+    if changedFiles:
+        crowdinFolder.mkdir(parents=True, exist_ok=True)
+        for fileName in changedFiles:
+            root = roots[fileName]
+            ET.indent(root, space="    ")
+            (crowdinFolder / fileName).write_text(
+                f'<?xml version="1.0" encoding="utf-8"?>\n{ET.tostring(root, encoding="unicode")}\n',
+                encoding="utf-8",
+            )
+
+
+def updateEnglish(
+    repoFolder: Path,
+    translate: Callable[[str, str], str] | None = None,
+) -> None:
+    updateDesktop(repoFolder, translate)
+    updateBrowser(repoFolder, translate)
+    updateAndroid(repoFolder, translate)
 
 
 def main() -> int:
-    if not (BASE_URL and MODEL and API_KEY):
-        print("Set TRANSLATE_BASE_URL, TRANSLATE_MODEL and TRANSLATE_API_KEY", file=sys.stderr)
-        return 1
+    apiKey = os.environ.get("TRANSLATE_API_KEY", "").strip()
+    translate = None
+    if apiKey:
+        baseUrl = os.environ.get("TRANSLATE_BASE_URL", "").strip()
+        model = os.environ.get("TRANSLATE_MODEL", "").strip()
+        if not (baseUrl and model):
+            print("Set TRANSLATE_BASE_URL and TRANSLATE_MODEL when TRANSLATE_API_KEY is set", file=sys.stderr)
+            return 1
+        translate = partial(fetchTranslation, baseUrl=baseUrl, model=model, apiKey=apiKey)
 
-    translateFns = [translateLocale, translateBrowserLocale]
-    if ANDROID_RES_DIR.exists():
-        translateFns.append(translateAndroidLocale)
-
-    failed = False
-    with ThreadPoolExecutor(max_workers=len(translateFns)) as pool:
-        futures = {pool.submit(fn, LOCALE, LOCALE_NAME): fn.__name__ for fn in translateFns}
-        for fut in as_completed(futures):
-            try:
-                fut.result()
-            except Exception as exc:
-                failed = True
-                print(f"[{futures[fut]}] ERROR: {exc}", file=sys.stderr)
-
-    return 1 if failed else 0
+    updateEnglish(REPO, translate)
+    return 0
 
 
 if __name__ == "__main__":
