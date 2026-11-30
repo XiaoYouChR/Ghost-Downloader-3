@@ -2,5 +2,5 @@
 entry = "pack.py"
 class = "HttpPack"
 dependencies = []
-version = "1.2.3"
+version = "1.2.5"
 gdMinVersion = "4.6.2"
