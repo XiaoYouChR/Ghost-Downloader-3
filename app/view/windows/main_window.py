@@ -653,7 +653,6 @@ class MainWindow(MSFluentWindow):
             painter = QPainter(self)
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
             painter.fillRect(self.rect(), self.backgroundColor)
-            self._updateSystemTitleBar()
             return
         super().paintEvent(e)
 

@@ -115,8 +115,8 @@ def patchMacFrameless() -> None:
     from qframelesswindow.mac import MacFramelessWindowBase
     from qframelesswindow.utils.mac_utils import getNSWindow
 
-    def observeFullScreen(window, nsWindow) -> None:
-        window._macFullScreenWindow = nsWindow
+    def observeWindow(window, nsWindow) -> None:
+        window._macObservedWindow = nsWindow
         window._isMacFullScreen = bool(nsWindow.styleMask() & Cocoa.NSWindowStyleMaskFullScreen)
         center = Cocoa.NSNotificationCenter.defaultCenter()
         tokens: list = []
@@ -130,6 +130,9 @@ def patchMacFrameless() -> None:
             window._isMacFullScreen = False
             window._updateSystemTitleBar()
 
+        def onDidResize(_note) -> None:
+            window._updateSystemButtonRect()
+
         def onWillClose(_note) -> None:
             for token in tokens:
                 center.removeObserver_(token)
@@ -138,6 +141,7 @@ def patchMacFrameless() -> None:
         for name, callback in (
             (Cocoa.NSWindowWillEnterFullScreenNotification, onWillEnter),
             (Cocoa.NSWindowDidExitFullScreenNotification, onDidExit),
+            (Cocoa.NSWindowDidResizeNotification, onDidResize),
             (Cocoa.NSWindowWillCloseNotification, onWillClose),
         ):
             tokens.append(center.addObserverForName_object_queue_usingBlock_(name, nsWindow, None, callback))
@@ -147,8 +151,8 @@ def patchMacFrameless() -> None:
         if nsWindow is None:
             return
         self._MacFramelessWindowBase__nsWindow = nsWindow
-        if getattr(self, "_macFullScreenWindow", None) is not nsWindow:
-            observeFullScreen(self, nsWindow)
+        if getattr(self, "_macObservedWindow", None) is not nsWindow:
+            observeWindow(self, nsWindow)
         mask = nsWindow.styleMask()
         if not (mask & Cocoa.NSWindowStyleMaskFullSizeContentView):
             nsWindow.setStyleMask_(mask | Cocoa.NSWindowStyleMaskFullSizeContentView)
