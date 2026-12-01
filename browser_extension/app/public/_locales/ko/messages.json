@@ -185,9 +185,6 @@
   "errorMediaSourceUnrecognized": {
     "message": "미디어 출처를 확인하지 못했어요"
   },
-  "errorMseStreamUseCacheCapture": {
-    "message": "직접 URL 미감지, 확장 프로그램 -> 고급 -> 캐시 캡처를 사용해 보세요"
-  },
   "errorMergeFailed": {
     "message": "온라인 병합을 하지 못했어요"
   },

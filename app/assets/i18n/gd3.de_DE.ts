@@ -4500,6 +4500,16 @@ verursacht durch Dateioperationen oder mögliche Datenträger-Trennungen</transl
       <translation>Nach der Installation können Sie den ghd-Befehl im Terminal verwenden, um Aufgaben hinzuzufügen und zu verwalten</translation>
     </message>
     <message>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <source>下载完成提示音</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Beim Start nach Updates suchen</translation>
@@ -4533,16 +4543,6 @@ verursacht durch Dateioperationen oder mögliche Datenträger-Trennungen</transl
       <location filename="../../view/pages/setting_page.py" line="434"/>
       <source>退出程序</source>
       <translation>App beenden</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
-      <source>通知提示音</source>
-      <translation>Benachrichtigungston</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
-      <source>下载完成时播放提示音</source>
-      <translation>Ton bei Download-Abschluss abspielen</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="470"/>

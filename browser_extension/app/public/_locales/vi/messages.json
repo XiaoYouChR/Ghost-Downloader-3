@@ -185,9 +185,6 @@
   "errorMediaSourceUnrecognized": {
     "message": "Không nhận diện được nguồn phương tiện"
   },
-  "errorMseStreamUseCacheCapture": {
-    "message": "Không thấy URL trực tiếp; thử Tiện ích -> Nâng cao -> Bắt bộ nhớ đệm"
-  },
   "errorMergeFailed": {
     "message": "Gộp trực tuyến thất bại"
   },

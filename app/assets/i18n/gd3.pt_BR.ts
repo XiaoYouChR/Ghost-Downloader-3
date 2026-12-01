@@ -4507,6 +4507,16 @@ Curinga: *.pcs.baidu.com (corresponde a todos os subdomínios)</translation>
       <translation>Após instalar, use o comando ghd no terminal para adicionar e gerenciar tarefas</translation>
     </message>
     <message>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <source>下载完成提示音</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Verificar atualizações ao iniciar o aplicativo</translation>
@@ -4540,16 +4550,6 @@ Curinga: *.pcs.baidu.com (corresponde a todos os subdomínios)</translation>
       <location filename="../../view/pages/setting_page.py" line="434"/>
       <source>退出程序</source>
       <translation>Sair do programa</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
-      <source>通知提示音</source>
-      <translation>Som de notificação</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
-      <source>下载完成时播放提示音</source>
-      <translation>Tocar um som quando um download for concluído</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="470"/>

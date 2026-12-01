@@ -4509,6 +4509,16 @@ cURL 명령이 여러 개면 첫 번째만 써요
       <translation>설치하면 터미널에서 ghd 명령으로 작업을 추가하고 관리할 수 있어요</translation>
     </message>
     <message>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <source>下载完成提示音</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>在应用程序启动时检查更新</source>
       <translation>앱 시작 시 업데이트 확인</translation>
@@ -4542,16 +4552,6 @@ cURL 명령이 여러 개면 첫 번째만 써요
       <location filename="../../view/pages/setting_page.py" line="434"/>
       <source>退出程序</source>
       <translation>앱 종료</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
-      <source>通知提示音</source>
-      <translation>알림음</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
-      <source>下载完成时播放提示音</source>
-      <translation>다운로드가 끝나면 알림음을 재생해요</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="470"/>

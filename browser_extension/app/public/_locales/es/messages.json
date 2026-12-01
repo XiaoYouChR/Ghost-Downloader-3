@@ -185,9 +185,6 @@
   "errorMediaSourceUnrecognized": {
     "message": "Origen del medio no reconocido"
   },
-  "errorMseStreamUseCacheCapture": {
-    "message": "Sin URL directa; prueba Extensión -> Avanzado -> Captura de caché"
-  },
   "errorMergeFailed": {
     "message": "Fallo en la combinación en línea"
   },
