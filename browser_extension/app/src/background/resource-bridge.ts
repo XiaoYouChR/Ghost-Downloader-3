@@ -14,6 +14,7 @@ import {
     BRIDGE_HEADER_SNAPSHOTS_KEY,
     BRIDGE_LAST_ACTIVE_TAB_KEY,
     BRIDGE_PERSIST_DEBOUNCE_MS,
+    BRIDGE_REDIRECTS_KEY,
     BRIDGE_RESOURCE_CACHE_KEY,
 } from "./constants";
 import {findTab, loadSessionState, openActionPopup, queryTabs, saveSessionState,} from "./chrome-helpers";
@@ -79,6 +80,7 @@ export function createResourceBridge(options: {
     await saveSessionState({
       [BRIDGE_RESOURCE_CACHE_KEY]: snapshot.resources,
       [BRIDGE_HEADER_SNAPSHOTS_KEY]: snapshot.headers,
+      [BRIDGE_REDIRECTS_KEY]: snapshot.redirects ?? {},
       [BRIDGE_LAST_ACTIVE_TAB_KEY]: lastActiveTabId ?? 0,
     });
   }
@@ -295,16 +297,19 @@ export function createResourceBridge(options: {
     const bridgeState = await loadSessionState<{
       [BRIDGE_RESOURCE_CACHE_KEY]: Record<string, Resource[]>;
       [BRIDGE_HEADER_SNAPSHOTS_KEY]: HeaderSnapshot[];
+      [BRIDGE_REDIRECTS_KEY]: Record<string, string>;
       [BRIDGE_LAST_ACTIVE_TAB_KEY]: number;
     }>({
       [BRIDGE_RESOURCE_CACHE_KEY]: {},
       [BRIDGE_HEADER_SNAPSHOTS_KEY]: [],
+      [BRIDGE_REDIRECTS_KEY]: {},
       [BRIDGE_LAST_ACTIVE_TAB_KEY]: 0,
     });
 
     cache.load({
       resources: bridgeState[BRIDGE_RESOURCE_CACHE_KEY] ?? {},
       headers: bridgeState[BRIDGE_HEADER_SNAPSHOTS_KEY] ?? [],
+      redirects: bridgeState[BRIDGE_REDIRECTS_KEY] ?? {},
     });
 
     const storedTabId = Number(bridgeState[BRIDGE_LAST_ACTIVE_TAB_KEY] ?? 0) || null;
@@ -328,11 +333,12 @@ export function createResourceBridge(options: {
     },
   ) {
     const headerSnapshot = cache.headerSnapshotByUrl(url);
-    const headers = {
-      ...cache.headersForUrl(url, pageUrl || tab?.url || ""),
-      ...(parts.extraHeaders ?? {}),
-    };
-    const referer = headers.referer || "";
+    const headers = headerSnapshot?.hasRequestHeaders
+      ? cache.headersForUrl(url)
+      : {
+          ...(parts.extraHeaders ?? {}),
+          ...cache.headersForUrl(url, parts.extraHeaders?.referer || pageUrl || tab?.url || ""),
+        };
 
     cache.add({
       id: `${tabId}:${urlWithoutHash(url, true)}`,
@@ -344,7 +350,6 @@ export function createResourceBridge(options: {
       mime: parts.mime,
       size: parts.size,
       supportsRange: parts.supportsRange || Boolean(headerSnapshot?.supportsRange),
-      referer,
       requestHeaders: headers,
       capturedAt: Date.now(),
     });
@@ -487,13 +492,6 @@ export function createResourceBridge(options: {
     return sendHttpResourceToDesktop(resource);
   }
 
-  // Twitter / Bilibili CDNs 403 without Referer; cat-catch's addMedia path doesn't carry one.
-  function setMissingReferer(resource: Resource, fallback: string): void {
-    if (!fallback || resource.requestHeaders.referer || resource.referer) { return; }
-    resource.requestHeaders = { ...resource.requestHeaders, referer: fallback };
-    resource.referer = fallback;
-  }
-
   // Strategy already proved this URL belongs to the active video, so we must dispatch
   // something — desktop range-probes whatever metadata we can't fill in. The synthesized
   // row goes into the cache so setSent can find it and a later webRequest event can merge
@@ -502,20 +500,13 @@ export function createResourceBridge(options: {
     const id = `${tabId}:${urlWithoutHash(url, true)}`;
 
     const direct = cache.resourceById(id);
-    if (direct) {
-      setMissingReferer(direct, fallbackPageUrl);
-      return direct;
-    }
+    if (direct) { return direct; }
 
     const waited = await cache.waitForResource(id, 1500);
-    if (waited) {
-      setMissingReferer(waited, fallbackPageUrl);
-      return waited;
-    }
+    if (waited) { return waited; }
 
     const snapshot = cache.headerSnapshotByUrl(url);
     const headers = cache.headersForUrl(url, fallbackPageUrl);
-    const referer = headers.referer || "";
     const synthesized: Resource = {
       id,
       tabId,
@@ -526,14 +517,13 @@ export function createResourceBridge(options: {
       mime: mimeFromUrl(url),
       size: 0,
       supportsRange: Boolean(snapshot?.supportsRange),
-      referer,
       requestHeaders: headers,
       capturedAt: Date.now(),
     };
     cache.add(synthesized);
     console.warn(
       "[GD Bridge] resourceForMediaUrl synthesized fallback (no webRequest row within 1500ms)",
-      { url: synthesized.url, hasSnapshot: Boolean(snapshot), hasReferer: Boolean(referer) },
+      { url: synthesized.url, hasSnapshot: Boolean(snapshot), hasReferer: Boolean(headers.referer) },
     );
     return synthesized;
   }
@@ -703,7 +693,7 @@ export function createResourceBridge(options: {
   function onRequestHeaders(details: chrome.webRequest.OnSendHeadersDetails) {
     const headers = selectAllowedHeaders(Object.fromEntries((details.requestHeaders ?? []).map((header) => [header.name ?? "", header.value ?? ""])));
     const supportsRange = (details.requestHeaders ?? []).some((header) => header.name?.toLowerCase() === "range" && String(header.value ?? "").toLowerCase().startsWith("bytes="));
-    cache.setHeaderSnapshot(details.url, headers, details.tabId > 0 ? details.tabId : lastActiveTabId, supportsRange);
+    cache.setHeaderSnapshot(details.url, headers, details.tabId > 0 ? details.tabId : lastActiveTabId, supportsRange, 0, true);
   }
 
   const keysByTab = new Map<number, Set<string>>();
@@ -746,6 +736,8 @@ export function createResourceBridge(options: {
     headersForUrl: (url: string, fallbackReferer?: string) => cache.headersForUrl(url, fallbackReferer),
     routeBrowserDownload,
     onNavigationCommitted,
+    onRedirected: (details: chrome.webRequest.OnBeforeRedirectDetails) =>
+      cache.setRedirect(details.url, details.redirectUrl),
     onRequestHeaders,
     onTabRemoved,
     loadPersistentState,

@@ -346,6 +346,14 @@ chrome.webRequest.onSendHeaders.addListener(
   onSendHeadersExtraInfoSpec(),
 );
 
+chrome.webRequest.onBeforeRedirect.addListener(
+  (details) => {
+    if (details.method === "OPTIONS") { return; }
+    resourceBridge.onRedirected(details);
+  },
+  { urls: ["<all_urls>"] },
+);
+
 chrome.webRequest.onResponseStarted.addListener(
   (details) => {
     if (details.method === "OPTIONS") { return; }
@@ -519,7 +527,7 @@ async function runPopupCommand(command: PopupCommand): Promise<PopupState | Comm
           title: filename || image.alt.trim(),
           payload: {
             url: image.src,
-            headers: { referer: command.pageUrl },
+            headers: resourceBridge.headersForUrl(image.src, command.pageUrl),
             filename,
             size: 0,
             supportsRange: false,

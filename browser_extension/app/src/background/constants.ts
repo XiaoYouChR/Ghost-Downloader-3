@@ -23,6 +23,7 @@ export const FEATURE_TAB_STATE_KEY = "featureTabState";
 
 export const BRIDGE_RESOURCE_CACHE_KEY = "bridgeResourceCacheByTab";
 export const BRIDGE_HEADER_SNAPSHOTS_KEY = "bridgeHeaderSnapshots";
+export const BRIDGE_REDIRECTS_KEY = "bridgeRedirects";
 export const BRIDGE_LAST_ACTIVE_TAB_KEY = "bridgeLastActiveTabId";
 
 export const FEATURE_KEYS = ADVANCED_FEATURES.map((item) => item.key);

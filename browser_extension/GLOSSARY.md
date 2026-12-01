@@ -48,7 +48,7 @@ _Avoid_: resource manager
 
 **Resource Cache**:
 已捕获资源的内存缓存。同时保存 Header Snapshot——网络请求的请求头快照，
-让桌面端能复用浏览器的认证凭据下载需要登录的资源。
+让桌面端能复用浏览器的认证凭据下载需要登录的资源。已观测到浏览器出站请求时，按浏览器实际发出的请求头为准（包括刻意不发 Referer）；未观测到出站请求时，才以所在页面地址作为兜底 Referer。
 _Avoid_: resource store、resource map
 
 **Resource Kind**:

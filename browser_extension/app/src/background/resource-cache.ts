@@ -12,6 +12,7 @@ export type HeaderSnapshot = {
   tabId: number | null;
   supportsRange: boolean;
   size: number;
+  hasRequestHeaders?: boolean;
 };
 
 // Gated CDNs use custom auth headers (x-nd-auth, ...) that no allowlist can enumerate, so only drop ones that break the desktop's own requests.
@@ -43,6 +44,7 @@ const HEADER_BLOCKLIST = new Set([
 export type ResourceCacheSnapshot = {
   resources: Record<string, Resource[]>;
   headers: HeaderSnapshot[];
+  redirects?: Record<string, string>;
 };
 
 export function selectAllowedHeaders(headers: Record<string, string> | undefined): Record<string, string> {
@@ -127,7 +129,11 @@ function resourceFromStorage(resource: Resource): Resource {
 }
 
 function headerSnapshotFromStorage(snapshot: HeaderSnapshot): HeaderSnapshot {
-  return {...snapshot, headers: selectAllowedHeaders(snapshot.headers)};
+  return {
+    ...snapshot,
+    headers: selectAllowedHeaders(snapshot.headers),
+    hasRequestHeaders: Boolean(snapshot.hasRequestHeaders),
+  };
 }
 
 // Pure in-memory cache for captured resources + request-header snapshots. No chrome deps,
@@ -139,6 +145,7 @@ export class ResourceCache {
   private resourcesByTab = new Map<number, Map<string, Resource>>();
   private resourcesById = new Map<string, Resource>();
   private headerSnapshotsByUrl = new Map<string, HeaderSnapshot>();
+  private redirectsByUrl = new Map<string, string>();
   private awaiters = new Map<string, Set<(resource: Resource) => void>>();
   private readonly onChange: () => void;
 
@@ -153,6 +160,7 @@ export class ResourceCache {
       this.resourcesByTab.set(resource.tabId, resourceMap);
     }
     const existing = resourceMap.get(resource.id);
+    const isObserved = Boolean(this.headerSnapshotByUrl(resource.url)?.hasRequestHeaders);
     const merged: Resource = existing
       ? {
           ...existing,
@@ -164,9 +172,8 @@ export class ResourceCache {
           mime: existing.mime.includes("codecs") ? existing.mime : resource.mime || existing.mime,
           size: resource.size > 0 ? resource.size : existing.size,
           supportsRange: resource.supportsRange || existing.supportsRange,
-          referer: resource.referer || existing.referer,
-          // Fresh cookies/auth/sec-* override stale ones (per-key, like every field above).
-          requestHeaders: buildHeaders(existing.requestHeaders, resource.requestHeaders),
+          // Observed onSendHeaders headers (including an absent Referer) replace earlier fallback guesses.
+          requestHeaders: isObserved ? resource.requestHeaders : buildHeaders(existing.requestHeaders, resource.requestHeaders),
           capturedAt: Math.max(existing.capturedAt, resource.capturedAt),
           sentToDesktopAt: existing.sentToDesktopAt ?? resource.sentToDesktopAt,
         }
@@ -175,9 +182,11 @@ export class ResourceCache {
     resourceMap.set(merged.id, merged);
     this.resourcesById.set(merged.id, merged);
 
-    const awaiterSet = this.awaiters.get(merged.id);
-    if (awaiterSet && awaiterSet.size > 0) {
-      this.awaiters.delete(merged.id);
+    for (const [awaiterId, awaiterSet] of [...this.awaiters.entries()]) {
+      if (awaiterId !== merged.id && this.finalIdOf(awaiterId) !== merged.id) {
+        continue;
+      }
+      this.awaiters.delete(awaiterId);
       for (const resolver of awaiterSet) {
         try {
           resolver(merged);
@@ -207,17 +216,19 @@ export class ResourceCache {
   }
 
   resourceById(id: string): Resource | undefined {
-    return this.resourcesById.get(id);
+    return this.resourcesById.get(id) ?? this.resourcesById.get(this.finalIdOf(id));
   }
 
   resourceByUrl(url: string, tabId?: number): Resource | null {
-    const resourceIdSuffix = `:${urlWithoutHash(url, true)}`;
+    const normalizedUrl = urlWithoutHash(url, true);
+    const suffix = `:${normalizedUrl}`;
+    const finalSuffix = `:${this.finalUrlOf(normalizedUrl)}`;
     let matched: Resource | null = null;
     const resources = tabId == null
       ? this.resourcesById.values()
       : (this.resourcesByTab.get(tabId)?.values() ?? []);
     for (const resource of resources) {
-      if (!resource.id.endsWith(resourceIdSuffix)) {
+      if (!resource.id.endsWith(suffix) && !resource.id.endsWith(finalSuffix)) {
         continue;
       }
       if (matched == null || resource.capturedAt > matched.capturedAt) {
@@ -252,10 +263,11 @@ export class ResourceCache {
     let changed = false;
     for (const track of tracks) {
       const normalizedUrl = urlWithoutHash(track.url, true);
+      const finalUrl = this.finalUrlOf(normalizedUrl);
       const trackMime = track.mime.toLowerCase();
       const isAudio = trackMime.startsWith("audio/");
       for (const resource of this.resourcesById.values()) {
-        if (!resource.id.endsWith(`:${normalizedUrl}`)) { continue; }
+        if (!resource.id.endsWith(`:${normalizedUrl}`) && !resource.id.endsWith(`:${finalUrl}`)) { continue; }
         if (trackMime.includes("codecs")) { resource.mime = trackMime; }
         if (meta.duration != null && meta.duration > 0) { resource.duration = meta.duration; }
         if (!isAudio && meta.videoWidth != null && meta.videoWidth > 0) { resource.videoWidth = meta.videoWidth; }
@@ -313,12 +325,14 @@ export class ResourceCache {
     tabId: number | null,
     supportsRange: boolean,
     size = 0,
+    hasRequestHeaders = false,
   ): void {
     const existing = this.headerSnapshotsByUrl.get(url);
     const mergedHeaders = buildHeaders(existing?.headers, headers);
     const mergedSupportsRange = supportsRange || Boolean(existing?.supportsRange);
     const mergedSize = (size > 0 ? size : 0) || existing?.size || 0;
-    if (Object.keys(mergedHeaders).length === 0 && !mergedSupportsRange && !mergedSize) {
+    const mergedHasRequestHeaders = hasRequestHeaders || Boolean(existing?.hasRequestHeaders);
+    if (!mergedHasRequestHeaders && Object.keys(mergedHeaders).length === 0 && !mergedSupportsRange && !mergedSize) {
       return;
     }
     this.headerSnapshotsByUrl.set(url, {
@@ -328,7 +342,17 @@ export class ResourceCache {
       tabId: tabId ?? existing?.tabId ?? null,
       supportsRange: mergedSupportsRange,
       size: mergedSize,
+      hasRequestHeaders: mergedHasRequestHeaders,
     });
+    if (hasRequestHeaders) {
+      const normalizedUrl = urlWithoutHash(url);
+      const observedHeaders = this.headersForUrl(url);
+      for (const resource of this.resourcesById.values()) {
+        if (resource.url === url || urlWithoutHash(resource.url) === normalizedUrl) {
+          resource.requestHeaders = { ...observedHeaders };
+        }
+      }
+    }
     this.removeStaleHeaders();
     this.onChange();
   }
@@ -352,7 +376,7 @@ export class ResourceCache {
     if (cookie) {
       headers.cookie = cookie;
     }
-    if (fallbackReferer && !direct?.headers.referer) {
+    if (fallbackReferer && !direct?.hasRequestHeaders) {
       headers.referer = fallbackReferer;
     }
     return headers;
@@ -385,6 +409,26 @@ export class ResourceCache {
     });
   }
 
+  setRedirect(fromUrl: string, toUrl: string): void {
+    const from = urlWithoutHash(fromUrl, true);
+    const to = urlWithoutHash(toUrl, true);
+    if (!from || !to || from === to) {
+      return;
+    }
+    const changed = this.redirectsByUrl.get(from) !== to;
+    this.redirectsByUrl.delete(from);
+    this.redirectsByUrl.set(from, to);
+    if (this.redirectsByUrl.size > RESOURCE_LIMIT) {
+      const oldest = this.redirectsByUrl.keys().next().value;
+      if (oldest !== undefined) {
+        this.redirectsByUrl.delete(oldest);
+      }
+    }
+    if (changed) {
+      this.onChange();
+    }
+  }
+
   toSnapshot(): ResourceCacheSnapshot {
     this.removeStaleHeaders();
     const resources: Record<string, Resource[]> = {};
@@ -394,6 +438,7 @@ export class ResourceCache {
     return {
       resources,
       headers: [...this.headerSnapshotsByUrl.values()],
+      redirects: Object.fromEntries(this.redirectsByUrl),
     };
   }
 
@@ -403,6 +448,7 @@ export class ResourceCache {
     // in-flight entries — they are always fresher than stored data.
     const inFlightResources = new Map(this.resourcesById);
     const inFlightHeaders = new Map(this.headerSnapshotsByUrl);
+    const inFlightRedirects = new Map(this.redirectsByUrl);
 
     this.resourcesByTab.clear();
     this.resourcesById.clear();
@@ -448,7 +494,39 @@ export class ResourceCache {
       }
     }
 
+    this.redirectsByUrl.clear();
+    for (const [from, to] of Object.entries(snapshot.redirects ?? {})) {
+      if (from && to && from !== to) {
+        this.redirectsByUrl.set(from, to);
+      }
+    }
+    for (const [from, to] of inFlightRedirects) {
+      this.redirectsByUrl.set(from, to);
+    }
+
     this.removeStaleHeaders();
+  }
+
+  private finalUrlOf(url: string): string {
+    let current = url;
+    for (let i = 0; i < 10; i += 1) {
+      const next = this.redirectsByUrl.get(current);
+      if (!next || next === current) {
+        break;
+      }
+      current = next;
+    }
+    return current;
+  }
+
+  private finalIdOf(id: string): string {
+    const colon = id.indexOf(":");
+    if (colon <= 0) {
+      return id;
+    }
+    const url = id.slice(colon + 1);
+    const finalUrl = this.finalUrlOf(url);
+    return finalUrl === url ? id : `${id.slice(0, colon)}:${finalUrl}`;
   }
 
   private removeOverflow(tabId: number): void {
