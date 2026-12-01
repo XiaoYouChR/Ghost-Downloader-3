@@ -210,6 +210,19 @@ async def test_add_task(browser, downloadFolder):
     assert (task.name, task.outputFolder) == ("Clip.mp4", downloadFolder / "out")
 
 
+@pytest.mark.parametrize("parsedName", ["a.mp4", "abc", "download.torrent"])
+async def test_browser_torrent_filename_keeps_parsed_name(browser, monkeypatch, parsedName):
+    async def parse(_options):
+        return buildTask(parsedName)
+
+    monkeypatch.setattr(browser.service, "_parse", parse)
+    result = await createTask(browser, source="download", draft=True, title="download.torrent",
+                              payload={"url": "http://test/download.torrent", "filename": "download.torrent"})
+    assert result["status"] == "drafted"
+    [task] = browser.drafted
+    assert task.name == parsedName
+
+
 async def test_add_task_with_decryption_keys(browser):
     result = await createTask(browser, source="page_media", payload={
         "url": "http://test/master.m3u8", "decryptionKeys": ["kid:key"]})

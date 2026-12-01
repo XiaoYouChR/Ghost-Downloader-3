@@ -489,6 +489,14 @@ class BrowserService:
             self._sendCreateTaskResult(session, requestId, CreateTaskStatus.REJECTED, message=repr(e))
             return
 
+        # Keep the payload name when the browser repeats the metainfo filename.
+        if (
+            isinstance(options, ResourceTaskOptions)
+            and title == options.name
+            and Path(title).suffix.lower() == ".torrent"
+        ):
+            title = ""
+
         decryptionKeys = payload.get("decryptionKeys") or []
 
         self._coroutineRunner.submit(
