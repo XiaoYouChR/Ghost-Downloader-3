@@ -25,7 +25,7 @@ import {
     openActionPopup,
     queryTabs,
 } from "./background/chrome-helpers";
-import {onResponseStartedExtraInfoSpec, onSendHeadersExtraInfoSpec, supportsDownloadDeterminingFilename,} from "./shared/browser";
+import {onResponseStartedExtraInfoSpec, onSendHeadersExtraInfoSpec} from "./shared/browser";
 import {domainFromUrl} from "./shared/utils";
 import {loadBaseIcons, updateIconForTasks} from "./background/icon-progress";
 import {enqueue, flush, pendingCount} from "./background/task-queue";
@@ -231,36 +231,38 @@ async function setupBackground() {
   desktopBridge.setupReconnectAlarm();
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: "gd-download",
-    title: chrome.i18n.getMessage("downloadWithGhostDownloader"),
-    contexts: ["link", "image", "video", "audio"],
-  });
-  chrome.contextMenus.create({
-    id: "gd-save-as",
-    title: chrome.i18n.getMessage("saveAsWithGhostDownloader"),
-    contexts: ["link", "image", "video", "audio"],
-  });
-});
-
-chrome.contextMenus.onClicked.addListener((info) => {
-  void (async () => {
-    await ready;
-    const url = info.linkUrl || info.srcUrl;
-    if (!url) { return; }
-    const draft = info.menuItemId === "gd-save-as";
-    const headers = resourceBridge.headersForUrl(url, info.pageUrl ?? "");
-    const result = await sendTaskOrEnqueue({
-      type: "create_task",
-      source: "download",
-      draft,
-      title: "",
-      payload: { url, headers, filename: "", size: 0, supportsRange: false },
+if (chrome.contextMenus) {
+  chrome.runtime.onInstalled.addListener(() => {
+    chrome.contextMenus.create({
+      id: "gd-download",
+      title: chrome.i18n.getMessage("downloadWithGhostDownloader"),
+      contexts: ["link", "image", "video", "audio"],
     });
-    void openActionPopup(result);
-  })();
-});
+    chrome.contextMenus.create({
+      id: "gd-save-as",
+      title: chrome.i18n.getMessage("saveAsWithGhostDownloader"),
+      contexts: ["link", "image", "video", "audio"],
+    });
+  });
+
+  chrome.contextMenus.onClicked.addListener((info) => {
+    void (async () => {
+      await ready;
+      const url = info.linkUrl || info.srcUrl;
+      if (!url) { return; }
+      const draft = info.menuItemId === "gd-save-as";
+      const headers = resourceBridge.headersForUrl(url, info.pageUrl ?? "");
+      const result = await sendTaskOrEnqueue({
+        type: "create_task",
+        source: "download",
+        draft,
+        title: "",
+        payload: { url, headers, filename: "", size: 0, supportsRange: false },
+      });
+      void openActionPopup(result);
+    })();
+  });
+}
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   void ready.then(() => desktopBridge.onReconnectAlarm(alarm));
@@ -302,7 +304,7 @@ chrome.tabs.onActivated.addListener((activeInfo) => {
   void injectMediaButton(activeInfo.tabId);
 });
 
-chrome.windows.onFocusChanged.addListener((windowId) => {
+chrome.windows?.onFocusChanged?.addListener((windowId) => {
   if (windowId === chrome.windows.WINDOW_ID_NONE) {
     return;
   }
@@ -437,12 +439,12 @@ function sendReply(sendResponse: (response?: unknown) => void, response: Promise
   return true;
 }
 
-if (supportsDownloadDeterminingFilename()) {
+if (chrome.downloads?.onDeterminingFilename?.addListener) {
   chrome.downloads.onDeterminingFilename.addListener((downloadItem, suggest) => {
     void takeBrowserDownload(downloadItem, suggest);
     return true;
   });
-} else if (chrome.downloads.onCreated?.addListener) {
+} else if (chrome.downloads?.onCreated?.addListener) {
   chrome.downloads.onCreated.addListener((downloadItem) => {
     void takeBrowserDownload(downloadItem);
   });

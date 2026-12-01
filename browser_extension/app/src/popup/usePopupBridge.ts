@@ -128,10 +128,10 @@ async function sendFullscreenMessage(tabId: number, index: number) {
         return;
       }
 
-      chrome.tabs.highlight({ windowId: tab.windowId, tabs: tab.index }, () => {
-        const highlightError = chrome.runtime.lastError;
-        if (highlightError) {
-          reject(new Error(highlightError.message));
+      const onActivated = () => {
+        const activateError = chrome.runtime.lastError;
+        if (activateError) {
+          reject(new Error(activateError.message));
           return;
         }
 
@@ -140,7 +140,13 @@ async function sendFullscreenMessage(tabId: number, index: number) {
           window.close();
         });
         resolve();
-      });
+      };
+
+      if (chrome.tabs.highlight) {
+        chrome.tabs.highlight({ windowId: tab.windowId, tabs: tab.index }, onActivated);
+      } else {
+        chrome.tabs.update(tabId, { active: true }, onActivated);
+      }
     });
   });
 }

@@ -269,6 +269,9 @@ export function createResourceBridge(options: {
   }
 
   async function downloadResourceViaBrowser(resource: Resource): Promise<void> {
+    if (!chrome.downloads?.download) {
+      throw new Error(chrome.i18n.getMessage("errorSendFailed"));
+    }
     const filename = taskNameForResource(resource);
 
     return new Promise((resolve, reject) => {

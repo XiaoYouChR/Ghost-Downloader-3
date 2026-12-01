@@ -42,6 +42,9 @@ function createManifest(target) {
           required: ["browsingActivity", "websiteContent"],
         },
       },
+      gecko_android: {
+        strict_min_version: "128.0",
+      },
     };
     delete manifest.minimum_chrome_version;
     delete manifest.side_panel;

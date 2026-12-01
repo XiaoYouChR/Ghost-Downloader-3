@@ -144,7 +144,7 @@ export function SettingsPage({
   }, [installType]);
 
   useEffect(() => {
-    chrome.management.getSelf((info) => setInstallType(info.installType));
+    chrome.management?.getSelf?.((info) => setInstallType(info.installType));
   }, []);
 
   useEffect(() => {
@@ -300,30 +300,34 @@ export function SettingsPage({
       <Card appearance="filled-alternative" className={styles.card}>
         <Body1Strong>{chrome.i18n.getMessage("general")}</Body1Strong>
 
-        <Field label={chrome.i18n.getMessage("minInterceptSize")} hint={chrome.i18n.getMessage("minInterceptSizeHint")}>
-          <SpinButton
-            min={0}
-            max={1048576}
-            step={100}
-            value={minSizeKB}
-            displayValue={`${minSizeKB} KB`}
-            onChange={(_event, data: SpinButtonOnChangeData) => {
-              const value = data.value ?? 0;
-              setMinSizeKB(value);
-              void chrome.storage.local.set({ [MIN_TAKE_SIZE_KB_KEY]: value });
-            }}
-          />
-        </Field>
+        {Boolean(chrome.downloads) && (
+          <>
+            <Field label={chrome.i18n.getMessage("minInterceptSize")} hint={chrome.i18n.getMessage("minInterceptSizeHint")}>
+              <SpinButton
+                min={0}
+                max={1048576}
+                step={100}
+                value={minSizeKB}
+                displayValue={`${minSizeKB} KB`}
+                onChange={(_event, data: SpinButtonOnChangeData) => {
+                  const value = data.value ?? 0;
+                  setMinSizeKB(value);
+                  void chrome.storage.local.set({ [MIN_TAKE_SIZE_KB_KEY]: value });
+                }}
+              />
+            </Field>
 
-        <Field label={chrome.i18n.getMessage("interceptUnknownSize")}>
-          <Switch
-            checked={takeUnknownSize}
-            onChange={(_event, data: SwitchOnChangeData) => {
-              setInterceptUnknown(data.checked);
-              void chrome.storage.local.set({ [SHOULD_TAKE_UNKNOWN_SIZE_KEY]: data.checked });
-            }}
-          />
-        </Field>
+            <Field label={chrome.i18n.getMessage("interceptUnknownSize")}>
+              <Switch
+                checked={takeUnknownSize}
+                onChange={(_event, data: SwitchOnChangeData) => {
+                  setInterceptUnknown(data.checked);
+                  void chrome.storage.local.set({ [SHOULD_TAKE_UNKNOWN_SIZE_KEY]: data.checked });
+                }}
+              />
+            </Field>
+          </>
+        )}
 
         <Field label={chrome.i18n.getMessage("openPopupOnSent")}>
           <Switch
@@ -335,114 +339,118 @@ export function SettingsPage({
           />
         </Field>
 
-        <Field label={chrome.i18n.getMessage("skipDomains")} hint={chrome.i18n.getMessage("skipDomainsHint")}>
-          <Button
-            size="small"
-            icon={<AddRegular />}
-            disabled={!activePageDomain || skipDomains.includes(activePageDomain)}
-            onClick={() => {
-              if (!activePageDomain || skipDomains.includes(activePageDomain)) { return; }
-              const next = [...skipDomains, activePageDomain];
-              setSkipDomains(next);
-              void chrome.storage.local.set({ [SKIP_DOMAINS_KEY]: next });
-            }}
-          >
-            {chrome.i18n.getMessage("addCurrentSite")}{activePageDomain ? ` (${activePageDomain})` : ""}
-          </Button>
-          {skipDomains.length > 0 && (
-            <TagGroup
-              onDismiss={(_event, { value }) => {
-                const next = skipDomains.filter((d) => d !== value);
-                setSkipDomains(next);
-                void chrome.storage.local.set({ [SKIP_DOMAINS_KEY]: next });
-              }}
-              style={{ marginTop: "8px", flexWrap: "wrap", gap: "4px" }}
-            >
-              {skipDomains.map((domain) => (
-                <Tag key={domain} dismissible value={domain}>{domain}</Tag>
-              ))}
-            </TagGroup>
-          )}
-        </Field>
-
-        <Field label={chrome.i18n.getMessage("skipExtensions")} hint={chrome.i18n.getMessage("skipExtensionsHint")}>
-          <div style={{ display: "flex", gap: "4px", marginBottom: "8px", flexWrap: "wrap" }}>
-            {SKIP_CATEGORIES.map((cat) => {
-              const currentSet = parseExtSet(skipExtensionsRaw);
-              const active = cat.extensions.every((e) => currentSet.has(e));
-              return (
-                <Button
-                  key={cat.key}
-                  size="small"
-                  appearance={active ? "primary" : "outline"}
-                  onClick={() => {
-                    const current = parseExtSet(skipExtensionsRaw);
-                    if (active) {
-                      cat.extensions.forEach((e) => current.delete(e));
-                    } else {
-                      cat.extensions.forEach((e) => current.add(e));
-                    }
-                    const next = [...current].join(", ");
-                    setSkipExtensionsRaw(next);
-                    void chrome.storage.local.set({ [SKIP_EXTENSIONS_KEY]: next });
+        {Boolean(chrome.downloads) && (
+          <>
+            <Field label={chrome.i18n.getMessage("skipDomains")} hint={chrome.i18n.getMessage("skipDomainsHint")}>
+              <Button
+                size="small"
+                icon={<AddRegular />}
+                disabled={!activePageDomain || skipDomains.includes(activePageDomain)}
+                onClick={() => {
+                  if (!activePageDomain || skipDomains.includes(activePageDomain)) { return; }
+                  const next = [...skipDomains, activePageDomain];
+                  setSkipDomains(next);
+                  void chrome.storage.local.set({ [SKIP_DOMAINS_KEY]: next });
+                }}
+              >
+                {chrome.i18n.getMessage("addCurrentSite")}{activePageDomain ? ` (${activePageDomain})` : ""}
+              </Button>
+              {skipDomains.length > 0 && (
+                <TagGroup
+                  onDismiss={(_event, { value }) => {
+                    const next = skipDomains.filter((d) => d !== value);
+                    setSkipDomains(next);
+                    void chrome.storage.local.set({ [SKIP_DOMAINS_KEY]: next });
                   }}
+                  style={{ marginTop: "8px", flexWrap: "wrap", gap: "4px" }}
                 >
-                  {chrome.i18n.getMessage(cat.key)}
-                </Button>
-              );
-            })}
-          </div>
-          <Input
-            value={skipExtensionsRaw}
-            placeholder="jpg, png, gif, webp"
-            onChange={(_event, data) => {
-              setSkipExtensionsRaw(data.value);
-              void chrome.storage.local.set({ [SKIP_EXTENSIONS_KEY]: data.value });
-            }}
-          />
-        </Field>
+                  {skipDomains.map((domain) => (
+                    <Tag key={domain} dismissible value={domain}>{domain}</Tag>
+                  ))}
+                </TagGroup>
+              )}
+            </Field>
 
-        <Field label={chrome.i18n.getMessage("bypassShortcutKey")} hint={chrome.i18n.getMessage("bypassShortcutKeyHint")}>
-          <Button
-            ref={recorderRef}
-            appearance={isRecording ? "primary" : "subtle"}
-            style={{ fontFamily: "monospace" }}
-            onClick={() => {
-              setIsRecording(true);
-              setRecordingDraft(null);
-              recorderRef.current?.focus();
-            }}
-            onKeyDown={(event) => {
-              if (!isRecording) return;
-              event.preventDefault();
-              event.stopPropagation();
-              const next = toBypassShortcut(event.nativeEvent);
-              if (next.code) {
-                saveShortcut(next);
-              } else {
-                setRecordingDraft(next);
-              }
-            }}
-            onKeyUp={(event) => {
-              if (!isRecording || !recordingDraft) return;
-              const noModifiers = !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey;
-              if (noModifiers) {
-                saveShortcut(recordingDraft);
-              }
-            }}
-            onBlur={() => {
-              if (recordingDraft) {
-                saveShortcut(recordingDraft);
-              } else {
-                setIsRecording(false);
-              }
-            }}
-          >
-            {isRecording
-              ? (recordingDraft ? toShortcutLabel(recordingDraft) : chrome.i18n.getMessage("pressShortcutKey"))
-              : toShortcutLabel(bypassShortcut)}
-          </Button>
-        </Field>
+            <Field label={chrome.i18n.getMessage("skipExtensions")} hint={chrome.i18n.getMessage("skipExtensionsHint")}>
+              <div style={{ display: "flex", gap: "4px", marginBottom: "8px", flexWrap: "wrap" }}>
+                {SKIP_CATEGORIES.map((cat) => {
+                  const currentSet = parseExtSet(skipExtensionsRaw);
+                  const active = cat.extensions.every((e) => currentSet.has(e));
+                  return (
+                    <Button
+                      key={cat.key}
+                      size="small"
+                      appearance={active ? "primary" : "outline"}
+                      onClick={() => {
+                        const current = parseExtSet(skipExtensionsRaw);
+                        if (active) {
+                          cat.extensions.forEach((e) => current.delete(e));
+                        } else {
+                          cat.extensions.forEach((e) => current.add(e));
+                        }
+                        const next = [...current].join(", ");
+                        setSkipExtensionsRaw(next);
+                        void chrome.storage.local.set({ [SKIP_EXTENSIONS_KEY]: next });
+                      }}
+                    >
+                      {chrome.i18n.getMessage(cat.key)}
+                    </Button>
+                  );
+                })}
+              </div>
+              <Input
+                value={skipExtensionsRaw}
+                placeholder="jpg, png, gif, webp"
+                onChange={(_event, data) => {
+                  setSkipExtensionsRaw(data.value);
+                  void chrome.storage.local.set({ [SKIP_EXTENSIONS_KEY]: data.value });
+                }}
+              />
+            </Field>
+
+            <Field label={chrome.i18n.getMessage("bypassShortcutKey")} hint={chrome.i18n.getMessage("bypassShortcutKeyHint")}>
+              <Button
+                ref={recorderRef}
+                appearance={isRecording ? "primary" : "subtle"}
+                style={{ fontFamily: "monospace" }}
+                onClick={() => {
+                  setIsRecording(true);
+                  setRecordingDraft(null);
+                  recorderRef.current?.focus();
+                }}
+                onKeyDown={(event) => {
+                  if (!isRecording) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const next = toBypassShortcut(event.nativeEvent);
+                  if (next.code) {
+                    saveShortcut(next);
+                  } else {
+                    setRecordingDraft(next);
+                  }
+                }}
+                onKeyUp={(event) => {
+                  if (!isRecording || !recordingDraft) return;
+                  const noModifiers = !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey;
+                  if (noModifiers) {
+                    saveShortcut(recordingDraft);
+                  }
+                }}
+                onBlur={() => {
+                  if (recordingDraft) {
+                    saveShortcut(recordingDraft);
+                  } else {
+                    setIsRecording(false);
+                  }
+                }}
+              >
+                {isRecording
+                  ? (recordingDraft ? toShortcutLabel(recordingDraft) : chrome.i18n.getMessage("pressShortcutKey"))
+                  : toShortcutLabel(bypassShortcut)}
+              </Button>
+            </Field>
+          </>
+        )}
 
         <Field label={chrome.i18n.getMessage("mediaButtonStyle")} hint={chrome.i18n.getMessage("mediaButtonStyleHint")}>
           <Select

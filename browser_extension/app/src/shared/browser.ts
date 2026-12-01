@@ -36,7 +36,3 @@ export function onResponseStartedExtraInfoSpec(): chrome.webRequest.OnResponseSt
     ? [RESPONSE_HEADERS]
     : [RESPONSE_HEADERS, EXTRA_HEADERS];
 }
-
-export function supportsDownloadDeterminingFilename(): boolean {
-  return Boolean(chrome.downloads?.onDeterminingFilename?.addListener);
-}

@@ -155,16 +155,18 @@ export function Header({
             labelPosition="before"
             onChange={(_event, data: SwitchOnChangeData) => onMediaButtonToggle(Boolean(data.checked))}
           />
-          <Switch
-            className={styles.switch}
-            indicator={{ className: styles.switchIndicator }}
-            size="small"
-            checked={shouldTakeDownloads}
-            disabled={isTakeDownloadsBusy}
-            label={{ className: styles.switchLabel, children: chrome.i18n.getMessage("takeOverDownloads") }}
-            labelPosition="before"
-            onChange={(_event, data: SwitchOnChangeData) => onTakeDownloadsToggle(Boolean(data.checked))}
-          />
+          {Boolean(chrome.downloads) && (
+            <Switch
+              className={styles.switch}
+              indicator={{ className: styles.switchIndicator }}
+              size="small"
+              checked={shouldTakeDownloads}
+              disabled={isTakeDownloadsBusy}
+              label={{ className: styles.switchLabel, children: chrome.i18n.getMessage("takeOverDownloads") }}
+              labelPosition="before"
+              onChange={(_event, data: SwitchOnChangeData) => onTakeDownloadsToggle(Boolean(data.checked))}
+            />
+          )}
         </div>
       </div>
     </header>
