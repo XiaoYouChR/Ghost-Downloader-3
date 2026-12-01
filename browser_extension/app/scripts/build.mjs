@@ -1,4 +1,4 @@
-import {access, cp, mkdir, readFile, writeFile} from "node:fs/promises";
+import {access, cp, mkdir, readdir, readFile, rm, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -59,6 +59,38 @@ function createManifest(target) {
   manifest.minimum_chrome_version = "114";
   delete manifest.browser_specific_settings;
   return manifest;
+}
+
+const defaultLocale = manifestTemplate.default_locale;
+const manifestMessageKeys = [...new Set(
+  [...JSON.stringify(manifestTemplate).matchAll(/__MSG_(\w+)__/g)].map((m) => m[1]),
+)];
+const defaultLocaleMessages = JSON.parse(
+  await readFile(path.resolve(appRoot, "public/_locales", defaultLocale, "messages.json"), "utf8"),
+);
+
+async function patchLocales(localesFolder) {
+  for (const entry of await readdir(localesFolder, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === defaultLocale) {
+      continue;
+    }
+    const localeFolder = path.join(localesFolder, entry.name);
+    const messagesFile = path.join(localeFolder, "messages.json");
+    const messages = JSON.parse(await readFile(messagesFile, "utf8"));
+    if (Object.keys(messages).length === 0) {
+      // Chrome Web Store rejects empty locale folders instead of falling back to default_locale.
+      await rm(localeFolder, { recursive: true, force: true });
+      continue;
+    }
+    const missingKeys = manifestMessageKeys.filter((key) => !messages[key] && defaultLocaleMessages[key]);
+    if (missingKeys.length === 0) {
+      continue;
+    }
+    for (const key of missingKeys) {
+      messages[key] = defaultLocaleMessages[key];
+    }
+    await writeFile(messagesFile, `${JSON.stringify(messages, null, 2)}\n`);
+  }
 }
 
 try {
@@ -122,6 +154,7 @@ for (const [target, config] of Object.entries(buildTargets)) {
   });
 
   await mkdir(config.outDir, { recursive: true });
+  await patchLocales(path.resolve(config.outDir, "_locales"));
   await cp(catchScriptDir, path.resolve(config.outDir, "catch-script"), { recursive: true });
   await cp(upstreamContentScript, path.resolve(config.outDir, "cat-catch-content-script.js"));
   await writeFile(
