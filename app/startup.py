@@ -21,6 +21,14 @@ def loadResources(application: Application) -> None:
     loadTranslators(application)
 
 
+def registerConfiguredUrlScheme() -> None:
+    from app.config.cfg import cfg
+    from app.platform.file_association import registerUrlScheme
+
+    if cfg.isUrlSchemeRegistered.value:
+        registerUrlScheme()
+
+
 def loadTranslators(application: Application) -> None:
     from PySide6.QtCore import QLocale, QTranslator, Qt
     from app.config.cfg import cfg

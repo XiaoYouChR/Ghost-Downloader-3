@@ -45,6 +45,8 @@ def setupEnvironment() -> None:
     elif sys.platform == "darwin":
         patchMacFrameless()
     qconfig.load(f"{APP_DATA_DIR}/UserConfig.json", cfg)
+    from app.startup import registerConfiguredUrlScheme
+    registerConfiguredUrlScheme()
 
     if cfg.dpiScale.value != 0:
         os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
