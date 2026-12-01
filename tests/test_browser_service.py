@@ -224,6 +224,17 @@ async def test_add_draft_overrides_setting(browser):
     assert result["status"] == "drafted"
     assert browser.engine.taskService.tasks == []
     assert browser.drafted[0].url == "http://test/v.mp4"
+    assert result["taskId"] == browser.drafted[0].taskId
+
+
+async def test_add_drafts_when_setting_enabled(browser):
+    cfg.set(cfg.shouldDraftTakenDownload, True)
+
+    result = await createTask(browser, source="download", payload={"url": "http://test/v.mp4"})
+
+    assert result["status"] == "drafted"
+    assert browser.engine.taskService.tasks == []
+    assert result["taskId"] == browser.drafted[0].taskId
 
 
 async def test_add_drafts_name_conflict_left_to_user(browser, downloadFolder):
@@ -233,6 +244,7 @@ async def test_add_drafts_name_conflict_left_to_user(browser, downloadFolder):
     result = await createTask(browser, source="download", payload={"url": "http://test/v.mp4"})
 
     assert result["status"] == "drafted"
+    assert result["taskId"]
     assert browser.engine.taskService.tasks == []
 
 
@@ -251,6 +263,7 @@ async def test_add_into_blocked_folder_drafts_task_with_reason(browser, blockedF
     assert result["status"] == "drafted"
     assert browser.engine.taskService.tasks == []
     assert [task.url for task in browser.drafted] == ["http://test/v.mp4"]
+    assert result["taskId"] == browser.drafted[0].taskId
     assert str(blockedFolder) in str(browser.draftErrors[0])
 
 

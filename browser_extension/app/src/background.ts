@@ -47,7 +47,7 @@ async function syncPendingBadge(count?: number): Promise<void> {
 async function flushQueue(): Promise<void> {
   const results = await flush((payload) => desktopBridge.sendRequest<CommandResult>(payload));
   await syncPendingBadge();
-  await openActionPopup(...results);
+  await openPopupForResults(...results);
 }
 
 async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string, unknown>, shouldConnect = true): Promise<T> {
@@ -70,9 +70,30 @@ async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string
 }
 
 const openWhenDoneIds = new Set<string>();
+const pendingDraftedTaskIds = new Set<string>();
+
+async function openPopupForResults(...results: CommandResult[]): Promise<void> {
+  // Drafted tasks bring up the desktop confirmation window; wait for them to appear in task_snapshot.
+  let hasDrafted = false;
+  for (const result of results) {
+    if (result.ok && result.isDrafted) {
+      hasDrafted = true;
+      if (result.taskId) {
+        pendingDraftedTaskIds.add(result.taskId);
+      }
+    }
+  }
+  if (!hasDrafted && results.some((result) => result.ok)) {
+    await openActionPopup();
+  }
+}
 
 function onTaskSnapshotChanged(tasks: TaskSummary[]): void {
   updateIconForTasks(tasks);
+  if (pendingDraftedTaskIds.size > 0
+      && tasks.filter((task) => pendingDraftedTaskIds.delete(task.taskId)).length > 0) {
+    void openActionPopup();
+  }
   for (const task of tasks) {
     if (task.status === "completed" && openWhenDoneIds.has(task.taskId)) {
       openWhenDoneIds.delete(task.taskId);
@@ -92,6 +113,7 @@ const desktopBridge = createDesktopBridge({
 });
 const resourceBridge = createResourceBridge({
   sendDesktopRequest: (payload) => sendTaskOrEnqueue(payload),
+  onTaskSent: openPopupForResults,
 });
 const featureBridge = createFeatureBridge();
 const mediaBridge = createMediaBridge();
@@ -269,7 +291,7 @@ if (chrome.contextMenus) {
         title: "",
         payload: { url, headers, filename: "", size: 0, supportsRange: false },
       });
-      void openActionPopup(result);
+      void openPopupForResults(result);
     })();
   });
 }

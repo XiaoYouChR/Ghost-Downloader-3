@@ -17,7 +17,7 @@ import {
     BRIDGE_REDIRECTS_KEY,
     BRIDGE_RESOURCE_CACHE_KEY,
 } from "./constants";
-import {findTab, loadSessionState, openActionPopup, queryTabs, saveSessionState,} from "./chrome-helpers";
+import {findTab, loadSessionState, queryTabs, saveSessionState,} from "./chrome-helpers";
 import {toResourceTaskOptions, taskNameForResource, resourceNameFromCapture} from "./download-spec";
 import {
     ResourceCache,
@@ -58,6 +58,7 @@ type DesktopRequestSender = <T extends CommandResult>(payload: Record<string, un
 
 export function createResourceBridge(options: {
   sendDesktopRequest: DesktopRequestSender;
+  onTaskSent: (...results: CommandResult[]) => Promise<void>;
 }) {
   let bridgePersistTimer: number | null = null;
   let loadedFromStorage = false;
@@ -441,7 +442,7 @@ export function createResourceBridge(options: {
           ),
         },
       });
-      await openActionPopup(result);
+      await options.onTaskSent(result);
     } catch {
       // Browser download was already intercepted — the user already lost it from the
       // browser's download tray, so a desktop handoff failure here is unrecoverable anyway.
@@ -549,7 +550,7 @@ export function createResourceBridge(options: {
       }
       const resource = await resourceForMediaUrl(selection.url, tabId, payload.title, fallbackPageUrl);
       const result = await sendHttpResourceToDesktop(resource);
-      await openActionPopup(result);
+      await options.onTaskSent(result);
       return result;
     }
 
@@ -562,7 +563,7 @@ export function createResourceBridge(options: {
         resourceForMediaUrl(selection.audio, tabId, payload.title, fallbackPageUrl),
       ]);
       const result = await sendMergeResources([video, audio]);
-      await openActionPopup(result);
+      await options.onTaskSent(result);
       return result;
     }
 
@@ -571,7 +572,7 @@ export function createResourceBridge(options: {
         return { ok: false, message: chrome.i18n.getMessage("errorInvalidDownloadRequest") };
       }
       const result = await sendExternalDownload(selection, payload.title, fallbackPageUrl);
-      await openActionPopup(result);
+      await options.onTaskSent(result);
       return result;
     }
 

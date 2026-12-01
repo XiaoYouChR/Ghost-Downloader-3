@@ -514,7 +514,7 @@ class BrowserService:
 
         shouldDraft = draft if draft is not None else cfg.shouldDraftTakenDownload.value
         if shouldDraft:
-            self._sendCreateTaskResult(session, requestId, CreateTaskStatus.DRAFTED)
+            self._sendCreateTaskResult(session, requestId, CreateTaskStatus.DRAFTED, taskId=task.taskId)
             self.taskDraftRequested.emit([task], None)
             return
 
@@ -524,7 +524,7 @@ class BrowserService:
             isAdded = False
             self.taskDraftRequested.emit([task], e)
         if not isAdded:
-            self._sendCreateTaskResult(session, requestId, CreateTaskStatus.DRAFTED)
+            self._sendCreateTaskResult(session, requestId, CreateTaskStatus.DRAFTED, taskId=task.taskId)
             return
         self._sendCreateTaskResult(session, requestId, CreateTaskStatus.CREATED, taskId=task.taskId)
 
