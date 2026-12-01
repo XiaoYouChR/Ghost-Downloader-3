@@ -642,7 +642,18 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake desktop-file-utils libegl1-mesa-dev libzstd1
+          sudo apt-get install -y \
+            cmake \
+            desktop-file-utils \
+            libegl1-mesa-dev \
+            libzstd1 \
+            libxcb-cursor0 \
+            libxcb-icccm4 \
+            libxcb-image0 \
+            libxcb-keysyms1 \
+            libxcb-render-util0 \
+            libxcb-util1 \
+            patchelf
           uv python install 3.13
           uv sync
 
@@ -693,9 +704,28 @@ jobs:
           uv run scripts/deploy.py
           chmod +x "dist/Ghost-Downloader-3.dist/Ghost-Downloader-3.bin"
 
-      - name: Verify Linux input method plugins
+      - name: Bundle and verify Linux Qt runtime
         run: |
-          IM_DIR="dist/Ghost-Downloader-3.dist/PySide6/qt-plugins/platforminputcontexts"
+          # Nuitka skips /usr/lib libs; bundle only non-excludelist runtime deps into
+          # the shared dist dir (covering .tar.xz and .AppImage), leaving host driver libs to the OS.
+          DIST_DIR="$(realpath dist/Ghost-Downloader-3.dist)"
+          LIB_DIR="/usr/lib/${{ matrix.appimage_arch }}-linux-gnu"
+          IM_DIR="$DIST_DIR/PySide6/qt-plugins/platforminputcontexts"
+          BUNDLED_LIBS=(
+            libzstd.so.1
+            libxcb-cursor.so.0
+            libxcb-icccm.so.4
+            libxcb-image.so.0
+            libxcb-keysyms.so.1
+            libxcb-render-util.so.0
+            libxcb-util.so.1
+          )
+
+          for lib in "${BUNDLED_LIBS[@]}"; do
+            cp -L "$LIB_DIR/$lib" "$DIST_DIR/$lib"
+            patchelf --force-rpath --set-rpath '$ORIGIN' "$DIST_DIR/$lib"
+          done
+
           test -f "$IM_DIR/libfcitx5platforminputcontextplugin.so"
           test -f "$IM_DIR/libibusplatforminputcontextplugin.so"
           test -f "$IM_DIR/libcomposeplatforminputcontextplugin.so"
@@ -706,6 +736,16 @@ jobs:
             echo "$LDD_OUT"
             if grep -q "not found" <<< "$LDD_OUT"; then
               echo "::error::Missing shared library dependency in $plugin"
+              exit 1
+            fi
+          done
+
+          LDD_OUT=$(ldd "$DIST_DIR/PySide6/qt-plugins/platforms/libqxcb.so")
+          echo "$LDD_OUT"
+          for lib in "${BUNDLED_LIBS[@]}"; do
+            resolved=$(awk -v lib="$lib" '$1 == lib && $2 == "=>" { print ($3 == "not" ? "not found" : $3); exit }' <<< "$LDD_OUT")
+            if [ ! -f "$resolved" ] || [ "$(realpath "$resolved")" != "$DIST_DIR/$lib" ]; then
+              echo "::error::libqxcb.so did not resolve $lib to $DIST_DIR/$lib (got: ${resolved:-missing})"
               exit 1
             fi
           done
@@ -729,7 +769,6 @@ jobs:
             "$APPDIR/usr/share/icons/hicolor/256x256/apps"
 
           cp -R "$DIST_DIR"/. "$APPDIR/usr/lib/$PACKAGE_NAME/"
-          cp /usr/lib/*/libzstd.so.1 "$APPDIR/usr/lib/$PACKAGE_NAME/"
 
           ln -s "../lib/$PACKAGE_NAME/Ghost-Downloader-3.bin" "$APPDIR/usr/bin/$PACKAGE_NAME"
           ln -s "usr/bin/$PACKAGE_NAME" "$APPDIR/AppRun"
