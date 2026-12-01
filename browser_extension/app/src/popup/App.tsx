@@ -43,7 +43,8 @@ export function App({
   const hasAutoWoken = useRef(false);
 
   useEffect(() => {
-    if (!hasAutoWoken.current && bridge.connectionState === "disconnected" && bridge.pendingTaskCount > 0) {
+    const isLookingForDesktop = bridge.connectionState === "connecting" || bridge.connectionState === "disconnected";
+    if (!hasAutoWoken.current && isLookingForDesktop && bridge.pendingTaskCount > 0) {
       hasAutoWoken.current = true;
       wakeDesktop();
     }
