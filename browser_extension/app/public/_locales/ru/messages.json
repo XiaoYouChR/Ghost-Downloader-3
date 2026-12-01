@@ -185,6 +185,9 @@
   "errorMediaSourceUnrecognized": {
     "message": "Неопознанный источник медиа"
   },
+  "errorMseStreamUseCacheCapture": {
+    "message": "Прямая ссылка не найдена; попробуйте Расширение -> Ещё -> Перехват кэша"
+  },
   "errorMergeFailed": {
     "message": "Ошибка онлайн-объединения"
   },

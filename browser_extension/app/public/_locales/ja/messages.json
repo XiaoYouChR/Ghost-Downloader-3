@@ -185,6 +185,9 @@
   "errorMediaSourceUnrecognized": {
     "message": "メディアソースが認識されません"
   },
+  "errorMseStreamUseCacheCapture": {
+    "message": "直リンク未検出、拡張機能 -> 詳細 -> キャッシュキャプチャをお試しください"
+  },
   "errorMergeFailed": {
     "message": "オンラインマージに失敗しました"
   },

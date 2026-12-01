@@ -60,7 +60,10 @@ export function selectGeneric(ctx: ResolveContext): Resolution {
     if (video && audio) {
       return { kind: "selection", selection: { kind: "merge", video: stripRangeParams(video), audio: stripRangeParams(audio) } };
     }
-    return { kind: "pending", reason: chrome.i18n.getMessage("waitingForSeparateTracks") };
+    return {
+      kind: "pending",
+      reason: chrome.i18n.getMessage(video || audio ? "waitingForSeparateTracks" : "waitingForVideoResource"),
+    };
   }
 
   // formKind unknown: a guess between unrelated videos is worse than asking, so only evidence or uniqueness picks.

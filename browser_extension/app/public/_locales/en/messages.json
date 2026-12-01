@@ -185,6 +185,9 @@
   "errorMediaSourceUnrecognized": {
     "message": "Unrecognized media source"
   },
+  "errorMseStreamUseCacheCapture": {
+    "message": "No direct URL; try Extension -> Advanced -> Cache Capture"
+  },
   "errorMergeFailed": {
     "message": "Online merge failed"
   },

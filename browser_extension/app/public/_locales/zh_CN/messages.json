@@ -185,6 +185,9 @@
   "errorMediaSourceUnrecognized": {
     "message": "未识别媒体来源"
   },
+  "errorMseStreamUseCacheCapture": {
+    "message": "未嗅探到直链，请尝试扩展 -> 高级 -> 缓存捕捉"
+  },
   "errorMergeFailed": {
     "message": "在线合并失败"
   },

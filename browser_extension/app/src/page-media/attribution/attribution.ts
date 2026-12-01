@@ -748,7 +748,12 @@ class MediaAttribution {
       });
 
       const timer = setTimeout(() => {
-        finish({ kind: "refused", message: chrome.i18n.getMessage("waitedTimeout", [lastPendingReason, String(Math.round(WAIT_FOR_TIMEOUT_MS / 1000))]) });
+        const isUnrecognizedMse = session.mimeTypes.size > 0
+          && lastPendingReason === chrome.i18n.getMessage("waitingForVideoResource");
+        const message = isUnrecognizedMse
+          ? chrome.i18n.getMessage("errorMseStreamUseCacheCapture")
+          : chrome.i18n.getMessage("waitedTimeout", [lastPendingReason, String(Math.round(WAIT_FOR_TIMEOUT_MS / 1000))]);
+        finish({ kind: "refused", message });
       }, WAIT_FOR_TIMEOUT_MS);
     });
   }

@@ -185,6 +185,9 @@
   "errorMediaSourceUnrecognized": {
     "message": "未識別媒體來源"
   },
+  "errorMseStreamUseCacheCapture": {
+    "message": "未嗅探到直連，請嘗試擴充功能 -> 進階 -> 快取捕捉"
+  },
   "errorMergeFailed": {
     "message": "線上合併失敗"
   },
