@@ -439,8 +439,8 @@ class SettingPage(QWidget):
                 texts=[{NoticeStyle.POPUP: self.tr("弹窗"), NoticeStyle.SYSTEM: self.tr("系统通知"),
                         NoticeStyle.OFF: self.tr("关闭")}[style] for style in cfg.noticeStyle.options],
             ),
-            SwitchSettingCard(FluentIcon.VOLUME, self.tr("通知提示音"),
-                              self.tr("下载完成时播放提示音"), cfg.isNoticeSoundEnabled),
+            SwitchSettingCard(FluentIcon.VOLUME, self.tr("下载完成提示音"),
+                              self.tr("下载完成时播放提示音，关闭通知方式时同样生效"), cfg.isNoticeSoundEnabled),
             *([self.taskPopupCard] if NoticeStyle.POPUP in cfg.noticeStyle.options else []),
             ClipboardSettingCard(self._featureService.packs),
         ]

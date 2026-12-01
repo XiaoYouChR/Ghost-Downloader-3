@@ -326,8 +326,65 @@ def createDoNotDisturb() -> DoNotDisturb:
         reply = QDBusConnection.systemBus().call(message)
         if reply.type() != QDBusMessage.MessageType.ErrorMessage:
             return LinuxDoNotDisturb(reply.arguments()[0].path())
-        logger.debug("logind 不可用，Popup 不判断锁屏: {}", reply.errorMessage())
+        logger.debug("logind 不可用，不判断锁屏: {}", reply.errorMessage())
     return DoNotDisturb()
+
+
+if sys.platform == "darwin":
+    import ctypes
+
+    coreFoundation = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+    coreFoundation.CFURLCreateFromFileSystemRepresentation.argtypes = [
+        ctypes.c_void_p, ctypes.c_char_p, ctypes.c_long, ctypes.c_bool]
+    coreFoundation.CFURLCreateFromFileSystemRepresentation.restype = ctypes.c_void_p
+    coreFoundation.CFRelease.argtypes = [ctypes.c_void_p]
+
+    audioToolbox = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox")
+    audioToolbox.AudioServicesCreateSystemSoundID.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32)]
+    audioToolbox.AudioServicesCreateSystemSoundID.restype = ctypes.c_int32
+    audioToolbox.AudioServicesPlaySystemSound.argtypes = [ctypes.c_uint32]
+    audioToolbox.AudioServicesDisposeSystemSoundID.argtypes = [ctypes.c_uint32]
+
+
+class NoticeSound:
+    def __init__(self) -> None:
+        self._lastPlayedAt = float("-inf")
+        self._soundId = 0
+
+    def play(self) -> None:
+        if time.monotonic() - self._lastPlayedAt < SOUND_INTERVAL:
+            return
+        self._lastPlayedAt = time.monotonic()
+        path = str(extractResource(SOUND_RESOURCE))
+        if sys.platform == "win32":
+            import winsound
+            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+            return
+        if sys.platform == "darwin":
+            if not self._soundId:
+                raw = path.encode()
+                url = coreFoundation.CFURLCreateFromFileSystemRepresentation(None, raw, len(raw), False)
+                soundId = ctypes.c_uint32(0)
+                status = audioToolbox.AudioServicesCreateSystemSoundID(url, ctypes.byref(soundId))
+                coreFoundation.CFRelease(url)
+                if status != 0:
+                    logger.debug("加载提示音失败: {}", status)
+                    return
+                self._soundId = soundId.value
+            audioToolbox.AudioServicesPlaySystemSound(self._soundId)
+            return
+        for command in (("pw-play", "--media-role=Notification"),
+                        ("paplay", "--property=media.role=event"),
+                        ("canberra-gtk-play", "-f")):
+            if executable := shutil.which(command[0]):
+                subprocess.Popen([executable, *command[1:], path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+        logger.debug("找不到播放器，跳过提示音")
+
+    def close(self) -> None:
+        if sys.platform == "darwin" and self._soundId:
+            audioToolbox.AudioServicesDisposeSystemSoundID(self._soundId)
+            self._soundId = 0
 
 
 class Popup(QWidget):
@@ -680,11 +737,11 @@ class NotificationPopup(Popup):
 
 
 class PopupStack:
-    def __init__(self, doNotDisturb: DoNotDisturb):
+    def __init__(self, doNotDisturb: DoNotDisturb, playSound: Callable[[], None] = lambda: None):
         self._doNotDisturb = doNotDisturb
+        self._playSound = playSound
         self._popups: list[Popup] = []  # 没有 parent，窗口靠这份列表活着
         self._pending: deque[Popup] = deque()
-        self._lastSoundAt = float("-inf")
         self._isClosed = False
         doNotDisturb.changed.connect(self._showPending)
         application = QGuiApplication.instance()
@@ -710,7 +767,8 @@ class PopupStack:
             if replacing.isVisible() and not replacing.isMinimized():
                 popup.showAt(replacing.pos())
             self._close(replacing)
-            self._playSound(popup)
+            if popup.hasSound:
+                self._playSound()
             self._arrange()
             return
         self._pending.append(popup)
@@ -760,25 +818,9 @@ class PopupStack:
         while self._pending:
             popup = self._pending.popleft()
             self._popups.append(popup)
-            self._playSound(popup)
+            if popup.hasSound:
+                self._playSound()
         self._arrange()
-
-    def _playSound(self, popup: Popup) -> None:
-        if not popup.hasSound or time.monotonic() - self._lastSoundAt < SOUND_INTERVAL:
-            return
-        self._lastSoundAt = time.monotonic()
-        path = str(extractResource(SOUND_RESOURCE))
-        if sys.platform == "win32":
-            import winsound
-            winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
-            return
-        for command in (("pw-play", "--media-role=Notification"),
-                        ("paplay", "--property=media.role=event"),
-                        ("canberra-gtk-play", "-f")):
-            if executable := shutil.which(command[0]):
-                subprocess.Popen([executable, *command[1:], path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                return
-        logger.debug("找不到播放器，跳过提示音")
 
     def _arrange(self) -> None:
         screen = QGuiApplication.primaryScreen()
