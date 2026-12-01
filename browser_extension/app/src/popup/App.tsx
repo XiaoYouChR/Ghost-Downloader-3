@@ -16,15 +16,16 @@ const useStyles = makeStyles({
   root: {
     position: "relative",
     display: "flex",
-    width: "100%",
-    height: "100%",
     flexDirection: "column",
+    flex: 1,
+    minHeight: 0,
     overflow: "hidden",
   },
   content: {
     display: "flex",
     flexDirection: "column",
     flex: 1,
+    minHeight: 0,
     overflowY: "auto",
   },
 });
