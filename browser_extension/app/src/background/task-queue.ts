@@ -1,28 +1,46 @@
+import {loadSessionState, saveSessionState} from "./chrome-helpers";
+
 const SESSION_KEY = "pendingTasks";
 
 type TaskPayload = Record<string, unknown>;
 
+let queueLock: Promise<unknown> = Promise.resolve();
+
+function withQueueLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = queueLock.then(fn, fn);
+  queueLock = next.then(() => undefined, () => undefined);
+  return next;
+}
+
 async function readQueue(): Promise<TaskPayload[]> {
-  const data = await chrome.storage.session.get(SESSION_KEY);
+  const data = await loadSessionState<{ [SESSION_KEY]: unknown }>({ [SESSION_KEY]: [] });
   const items = data[SESSION_KEY];
   return Array.isArray(items) ? items as TaskPayload[] : [];
 }
 
 async function writeQueue(items: TaskPayload[]): Promise<void> {
-  await chrome.storage.session.set({ [SESSION_KEY]: items });
+  await saveSessionState({ [SESSION_KEY]: items });
 }
 
-export async function enqueue(payload: TaskPayload): Promise<number> {
-  const queue = await readQueue();
-  queue.push(payload);
-  await writeQueue(queue);
-  return queue.length;
+export function enqueue(payload: TaskPayload): Promise<number> {
+  return withQueueLock(async () => {
+    const queue = await readQueue();
+    queue.push(payload);
+    await writeQueue(queue);
+    return queue.length;
+  });
 }
 
 export async function flush<T>(
   sendFn: (payload: TaskPayload) => Promise<T>,
 ): Promise<T[]> {
-  const queue = await readQueue();
+  const queue = await withQueueLock(async () => {
+    const items = await readQueue();
+    if (items.length > 0) {
+      await writeQueue([]);
+    }
+    return items;
+  });
   if (queue.length === 0) {
     return [];
   }
@@ -37,11 +55,15 @@ export async function flush<T>(
     }
   }
 
-  await writeQueue(failed);
+  if (failed.length > 0) {
+    await withQueueLock(async () => {
+      const newer = await readQueue();
+      await writeQueue([...failed, ...newer]);
+    });
+  }
   return results;
 }
 
-export async function pendingCount(): Promise<number> {
-  const queue = await readQueue();
-  return queue.length;
+export function pendingCount(): Promise<number> {
+  return withQueueLock(async () => (await readQueue()).length);
 }

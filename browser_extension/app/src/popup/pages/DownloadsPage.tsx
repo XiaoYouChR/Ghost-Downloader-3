@@ -80,13 +80,19 @@ function isTaskSort(value: unknown): value is TaskSort {
 export function DownloadsPage({
   tasks,
   connected,
+  connectionMessage,
+  pendingTaskCount,
   isTaskBusy,
+  onLaunchDesktop,
   onTaskAction,
   onRemoveTasks,
 }: {
   tasks: TaskSummary[];
   connected: boolean;
+  connectionMessage: string;
+  pendingTaskCount: number;
   isTaskBusy: (taskId: string) => boolean;
+  onLaunchDesktop: () => void;
   onTaskAction: (taskId: string, action: TaskAction) => void;
   onRemoveTasks: (taskIds: string[]) => void;
 }) {
@@ -124,6 +130,25 @@ export function DownloadsPage({
   }
 
   if (tasks.length === 0) {
+    if (!connected && pendingTaskCount > 0) {
+      return (
+        <div className={styles.root}>
+          <EmptyState
+            icon={<ArrowDownloadRegular />}
+            title={chrome.i18n.getMessage("taskQueued")}
+            description={chrome.i18n.getMessage("pendingQueueBadge", [
+              connectionMessage || chrome.i18n.getMessage("disconnected"),
+              String(pendingTaskCount),
+            ])}
+            action={(
+              <Button appearance="primary" size="small" onClick={onLaunchDesktop}>
+                {chrome.i18n.getMessage("launchDesktop")}
+              </Button>
+            )}
+          />
+        </div>
+      );
+    }
     return (
       <div className={styles.root}>
         <EmptyState

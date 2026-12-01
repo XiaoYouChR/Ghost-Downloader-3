@@ -39,24 +39,33 @@ function parseExtensions(raw: string): Set<string> {
   return result;
 }
 
+async function syncPendingBadge(count?: number): Promise<void> {
+  const total = count ?? await pendingCount();
+  void chrome.action.setBadgeText({ text: total > 0 ? String(total) : "" });
+}
+
 async function flushQueue(): Promise<void> {
   const results = await flush((payload) => desktopBridge.sendRequest<CommandResult>(payload));
+  await syncPendingBadge();
   await openActionPopup(...results);
 }
 
-async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string, unknown>, timeoutMs?: number): Promise<T> {
+async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string, unknown>, shouldConnect = true): Promise<T> {
+  if (shouldConnect && !desktopBridge.isReady()) {
+    await desktopBridge.connect();
+  }
   if (desktopBridge.isReady()) {
     try {
-      return await desktopBridge.sendRequest<T>(payload, timeoutMs);
+      return await desktopBridge.sendRequest<T>(payload);
     } catch (error) {
       if (desktopBridge.isReady()) {
         throw error;
       }
     }
   }
-  await enqueue(payload);
-  autoLaunchPending = true;
-  void desktopBridge.connect();
+  const count = await enqueue(payload);
+  void syncPendingBadge(count);
+  desktopBridge.scheduleReconnect();
   return { ok: true, message: chrome.i18n.getMessage("taskQueued") } as T;
 }
 
@@ -79,6 +88,7 @@ function onTaskSnapshotChanged(tasks: TaskSummary[]): void {
 const desktopBridge = createDesktopBridge({
   onTaskSnapshotChanged,
   onConnected: () => void flushQueue(),
+  hasPendingTasks: async () => (await pendingCount()) > 0,
 });
 const resourceBridge = createResourceBridge({
   sendDesktopRequest: (payload) => sendTaskOrEnqueue(payload),
@@ -227,8 +237,8 @@ async function setupBackground() {
     void injectMediaButton(activeTabId);
   }
 
-  void desktopBridge.connect();
-  desktopBridge.setupReconnectAlarm();
+  void syncPendingBadge();
+  void desktopBridge.connect(false, false);
 }
 
 if (chrome.contextMenus) {
@@ -368,7 +378,6 @@ chrome.webRequest.onResponseStarted.addListener(
 let isBypassKeyHeld = false;
 let hasBypassBeenPressed = false;
 const BYPASS_TS_KEY = "bypassTs";
-let autoLaunchPending = false;
 
 const FFMPEG_ONLINE_URL = "https://ffmpeg.bmmmd.com/";
 const ffmpegCache: { tab: number; data: Record<string, unknown>[] } = { tab: 0, data: [] };
@@ -520,6 +529,9 @@ async function runPopupCommand(command: PopupCommand): Promise<PopupState | Comm
         return { ok: false, message: error instanceof Error ? error.message : chrome.i18n.getMessage("errorMediaActionFailed") };
       }
     case "popup_send_images": {
+      if (!desktopBridge.isReady()) {
+        await desktopBridge.connect();
+      }
       let count = 0;
       for (const image of command.images) {
         const filename = toImageFilename(image.src);
@@ -534,7 +546,7 @@ async function runPopupCommand(command: PopupCommand): Promise<PopupState | Comm
             size: 0,
             supportsRange: false,
           },
-        });
+        }, false);
         count += 1;
       }
       return { ok: true, message: chrome.i18n.getMessage("imagesProcessed", [String(count)]) };
@@ -645,13 +657,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.pressed) {
       void chrome.storage.session.set({ [BYPASS_TS_KEY]: Date.now() });
     }
-    return;
-  }
-
-  if (message.type === "popup_mounted") {
-    const shouldLaunch = autoLaunchPending;
-    autoLaunchPending = false;
-    sendResponse({ autoLaunch: shouldLaunch });
     return;
   }
 

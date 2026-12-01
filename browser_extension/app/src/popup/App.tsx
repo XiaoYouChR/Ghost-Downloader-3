@@ -1,5 +1,5 @@
 import {makeStyles} from "@fluentui/react-components";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 
 import type {PopupView, ThemePreference} from "../shared/types";
 import {AdvancedPage} from "./pages/AdvancedPage";
@@ -40,15 +40,14 @@ export function App({
   const styles = useStyles();
   const [currentView, setCurrentView] = useState<PopupView>("tasks");
   const bridge = usePopupBridge(currentView);
+  const hasAutoWoken = useRef(false);
 
   useEffect(() => {
-    chrome.runtime.sendMessage({ type: "popup_mounted" }, (response) => {
-      void chrome.runtime.lastError;
-      if (response?.autoLaunch) {
-        wakeDesktop();
-      }
-    });
-  }, []);
+    if (!hasAutoWoken.current && bridge.connectionState === "disconnected" && bridge.pendingTaskCount > 0) {
+      hasAutoWoken.current = true;
+      wakeDesktop();
+    }
+  }, [bridge.connectionState, bridge.pendingTaskCount]);
 
   return (
     <div className={styles.root}>
@@ -74,7 +73,10 @@ export function App({
           <DownloadsPage
             tasks={bridge.tasks}
             connected={bridge.isConnected}
+            connectionMessage={bridge.connectionMessage}
+            pendingTaskCount={bridge.pendingTaskCount}
             isTaskBusy={bridge.isTaskBusy}
+            onLaunchDesktop={launchDesktop}
             onTaskAction={(taskId, action) => void bridge.sendTaskAction(taskId, action)}
             onRemoveTasks={(taskIds) => void bridge.removeTasks(taskIds)}
           />

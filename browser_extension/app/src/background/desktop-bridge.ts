@@ -69,6 +69,7 @@ export type DesktopBridgeSnapshot = {
 export interface DesktopBridgeOptions {
   onTaskSnapshotChanged?: (tasks: TaskSummary[]) => void;
   onConnected?: () => void;
+  hasPendingTasks?: () => Promise<boolean>;
 }
 
 export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
@@ -87,6 +88,7 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
   const pendingRequests = new Map<string, PendingRequest>();
   let shouldRetryPairing = true;
   let cancelProbe: (() => void) | null = null;
+  let activeConnect: Promise<void> | null = null;
 
   // Runtime fact about the extension (read once from chrome.management.getSelf in setupBackground).
   // Owned by the bridge instance, not the module, since only connect() consumes it.
@@ -115,26 +117,31 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
     return connectionState === "connected" && desktopSocket?.readyState === WebSocket.OPEN;
   }
 
-  function clearReconnectTimer() {
+  function clearReconnect(shouldClearAlarm = true) {
     if (reconnectTimer !== null) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
     }
+    if (shouldClearAlarm) {
+      chrome.alarms.clear(RECONNECT_ALARM);
+    }
   }
 
+  // Only called when queued tasks need delivery or an active socket drops; stays silent while idle.
   function scheduleReconnect() {
-    if (!pairToken || reconnectTimer !== null) {
+    if (!pairToken || reconnectTimer !== null || isReady() || connectionState === "unauthorized") {
       return;
     }
+    chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 1 });
     reconnectTimer = self.setTimeout(() => {
       reconnectTimer = null;
-      void connect(false, false);
+      void connect();
     }, 2500);
   }
 
   /** Settles exactly once; an answered socket is handed back open. A newer probe aborts this one. */
   function probeCandidates(shouldProbeFallbacks: boolean, handlers: ProbeHandlers): Promise<ProbeResult> {
-    clearReconnectTimer();
+    clearReconnect(false);
     cancelProbe?.();
 
     const fallbackUrls = shouldProbeFallbacks ? toFallbackUrls(serverUrl, shouldAutoSelectPort) : [];
@@ -351,15 +358,13 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
   }
 
   async function connect(isForced = false, shouldProbeFallbacks = true): Promise<void> {
-    if (
-      (
-        (desktopSocket && desktopSocket.readyState === WebSocket.OPEN)
-        || cancelProbe !== null
-        || connectionState === "unauthorized"
-      )
-      && !isForced
-    ) {
-      return;
+    if (!isForced) {
+      if (activeConnect) {
+        return activeConnect;
+      }
+      if ((desktopSocket && desktopSocket.readyState === WebSocket.OPEN) || cancelProbe !== null || connectionState === "unauthorized") {
+        return;
+      }
     }
 
     if (!pairToken) {
@@ -381,37 +386,54 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
 
     setConnectionState("connecting", chrome.i18n.getMessage("connecting"));
 
-    const result = await probeCandidates(shouldProbeFallbacks, {
-      onOpen: (socket) => {
-        if (connectionState === "connecting") {
-          setConnectionState("authenticating", chrome.i18n.getMessage("authenticating"));
-        }
-        socket.send(
-          JSON.stringify({
-            type: "hello",
-            protocolVersion: PROTOCOL_VERSION,
-            token: pairToken,
-            extensionVersion: chrome.runtime.getManifest().version,
-            clientKind: "browser_extension",
-            installType,
-          }),
-        );
-      },
-      isAnswer: (message) => message.type === "hello_ack" || message.type === "error",
-    });
+    const attempt = (async () => {
+      const result = await probeCandidates(shouldProbeFallbacks, {
+        onOpen: (socket) => {
+          if (connectionState === "connecting") {
+            setConnectionState("authenticating", chrome.i18n.getMessage("authenticating"));
+          }
+          socket.send(
+            JSON.stringify({
+              type: "hello",
+              protocolVersion: PROTOCOL_VERSION,
+              token: pairToken,
+              extensionVersion: chrome.runtime.getManifest().version,
+              clientKind: "browser_extension",
+              installType,
+            }),
+          );
+        },
+        isAnswer: (message) => message.type === "hello_ack" || message.type === "error",
+      });
 
-    if (result.kind === "answered") {
-      desktopSocket = result.socket;
-      saveServerUrl(result.url);
-      onDesktopMessage(result.message);
-      return;
-    }
-    if (result.reason !== "aborted" && connectionState !== "unauthorized" && connectionState !== "missing_token") {
-      desktopVersion = "";
-      setConnectionState(
-        "disconnected",
-        chrome.i18n.getMessage(result.hasFailedError ? "errorConnectionFailed" : "disconnected"),
-      );
+      if (result.kind === "answered") {
+        clearReconnect();
+        desktopSocket = result.socket;
+        saveServerUrl(result.url);
+        onDesktopMessage(result.message);
+        return;
+      }
+      if (result.reason !== "aborted" && connectionState !== "unauthorized" && connectionState !== "missing_token") {
+        desktopVersion = "";
+        setConnectionState(
+          "disconnected",
+          chrome.i18n.getMessage(result.hasFailedError ? "errorConnectionFailed" : "disconnected"),
+        );
+        if (await options.hasPendingTasks?.()) {
+          scheduleReconnect();
+        } else if (!isReady() && cancelProbe === null && reconnectTimer === null) {
+          clearReconnect();
+        }
+      }
+    })();
+
+    activeConnect = attempt;
+    try {
+      await attempt;
+    } finally {
+      if (activeConnect === attempt) {
+        activeConnect = null;
+      }
     }
   }
 
@@ -519,6 +541,7 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
       return;
     }
 
+    clearReconnect();
     desktopVersion = "";
     taskSnapshot = [];
     if (desktopSocket) {
@@ -560,21 +583,16 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
     };
   }
 
-  function setupReconnectAlarm() {
-    chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 1 });
-  }
-
   function onReconnectAlarm(alarm: chrome.alarms.Alarm) {
-    if (alarm.name !== RECONNECT_ALARM) {
-      return;
+    if (alarm.name === RECONNECT_ALARM) {
+      void connect();
     }
-    void connect(false, false);
   }
 
   return {
     buildSnapshot,
     connect,
-    setupReconnectAlarm,
+    scheduleReconnect,
     onReconnectAlarm,
     isReady,
     loadPersistentState,
