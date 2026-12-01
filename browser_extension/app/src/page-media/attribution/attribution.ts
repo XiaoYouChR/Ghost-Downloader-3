@@ -5,7 +5,7 @@ import type {ClickedVideoMatch} from "../resolution/url-classify";
 
 import {AttributionLedger} from "./attribution-ledger";
 import {selectMediaForPage} from "../resolution/strategy";
-import {isMediaSignal} from "./attribution-signal";
+import {isMediaSignal, postMediaSignal} from "./attribution-signal";
 import type {AttributedUrlView, FindUrlsByIdHint, SessionSnapshot, ResolveContext, ResolveHints} from "../resolution/strategy";
 import type {
   AttributionTier,
@@ -15,6 +15,7 @@ import type {
   VideoSessionFormKind,
   AttributedUrlMeta,
   VideoSessionState,
+  DouyinWork,
 } from "../types";
 
 const LOG_PREFIX = "[GD Media]";
@@ -34,6 +35,10 @@ const SAME_DURATION_TOLERANCE_S = 0.025;
 // The element lasts as long as its longest track, so only a file outlasting it by more than any rounding is another video.
 const OTHER_DURATION_GAP_S = 1;
 const DURATIONS_CAP = 512;
+
+export function performanceTimeForCapturedAt(capturedAt: number, now = Date.now(), perfNow = performance.now()): number {
+  return capturedAt > 1e11 ? Math.max(0, perfNow - Math.max(0, now - capturedAt)) : capturedAt;
+}
 
 type MatchClickedVideo = (url: string) => ClickedVideoMatch;
 
@@ -114,6 +119,8 @@ class MediaAttribution {
   private readonly orphanStreams: Array<{ url: string; isMaster: boolean }> = [];
   // Read off the moov of files the player itself fetched, so no extra request.
   private readonly durationByUrl = new Map<string, number>();
+  private readonly douyinWorks = new Map<string, DouyinWork>();
+  private readonly directProbeWaiters = new Map<string, (work: DouyinWork | null) => void>();
 
   start(): void {
     document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((element) => {
@@ -517,6 +524,18 @@ class MediaAttribution {
         this.detectStream(signal.url, signal.isMaster);
         return;
       }
+      case "douyin_work": {
+        this.douyinWorks.set(signal.work.awemeId, signal.work);
+        while (this.douyinWorks.size > 200) { this.douyinWorks.delete(this.douyinWorks.keys().next().value!); }
+        for (const session of this.sessionsById.values()) { this.notifyResolveListener(session, session.state, "douyin-work"); }
+        return;
+      }
+      case "douyin_probe_result": {
+        const resolve = this.directProbeWaiters.get(signal.token);
+        if (resolve) { this.directProbeWaiters.delete(signal.token); resolve(signal.work); }
+        if (signal.work && signal.work.muxedCandidates.length > 0) { this.douyinWorks.set(signal.work.awemeId, signal.work); }
+        return;
+      }
     }
   }
 
@@ -691,6 +710,10 @@ class MediaAttribution {
       return { kind: "refused", message: chrome.i18n.getMessage("errorMediaSourceUnrecognized") };
     }
 
+    const isDouyin = /(?:^|\.)douyin\.com$/i.test(location.hostname);
+    let directDouyinWork: DouyinWork | undefined;
+    if (isDouyin) { directDouyinWork = (await this.probeDirectDouyinWork(element)) ?? undefined; }
+
     const hasStream = [...session.attributedUrls.entries()].some(
       ([url, meta]) => isStreamUrl(url, meta.contentType),
     );
@@ -709,6 +732,8 @@ class MediaAttribution {
         pageUrl,
         hints,
         clickedVideoUrls: this.viewsOfAllSessions(matchClickedVideo).filter((view) => view.clickedVideo === "same"),
+        douyinWorks: [...this.douyinWorks.values()],
+        directDouyinWork,
       };
     };
 
@@ -753,6 +778,21 @@ class MediaAttribution {
     });
   }
 
+  private probeDirectDouyinWork(element: HTMLMediaElement): Promise<DouyinWork | null> {
+    const token = `gd-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    element.setAttribute("data-gd-probe-token", token);
+    return new Promise((resolve) => {
+      const finish = (work: DouyinWork | null) => {
+        this.directProbeWaiters.delete(token);
+        element.removeAttribute("data-gd-probe-token");
+        resolve(work);
+      };
+      this.directProbeWaiters.set(token, finish);
+      postMediaSignal({kind: "douyin_probe_request", token});
+      window.setTimeout(() => finish(null), 200);
+    });
+  }
+
   // Reaches across sessions for a prefetched URL claimed by a sibling before the new <video> existed.
   private viewsOfAllSessions(matchClickedVideo: MatchClickedVideo): AttributedUrlView[] {
     return [...this.sessionsById.values()].flatMap((session) =>
@@ -793,7 +833,11 @@ class MediaAttribution {
     try {
       const response = await chrome.runtime.sendMessage({ type: "request_tab_video_resources" });
       if (Array.isArray(response?.urls)) {
-        for (const entry of response.urls) { addUrl(entry.url, entry.mime || "", entry.capturedAt || now); }
+        for (const entry of response.urls) {
+          const capturedAt = Number(entry.capturedAt) || now;
+          const perfTime = performanceTimeForCapturedAt(capturedAt);
+          addUrl(entry.url, entry.mime || "", perfTime);
+        }
       }
     } catch { /* Extension context invalidated. */ }
 

@@ -498,32 +498,39 @@ export function createResourceBridge(options: {
   // something — desktop range-probes whatever metadata we can't fill in. The synthesized
   // row goes into the cache so setSent can find it and a later webRequest event can merge
   // real size/headers into it.
-  async function resourceForMediaUrl(url: string, tabId: number, fallbackTitle: string, fallbackPageUrl: string): Promise<Resource> {
+  async function resourceForMediaUrl(url: string, tabId: number, fallbackTitle: string, fallbackPageUrl: string, selectionHeaders?: Record<string, string>, selectionMime?: string): Promise<Resource> {
     const id = `${tabId}:${urlWithoutHash(url, true)}`;
 
     const direct = cache.resourceById(id);
     if (direct) {
+      if (fallbackTitle) { direct.pageTitle = fallbackTitle; }
+      if (selectionHeaders) { direct.requestHeaders = { ...direct.requestHeaders, ...selectionHeaders }; direct.referer = direct.requestHeaders.referer || direct.referer; }
       setMissingReferer(direct, fallbackPageUrl);
       return direct;
     }
 
-    const waited = await cache.waitForResource(id, 1500);
+    const waited = selectionHeaders ? null : await cache.waitForResource(id, 1500);
     if (waited) {
+      if (fallbackTitle) { waited.pageTitle = fallbackTitle; }
+      if (selectionHeaders) { waited.requestHeaders = { ...waited.requestHeaders, ...selectionHeaders }; waited.referer = waited.requestHeaders.referer || waited.referer; }
       setMissingReferer(waited, fallbackPageUrl);
       return waited;
     }
 
     const snapshot = cache.headerSnapshotByUrl(url);
-    const headers = cache.headersForUrl(url, fallbackPageUrl);
+    const headers = { ...cache.headersForUrl(url, fallbackPageUrl), ...(selectionHeaders || {}) };
     const referer = headers.referer || "";
+    const mime = selectionMime || mimeFromUrl(url);
+    const rawFilename = basenameOf(filenameFromUrl(url)) || "resource";
+    const filename = mime === "video/mp4" && !/\.[a-z0-9]{2,5}$/i.test(rawFilename) ? `${rawFilename}.mp4` : rawFilename;
     const synthesized: Resource = {
       id,
       tabId,
       url,
       pageTitle: fallbackTitle,
       pageUrl: fallbackPageUrl,
-      filename: basenameOf(filenameFromUrl(url)) || "resource",
-      mime: mimeFromUrl(url),
+      filename,
+      mime,
       size: 0,
       supportsRange: Boolean(snapshot?.supportsRange),
       referer,
@@ -554,7 +561,7 @@ export function createResourceBridge(options: {
       if (!selection.url) {
         return { ok: false, message: chrome.i18n.getMessage("errorInvalidDownloadRequest") };
       }
-      const resource = await resourceForMediaUrl(selection.url, tabId, payload.title, fallbackPageUrl);
+      const resource = await resourceForMediaUrl(selection.url, tabId, selection.kind === "single" ? (selection.title || payload.title) : payload.title, fallbackPageUrl, selection.kind === "single" ? selection.headers : undefined, selection.kind === "single" ? selection.mime : undefined);
       const result = await sendHttpResourceToDesktop(resource);
       await openActionPopup(result);
       return result;

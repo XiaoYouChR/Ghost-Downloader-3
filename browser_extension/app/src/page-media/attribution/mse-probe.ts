@@ -9,6 +9,7 @@ import {hasMdat, isInitSegment, isMp4Head, isMp4Segment, MP4_HEAD_LIMIT, parseMd
 import {isCatCatchMedia} from "../../shared/cat-catch";
 import {fileExtension, filenameFromUrl, mimeFromUrl} from "../../shared/utils";
 import {isVimeoPlaylistUrl} from "../resolution/url-classify";
+import type {DouyinWork, DouyinMuxedCandidate} from "../types";
 
 declare global {
   interface Window {
@@ -19,6 +20,127 @@ declare global {
 type GhostXMLHttpRequest = XMLHttpRequest & { __gdUrl?: string; __gdDone?: boolean };
 type Head = { url: string; bytes: Uint8Array; hasMoov: boolean };
 
+const DOUYIN_API_PATHS = ["/aweme/v1/web/aweme/", "/aweme/v1/web/module/feed", "/aweme/v2/web/module/feed", "/aweme/v1/web/tab/feed", "/aweme/v1/web/feed/", "/aweme/v1/web/channel/feed/", "/aweme/v1/web/follow/feed/", "/aweme/v1/web/friend/feed/", "/aweme/v1/web/aweme/favorite", "/aweme/v1/web/aweme/listcollection", "/aweme/v1/web/history/read", "/aweme/v1/web/aweme/related", "/aweme/v1/web/search/item", "/aweme/v1/web/general/search/single", "/aweme/v1/web/music/aweme"];
+
+export function parseDouyinWorks(value: unknown): DouyinWork[] {
+  const result: DouyinWork[] = [];
+  const seen = new Set<string>();
+  const text = (v: unknown): string => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+  const urlList = (value: unknown): string[] => Array.isArray(value) ? value.flatMap(urlList) : typeof value === "string" && /^https?:/i.test(value) ? [value.replace(/^http:/i, "https:")] : [];
+  const stable = (value: unknown): string => text(value).split(/[?&#]/, 1)[0];
+  const candidateUrls = (entry: Record<string, any>): string[] => {
+    const urls = urlList(entry.url_list || entry.url || entry.urls);
+    const direct = urls.filter((url) => !/\/media-(?:video|audio)-|\.m4s(?:$|\?)/i.test(url));
+    const cdn = direct.filter((url) => /douyinvod\.com|zjcdn\.com/i.test(url));
+    return [...cdn, ...direct.filter((url) => !cdn.includes(url))];
+  };
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== "object") { return; }
+    const item = node as Record<string, any>;
+    const detail = item.aweme_detail && typeof item.aweme_detail === "object" ? item.aweme_detail : item.aweme_info && typeof item.aweme_info === "object" ? item.aweme_info : item;
+    const awemeId = text(detail.aweme_id || detail.awemeId || detail.item_id);
+    const video = detail.video as Record<string, any> | undefined;
+    if (awemeId && video && !seen.has(awemeId)) {
+      const play = (video.play_addr || {}) as Record<string, any>;
+      const rawCandidates = [play, ...(Array.isArray(video.bit_rate) ? video.bit_rate : [])];
+      const candidates: DouyinMuxedCandidate[] = rawCandidates.flatMap((entry: any) => {
+        const playAddr = (entry?.play_addr || entry?.play_addr_h264 || entry?.play_addr_265 || entry || {}) as Record<string, any>;
+        const urls = candidateUrls(playAddr);
+        return urls.length ? [{ url: urls[0], urls, width: Number(playAddr.width || entry?.width) || undefined, height: Number(playAddr.height || entry?.height) || undefined, bitrate: Number(entry?.bit_rate || entry?.bitrate) || undefined, codec: text(entry?.codec || entry?.gear_name), format: text(entry?.format || playAddr.format), size: Number(playAddr.data_size || entry?.data_size || playAddr.size || entry?.size) || undefined, isH265: Boolean(entry?.is_h265), isBytevc1: Boolean(entry?.is_bytevc1) }] : [];
+      });
+      const coverHints = [stable(video.cover?.uri), stable(video.origin_cover?.uri), ...urlList(video.cover?.url_list || detail.cover?.url_list)].filter(Boolean);
+      const videoUriHints = [text(video.vid), text(video.video_id), `__vid=${awemeId}`, stable(play.uri), ...rawCandidates.map((entry: any) => stable(entry?.play_addr?.uri || entry?.play_addr_h264?.uri || entry?.play_addr_265?.uri || entry?.uri)), ...candidates.map((candidate) => candidate.url)].filter(Boolean);
+      const desc = text(detail.desc);
+      const nickname = text(detail.author?.nickname || detail.author?.unique_id);
+      result.push({ awemeId, title: [nickname, desc].filter(Boolean).join(" - ").slice(0, 160), durationSec: Number(video.duration) > 0 ? Number(video.duration) / 1000 : undefined, coverHints, videoUriHints, muxedCandidates: candidates });
+      seen.add(awemeId);
+    }
+    if (!(detail === item && awemeId && video)) {
+      for (const child of Object.values(item)) {
+        if (detail !== item && child === detail) { continue; }
+        walk(child);
+      }
+    }
+  };
+  walk(value);
+  return result;
+}
+
+function douyinUrl(value: unknown): string {
+  const raw = typeof value === "string" ? value : "";
+  if (raw.startsWith("//")) { return `https:${raw}`; }
+  return raw.replace(/^http:/i, "https:");
+}
+
+function directDouyinWorkFromObject(value: any): DouyinWork | null {
+  if (!value || typeof value !== "object") { return null; }
+  const awemeId = String(value.awemeId || value.aweme_id || value.item_id || value.id || "");
+  if (!/^\d{10,25}$/.test(awemeId) || Number(value.awemeType ?? value.aweme_type) === 101) { return null; }
+  const video = value.video;
+  if (!video && !value.awemeId && !value.aweme_id) { return null; }
+  const entries = [
+    ...(Array.isArray(video?.bitRateList) ? video.bitRateList : []),
+    ...(Array.isArray(video?.bit_rate) ? video.bit_rate : []),
+    ...(video?.playApi ? [video.playApi] : []),
+    ...(video?.play_addr ? [video.play_addr] : []),
+  ];
+  const candidates = entries.flatMap((outer: any) => {
+    const inner = outer?.playAddr || outer?.play_addr || (typeof outer === "object" ? outer : {});
+    const rawUrls = (typeof outer === "string" ? outer : undefined) || inner?.urlList || inner?.url_list || inner?.url || outer?.playApi || outer?.play_addr?.url_list || [];
+    const urls = (Array.isArray(rawUrls) ? rawUrls : [rawUrls]).map(douyinUrl).filter((url) => /^https?:/i.test(url) && !/\/media-(?:video|audio)-|\.m4s(?:$|\?)/i.test(url));
+    const preferred = urls.sort((a, b) => Number(/douyinvod\.com|zjcdn\.com/i.test(b)) - Number(/douyinvod\.com|zjcdn\.com/i.test(a)));
+    return preferred.length ? [{url: preferred[0], urls: preferred, width: Number(inner?.width || outer?.width) || undefined, height: Number(inner?.height || outer?.height) || undefined, bitrate: Number(outer?.bitRate || outer?.bitrate || outer?.bit_rate) || undefined, codec: String(outer?.codec || ""), format: String(outer?.format || outer?.gearName || outer?.gear_name || ""), size: Number(inner?.dataSize || inner?.data_size || outer?.dataSize) || undefined, isH265: Boolean(outer?.isH265 || outer?.is_h265), isBytevc1: Boolean(outer?.isBytevc1 || outer?.is_bytevc1)}] : [];
+  });
+  const cover = video?.cover;
+  const coverHints = [typeof cover === "string" ? cover : cover?.uri, ...(cover?.urlList || cover?.url_list || [])].map(douyinUrl).filter(Boolean);
+  const videoUriHints = [awemeId, `__vid=${awemeId}`, video?.vid, video?.video_id, video?.playApi?.uri, ...entries.map((entry: any) => entry?.playAddr?.uri || entry?.play_addr?.uri || entry?.uri)].filter((hint): hint is string | number => typeof hint === "string" || typeof hint === "number").map(String).filter(Boolean);
+  const nickname = value.authorInfo?.nickname || value.author?.nickname || "";
+  const title = String(value.title || value.desc || "");
+  return {awemeId, title: [nickname, title].filter(Boolean).join(" - ").slice(0, 160), coverHints, videoUriHints, muxedCandidates: candidates};
+}
+
+export function extractDouyinWorkFromElement(element: Element): DouyinWork | null {
+  let fallback: DouyinWork | null = null;
+  const inspect = (node: any): DouyinWork | null => {
+    const keys = Object.keys(node || {}).filter((key) => key.startsWith("__reactFiber$") || key.startsWith("__reactInternalInstance$") || key.startsWith("__reactProps$"));
+    for (const key of keys) {
+      let current = node[key];
+      for (let depth = 0; current && depth < 40; depth += 1, current = current.return) {
+        const props = current.memoizedProps || current.props || current;
+        const values = [props, props.awemeInfo, props.info, props.itemInfo, props.aweme, props.awemeDetail, props.aweme_detail, props.aweme_info, props.data?.awemeInfo, props.data?.info, props.data?.aweme, props.children?.props?.info, props.children?.props?.awemeInfo, props.children?.props?.itemInfo, props.children?.props?.data?.awemeInfo, ...(Array.isArray(props.children) ? props.children.map((child: any) => child?.props?.info || child?.props?.awemeInfo || child?.props?.itemInfo) : [])];
+        for (const value of values) {
+          const work = directDouyinWorkFromObject(value);
+          if (!work) { continue; }
+          if (work.muxedCandidates.length > 0 && (!fallback || work.awemeId === fallback.awemeId)) { return work; }
+          if (work.muxedCandidates.length === 0 && !fallback) { fallback = work; }
+        }
+      }
+    }
+    return null;
+  };
+  let current: Element | null = element;
+  for (let depth = 0; current && depth < 15; depth += 1, current = current.parentElement) { const work = inspect(current); if (work) { return work; } }
+  return fallback;
+}
+
+export function extractDouyinSsr(): void {
+  document.querySelectorAll("script#RENDER_DATA").forEach((script) => {
+    const raw = script.textContent || "";
+    try { emitDouyin(JSON.parse(raw)); } catch {
+      try { emitDouyin(JSON.parse(decodeURIComponent(raw))); } catch { /* SSR 数据尚未可用 */ }
+    }
+  });
+}
+
+function emitDouyin(value: unknown): void {
+  for (const work of parseDouyinWorks(value)) { postMediaSignal({ kind: "douyin_work", work }); }
+}
+
+function isDouyinApi(url: string): boolean {
+  if (!/douyin\.com$/i.test(location.hostname) && !/\.douyin\.com$/i.test(location.hostname)) { return false; }
+  try { const path = new URL(url, location.href).pathname; return DOUYIN_API_PATHS.some((prefix) => path.startsWith(prefix)); } catch { return false; }
+}
+
 const MDAT_TAIL_LENGTH = 32;
 const HEADS_CAP = 16;
 const PER_URL_HEADS_CAP = 2;
@@ -26,6 +148,17 @@ const PER_URL_HEADS_CAP = 2;
 (function installGhostDownloaderMseAttribution() {
   if (window.__gdMseAttributionInstalled) { return; }
   window.__gdMseAttributionInstalled = true;
+
+  if (/douyin\.com$/i.test(location.hostname) || /\.douyin\.com$/i.test(location.hostname)) {
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", extractDouyinSsr, {once: true}); } else { extractDouyinSsr(); }
+    window.addEventListener("message", (event) => {
+      const data = event.data as { [key: string]: unknown } | null;
+      if (!data || data.__gdMediaSignal !== true || data.kind !== "douyin_probe_request" || typeof data.token !== "string") { return; }
+      const target = document.querySelector(`[data-gd-probe-token="${CSS.escape(data.token)}"]`);
+      const work = target ? extractDouyinWorkFromElement(target) : null;
+      postMediaSignal({kind: "douyin_probe_result", token: data.token, work});
+    });
+  }
 
   const mediaSourceIdByInstance = new WeakMap<MediaSource, string>();
   let mediaSourceCounter = 0;
@@ -224,6 +357,7 @@ const PER_URL_HEADS_CAP = 2;
         try {
           if (!response || !response.ok) { return; }
           const resolvedUrl = response.url || url;
+          if (isDouyinApi(resolvedUrl) && /json/i.test(response.headers?.get?.("content-type") || "")) { response.clone().json().then(emitDouyin).catch(() => {}); }
           if (isVimeoPlaylistUrl(resolvedUrl)) { postMediaSignal({ kind: "stream_detected", url: resolvedUrl, isMaster: true }); }
           const contentType = response.headers?.get?.("content-type") ?? "";
           if (isMediaRequest(resolvedUrl, contentType)) {
@@ -258,6 +392,7 @@ const PER_URL_HEADS_CAP = 2;
           xhr.__gdDone = true;
           if (xhr.status < 200 || xhr.status >= 300) { return; }
           const resolvedUrl = xhr.responseURL || xhr.__gdUrl || "";
+          if (isDouyinApi(resolvedUrl) && (xhr.responseType === "" || xhr.responseType === "text")) { try { emitDouyin(JSON.parse(xhr.responseText)); } catch { /* 非 JSON 响应 */ } }
           if (isVimeoPlaylistUrl(resolvedUrl)) { postMediaSignal({ kind: "stream_detected", url: resolvedUrl, isMaster: true }); }
           let contentType = "";
           try {

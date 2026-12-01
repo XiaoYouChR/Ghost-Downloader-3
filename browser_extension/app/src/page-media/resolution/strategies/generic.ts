@@ -55,10 +55,9 @@ export function selectGeneric(ctx: ResolveContext): Resolution {
   }
 
   if (ctx.clicked.formKind === "dash") {
-    const video = pick((url, contentType) => classifyTrackRole(url, contentType) === "video");
-    const audio = pick((url, contentType) => classifyTrackRole(url, contentType) === "audio");
-    if (video && audio) {
-      return { kind: "selection", selection: { kind: "merge", video: stripRangeParams(video), audio: stripRangeParams(audio) } };
+    const pair = selectMergePair(post, classifyTrackRole) ?? selectMergePair(ctx.clickedVideoUrls, classifyTrackRole);
+    if (pair) {
+      return { kind: "selection", selection: { kind: "merge", video: stripRangeParams(pair.video), audio: stripRangeParams(pair.audio) } };
     }
     return { kind: "pending", reason: chrome.i18n.getMessage("waitingForSeparateTracks") };
   }

@@ -1,9 +1,10 @@
 import {selectGeneric} from "./strategies/generic";
 import {selectMeta} from "./strategies/instagram";
 import {selectYouTube} from "./strategies/youtube";
+import {selectDouyin} from "./strategies/douyin";
 import {isStreamUrl} from "./url-classify";
 import type {ClickedVideoMatch} from "./url-classify";
-import type {Resolution, VideoSessionFormKind} from "../types";
+import type {DouyinWork, Resolution, VideoSessionFormKind} from "../types";
 
 // One attributed URL as the strategies see it — also the element type of
 // SessionSnapshot.attributedUrls and of a FindUrlsByIdHint return.
@@ -37,6 +38,8 @@ export type ResolveContext = {
   readonly hints: ResolveHints;
   // Rescues a prefetched URL still provisionally owned by the previous reel's session.
   readonly clickedVideoUrls: ReadonlyArray<AttributedUrlView>;
+  readonly douyinWorks?: ReadonlyArray<DouyinWork>;
+  readonly directDouyinWork?: DouyinWork;
 };
 
 // Cross-session ledger lookup by a `key=value` id hint (Instagram's xpv_asset_id).
@@ -53,6 +56,9 @@ export function selectMediaForPage(ctx: ResolveContext, findUrlsByIdHint: FindUr
   }
   if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") {
     return selectYouTube(ctx);
+  }
+  if (host === "douyin.com" || host.endsWith(".douyin.com")) {
+    return selectDouyin(ctx);
   }
   return selectGeneric(ctx);
 }
@@ -92,7 +98,29 @@ export function selectMergePair(
   urls: SessionSnapshot["attributedUrls"],
   classify: (url: string, contentType: string) => string,
 ): { video: string; audio: string } | null {
-  const video = bestMatching(urls, (url, contentType) => classify(url, contentType) === "video");
-  const audio = bestMatching(urls, (url, contentType) => classify(url, contentType) === "audio");
-  return video && audio ? { video, audio } : null;
+  const videos = urls.filter((entry) => classify(entry.url, entry.contentType) === "video");
+  const audios = urls.filter((entry) => classify(entry.url, entry.contentType) === "audio");
+  const ids = (url: string): Set<string> => {
+    try {
+      const parsed = new URL(url);
+      const result = new Set<string>();
+      for (const key of ["__vid", "modal_id", "video_id", "bvid"]) {
+        const value = parsed.searchParams.get(key);
+        if (value) { result.add(value); }
+      }
+      return result;
+    } catch { return new Set(); }
+  };
+  const rank = (entry: AttributedUrlView): number => (entry.clickedVideo === "same" ? 2 : 0) + (entry.isLockedByMse ? 1 : 0);
+  let best: { video: AttributedUrlView; audio: AttributedUrlView; score: number } | undefined;
+  for (const video of videos) for (const audio of audios) {
+    const videoIds = ids(video.url);
+    const audioIds = ids(audio.url);
+    if (videoIds.size && audioIds.size && ![...videoIds].some((id) => audioIds.has(id))) { continue; }
+    const score = rank(video) + rank(audio) + (videoIds.size && audioIds.size ? 2 : 0);
+    if (!best || score > best.score || (score === best.score && Math.max(video.capturedAt, audio.capturedAt) > Math.max(best.video.capturedAt, best.audio.capturedAt))) {
+      best = { video, audio, score };
+    }
+  }
+  return best ? { video: best.video.url, audio: best.audio.url } : null;
 }

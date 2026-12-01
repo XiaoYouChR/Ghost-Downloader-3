@@ -23,6 +23,9 @@ export type AttributedUrlMeta = {
 };
 
 export type MseAttributionSignal =
+  | { kind: "douyin_probe_request"; token: string }
+  | { kind: "douyin_probe_result"; token: string; work: DouyinWork | null }
+  | { kind: "douyin_work"; work: DouyinWork }
   | { kind: "mse_objecturl"; mediaSourceId: string; objectUrl: string }
   | { kind: "mse_source_buffer_added"; mediaSourceId: string; mimeType: string }
   | { kind: "mse_buffer_appended"; mediaSourceId: string; mimeType: string }
@@ -47,8 +50,30 @@ export type VideoSession = {
   formKind: VideoSessionFormKind;
 };
 
+export type DouyinMuxedCandidate = {
+  url: string;
+  urls?: string[];
+  width?: number;
+  height?: number;
+  bitrate?: number;
+  codec?: string;
+  format?: string;
+  size?: number;
+  isH265?: boolean;
+  isBytevc1?: boolean;
+};
+
+export type DouyinWork = {
+  awemeId: string;
+  title: string;
+  durationSec?: number;
+  coverHints: string[];
+  videoUriHints: string[];
+  muxedCandidates: DouyinMuxedCandidate[];
+};
+
 export type Selection =
-  | { kind: "single"; url: string; formKind: VideoSessionFormKind }
+  | { kind: "single"; url: string; formKind: VideoSessionFormKind; title?: string; headers?: Record<string, string>; mime?: string }
   | { kind: "stream"; url: string }
   | { kind: "merge"; video: string; audio: string }
   // The page URL handed to the desktop's yt-dlp, which extracts the media itself (YouTube/SABR).
