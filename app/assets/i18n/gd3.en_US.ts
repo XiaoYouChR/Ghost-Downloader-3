@@ -4513,6 +4513,16 @@ caused by file operations or possible disk disconnections</translation>
       <translation>After installing, use the ghd command in a terminal to add and manage tasks</translation>
     </message>
     <message>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <source>下载完成提示音</source>
+      <translation>Download Completion Sound</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
+      <translation>Play a sound when a download completes; also applies when Notification Style is Disabled</translation>
+    </message>
+    <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Check For Updates on Startup</translation>
@@ -4546,16 +4556,6 @@ caused by file operations or possible disk disconnections</translation>
       <location filename="../../view/pages/setting_page.py" line="434"/>
       <source>退出程序</source>
       <translation>Exit App</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
-      <source>通知提示音</source>
-      <translation>Notification Sound</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
-      <source>下载完成时播放提示音</source>
-      <translation>Play a sound on download completion</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="470"/>

@@ -4482,6 +4482,16 @@ http://example.com/{mp4,mkv}/video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../../view/pages/setting_page.py" line="442"/>
+        <source>下载完成提示音</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../view/pages/setting_page.py" line="443"/>
+        <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../view/pages/setting_page.py" line="485"/>
         <source>在应用程序启动时检查更新</source>
         <translation type="unfinished"></translation>
@@ -4514,16 +4524,6 @@ http://example.com/{mp4,mkv}/video</source>
     <message>
         <location filename="../../view/pages/setting_page.py" line="434"/>
         <source>退出程序</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../view/pages/setting_page.py" line="442"/>
-        <source>通知提示音</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../view/pages/setting_page.py" line="443"/>
-        <source>下载完成时播放提示音</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -4512,6 +4512,16 @@ disebabkan oleh operasi file atau kemungkinan disk terputus</translation>
       <translation>Setelah dipasang, gunakan perintah ghd di terminal untuk menambah dan mengelola tugas</translation>
     </message>
     <message>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <source>下载完成提示音</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Periksa Pembaruan Saat Mulai</translation>
@@ -4545,16 +4555,6 @@ disebabkan oleh operasi file atau kemungkinan disk terputus</translation>
       <location filename="../../view/pages/setting_page.py" line="434"/>
       <source>退出程序</source>
       <translation>Keluar dari Aplikasi</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
-      <source>通知提示音</source>
-      <translation>Suara Notifikasi</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
-      <source>下载完成时播放提示音</source>
-      <translation>Mainkan suara saat unduhan selesai</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="470"/>

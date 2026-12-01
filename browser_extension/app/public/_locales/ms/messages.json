@@ -185,9 +185,6 @@
   "errorMediaSourceUnrecognized": {
     "message": "Sumber media tidak dikenali"
   },
-  "errorMseStreamUseCacheCapture": {
-    "message": "Tiada URL terus; cuba Sambungan -> Lanjutan -> Tangkapan Cache"
-  },
   "errorMergeFailed": {
     "message": "Gabungan dalam talian gagal"
   },
