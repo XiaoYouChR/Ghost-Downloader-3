@@ -1,10 +1,8 @@
-// Pure media discovery for the overlay: locate the <video> the user most likely wants
-// to download. Split out of overlay.ts so the overlay owns only UI + messaging, not the
-// scoring heuristic that picks which video is "active".
+// Pure media hit-testing for the overlay: locate the visible <video> under the pointer
+// and measure a bound <video> without re-scanning the page.
 
-export type ActiveMedia = { media: HTMLVideoElement; rect: DOMRect; score: number };
-
-function mediaRect(media: HTMLVideoElement): DOMRect | null {
+function inViewportRect(media: HTMLVideoElement): DOMRect | null {
+  if (!media.isConnected) { return null; }
   const rect = media.getBoundingClientRect();
   if (rect.width < 120 || rect.height < 80 || rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth) {
     return null;
@@ -12,22 +10,43 @@ function mediaRect(media: HTMLVideoElement): DOMRect | null {
   return rect;
 }
 
-// Digit slots: playing (1e9) beats readyState (1e6) beats viewport area, so the user's
-// active video always wins over a paused full-screen poster.
-function mediaScore(media: HTMLVideoElement, rect: DOMRect): number {
-  const playing = !media.paused && !media.ended ? 1_000_000_000 : 0;
-  return playing + media.readyState * 1_000_000 + rect.width * rect.height;
+function isVisible(media: HTMLVideoElement): boolean {
+  const style = getComputedStyle(media);
+  return style.visibility !== "hidden" && parseFloat(style.opacity) !== 0;
 }
 
-export function findActiveMedia(): ActiveMedia | null {
-  let selected: ActiveMedia | null = null;
-  for (const media of Array.from(document.querySelectorAll<HTMLVideoElement>("video"))) {
-    const rect = mediaRect(media);
-    if (!rect) { continue; }
-    const score = mediaScore(media, rect);
-    if (!selected || score > selected.score) {
-      selected = { media, rect, score };
+// Tie-breaker when multiple visible videos overlap at the same pointer coordinate:
+// playing beats paused poster, higher readyState wins, smaller box (PiP/modal) beats
+// background video, and later DOM order wins on equal area.
+function isPreferred(
+  media: HTMLVideoElement,
+  rect: DOMRect,
+  best: HTMLVideoElement,
+  bestRect: DOMRect,
+): boolean {
+  const isPlaying = !media.paused && !media.ended;
+  const isBestPlaying = !best.paused && !best.ended;
+  if (isPlaying !== isBestPlaying) { return isPlaying; }
+  if (media.readyState !== best.readyState) { return media.readyState > best.readyState; }
+  return rect.width * rect.height <= bestRect.width * bestRect.height;
+}
+
+export function mediaRect(media: HTMLVideoElement): DOMRect | null {
+  const rect = inViewportRect(media);
+  return rect && isVisible(media) ? rect : null;
+}
+
+export function mediaAtPoint(x: number, y: number): HTMLVideoElement | null {
+  let best: HTMLVideoElement | null = null;
+  let bestRect: DOMRect | null = null;
+  for (const media of document.querySelectorAll<HTMLVideoElement>("video")) {
+    const rect = inViewportRect(media);
+    if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) { continue; }
+    if (!isVisible(media)) { continue; }
+    if (!best || !bestRect || isPreferred(media, rect, best, bestRect)) {
+      best = media;
+      bestRect = rect;
     }
   }
-  return selected;
+  return best;
 }

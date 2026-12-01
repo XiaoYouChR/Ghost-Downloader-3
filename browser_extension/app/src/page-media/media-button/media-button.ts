@@ -4,7 +4,7 @@
  * engine (window.__gdPageMedia) to resolve the right stream, then hands it to the background.
  * Built as a standalone IIFE bundle (see scripts/build.mjs).
  */
-import {findActiveMedia} from "./active-media";
+import {mediaAtPoint, mediaRect} from "./active-media";
 import type {VideoSessionState} from "../types";
 import {MEDIA_BUTTON_STYLE_KEY, type MediaButtonStyle} from "../../shared/types";
 
@@ -52,6 +52,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
   let dismissed = false;
   let dragOffsetX = 0;
   let dragOffsetY = 0;
+  let boundMedia: HTMLVideoElement | null = null;
   let style: MediaButtonStyle = "standard";
   let phase: Phase = "idle";
   let phaseText = "";
@@ -302,6 +303,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     if (isVisible || dismissed) { return; }
     isVisible = true;
     host.style.display = "block";
+    host.style.pointerEvents = "auto";
     void host.offsetHeight;
     host.style.opacity = "1";
   }
@@ -310,6 +312,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     if (!isVisible) { return; }
     isVisible = false;
     hideTooltip();
+    host.style.pointerEvents = "none";
     host.style.opacity = "0";
   }
 
@@ -336,22 +339,19 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     resetIdleTimer();
   });
 
-  function isMouseOverVideo(): boolean {
-    const active = findActiveMedia();
-    if (!active) { return false; }
-    const { rect } = active;
-    return lastMouseX >= rect.left && lastMouseX <= rect.right
-        && lastMouseY >= rect.top && lastMouseY <= rect.bottom;
-  }
-
   function onMouseMoveFrame(): void {
     mouseMoveQueued = false;
-    if (!enabled) { return; }
-    if (isMouseOverVideo()) {
-      showButton();
-      resetIdleTimer();
-      scheduleUpdate();
+    if (!enabled || isHoveringButton || isDragging) { return; }
+    const hit = mediaAtPoint(lastMouseX, lastMouseY);
+    if (!hit) { return; }
+    if (hit !== boundMedia) {
+      boundMedia = hit;
+      dragOffsetX = 0;
+      dragOffsetY = 0;
     }
+    showButton();
+    resetIdleTimer();
+    scheduleUpdate();
   }
 
   function updatePosition(): void {
@@ -359,8 +359,9 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     if (!enabled || !isVisible) {
       return;
     }
-    const selected = findActiveMedia();
-    if (!selected) {
+    const rect = boundMedia ? mediaRect(boundMedia) : null;
+    if (!rect) {
+      boundMedia = null;
       hideButton();
       return;
     }
@@ -368,17 +369,17 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     const gap = 8;
     const buttonWidth = host.offsetWidth || 112;
     const buttonHeight = host.offsetHeight || 32;
-    let left = Math.min(selected.rect.right - buttonWidth, innerWidth - buttonWidth - gap);
-    let top = selected.rect.top - buttonHeight - gap;
+    let left = Math.min(rect.right - buttonWidth, innerWidth - buttonWidth - gap);
+    let top = rect.top - buttonHeight - gap;
 
     if (top < gap) {
-      top = selected.rect.bottom + gap;
+      top = rect.bottom + gap;
     }
     if (top + buttonHeight > innerHeight - gap) {
-      left = selected.rect.right + gap;
-      top = selected.rect.top;
+      left = rect.right + gap;
+      top = rect.top;
       if (left + buttonWidth > innerWidth - gap) {
-        left = selected.rect.left - buttonWidth - gap;
+        left = rect.left - buttonWidth - gap;
       }
     }
 
@@ -403,6 +404,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
 
   function disableOverlay(): void {
     enabled = false;
+    boundMedia = null;
     hideButton();
     host.remove();
     document.removeEventListener("mousemove", onMouseMove);
@@ -431,7 +433,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
   let downloadInFlight = false;
   async function downloadMedia(): Promise<void> {
     if (downloadInFlight) { return; }
-    const media = findActiveMedia()?.media;
+    const media = boundMedia?.isConnected ? boundMedia : null;
     if (!media) {
       setPhase("failed", chrome.i18n.getMessage("errorNoMediaDetected"));
       return;
@@ -548,8 +550,6 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
 
   addEventListener("resize", scheduleUpdate, { passive: true });
   addEventListener("scroll", scheduleUpdate, { passive: true });
-  document.addEventListener("play", scheduleUpdate, true);
-  document.addEventListener("pause", scheduleUpdate, true);
   document.addEventListener("loadedmetadata", scheduleUpdate, true);
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
