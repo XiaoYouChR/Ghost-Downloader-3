@@ -26,11 +26,11 @@ export function parseDouyinWorks(value: unknown): DouyinWork[] {
   const result: DouyinWork[] = [];
   const seen = new Set<string>();
   const text = (v: unknown): string => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
-  const urlList = (value: unknown): string[] => Array.isArray(value) ? value.flatMap(urlList) : typeof value === "string" && /^https?:/i.test(value) ? [value.replace(/^http:/i, "https:")] : [];
+  const urlList = (value: unknown): string[] => Array.isArray(value) ? value.flatMap(urlList) : typeof value === "string" ? [douyinUrl(value)] : value && typeof value === "object" ? urlList((value as any).url_list || (value as any).urlList || (value as any).url || (value as any).uri) : [];
   const stable = (value: unknown): string => text(value).split(/[?&#]/, 1)[0];
   const candidateUrls = (entry: Record<string, any>): string[] => {
     const urls = urlList(entry.url_list || entry.url || entry.urls);
-    const direct = urls.filter((url) => !/\/media-(?:video|audio)-|\.m4s(?:$|\?)/i.test(url));
+    const direct = urls.filter((url) => /^https?:\/\//i.test(url) && !/\/media-(?:video|audio)-|\.m4s(?:$|\?)/i.test(url));
     const cdn = direct.filter((url) => /douyinvod\.com|zjcdn\.com/i.test(url));
     return [...cdn, ...direct.filter((url) => !cdn.includes(url))];
   };
@@ -48,11 +48,14 @@ export function parseDouyinWorks(value: unknown): DouyinWork[] {
         const urls = candidateUrls(playAddr);
         return urls.length ? [{ url: urls[0], urls, width: Number(playAddr.width || entry?.width) || undefined, height: Number(playAddr.height || entry?.height) || undefined, bitrate: Number(entry?.bit_rate || entry?.bitrate) || undefined, codec: text(entry?.codec || entry?.gear_name), format: text(entry?.format || playAddr.format), size: Number(playAddr.data_size || entry?.data_size || playAddr.size || entry?.size) || undefined, isH265: Boolean(entry?.is_h265), isBytevc1: Boolean(entry?.is_bytevc1) }] : [];
       });
-      const coverHints = [stable(video.cover?.uri), stable(video.origin_cover?.uri), ...urlList(video.cover?.url_list || detail.cover?.url_list)].filter(Boolean);
+      const audioUrls = urlList(video.play_addr?.audio_url || detail.music?.play_url?.url_list || detail.music?.play_url?.uri || detail.music?.playUrl?.urlList || detail.music?.playUrl?.uri || detail.music?.playUrl).filter((url) => /^https?:\/\//i.test(url));
+      const coverCandidates = [video.origin_cover, video.cover, detail.cover].flatMap(urlList).filter((url) => /^https?:\/\//i.test(url));
+      const coverUrl = coverCandidates.sort((a, b) => Number(/\.(?:jpe?g|png)(?:$|\?)/i.test(b)) - Number(/\.(?:jpe?g|png)(?:$|\?)/i.test(a)))[0];
+      const coverHints = [...coverCandidates, stable(video.cover?.uri), stable(video.origin_cover?.uri)].filter(Boolean);
       const videoUriHints = [text(video.vid), text(video.video_id), `__vid=${awemeId}`, stable(play.uri), ...rawCandidates.map((entry: any) => stable(entry?.play_addr?.uri || entry?.play_addr_h264?.uri || entry?.play_addr_265?.uri || entry?.uri)), ...candidates.map((candidate) => candidate.url)].filter(Boolean);
       const desc = text(detail.desc);
       const nickname = text(detail.author?.nickname || detail.author?.unique_id);
-      result.push({ awemeId, title: [nickname, desc].filter(Boolean).join(" - ").slice(0, 160), durationSec: Number(video.duration) > 0 ? Number(video.duration) / 1000 : undefined, coverHints, videoUriHints, muxedCandidates: candidates });
+      result.push({ awemeId, title: [nickname, desc].filter(Boolean).join(" - ").slice(0, 160), durationSec: Number(video.duration) > 0 ? Number(video.duration) / 1000 : undefined, coverHints, coverUrl, audioUrl: audioUrls[0], videoUriHints, muxedCandidates: candidates });
       seen.add(awemeId);
     }
     if (!(detail === item && awemeId && video)) {
@@ -70,6 +73,17 @@ function douyinUrl(value: unknown): string {
   const raw = typeof value === "string" ? value : "";
   if (raw.startsWith("//")) { return `https:${raw}`; }
   return raw.replace(/^http:/i, "https:");
+}
+
+function collectDouyinUrls(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(collectDouyinUrls);
+  if (typeof value === "string") {
+    const url = douyinUrl(value);
+    return /^https?:\/\//i.test(url) ? [url] : [];
+  }
+  if (!value || typeof value !== "object") return [];
+  const entry = value as Record<string, unknown>;
+  return [entry.urlList, entry.url_list, entry.url, entry.uri].flatMap(collectDouyinUrls);
 }
 
 function directDouyinWorkFromObject(value: any): DouyinWork | null {
@@ -91,12 +105,15 @@ function directDouyinWorkFromObject(value: any): DouyinWork | null {
     const preferred = urls.sort((a, b) => Number(/douyinvod\.com|zjcdn\.com/i.test(b)) - Number(/douyinvod\.com|zjcdn\.com/i.test(a)));
     return preferred.length ? [{url: preferred[0], urls: preferred, width: Number(inner?.width || outer?.width) || undefined, height: Number(inner?.height || outer?.height) || undefined, bitrate: Number(outer?.bitRate || outer?.bitrate || outer?.bit_rate) || undefined, codec: String(outer?.codec || ""), format: String(outer?.format || outer?.gearName || outer?.gear_name || ""), size: Number(inner?.dataSize || inner?.data_size || outer?.dataSize) || undefined, isH265: Boolean(outer?.isH265 || outer?.is_h265), isBytevc1: Boolean(outer?.isBytevc1 || outer?.is_bytevc1)}] : [];
   });
-  const cover = video?.cover;
-  const coverHints = [typeof cover === "string" ? cover : cover?.uri, ...(cover?.urlList || cover?.url_list || [])].map(douyinUrl).filter(Boolean);
+  const music = value.music;
+  const audioUrls = [music?.playUrl?.uri, ...(music?.playUrl?.urlList || []), music?.playUrl, music?.play_url?.uri, ...(music?.play_url?.url_list || [])].map(douyinUrl).filter((url) => /^https?:\/\//i.test(url));
+  const coverCandidates = [video?.originCover, video?.origin_cover, video?.cover, value.cover].flatMap(collectDouyinUrls);
+  const coverUrl = coverCandidates.sort((a, b) => Number(/\.(?:jpe?g|png)(?:$|\?)/i.test(b)) - Number(/\.(?:jpe?g|png)(?:$|\?)/i.test(a)))[0];
+  const coverHints = [...coverCandidates, ...[video?.originCover, video?.origin_cover, video?.cover, value.cover].flatMap((entry: any) => typeof entry === "object" && entry ? [entry.uri] : [])].filter((hint): hint is string => typeof hint === "string");
   const videoUriHints = [awemeId, `__vid=${awemeId}`, video?.vid, video?.video_id, video?.playApi?.uri, ...entries.map((entry: any) => entry?.playAddr?.uri || entry?.play_addr?.uri || entry?.uri)].filter((hint): hint is string | number => typeof hint === "string" || typeof hint === "number").map(String).filter(Boolean);
   const nickname = value.authorInfo?.nickname || value.author?.nickname || "";
   const title = String(value.title || value.desc || "");
-  return {awemeId, title: [nickname, title].filter(Boolean).join(" - ").slice(0, 160), coverHints, videoUriHints, muxedCandidates: candidates};
+  return {awemeId, title: [nickname, title].filter(Boolean).join(" - ").slice(0, 160), coverHints, coverUrl, audioUrl: audioUrls[0], videoUriHints, muxedCandidates: candidates};
 }
 
 export function extractDouyinWorkFromElement(element: Element): DouyinWork | null {

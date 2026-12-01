@@ -17,7 +17,7 @@ import {
     BRIDGE_RESOURCE_CACHE_KEY,
 } from "./constants";
 import {findTab, loadSessionState, openActionPopup, queryTabs, saveSessionState,} from "./chrome-helpers";
-import {toResourceTaskOptions, taskNameForResource, resourceNameFromCapture} from "./download-spec";
+import {toResourceTaskOptions, taskNameForResource, resourceNameFromCapture, extensionFromMime} from "./download-spec";
 import {
     ResourceCache,
     selectAllowedHeaders,
@@ -498,11 +498,19 @@ export function createResourceBridge(options: {
   // something — desktop range-probes whatever metadata we can't fill in. The synthesized
   // row goes into the cache so setSent can find it and a later webRequest event can merge
   // real size/headers into it.
+  function filenameWithSelectionMime(filename: string, mime?: string): string {
+    const extension = extensionFromMime(mime);
+    if (!extension) { return filename; }
+    const base = filename.replace(/\.[a-z0-9]{2,8}$/i, (suffix) => suffix.toLowerCase() === `.${extension}` ? suffix : "");
+    return base.toLowerCase().endsWith(`.${extension}`) ? base : `${base}.${extension}`;
+  }
+
   async function resourceForMediaUrl(url: string, tabId: number, fallbackTitle: string, fallbackPageUrl: string, selectionHeaders?: Record<string, string>, selectionMime?: string): Promise<Resource> {
     const id = `${tabId}:${urlWithoutHash(url, true)}`;
 
     const direct = cache.resourceById(id);
     if (direct) {
+      if (selectionMime) { direct.mime = selectionMime; direct.filename = filenameWithSelectionMime(direct.filename, selectionMime); }
       if (fallbackTitle) { direct.pageTitle = fallbackTitle; }
       if (selectionHeaders) { direct.requestHeaders = { ...direct.requestHeaders, ...selectionHeaders }; direct.referer = direct.requestHeaders.referer || direct.referer; }
       setMissingReferer(direct, fallbackPageUrl);
@@ -511,6 +519,7 @@ export function createResourceBridge(options: {
 
     const waited = selectionHeaders ? null : await cache.waitForResource(id, 1500);
     if (waited) {
+      if (selectionMime) { waited.mime = selectionMime; waited.filename = filenameWithSelectionMime(waited.filename, selectionMime); }
       if (fallbackTitle) { waited.pageTitle = fallbackTitle; }
       if (selectionHeaders) { waited.requestHeaders = { ...waited.requestHeaders, ...selectionHeaders }; waited.referer = waited.requestHeaders.referer || waited.referer; }
       setMissingReferer(waited, fallbackPageUrl);
@@ -522,7 +531,7 @@ export function createResourceBridge(options: {
     const referer = headers.referer || "";
     const mime = selectionMime || mimeFromUrl(url);
     const rawFilename = basenameOf(filenameFromUrl(url)) || "resource";
-    const filename = mime === "video/mp4" && !/\.[a-z0-9]{2,5}$/i.test(rawFilename) ? `${rawFilename}.mp4` : rawFilename;
+    const filename = selectionMime ? filenameWithSelectionMime(rawFilename, mime) : rawFilename;
     const synthesized: Resource = {
       id,
       tabId,

@@ -35,6 +35,9 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "audio/ogg": "ogg",
   "audio/wav": "wav",
   "audio/webm": "webm",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
   "video/mp2t": "ts",
   "video/mp4": "mp4",
   "video/quicktime": "mov",
@@ -54,7 +57,7 @@ function cleanFilename(value?: string): string {
     .slice(0, 160);
 }
 
-function extensionFromMime(mime?: string): string {
+export function extensionFromMime(mime?: string): string {
   const type = mime?.split(";")[0]?.trim().toLowerCase() ?? "";
   return MIME_EXTENSIONS[type] ?? "";
 }
@@ -95,10 +98,13 @@ export function taskNameForResource(resource: Resource): string {
   const manifestExtension = isCatCatchM3u8(urlExtension, resource.mime) ? "m3u8"
     : isCatCatchMpd(urlExtension, resource.mime) ? "mpd"
       : "";
+  const mimeExtension = extensionFromMime(resource.mime);
+  const currentExtension = fileExtension(current);
+  const urlExt = urlExtension;
   const extension = manifestExtension
-    || fileExtension(current)
-    || urlExtension
-    || extensionFromMime(resource.mime);
+    || (mimeExtension && currentExtension !== mimeExtension && (!currentExtension || currentExtension === "image") ? mimeExtension : currentExtension)
+    || urlExt
+    || mimeExtension;
   const title = cleanFilename(resource.pageTitle);
   const baseName = title || current || "resource";
   return filenameWithExtension(baseName, extension);

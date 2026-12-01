@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {selectMergePair} from "../src/page-media/resolution/strategy";
 import {classifyTrackRole} from "../src/page-media/resolution/url-classify";
 import {selectDouyin} from "../src/page-media/resolution/strategies/douyin";
+import {taskNameForResource} from "../src/background/download-spec";
+import {mergeDouyinWork} from "../src/page-media/attribution/attribution";
 
 (globalThis as any).chrome = {i18n: {getMessage: (key: string) => key}};
 
@@ -90,4 +92,39 @@ test("directDouyinWork 优先于页面旧 ID且后台未锁定 URL 不参与匹�
   const result = selectDouyin({...base, pageUrl: new URL("https://www.douyin.com/video/999999999999999"), clicked: {...base.clicked, attributedUrls: [{...view("https://v.douyin.com/far?__vid=999999999999999"), isLockedByMse: false}]}, directDouyinWork: {awemeId: "7712106774283421798", title: "当前 A", coverHints: [], videoUriHints: [], muxedCandidates: [{url: "https://douyinvod.com/current"}]}, douyinWorks: [{awemeId: "999999999999999", title: "远方 B", coverHints: [], videoUriHints: ["__vid=999999999999999"], muxedCandidates: [{url: "https://douyinvod.com/far"}]}]});
   assert.equal(result.kind, "selection");
   if (result.kind === "selection" && result.selection.kind === "single") { assert.match(result.selection.url, /current/); }
+});
+
+test("2A 多清晰度去重", () => {
+  const result = selectDouyin({...base, pageUrl: new URL("https://www.douyin.com/video/123456789012345"), douyinWorks: [{awemeId: "123456789012345", title: "x", coverHints: [], videoUriHints: [], muxedCandidates: [{url: "https://douyinvod.com/hevc", width: 1920, height: 1080, isH265: true}, {url: "https://douyinvod.com/avc", width: 1920, height: 1080, codec: "h264"}, {url: "https://douyinvod.com/720", width: 1280, height: 720}, {url: "https://douyinvod.com/576", width: 1024, height: 576}, {url: "https://douyinvod.com/fallback"}]}]});
+  assert.equal(result.kind, "selection");
+  if (result.kind === "selection") { assert.deepEqual(result.options?.map((option) => option.label), ["MP4 (1080p)", "MP4 (720p)", "MP4 (576p)"]); assert.match((result.selection as any).url, /avc/); }
+});
+
+test("2A API 与 Fiber 提取音频封面", async () => {
+  const fakeWindow = {__gdMseAttributionInstalled: true, postMessage: () => {}, URL: {}, MediaSource: undefined, fetch: undefined};
+  (globalThis as any).window = fakeWindow; (globalThis as any).location = {hostname: "www.douyin.com", href: "https://www.douyin.com/"}; (globalThis as any).document = {readyState: "complete", querySelectorAll: () => [], addEventListener: () => {}};
+  const {parseDouyinWorks, extractDouyinWorkFromElement} = await import("../src/page-media/attribution/mse-probe");
+  const api = parseDouyinWorks({aweme_detail: {aweme_id: "123456789012345", music: {play_url: {url_list: ["//audio.example/a.mp3"]}}, video: {origin_cover: {url_list: ["https://img.example/a.webp", "https://img.example/a.jpeg"]}, play_addr: {url_list: ["https://douyinvod.com/a"]}}}})[0];
+  assert.equal(api.audioUrl, "https://audio.example/a.mp3"); assert.match(api.coverUrl || "", /\.jpeg$/);
+  const element = {parentElement: null} as any; element["__reactFiber$test"] = {memoizedProps: {info: {awemeId: "123456789012345", music: {playUrl: {uri: "//audio.example/f.mp3"}}, video: {originCover: {urlList: []}, cover: {url: "https://img.example/f.jpeg"}, bitRateList: [{playApi: "//v26-web.douyinvod.com/a", width: 1920, height: 1080}]}}}};
+  const fiber = extractDouyinWorkFromElement(element); assert.equal(fiber?.audioUrl, "https://audio.example/f.mp3"); assert.match(fiber?.coverUrl || "", /\.jpeg$/);
+});
+
+test("2A 显式 ID 和缓存音频", () => {
+  const work = {awemeId: "123456789012345", title: "x", coverHints: ["https://img.example/poster"], videoUriHints: [], muxedCandidates: [{url: "https://douyinvod.com/a", width: 1920, height: 1080}]};
+  const result = selectDouyin({...base, pageUrl: new URL("https://www.douyin.com/video/999999999999999"), hints: {poster: "https://img.example/poster", linkUrl: "https://www.douyin.com/video/999999999999999"}, directDouyinWork: {...work}, douyinWorks: [{...work, audioUrl: "https://audio.example/a.mp3"}]});
+  assert.equal(result.kind, "selection"); assert.ok(result.kind === "selection" && result.options?.some((option) => option.id === "audio:mp3"));
+  const miss = selectDouyin({...base, pageUrl: new URL("https://www.douyin.com/video/999999999999999"), hints: {poster: "https://img.example/poster", linkUrl: "https://www.douyin.com/video/999999999999999"}, douyinWorks: [{...work}]}); assert.notEqual(miss.kind, "selection");
+});
+
+test("2A 资源扩展名", () => {
+  const make = (url: string, mime: string) => taskNameForResource({url, filename: "resource", pageTitle: "", mime, size: 0, id: "x", tabId: 1, pageUrl: "", supportsRange: false, referer: "", requestHeaders: {}, capturedAt: 0});
+  assert.match(make("https://x/audio", "audio/mpeg"), /\.mp3$/); assert.match(make("https://x/video.image", "image/jpeg"), /\.jpg$/);
+});
+
+test("缓存作品合并保留音频封面和清晰度", () => {
+  const existing = {awemeId: "123456789012345", title: "title", coverHints: ["cover-a"], videoUriHints: ["uri-a"], audioUrl: "https://audio.example/a.mp3", coverUrl: "https://img.example/a.jpeg", muxedCandidates: [{url: "https://video.example/1080", width: 1920, height: 1080, bitrate: 1000}, {url: "https://video.example/720", width: 1280, height: 720, bitrate: 700}]};
+  const incoming = {awemeId: existing.awemeId, title: "", coverHints: ["cover-b"], videoUriHints: ["uri-b"], muxedCandidates: [{url: "https://video.example/1080", width: 1920, height: 1080}]};
+  const merged = mergeDouyinWork(existing, incoming);
+  assert.equal(merged.audioUrl, existing.audioUrl); assert.equal(merged.coverUrl, existing.coverUrl); assert.equal(merged.muxedCandidates.length, 2); assert.equal(merged.muxedCandidates[0].bitrate, 1000); assert.deepEqual(merged.coverHints, ["cover-a", "cover-b"]);
 });

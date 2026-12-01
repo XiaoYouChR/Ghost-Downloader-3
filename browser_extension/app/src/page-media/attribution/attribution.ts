@@ -36,6 +36,30 @@ const SAME_DURATION_TOLERANCE_S = 0.025;
 const OTHER_DURATION_GAP_S = 1;
 const DURATIONS_CAP = 512;
 
+function candidateScore(candidate: DouyinWork["muxedCandidates"][number]): number {
+  return [candidate.width, candidate.height, candidate.bitrate, candidate.size, candidate.codec, candidate.format, candidate.isH265, candidate.isBytevc1].filter((value) => value !== undefined).length;
+}
+
+export function mergeDouyinWork(existing: DouyinWork | undefined, incoming: DouyinWork): DouyinWork {
+  if (!existing) return incoming;
+  const candidates = [...existing.muxedCandidates];
+  for (const candidate of incoming.muxedCandidates) {
+    const index = candidates.findIndex((item) => item.url === candidate.url);
+    if (index < 0) candidates.push(candidate);
+    else if (candidateScore(candidate) > candidateScore(candidates[index])) candidates[index] = candidate;
+  }
+  return {
+    ...existing,
+    title: existing.title || incoming.title,
+    durationSec: existing.durationSec ?? incoming.durationSec,
+    audioUrl: existing.audioUrl || incoming.audioUrl,
+    coverUrl: existing.coverUrl || incoming.coverUrl,
+    coverHints: [...new Set([...existing.coverHints, ...incoming.coverHints])],
+    videoUriHints: [...new Set([...existing.videoUriHints, ...incoming.videoUriHints])],
+    muxedCandidates: candidates,
+  };
+}
+
 export function performanceTimeForCapturedAt(capturedAt: number, now = Date.now(), perfNow = performance.now()): number {
   return capturedAt > 1e11 ? Math.max(0, perfNow - Math.max(0, now - capturedAt)) : capturedAt;
 }
@@ -525,7 +549,7 @@ class MediaAttribution {
         return;
       }
       case "douyin_work": {
-        this.douyinWorks.set(signal.work.awemeId, signal.work);
+        this.douyinWorks.set(signal.work.awemeId, mergeDouyinWork(this.douyinWorks.get(signal.work.awemeId), signal.work));
         while (this.douyinWorks.size > 200) { this.douyinWorks.delete(this.douyinWorks.keys().next().value!); }
         for (const session of this.sessionsById.values()) { this.notifyResolveListener(session, session.state, "douyin-work"); }
         return;
@@ -533,7 +557,7 @@ class MediaAttribution {
       case "douyin_probe_result": {
         const resolve = this.directProbeWaiters.get(signal.token);
         if (resolve) { this.directProbeWaiters.delete(signal.token); resolve(signal.work); }
-        if (signal.work && signal.work.muxedCandidates.length > 0) { this.douyinWorks.set(signal.work.awemeId, signal.work); }
+        if (signal.work && signal.work.muxedCandidates.length > 0) { this.douyinWorks.set(signal.work.awemeId, mergeDouyinWork(this.douyinWorks.get(signal.work.awemeId), signal.work)); }
         return;
       }
     }

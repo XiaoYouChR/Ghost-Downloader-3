@@ -70,6 +70,8 @@ export type DouyinWork = {
   coverHints: string[];
   videoUriHints: string[];
   muxedCandidates: DouyinMuxedCandidate[];
+  audioUrl?: string;
+  coverUrl?: string;
 };
 
 export type Selection =
@@ -79,7 +81,18 @@ export type Selection =
   // The page URL handed to the desktop's yt-dlp, which extracts the media itself (YouTube/SABR).
   | { kind: "external"; pageUrl: string };
 
+export type DownloadOptionKind = "video" | "audio" | "cover";
+
+export type DownloadOption = {
+  readonly id: string;
+  readonly kind: DownloadOptionKind;
+  readonly label: string;
+  readonly hasAudio?: boolean;
+  readonly size?: number;
+  readonly selection: Selection;
+};
+
 export type Resolution =
-  | { kind: "selection"; selection: Selection }
+  | { kind: "selection"; selection: Selection; options?: ReadonlyArray<DownloadOption> }
   | { kind: "pending"; reason: string }
   | { kind: "refused"; message: string };
