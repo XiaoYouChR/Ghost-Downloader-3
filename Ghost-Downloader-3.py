@@ -155,7 +155,7 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
     def onExtensionUpdated(version):
         from qfluentwidgets import InfoBar, InfoBarPosition
         w = show()
-        InfoBar.success(w.tr("浏览器扩展已更新"), f"v{version}",
+        InfoBar.success(application.translate("MainWindow", "浏览器扩展已更新"), f"v{version}",
                         duration=3000, position=InfoBarPosition.BOTTOM_RIGHT, parent=w)
 
     browserService.taskDraftRequested.connect(onTaskDraftRequested)

@@ -43,7 +43,6 @@ class StandaloneWrapper(FramelessDialog):
         self.titleBar.iconLabel.hide()
         self.titleBar.setDoubleClickEnabled(False)
         self.titleBar.setFixedHeight(30)
-        self.setWindowTitle(self._dialog.tr("添加任务"))
         FluentStyleSheet.DIALOG.apply(self)
 
     def _initLayout(self) -> None:
@@ -104,6 +103,7 @@ class TaskDraftDialog(MessageBoxBase):
 
     def _initWidget(self) -> None:
         self.hide()
+        self._standaloneWrapper.setWindowTitle(self.titleLabel.text())
         self.widget.setFixedWidth(700)
         self.urlEdit.setPlaceholderText(self.tr("添加多个下载链接时，请确保每行只有一个下载链接"))
         self.urlEdit.setWordWrapMode(QTextOption.WrapMode.NoWrap)

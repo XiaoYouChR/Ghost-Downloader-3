@@ -43,7 +43,7 @@ def findTool(name: str) -> str:
 
 
 def findSources() -> list[str]:
-    sources = []
+    sources = ["Ghost-Downloader-3.py"]
     for root in ("app", "features"):
         for path in sorted((REPO / root).rglob("*.py")):
             sources.append(path.relative_to(REPO).as_posix())
