@@ -22,6 +22,8 @@ from app.platform.filesystem import toSafeFilename
 from .task import HttpTask, HttpTaskStep
 
 if TYPE_CHECKING:
+    from urllib.parse import ParseResult
+
     from PySide6.QtWidgets import QWidget
     from app.view.cards.task_cards import TaskCard
     from app.view.components.option_cards import OptionCard
@@ -36,6 +38,14 @@ DOWNLOADABLE_EXTENSIONS = frozenset({
     ".pdf", ".epub",
     ".apk", ".ipa",
 })
+
+
+def sourceForgeReleasePath(url: ParseResult) -> str | None:
+    if url.hostname in {"sourceforge.net", "www.sourceforge.net"}:
+        release = re.fullmatch(r"(/projects/[^/]+/files/.+)/download/?", url.path)
+        if release:
+            return release[1]
+    return None
 
 
 async def probe(options: TaskOptions) -> RemoteFile:
@@ -216,7 +226,7 @@ class HttpParser(TaskParser):
         parsed = urlparse(options.url)
         if parsed.scheme.lower() not in {"http", "https"}:
             return False
-        path = parsed.path.lower()
+        path = (sourceForgeReleasePath(parsed) or parsed.path).lower()
         return any(path.endswith(ext) for ext in DOWNLOADABLE_EXTENSIONS)
 
     async def parse(self, options: TaskOptions) -> Task:
@@ -225,6 +235,13 @@ class HttpParser(TaskParser):
         if isinstance(options, ResourceTaskOptions) and options.name and options.size > 0:
             file = RemoteFile(name=options.name, fileSize=options.size, canUseRangeRequests=options.canUseRangeRequests)
             return await self.pack.parse(replace(options, file=file))
+        if (
+            sourceForgeReleasePath(urlparse(options.url))
+            and (options.clientProfile or cfg.clientProfile.value) == "auto"
+            and not (options.userAgent or options.sourceUserAgent)
+        ):
+            # A plain download request follows the mirror redirect in place of the browser page.
+            options = replace(options, clientProfile="raw")
         return await self.pack.parse(replace(options, file=await probe(options)))
 
 
