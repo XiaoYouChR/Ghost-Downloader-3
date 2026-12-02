@@ -1,5 +1,5 @@
 import {makeStyles} from "@fluentui/react-components";
-import {useEffect, useRef, useState} from "react";
+import {useState} from "react";
 
 import type {PopupView, ThemePreference} from "../shared/types";
 import {AdvancedPage} from "./pages/AdvancedPage";
@@ -9,7 +9,7 @@ import {ImagesPage} from "./pages/ImagesPage";
 import {ResourcesPage} from "./pages/ResourcesPage";
 import {SettingsPage} from "./pages/SettingsPage";
 import {ToastHost} from "./components/ToastHost";
-import {launchDesktop, wakeDesktop} from "./launch-desktop";
+import {launchDesktop} from "./launch-desktop";
 import {usePopupBridge} from "./usePopupBridge";
 
 const useStyles = makeStyles({
@@ -40,14 +40,6 @@ export function App({
   const styles = useStyles();
   const [currentView, setCurrentView] = useState<PopupView>("tasks");
   const bridge = usePopupBridge(currentView);
-  const hasAutoWoken = useRef(false);
-
-  useEffect(() => {
-    if (!hasAutoWoken.current && bridge.connectionState === "disconnected" && bridge.pendingTaskCount > 0) {
-      hasAutoWoken.current = true;
-      wakeDesktop();
-    }
-  }, [bridge.connectionState, bridge.pendingTaskCount]);
 
   return (
     <div className={styles.root}>

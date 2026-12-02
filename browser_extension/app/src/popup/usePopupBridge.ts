@@ -15,6 +15,7 @@ import type {
 } from "../shared/types";
 import type {ActionCommand, PopupCommand, StateCommand} from "../shared/popup-protocol";
 import type {ToastIntent} from "./components/ToastHost";
+import {wakeDesktop} from "./launch-desktop";
 
 const REFRESH_INTERVAL_MS = 1000;
 const TOAST_TIMEOUT_MS = 2800;
@@ -167,7 +168,7 @@ export function usePopupBridge(activeView: PopupView) {
 
   const mountedRef = useRef(true);
   const toastTimerRef = useRef<number | null>(null);
-  const refreshPromiseRef = useRef<Promise<void> | null>(null);
+  const refreshPromiseRef = useRef<Promise<PopupState> | null>(null);
   const lastContentViewRef = useRef<Exclude<PopupView, "settings">>("tasks");
   const activeViewRef = useRef(activeView);
 
@@ -201,7 +202,7 @@ export function usePopupBridge(activeView: PopupView) {
   }, []);
 
   const refreshState = useCallback(
-    async (view: PopupView) => {
+    async (view: PopupView, shouldConnect = false): Promise<PopupState> => {
       if (refreshPromiseRef.current) {
         return refreshPromiseRef.current;
       }
@@ -210,12 +211,14 @@ export function usePopupBridge(activeView: PopupView) {
         const next = await dispatch({
           type: "popup_get_state",
           view: requestView(view),
+          shouldConnect,
         });
         applyPopupState(next);
+        return next;
       })();
 
       try {
-        await refreshPromiseRef.current;
+        return await refreshPromiseRef.current;
       } finally {
         refreshPromiseRef.current = null;
       }
@@ -223,15 +226,26 @@ export function usePopupBridge(activeView: PopupView) {
     [applyPopupState, requestView],
   );
 
+  const wakeIfQueued = useCallback((state: PopupState) => {
+    if (mountedRef.current && state.connectionState === "disconnected" && state.pendingTaskCount > 0) {
+      wakeDesktop();
+    }
+  }, []);
+
   useEffect(() => {
     mountedRef.current = true;
+    void refreshState(activeViewRef.current, true)
+      .then(wakeIfQueued)
+      .catch(() => {
+        // Ignore transient initial refresh failures.
+      });
     return () => {
       mountedRef.current = false;
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
-  }, []);
+  }, [refreshState, wakeIfQueued]);
 
   useEffect(() => {
     activeViewRef.current = activeView;
@@ -448,7 +462,8 @@ export function usePopupBridge(activeView: PopupView) {
           type: "popup_send_resource",
           resourceId,
         }, chrome.i18n.getMessage("errorSendResourceFailed"));
-        await refreshState(activeViewRef.current);
+        const next = await refreshState(activeViewRef.current);
+        wakeIfQueued(next);
         showToast(result.message || chrome.i18n.getMessage("resourceProcessed"), "success");
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorSendResourceFailed")), "error");
@@ -456,7 +471,7 @@ export function usePopupBridge(activeView: PopupView) {
         updateBusyState(setBusyResourceIds, resourceId, false);
       }
     },
-    [refreshState, showToast],
+    [refreshState, showToast, wakeIfQueued],
   );
 
   const mergeResources = useCallback(
@@ -468,7 +483,8 @@ export function usePopupBridge(activeView: PopupView) {
           type: "popup_merge_resources",
           resourceIds: ids,
         }, chrome.i18n.getMessage("errorOnlineMergeFailed"));
-        await refreshState(activeViewRef.current);
+        const next = await refreshState(activeViewRef.current);
+        wakeIfQueued(next);
         showToast(result.message || chrome.i18n.getMessage("resourceSentToDesktop"), "success");
         return true;
       } catch (error) {
@@ -478,7 +494,7 @@ export function usePopupBridge(activeView: PopupView) {
         ids.forEach((resourceId) => updateBusyState(setBusyResourceIds, resourceId, false));
       }
     },
-    [refreshState, showToast],
+    [refreshState, showToast, wakeIfQueued],
   );
 
   const toggleFeature = useCallback(
@@ -575,6 +591,8 @@ export function usePopupBridge(activeView: PopupView) {
           images,
           pageUrl,
         }, chrome.i18n.getMessage("errorSendImagesFailed"));
+        const next = await refreshState(activeViewRef.current);
+        wakeIfQueued(next);
         showToast(result.message || chrome.i18n.getMessage("imagesSent"), "success");
         return true;
       } catch (error) {
@@ -582,7 +600,7 @@ export function usePopupBridge(activeView: PopupView) {
         return false;
       }
     },
-    [showToast],
+    [refreshState, showToast, wakeIfQueued],
   );
 
   return {

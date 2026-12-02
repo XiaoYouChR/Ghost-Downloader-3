@@ -50,8 +50,8 @@ async function flushQueue(): Promise<void> {
   await openPopupForResults(...results);
 }
 
-async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string, unknown>, shouldConnect = true): Promise<T> {
-  if (shouldConnect && !desktopBridge.isReady()) {
+async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string, unknown>): Promise<T> {
+  if (!desktopBridge.isReady() && (await pendingCount()) === 0) {
     await desktopBridge.connect();
   }
   if (desktopBridge.isReady()) {
@@ -259,8 +259,9 @@ async function setupBackground() {
     void injectMediaButton(activeTabId);
   }
 
-  void syncPendingBadge();
-  void desktopBridge.connect(false, false);
+  const pending = await pendingCount();
+  void syncPendingBadge(pending);
+  void desktopBridge.connect(false, pending > 0);
 }
 
 if (chrome.contextMenus) {
@@ -485,13 +486,18 @@ if (chrome.downloads?.onDeterminingFilename?.addListener) {
 // exhaustive switch over the command union. Each case narrows the command to its own shape
 // (no cast); the never-typed default makes a missing case a compile error.
 async function runPopupCommand(command: PopupCommand): Promise<PopupState | CommandResult> {
+  await ready;
   switch (command.type) {
-    case "popup_get_state":
-      void desktopBridge.connect();
-      return buildPopupState({
+    case "popup_get_state": {
+      const state = await buildPopupState({
         preferredTabId: typeof command.tabId === "number" ? command.tabId : null,
         currentView: command.view,
       });
+      if (command.shouldConnect && state.pendingTaskCount === 0) {
+        void desktopBridge.connect(false, false);
+      }
+      return state;
+    }
     case "popup_set_token":
       await desktopBridge.setToken(command.token.trim());
       return buildPopupState({ currentView: command.view });
@@ -551,9 +557,6 @@ async function runPopupCommand(command: PopupCommand): Promise<PopupState | Comm
         return { ok: false, message: error instanceof Error ? error.message : chrome.i18n.getMessage("errorMediaActionFailed") };
       }
     case "popup_send_images": {
-      if (!desktopBridge.isReady()) {
-        await desktopBridge.connect();
-      }
       let count = 0;
       for (const image of command.images) {
         const filename = toImageFilename(image.src);
@@ -568,7 +571,7 @@ async function runPopupCommand(command: PopupCommand): Promise<PopupState | Comm
             size: 0,
             supportsRange: false,
           },
-        }, false);
+        });
         count += 1;
       }
       return { ok: true, message: chrome.i18n.getMessage("imagesProcessed", [String(count)]) };

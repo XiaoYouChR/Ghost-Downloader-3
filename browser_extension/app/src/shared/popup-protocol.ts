@@ -14,7 +14,7 @@ import type {
 // command result map to keep in sync.
 
 export type StateCommand =
-  | { type: "popup_get_state"; view: PopupView; tabId?: number | null }
+  | { type: "popup_get_state"; view: PopupView; tabId?: number | null; shouldConnect?: boolean }
   | { type: "popup_set_token"; view: PopupView; token: string }
   | { type: "popup_set_server_url"; view: PopupView; serverUrl: string }
   | { type: "popup_refresh_connection"; view: PopupView }
