@@ -162,11 +162,9 @@ class SettingPage(QWidget):
         self.scrollArea.setWidgetResizable(True)
         self.scrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scrollArea.enableTransparentBackground()
-        # 扣掉视口让出的边距，让卡片与导航栏和四边对齐
-        margins = self.scrollArea.viewportMargins()
-        self.vBoxLayout.setContentsMargins(
-            PAGE_MARGIN, PAGE_MARGIN - margins.top(), max(0, PAGE_MARGIN - margins.right()), PAGE_MARGIN,
-        )
+        # 扣掉视口给滚动条让出的宽度，左右留白对称
+        rightMargin = max(0, PAGE_MARGIN - self.scrollArea.viewportMargins().right())
+        self.vBoxLayout.setContentsMargins(PAGE_MARGIN, PAGE_MARGIN, rightMargin, PAGE_MARGIN)
 
     def _initGeneralGroup(self) -> None:
         self.generalGroup = CollapsibleSettingCardGroup(self.tr("下载设置"), "general", self.container)
