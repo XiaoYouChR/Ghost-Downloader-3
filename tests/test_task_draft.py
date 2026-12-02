@@ -251,6 +251,18 @@ async def test_parse_success_clears_earlier_error(engine, draft, pack):
     assert draft.taskByUrl(A) is task
 
 
+async def test_add_parsed_task_replaces_existing_task(engine, draft):
+    draft.setUrls([A])
+    await waitUntil(lambda: draft.taskByUrl(A) is not None)
+    earlier = draft.taskByUrl(A)
+    newer = await engine.featureService.parse(TaskOptions(url=A))
+
+    draft.addParsedTasks([newer])
+
+    assert draft.taskByUrl(A) is newer
+    assert draft.taskByUrl(A).taskId != earlier.taskId
+
+
 async def test_parse_broken_link_shows_unsupported(draft, httpPack):
     failures = []
     draft.parseFailed.connect(lambda url, error: failures.append(str(error)))

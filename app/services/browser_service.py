@@ -521,12 +521,12 @@ class BrowserService:
         try:
             isAdded = self._taskService.add(task)
         except TaskError as e:
-            isAdded = False
-            self.taskDraftRequested.emit([task], e)
-        if not isAdded:
             self._sendCreateTaskResult(session, requestId, CreateTaskStatus.DRAFTED, taskId=task.taskId)
+            self.taskDraftRequested.emit([task], e)
             return
-        self._sendCreateTaskResult(session, requestId, CreateTaskStatus.CREATED, taskId=task.taskId)
+
+        status = CreateTaskStatus.CREATED if isAdded else CreateTaskStatus.DRAFTED
+        self._sendCreateTaskResult(session, requestId, status, taskId=task.taskId)
 
     def _onTaskParseFailed(self, error, session: BrowserClientSession, requestId: str, **_) -> None:
         self._sendCreateTaskResult(session, requestId, CreateTaskStatus.REJECTED, message=str(error))

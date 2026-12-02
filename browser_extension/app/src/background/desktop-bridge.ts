@@ -35,6 +35,7 @@ type ProbeResult =
 
 const PAIRING_TIMEOUT_MS = 60000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 12000;
+const PAGE_MEDIA_REQUEST_TIMEOUT_MS = 120000;
 const HAPPY_EYEBALLS_DELAY_MS = 80;
 const LOCAL_CONNECT_TIMEOUT_MS = 600;
 const REMOTE_CONNECT_TIMEOUT_MS = 3000;
@@ -506,26 +507,23 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
     );
   }
 
-  async function sendRequest<T extends CommandResult>(
-    payload: Record<string, unknown>,
-    timeoutMs?: number,
-  ): Promise<T> {
+  async function sendRequest(payload: Record<string, unknown>): Promise<CommandResult> {
     if (!isReady() || !desktopSocket) {
       throw new Error(chrome.i18n.getMessage("disconnected"));
     }
 
     const requestId = String(payload.requestId ?? buildRequestId());
     const message = { ...payload, requestId };
-    const effectiveTimeout = timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    const timeoutMs = payload.source === "page_media" ? PAGE_MEDIA_REQUEST_TIMEOUT_MS : DEFAULT_REQUEST_TIMEOUT_MS;
 
-    return new Promise<T>((resolve, reject) => {
+    return new Promise<CommandResult>((resolve, reject) => {
       const timeoutId = self.setTimeout(() => {
         pendingRequests.delete(requestId);
         reject(new Error(chrome.i18n.getMessage("errorResponseTimeout")));
-      }, effectiveTimeout);
+      }, timeoutMs);
 
       pendingRequests.set(requestId, {
-        resolve: (value) => resolve(value as T),
+        resolve,
         reject,
         timeoutId,
       });

@@ -160,8 +160,6 @@ class TaskDraft:
             url = task.url
             item = byUrl.get(url)
             if item is not None:
-                if item.task is not None:
-                    continue
                 if item.parseId:
                     self._coroutineRunner.cancel(item.parseId)
                     item.parseId = ""

@@ -54,12 +54,9 @@ type NetworkResponseMeta = {
   cookie: string;
 };
 
-type DesktopRequestSender = <T extends CommandResult>(payload: Record<string, unknown>, timeoutMs?: number) => Promise<T>;
-
-export function createResourceBridge(options: {
-  sendDesktopRequest: DesktopRequestSender;
-  onTaskSent: (...results: CommandResult[]) => Promise<void>;
-}) {
+export function createResourceBridge(
+  sendDesktopRequest: (payload: Record<string, unknown>) => Promise<CommandResult>,
+) {
   let bridgePersistTimer: number | null = null;
   let loadedFromStorage = false;
   let lastActiveTabId: number | null = null;
@@ -410,7 +407,7 @@ export function createResourceBridge(options: {
     });
   }
 
-  async function routeBrowserDownload(downloadItem: chrome.downloads.DownloadItem) {
+  async function routeBrowserDownload(downloadItem: chrome.downloads.DownloadItem): Promise<CommandResult | null> {
     const finalUrl = downloadItem.finalUrl || downloadItem.url;
     const matchedResource = cache.resourceByUrl(finalUrl) ?? cache.resourceByUrl(downloadItem.url);
     const filename =
@@ -423,7 +420,7 @@ export function createResourceBridge(options: {
     const headers = cache.headersForUrl(finalUrl, downloadItem.referrer);
 
     try {
-      const result = await options.sendDesktopRequest<CommandResult>({
+      return await sendDesktopRequest({
         type: "create_task",
         source: "download",
         title: filename,
@@ -442,10 +439,10 @@ export function createResourceBridge(options: {
           ),
         },
       });
-      await options.onTaskSent(result);
     } catch {
       // Browser download was already intercepted — the user already lost it from the
       // browser's download tray, so a desktop handoff failure here is unrecoverable anyway.
+      return null;
     }
   }
 
@@ -454,7 +451,7 @@ export function createResourceBridge(options: {
     const keys = keysForTab(resource.tabId);
     const payload = keys.length > 0 ? { ...spec, decryptionKeys: keys } : spec;
     try {
-      const result = await options.sendDesktopRequest<CommandResult>({
+      const result = await sendDesktopRequest({
         type: "create_task",
         source: "resource",
         title: spec.filename,
@@ -549,9 +546,7 @@ export function createResourceBridge(options: {
         return { ok: false, message: chrome.i18n.getMessage("errorInvalidDownloadRequest") };
       }
       const resource = await resourceForMediaUrl(selection.url, tabId, payload.title, fallbackPageUrl);
-      const result = await sendHttpResourceToDesktop(resource);
-      await options.onTaskSent(result);
-      return result;
+      return sendHttpResourceToDesktop(resource);
     }
 
     if (selection.kind === "merge") {
@@ -562,18 +557,14 @@ export function createResourceBridge(options: {
         resourceForMediaUrl(selection.video, tabId, payload.title, fallbackPageUrl),
         resourceForMediaUrl(selection.audio, tabId, payload.title, fallbackPageUrl),
       ]);
-      const result = await sendMergeResources([video, audio]);
-      await options.onTaskSent(result);
-      return result;
+      return sendMergeResources([video, audio]);
     }
 
     if (selection.kind === "external") {
       if (!selection.pageUrl) {
         return { ok: false, message: chrome.i18n.getMessage("errorInvalidDownloadRequest") };
       }
-      const result = await sendExternalDownload(selection, payload.title, fallbackPageUrl);
-      await options.onTaskSent(result);
-      return result;
+      return sendExternalDownload(selection, payload.title, fallbackPageUrl);
     }
 
     return { ok: false, message: chrome.i18n.getMessage("errorUnknownDownloadType") };
@@ -585,17 +576,24 @@ export function createResourceBridge(options: {
     title: string,
     fallbackPageUrl: string,
   ): Promise<CommandResult> {
-    return options.sendDesktopRequest<CommandResult>({
-      type: "create_task",
-      source: "page_media",
-      title: title || "",
-      payload: {
-        url: selection.pageUrl,
-        pageUrl: fallbackPageUrl || selection.pageUrl,
-        pageTitle: title || "",
-        headers: cache.headersForUrl(selection.pageUrl),
-      },
-    }, 120_000);
+    try {
+      return await sendDesktopRequest({
+        type: "create_task",
+        source: "page_media",
+        title: title || "",
+        payload: {
+          url: selection.pageUrl,
+          pageUrl: fallbackPageUrl || selection.pageUrl,
+          pageTitle: title || "",
+          headers: cache.headersForUrl(selection.pageUrl),
+        },
+      });
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof Error ? error.message : chrome.i18n.getMessage("errorSendFailed"),
+      };
+    }
   }
 
   function mergeOutputTitle(resources: Resource[]): string {
@@ -618,7 +616,7 @@ export function createResourceBridge(options: {
       return { ok: false, message: chrome.i18n.getMessage("errorMergeRequiresTwoResources") };
     }
     try {
-      const result = await options.sendDesktopRequest<CommandResult>({
+      const result = await sendDesktopRequest({
         type: "create_task",
         source: "resource_merge",
         title: mergeOutputTitle(resources),

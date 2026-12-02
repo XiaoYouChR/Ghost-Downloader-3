@@ -136,6 +136,7 @@ export async function openActionPopup(): Promise<void> {
   if (!chrome.windows?.onFocusChanged) {
     return;
   }
+  cancelPendingFocusPopup?.();
   const onFocusChanged = (windowId: number) => {
     if (windowId === chrome.windows.WINDOW_ID_NONE) {
       return;
@@ -147,7 +148,9 @@ export async function openActionPopup(): Promise<void> {
   function cleanup(): void {
     self.clearTimeout(timer);
     chrome.windows.onFocusChanged.removeListener(onFocusChanged);
-    cancelPendingFocusPopup = null;
+    if (cancelPendingFocusPopup === cleanup) {
+      cancelPendingFocusPopup = null;
+    }
   }
   cancelPendingFocusPopup = cleanup;
   chrome.windows.onFocusChanged.addListener(onFocusChanged);

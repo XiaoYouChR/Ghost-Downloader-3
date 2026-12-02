@@ -267,6 +267,30 @@ async def test_add_into_blocked_folder_drafts_task_with_reason(browser, blockedF
     assert str(blockedFolder) in str(browser.draftErrors[0])
 
 
+async def test_add_into_blocked_folder_sends_drafted_before_snapshot(browser, blockedFolder, downloadFolder):
+    def confirmImmediately(tasks, error):
+        for task in tasks:
+            task.setOptions({"outputFolder": str(downloadFolder)})
+            browser.engine.taskService.add(task, autoStart=False)
+
+    browser.service.taskDraftRequested.connect(confirmImmediately)
+    async with browser.open() as ws:
+        await requestSnapshot(browser, ws)
+        await ws.send(json.dumps({
+            "type": "create_task",
+            "requestId": "r1",
+            "source": "download",
+            "payload": {"url": "http://test/v.mp4", "path": str(blockedFolder)},
+        }))
+        first = json.loads(await asyncio.wait_for(ws.recv(), 2))
+        second = json.loads(await asyncio.wait_for(ws.recv(), 2))
+
+    assert first["type"] == "create_task_result"
+    assert first["status"] == "drafted"
+    assert second["type"] == "task_snapshot"
+    assert [task["taskId"] for task in second["tasks"]] == [first["taskId"]]
+
+
 async def requestSnapshot(browser, ws) -> dict:
     await browser.requestHello(ws)
     await ws.send(json.dumps({"type": "subscribe_tasks"}))

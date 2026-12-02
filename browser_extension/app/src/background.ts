@@ -45,18 +45,26 @@ async function syncPendingBadge(count?: number): Promise<void> {
 }
 
 async function flushQueue(): Promise<void> {
-  const results = await flush((payload) => desktopBridge.sendRequest<CommandResult>(payload));
+  const results = await flush(async (payload) => {
+    const result = await desktopBridge.sendRequest(payload);
+    if (result.ok && result.isDrafted && result.taskId) {
+      pendingDraftedTaskIds.add(result.taskId);
+    }
+    return result;
+  });
   await syncPendingBadge();
-  await openPopupForResults(...results);
+  if (!results.some((result) => result.ok && result.isDrafted) && results.some((result) => result.ok)) {
+    void openActionPopup();
+  }
 }
 
-async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string, unknown>): Promise<T> {
+async function sendTaskOrEnqueue(payload: Record<string, unknown>): Promise<CommandResult> {
   if (!desktopBridge.isReady() && (await pendingCount()) === 0) {
     await desktopBridge.connect();
   }
   if (desktopBridge.isReady()) {
     try {
-      return await desktopBridge.sendRequest<T>(payload);
+      return await desktopBridge.sendRequest(payload);
     } catch (error) {
       if (desktopBridge.isReady()) {
         throw error;
@@ -66,43 +74,43 @@ async function sendTaskOrEnqueue<T extends CommandResult>(payload: Record<string
   const count = await enqueue(payload);
   void syncPendingBadge(count);
   desktopBridge.scheduleReconnect();
-  return { ok: true, message: chrome.i18n.getMessage("taskQueued") } as T;
+  return { ok: true, message: chrome.i18n.getMessage("taskQueued") };
 }
 
 const openWhenDoneIds = new Set<string>();
 const pendingDraftedTaskIds = new Set<string>();
 
-async function openPopupForResults(...results: CommandResult[]): Promise<void> {
+function onTaskSent(result: CommandResult): void {
+  if (!result.ok) {
+    return;
+  }
   // Drafted tasks bring up the desktop confirmation window; wait for them to appear in task_snapshot.
-  let hasDrafted = false;
-  for (const result of results) {
-    if (result.ok && result.isDrafted) {
-      hasDrafted = true;
-      if (result.taskId) {
-        pendingDraftedTaskIds.add(result.taskId);
-      }
+  if (result.isDrafted) {
+    if (result.taskId) {
+      pendingDraftedTaskIds.add(result.taskId);
     }
+    return;
   }
-  if (!hasDrafted && results.some((result) => result.ok)) {
-    await openActionPopup();
-  }
+  void openActionPopup();
 }
 
 function onTaskSnapshotChanged(tasks: TaskSummary[]): void {
   updateIconForTasks(tasks);
-  if (pendingDraftedTaskIds.size > 0
-      && tasks.filter((task) => pendingDraftedTaskIds.delete(task.taskId)).length > 0) {
-    void openActionPopup();
-  }
+  let hasConfirmedDraft = false;
   for (const task of tasks) {
-    if (task.status === "completed" && openWhenDoneIds.has(task.taskId)) {
-      openWhenDoneIds.delete(task.taskId);
+    if (pendingDraftedTaskIds.delete(task.taskId)) {
+      hasConfirmedDraft = true;
+    }
+    if (task.status === "completed" && openWhenDoneIds.delete(task.taskId)) {
       void desktopBridge.sendRequest({
         type: "task_action",
         taskId: task.taskId,
         action: "open_file",
       });
     }
+  }
+  if (hasConfirmedDraft) {
+    void openActionPopup();
   }
 }
 
@@ -111,10 +119,7 @@ const desktopBridge = createDesktopBridge({
   onConnected: () => void flushQueue(),
   hasPendingTasks: async () => (await pendingCount()) > 0,
 });
-const resourceBridge = createResourceBridge({
-  sendDesktopRequest: (payload) => sendTaskOrEnqueue(payload),
-  onTaskSent: openPopupForResults,
-});
+const resourceBridge = createResourceBridge(sendTaskOrEnqueue);
 const featureBridge = createFeatureBridge();
 const mediaBridge = createMediaBridge();
 
@@ -292,8 +297,8 @@ if (chrome.contextMenus) {
         title: "",
         payload: { url, headers, filename: "", size: 0, supportsRange: false },
       });
-      void openPopupForResults(result);
-    })();
+      onTaskSent(result);
+    })().catch(() => {});
   });
 }
 
@@ -463,7 +468,10 @@ async function takeBrowserDownload(
     }
   }
 
-  await resourceBridge.routeBrowserDownload(downloadItem);
+  const result = await resourceBridge.routeBrowserDownload(downloadItem);
+  if (result) {
+    onTaskSent(result);
+  }
 }
 
 function sendReply(sendResponse: (response?: unknown) => void, response: Promise<unknown>) {
@@ -530,7 +538,7 @@ async function runPopupCommand(command: PopupCommand): Promise<PopupState | Comm
         return { ok: true };
       }
       try {
-        return await desktopBridge.sendRequest<CommandResult>({
+        return await desktopBridge.sendRequest({
           type: "task_action",
           taskId: command.taskId,
           action: command.action,
@@ -644,10 +652,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "page_download_media") {
-    return sendReply(sendResponse, resourceBridge.downloadPageMedia(sender, {
-      selection: message.selection,
-      href: String(message.href ?? ""),
-      title: String(message.title ?? ""),
+    return sendReply(sendResponse, ready.then(async () => {
+      const result = await resourceBridge.downloadPageMedia(sender, {
+        selection: message.selection,
+        href: String(message.href ?? ""),
+        title: String(message.title ?? ""),
+      });
+      onTaskSent(result);
+      return result;
     }));
   }
 
