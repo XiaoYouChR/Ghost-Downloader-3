@@ -49,8 +49,8 @@ if sys.platform == "win32":
 
         def __init__(self, parent=None):
             super().__init__(parent)
-            # 滚动条盖住视口时 Qt 不平移
-            self.setViewportMargins(0, 0, SCROLL_BAR_WIDTH, 0)
+            # 顶边避开上方边框，否则 125% 向上滚会拖出横纹 #1149；右边避开滚动条，否则 Qt 不平移
+            self.setViewportMargins(0, 1, SCROLL_BAR_WIDTH, 0)
             bar = self.delegate.vScrollBar
             bar.valueChanged.disconnect(self.verticalScrollBar().setValue)
             bar.valueChanged.connect(self._onScrollValueChanged)
