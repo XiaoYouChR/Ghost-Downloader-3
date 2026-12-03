@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse
 
 from wreq.redirect import Policy
 
@@ -12,7 +12,10 @@ from app.models.task import Task, TaskOptions
 from app.platform.filesystem import toSafeFilename
 from .account import BilibiliAccount
 from .config import bilibiliConfig
-from .parse import buildFavoritePages, buildPages, matchFavoriteVideo, matchShortUrl, parseBiliUrl, toHttps
+from .parse import (
+    BILI_QUERY_KEYS, buildFavoritePages, buildPages, matchFavoriteVideo,
+    matchShortUrl, parseBiliUrl, toHttps,
+)
 from .stream import buildSize, fetchPlayurl, toStreamUrl
 from .task import BiliPage, BilibiliTask
 
@@ -150,14 +153,21 @@ class BilibiliParser(TaskParser):
 
 
 async def fetchRedirectUrl(client: wreq.Client, url: str) -> str:
-    response = await client.get(url, redirect=Policy.none())
-    try:
-        location = bytes(response.headers.get("location") or b"").decode()
-    finally:
-        response.close()
-    if not location:
-        raise ValueError("不是有效的 Bilibili 视频链接")
-    return urlparse(location)._replace(query="", fragment="").geturl()
+    for _ in range(5):
+        response = await client.get(url, redirect=Policy.none())
+        try:
+            location = bytes(response.headers.get("location") or b"").decode()
+        finally:
+            response.close()
+        if not location:
+            raise ValueError("不是有效的 Bilibili 视频链接")
+        nextUrl = urljoin(url, location)
+        if urlparse(nextUrl).hostname != urlparse(url).hostname and not matchShortUrl(nextUrl):
+            parsed = urlparse(nextUrl)
+            query = urlencode([(k, v) for k, v in parse_qsl(parsed.query) if k in BILI_QUERY_KEYS])
+            return parsed._replace(query=query, fragment="").geturl()
+        url = nextUrl
+    raise ValueError("不是有效的 Bilibili 视频链接")
 
 
 async def fetchFavorite(client: wreq.Client, favoriteId: int) -> tuple[list[BiliPage], str, str]:

@@ -85,9 +85,9 @@
   },
   "packs": {
     "bili_pack": {
-      "version": "1.4.4",
+      "version": "1.4.5",
       "file": "bili_pack.zip",
-      "sha256": "04bf91bb5789a7e8ec6912be71b8b19f699ecd6609ee79d5ab6215fe821ae6e9",
+      "sha256": "502c8a0131ae4c08645279a17e20525d6c1c97f1cc6326c766877ccb493e3dca",
       "gdMinVersion": "4.6.0"
     },
     "bittorrent_pack": {

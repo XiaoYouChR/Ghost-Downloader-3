@@ -16,16 +16,24 @@ class BiliUrl:
     selectedPages: list[int] | None = None
 
 
+BILI_QUERY_KEYS = ("bvid", "fid", "ctype", "sid", "p")
+
+
 def matchShortUrl(url: str) -> bool:
     hostname = (urlparse(url).hostname or "").lower()
-    return hostname == "b23.tv" or hostname.endswith(".b23.tv")
+    return hostname in {"b23.tv", "bili2233.cn"} or hostname.endswith((".b23.tv", ".bili2233.cn"))
 
 
 def parseBiliUrl(url: str) -> BiliUrl:
     parsed = urlparse(url)
-    videoIdMatch = re.match(r"/video/(BV[a-zA-Z0-9]+|av\d+)", parsed.path)
+    videoIdMatch = re.match(r"(?:/[^/]+)?/video/(BV[a-zA-Z0-9]+|av\d+)", parsed.path)
     if videoIdMatch:
         return BiliUrl(videoId=videoIdMatch.group(1), selectedPages=parsePageSpec(parsed.query))
+
+    if re.match(r"/festival/[^/]+", parsed.path):
+        bvid = parse_qs(parsed.query).get("bvid", [""])[0]
+        if re.fullmatch(r"BV[a-zA-Z0-9]+|av\d+", bvid):
+            return BiliUrl(videoId=bvid, selectedPages=parsePageSpec(parsed.query))
 
     listsMatch = re.match(r"/(\d+)/lists/(\d+)", parsed.path)
     if listsMatch:

@@ -5,8 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from app.models.pack import PackServices
 from app.models.task import ResourceTaskOptions
-from bili_pack.pack import BilibiliParser
+from bili_pack.pack import BilibiliPack, BilibiliParser
 from bili_pack.parse import BiliUrl, buildFavoritePages, buildPages, parseBiliUrl
 
 FAVORITE_SAMPLE = Path(__file__).parent.parent / "samples" / "bilibili_favorite.json"
@@ -28,6 +29,30 @@ def test_parse_link_with_page_list():
 def test_parse_avid_link():
     biliUrl = parseBiliUrl("https://www.bilibili.com/video/av12345")
     assert biliUrl.videoId == "av12345"
+
+
+@pytest.mark.parametrize("url, expectedPages", [
+    ("https://www.bilibili.com/zh-Hans/video/BV1HFWy6sEd6?p=1", [1]),
+    ("https://www.bilibili.com/zh-Hant/video/BV1HFWy6sEd6/", None),
+    ("https://www.bilibili.com/en/video/BV1HFWy6sEd6", None),
+    ("https://www.bilibili.com/s/video/BV1HFWy6sEd6", None),
+])
+def test_parse_localized_video_link(url, expectedPages):
+    biliUrl = parseBiliUrl(url)
+    assert biliUrl.videoId == "BV1HFWy6sEd6"
+    assert biliUrl.selectedPages == expectedPages
+
+
+def test_parse_festival_link():
+    biliUrl = parseBiliUrl(
+        "https://www.bilibili.com/festival/27kaoyanshangan"
+        "?bvid=BV1MRsH6GERU&spm_id_from=333.337.search-card.all.click&p=1"
+    )
+    assert biliUrl.videoId == "BV1MRsH6GERU"
+    assert biliUrl.selectedPages == [1]
+
+    with pytest.raises(ValueError):
+        parseBiliUrl("https://www.bilibili.com/festival/27kaoyanshangan")
 
 
 def test_parse_favorite_links():
@@ -322,37 +347,67 @@ async def test_probe_size_unknown_without_content_range(startServer):
     assert await probeSize(url, {}) == 0
 
 
-def test_match_short_link():
-    from app.models.task import TaskOptions
-    from bili_pack.pack import BilibiliParser
-
-    parser = BilibiliParser()
-    assert parser.match(TaskOptions(url="https://b23.tv/eRp4567"))
-    assert parser.matchPassive(TaskOptions(url="https://b23.tv/eRp4567"))
-    assert parser.match(TaskOptions(url="https://b23.tv/"))
-    assert not parser.matchPassive(TaskOptions(url="https://b23.tv/"))
+@pytest.fixture
+def features(startEngine):
+    engine = startEngine("desktop")
+    services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
+    engine.featureService.register(BilibiliPack(services))
+    return engine.featureService
 
 
-async def test_fetch_redirect_strips_query_and_fragment(startServer):
+def test_match_short_link(features):
+    assert features.match("https://b23.tv/eRp4567")
+    assert features.matchPassive("https://b23.tv/eRp4567")
+    assert features.match("https://bili2233.cn/MrsyO7B")
+    assert features.matchPassive("https://bili2233.cn/MrsyO7B")
+    assert features.match("https://b23.tv/")
+    assert not features.matchPassive("https://b23.tv/")
+    assert features.match("https://bili2233.cn/")
+    assert not features.matchPassive("https://bili2233.cn/")
+
+
+def test_match_passive_accepts_localized_and_festival_links(features):
+    assert features.matchPassive("https://www.bilibili.com/zh-Hans/video/BV1HFWy6sEd6?p=1")
+    assert features.matchPassive("https://www.bilibili.com/festival/27kaoyanshangan?bvid=BV1MRsH6GERU&p=1")
+    assert not features.matchPassive("https://www.bilibili.com/festival/27kaoyanshangan")
+
+
+@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
+async def test_fetch_redirect_keeps_bili_query_and_strips_tracking(startServer):
     from aiohttp import web
     from app.client import buildClient
     from bili_pack.pack import fetchRedirectUrl
 
+    locations = {
+        "video": "https://www.bilibili.com/zh-Hans/video/BV1HFWy6sEd6?buvid=1&p=1&share_source=COPY#reply",
+        "festival": "https://www.bilibili.com/festival/27kaoyanshangan?bvid=BV1MRsH6GERU&buvid=1&p=2#reply",
+        "fav": "https://space.bilibili.com/437313511/favlist?fid=1094155&ctype=21&share_source=COPY",
+    }
+
     async def handler(request):
-        if request.query.get("code") == "valid":
-            return web.Response(
-                status=302,
-                headers={
-                    "Location": "https://www.bilibili.com/video/BV1eugW6DEYT/?buvid=1&p=1&share_source=COPY#reply",
-                },
-            )
+        code = request.query.get("code")
+        if code == "hop":
+            return web.Response(status=302, headers={"Location": "?code=video"})
+        location = locations.get(code)
+        if location:
+            return web.Response(status=302, headers={"Location": location})
         return web.Response(status=200, body=b"not found")
 
     baseUrl = await startServer(handler)
     client = buildClient()
     try:
-        resolved = await fetchRedirectUrl(client, f"{baseUrl}?code=valid")
-        assert resolved == "https://www.bilibili.com/video/BV1eugW6DEYT/"
+        videoUrl = await fetchRedirectUrl(client, f"{baseUrl}?code=video")
+        assert videoUrl == "https://www.bilibili.com/zh-Hans/video/BV1HFWy6sEd6?p=1"
+        assert parseBiliUrl(videoUrl) == BiliUrl(videoId="BV1HFWy6sEd6", selectedPages=[1])
+        assert await fetchRedirectUrl(client, f"{baseUrl}?code=hop") == videoUrl
+
+        festivalUrl = await fetchRedirectUrl(client, f"{baseUrl}?code=festival")
+        assert festivalUrl == "https://www.bilibili.com/festival/27kaoyanshangan?bvid=BV1MRsH6GERU&p=2"
+        assert parseBiliUrl(festivalUrl) == BiliUrl(videoId="BV1MRsH6GERU", selectedPages=[2])
+
+        favUrl = await fetchRedirectUrl(client, f"{baseUrl}?code=fav")
+        assert favUrl == "https://space.bilibili.com/437313511/favlist?fid=1094155&ctype=21"
+        assert parseBiliUrl(favUrl) == BiliUrl(mid=437313511, seasonId=1094155)
 
         with pytest.raises(ValueError, match="不是有效的 Bilibili 视频链接"):
             await fetchRedirectUrl(client, f"{baseUrl}?code=invalid")
