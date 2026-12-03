@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "Aktifkan sesuai kebutuhan; beberapa fitur memerlukan injeksi script ke halaman atau izin khusus"
   },
-  "audio": {
-    "message": "Audio",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "Trek Audio"
   },

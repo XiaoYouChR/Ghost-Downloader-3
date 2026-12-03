@@ -8,12 +8,8 @@
   "advancedFeaturesHint": {
     "message": "Bật khi cần; một số tính năng yêu cầu chèn mã vào trang hoặc quyền đặc biệt"
   },
-  "audio": {
-    "message": "Âm thanh",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
-    "message": "Rãnh âm thanh"
+    "message": "Track âm thanh"
   },
   "authenticating": {
     "message": "Đang xác thực"
@@ -184,6 +180,9 @@
   },
   "errorMediaSourceUnrecognized": {
     "message": "Không nhận diện được nguồn phương tiện"
+  },
+  "errorMseStreamUseCacheCapture": {
+    "message": "Không có URL trực tiếp; hãy thử Tiện ích mở rộng -> Nâng cao -> Chụp bộ nhớ cache"
   },
   "errorMergeFailed": {
     "message": "Gộp trực tuyến thất bại"
@@ -588,16 +587,6 @@
   "resolving": {
     "message": "Đang phân giải"
   },
-  "resource": {
-    "message": "Tài nguyên",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "Tab hiện tại tạm thời không thể cung cấp danh sách tài nguyên."
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "Tab hiện tại chưa hỗ trợ cầu nối tài nguyên"
-  },
   "resourceProcessed": {
     "message": "Xử lý tài nguyên thành công"
   },
@@ -624,12 +613,6 @@
   },
   "scanning": {
     "message": "Đang quét…"
-  },
-  "scopeCurrentPage": {
-    "message": "Trang hiện tại"
-  },
-  "scopeOtherPages": {
-    "message": "Trang khác"
   },
   "screenCapture": {
     "message": "Ghi màn hình"
@@ -658,32 +641,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "Gửi ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "Gửi phương tiện hiện tại tới Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "Gửi tới Ghost Downloader"
   },
   "sending": {
     "message": "Đang gửi"
   },
   "sent": {
     "message": "Đã gửi"
-  },
-  "sentToBrowserDownload": {
-    "message": "Đã chuyển cho trình duyệt tải"
-  },
-  "sentToDesktop": {
-    "message": "Đã gửi tới Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "Đã lưu địa chỉ"
@@ -717,10 +682,6 @@
   },
   "unmute": {
     "message": "Bật tiếng"
-  },
-  "video": {
-    "message": "Video",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "Ghi hình video"
@@ -795,9 +756,6 @@
   "filterOther": {
     "message": "Khác"
   },
-  "moreKinds": {
-    "message": "Loại khác"
-  },
   "sortByTime": {
     "message": "Thời gian"
   },
@@ -806,9 +764,6 @@
   },
   "sortByName": {
     "message": "Tên"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "Tìm theo tên hoặc liên kết"
   },
   "noMatchingResourcesTitle": {
     "message": "Không có tài nguyên phù hợp"

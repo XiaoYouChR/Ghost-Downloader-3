@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "Dayakan mengikut keperluan; sesetengah ciri memerlukan suntikan halaman atau kebenaran khas"
   },
-  "audio": {
-    "message": "Audio",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "Trek Audio"
   },
@@ -588,16 +584,6 @@
   "resolving": {
     "message": "Menghuraikan"
   },
-  "resource": {
-    "message": "Sumber",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "Tab semasa tidak dapat menyediakan senarai sumber buat masa ini."
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "Tab semasa belum menyokong jambatan sumber"
-  },
   "resourceProcessed": {
     "message": "Sumber berjaya diproses"
   },
@@ -624,12 +610,6 @@
   },
   "scanning": {
     "message": "Mengimbas…"
-  },
-  "scopeCurrentPage": {
-    "message": "Halaman Semasa"
-  },
-  "scopeOtherPages": {
-    "message": "Halaman Lain"
   },
   "screenCapture": {
     "message": "Tangkapan Skrin"
@@ -658,32 +638,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "Hantar ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "Hantar media semasa ke Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "Hantar ke Ghost Downloader"
   },
   "sending": {
     "message": "Sedang menghantar"
   },
   "sent": {
     "message": "Dihantar"
-  },
-  "sentToBrowserDownload": {
-    "message": "Diserahkan kepada muat turun pelayar"
-  },
-  "sentToDesktop": {
-    "message": "Dihantar ke Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "Alamat disimpan"
@@ -717,10 +679,6 @@
   },
   "unmute": {
     "message": "Nyahredam"
-  },
-  "video": {
-    "message": "Video",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "Rakaman Video"
@@ -792,9 +750,6 @@
   "filterOther": {
     "message": "Lain-lain"
   },
-  "moreKinds": {
-    "message": "Lebih Banyak Jenis"
-  },
   "sortByTime": {
     "message": "Masa"
   },
@@ -803,9 +758,6 @@
   },
   "sortByName": {
     "message": "Nama"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "Cari nama atau pautan"
   },
   "noMatchingResourcesTitle": {
     "message": "Tiada sumber yang sepadan"

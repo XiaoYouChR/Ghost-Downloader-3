@@ -487,7 +487,7 @@ http://example.com/{mp4,mkv}/video</source>
 <context>
     <name>BilibiliPack</name>
     <message>
-        <location filename="../../../features/bili_pack/pack.py" line="236"/>
+        <location filename="../../../features/bili_pack/pack.py" line="246"/>
         <source>哔哩哔哩视频、番剧</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2361,7 +2361,7 @@ http://example.com/{mp4,mkv}/video</source>
 <context>
     <name>HttpPack</name>
     <message>
-        <location filename="../../../features/http_pack/pack.py" line="256"/>
+        <location filename="../../../features/http_pack/pack.py" line="270"/>
         <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
         <translation type="unfinished"></translation>
     </message>

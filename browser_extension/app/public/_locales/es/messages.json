@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "Actívalas según sea necesario; algunas funciones requieren inyección de página o permisos especiales."
   },
-  "audio": {
-    "message": "Audio",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "Pista de audio"
   },
@@ -588,16 +584,6 @@
   "resolving": {
     "message": "Resolviendo"
   },
-  "resource": {
-    "message": "Recurso",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "La pestaña actual no puede proporcionar la lista de recursos temporalmente."
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "La pestaña actual no admite el puente de recursos"
-  },
   "resourceProcessed": {
     "message": "Recurso procesado correctamente"
   },
@@ -624,12 +610,6 @@
   },
   "scanning": {
     "message": "Escaneando..."
-  },
-  "scopeCurrentPage": {
-    "message": "Página actual"
-  },
-  "scopeOtherPages": {
-    "message": "Otras páginas"
   },
   "screenCapture": {
     "message": "Captura de pantalla"
@@ -658,32 +638,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "Enviar ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "Enviar medio actual a Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "Enviar a Ghost Downloader"
   },
   "sending": {
     "message": "Enviando"
   },
   "sent": {
     "message": "Enviado"
-  },
-  "sentToBrowserDownload": {
-    "message": "Entregado al navegador para descargar"
-  },
-  "sentToDesktop": {
-    "message": "Enviado a Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "Dirección guardada"
@@ -717,10 +679,6 @@
   },
   "unmute": {
     "message": "Activar sonido"
-  },
-  "video": {
-    "message": "Vídeo",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "Grabación de vídeo"
@@ -795,9 +753,6 @@
   "filterOther": {
     "message": "Otro"
   },
-  "moreKinds": {
-    "message": "Más tipos"
-  },
   "sortByTime": {
     "message": "Tiempo"
   },
@@ -806,9 +761,6 @@
   },
   "sortByName": {
     "message": "Nombre"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "Buscar nombre o enlace"
   },
   "noMatchingResourcesTitle": {
     "message": "No hay recursos coincidentes"

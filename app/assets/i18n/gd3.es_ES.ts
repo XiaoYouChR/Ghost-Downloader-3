@@ -492,7 +492,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>BilibiliPack</name>
     <message>
-      <location filename="../../../features/bili_pack/pack.py" line="236"/>
+      <location filename="../../../features/bili_pack/pack.py" line="246"/>
       <source>哔哩哔哩视频、番剧</source>
       <translation>Vídeos y anime de Bilibili</translation>
     </message>
@@ -2372,7 +2372,7 @@ configura sin simular para enviar tal cual</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="256"/>
+      <location filename="../../../features/http_pack/pack.py" line="270"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Enlaces directos a archivos (vídeo, audio, comprimidos, instaladores, imágenes de disco, documentos)</translation>
     </message>

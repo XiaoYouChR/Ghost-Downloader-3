@@ -1,1 +1,825 @@
-{}
+{
+  "about": {
+    "message": "حول"
+  },
+  "advancedFeatures": {
+    "message": "ميزات متقدمة"
+  },
+  "advancedFeaturesHint": {
+    "message": "فعّلها عند الحاجة، فبعض الميزات تتطلب إدخال سكربت في الصفحة أو أذونات خاصة"
+  },
+  "audioTrack": {
+    "message": "مسار صوتي"
+  },
+  "authenticating": {
+    "message": "جارٍ التحقق"
+  },
+  "autoPair": {
+    "message": "اقتران تلقائي"
+  },
+  "autoSelectPort": {
+    "message": "اختيار المنفذ تلقائيًا"
+  },
+  "awaitingPairing": {
+    "message": "بانتظار الاقتران"
+  },
+  "browserDownload": {
+    "message": "تنزيل المتصفح"
+  },
+  "bypassShortcutKey": {
+    "message": "مفتاح تجاوز الاعتراض"
+  },
+  "bypassShortcutKeyHint": {
+    "message": "اضغط باستمرار على هذا المفتاح أثناء النقر على رابط التنزيل ليتولى المتصفح التنزيل بدلًا من التطبيق"
+  },
+  "pressShortcutKey": {
+    "message": "اضغط على الاختصار…"
+  },
+  "cacheCapture": {
+    "message": "التقاط الذاكرة المؤقتة"
+  },
+  "cacheCaptureDescription": {
+    "message": "التقاط الموارد المخزنة في ذاكرة المتصفح المؤقتة"
+  },
+  "cancel": {
+    "message": "إلغاء"
+  },
+  "clearSelection": {
+    "message": "إلغاء التحديد",
+    "description": "Clears multi-select, not a task cancellation"
+  },
+  "completed": {
+    "message": "مكتمل"
+  },
+  "fileMissing": {
+    "message": "الملف غير موجود"
+  },
+  "confirmPairing": {
+    "message": "يرجى تأكيد الاقتران"
+  },
+  "connected": {
+    "message": "متصل"
+  },
+  "connecting": {
+    "message": "جارٍ الاتصال"
+  },
+  "connectionClosed": {
+    "message": "انقطع الاتصال"
+  },
+  "connectionConfig": {
+    "message": "إعدادات الاتصال"
+  },
+  "darkTheme": {
+    "message": "داكن"
+  },
+  "dashSegmentsCount": {
+    "message": "$1 جزء DASH $2",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "5"
+      },
+      "2": {
+        "content": "$2",
+        "example": "▾"
+      }
+    }
+  },
+  "deepSearch": {
+    "message": "بحث معمّق"
+  },
+  "deepSearchDescription": {
+    "message": "تحليل طلبات الصفحة بعمق للعثور على الموارد"
+  },
+  "desktopVersionInfo": {
+    "message": "نسخة سطح المكتب $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "4.0.1"
+      }
+    }
+  },
+  "disconnected": {
+    "message": "غير متصل"
+  },
+  "downloadThisMedia": {
+    "message": "تنزيل هذا الوسيط"
+  },
+  "mediaButtonLabel": {
+    "message": "زر الوسائط"
+  },
+  "downloadWithGhostDownloader": {
+    "message": "التنزيل عبر Ghost Downloader"
+  },
+  "saveAsWithGhostDownloader": {
+    "message": "الحفظ باسم عبر Ghost Downloader"
+  },
+  "downloading": {
+    "message": "جارٍ التنزيل"
+  },
+  "emptyCurrentResourcesDescription": {
+    "message": "ستظهر الموارد المكتشفة هنا تلقائيًا بعد تشغيل فيديو أو مقطع صوتي."
+  },
+  "emptyCurrentResourcesTitle": {
+    "message": "لا توجد موارد في هذه الصفحة بعد"
+  },
+  "emptyImagesDescription": {
+    "message": "جرّب الانتقال إلى صفحة تحتوي على صور، أو غيّر عوامل التصفية."
+  },
+  "emptyImagesTitle": {
+    "message": "لم يتم العثور على صور في هذه الصفحة"
+  },
+  "emptyOtherResourcesDescription": {
+    "message": "بعد الانتقال إلى تبويبات أخرى والتقاط موارد منها، ستُجمع وتظهر هنا تلقائيًا."
+  },
+  "emptyOtherResourcesTitle": {
+    "message": "لا توجد موارد من صفحات أخرى بعد"
+  },
+  "emptyTasksDescription": {
+    "message": "ستظهر المهام هنا عندما يتولى المتصفح التنزيل أو عند إرسال مورد من صفحة اكتشاف الموارد."
+  },
+  "emptyTasksTitle": {
+    "message": "لا توجد مهام حاليًا"
+  },
+  "errorAutoPairingFailed": {
+    "message": "فشل الاقتران التلقائي"
+  },
+  "errorBackgroundNotReady": {
+    "message": "الخدمة الخلفية غير جاهزة"
+  },
+  "errorBrowserNoDownloadId": {
+    "message": "لم يُرجع المتصفح مهمة التنزيل"
+  },
+  "errorCannotLocateMedia": {
+    "message": "تعذّر تحديد موقع الوسائط"
+  },
+  "errorConnectionFailed": {
+    "message": "فشل الاتصال"
+  },
+  "errorExtensionNotReady": {
+    "message": "الإضافة غير جاهزة"
+  },
+  "errorFeatureToggleFailed": {
+    "message": "تعذّر تبديل حالة الميزة"
+  },
+  "errorFullscreenFailed": {
+    "message": "تعذّر تفعيل ملء الشاشة"
+  },
+  "errorInvalidDownloadRequest": {
+    "message": "طلب التنزيل غير صالح"
+  },
+  "errorInvalidMergeRequest": {
+    "message": "طلب الدمج غير صالح"
+  },
+  "errorInvalidPairToken": {
+    "message": "رمز الاقتران غير صالح"
+  },
+  "errorMediaActionFailed": {
+    "message": "فشل إجراء الوسائط"
+  },
+  "errorMediaSourceUnrecognized": {
+    "message": "تعذّر التعرف على مصدر الوسائط"
+  },
+  "errorMseStreamUseCacheCapture": {
+    "message": "لم يُعثر على رابط مباشر. جرّب: الإضافة ← متقدم ← التقاط الذاكرة المؤقتة"
+  },
+  "errorMergeFailed": {
+    "message": "فشل الدمج عبر الإنترنت"
+  },
+  "errorMergeRequiresTwoResources": {
+    "message": "الدمج عبر الإنترنت يدعم حاليًا تحديد 2 من الموارد فقط"
+  },
+  "errorMultipleMediaFound": {
+    "message": "وُجد أكثر من وسيط، اختر واحدًا من صفحة اكتشاف الموارد"
+  },
+  "errorNoActiveTab": {
+    "message": "لا يوجد تبويب نشط يمكن التعامل معه"
+  },
+  "errorNoControllableMedia": {
+    "message": "لا توجد وسائط يمكن التحكم بها حاليًا"
+  },
+  "errorNoMediaDetected": {
+    "message": "لم يتم اكتشاف أي وسائط"
+  },
+  "errorNoTokenReturned": {
+    "message": "لم يتم إرجاع الرمز"
+  },
+  "errorOnlineMergeFailed": {
+    "message": "فشل الدمج عبر الإنترنت"
+  },
+  "errorPairingDisconnected": {
+    "message": "انقطع الاقتران"
+  },
+  "errorPairingRejected": {
+    "message": "تم رفض الاقتران"
+  },
+  "errorPairingTimeout": {
+    "message": "انتهت مهلة الاقتران"
+  },
+  "errorPipFailed": {
+    "message": "تعذّر تفعيل وضع صورة داخل صورة"
+  },
+  "errorReadMediaStateFailed": {
+    "message": "تعذّرت قراءة حالة الوسائط"
+  },
+  "errorReconnectFailed": {
+    "message": "فشلت إعادة الاتصال"
+  },
+  "errorResourceNotFound": {
+    "message": "المورد غير موجود"
+  },
+  "errorResourcesNotMergeable": {
+    "message": "الموارد المحددة لا تستوفي شروط الدمج عبر الإنترنت"
+  },
+  "errorResponseTimeout": {
+    "message": "انتهت مهلة الاستجابة"
+  },
+  "errorSavePairingTokenFailed": {
+    "message": "تعذّر حفظ رمز الاقتران"
+  },
+  "errorSaveServerUrlFailed": {
+    "message": "تعذّر حفظ عنوان الخادم"
+  },
+  "errorSendFailed": {
+    "message": "فشل الإرسال"
+  },
+  "errorSendImagesFailed": {
+    "message": "فشل إرسال الصور"
+  },
+  "errorSendResourceFailed": {
+    "message": "فشل إرسال المورد"
+  },
+  "errorStrategyException": {
+    "message": "خطأ في الاستراتيجية: $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "TypeError: ..."
+      }
+    }
+  },
+  "errorSwitchMediaFailed": {
+    "message": "فشل تبديل الوسائط"
+  },
+  "errorTargetTabNotFound": {
+    "message": "التبويب المطلوب غير موجود"
+  },
+  "errorTaskActionFailed": {
+    "message": "فشل إجراء المهمة"
+  },
+  "errorUnknownCommand": {
+    "message": "أمر غير معروف: $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "popup_foo"
+      }
+    }
+  },
+  "errorUnknownDownloadType": {
+    "message": "نوع طلب التنزيل غير معروف"
+  },
+  "errorUpdateMediaButtonFailed": {
+    "message": "تعذّر تحديث زر التنزيل"
+  },
+  "errorUpdateTakeDownloadsFailed": {
+    "message": "تعذّر تحديث إعداد اعتراض التنزيلات"
+  },
+  "extensionDescription": {
+    "message": "إدارة مهام Ghost Downloader وإرسال موارد المتصفح إليه."
+  },
+  "extensionName": {
+    "message": "Ghost Downloader للمتصفح"
+  },
+  "extensionVersionInfo": {
+    "message": "إصدار الإضافة $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2.0.1"
+      }
+    }
+  },
+  "failed": {
+    "message": "فشل"
+  },
+  "featureBackgroundDisabled": {
+    "message": "الميزة متوقفة في الخلفية، ويمكنك إغلاق اللوحة داخل الصفحة بنفسك"
+  },
+  "featureDisabled": {
+    "message": "الميزة متوقفة"
+  },
+  "featureEnabled": {
+    "message": "الميزة مفعّلة"
+  },
+  "featureEnabledAfterReload": {
+    "message": "الميزة مفعّلة، وستعمل بعد إعادة تحميل الصفحة"
+  },
+  "featureStateUpdated": {
+    "message": "تم تحديث حالة الميزة"
+  },
+  "featureToggles": {
+    "message": "مفاتيح الميزات"
+  },
+  "filterAll": {
+    "message": "الكل"
+  },
+  "filterAudio": {
+    "message": "صوت"
+  },
+  "filterHeightLabel": {
+    "message": "الارتفاع",
+    "description": "Short label for minimum height filter"
+  },
+  "filterVideo": {
+    "message": "فيديو"
+  },
+  "filterWidthLabel": {
+    "message": "العرض",
+    "description": "Short label for minimum width filter"
+  },
+  "followSystem": {
+    "message": "اتباع إعدادات النظام"
+  },
+  "fullscreen": {
+    "message": "ملء الشاشة"
+  },
+  "general": {
+    "message": "عام"
+  },
+  "hlsSegmentsCount": {
+    "message": "$1 جزء HLS $2",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      },
+      "2": {
+        "content": "$2",
+        "example": "▾"
+      }
+    }
+  },
+  "imagesProcessed": {
+    "message": "تمت معالجة $1 صورة",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "imagesSent": {
+    "message": "تم إرسال الصور"
+  },
+  "installMethodInfo": {
+    "message": "طريقة التثبيت: $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "商店安装"
+      }
+    }
+  },
+  "installTypeDevelopment": {
+    "message": "يديره تطبيق سطح المكتب"
+  },
+  "installTypeSideload": {
+    "message": "تثبيت يدوي"
+  },
+  "installTypeStore": {
+    "message": "تثبيت من المتجر"
+  },
+  "installTypeUnknown": {
+    "message": "غير معروفة"
+  },
+  "interceptUnknownSize": {
+    "message": "اعتراض التنزيل عند عدم معرفة الحجم"
+  },
+  "skipExtensions": {
+    "message": "امتدادات لا يعترضها التطبيق"
+  },
+  "skipExtensionsHint": {
+    "message": "اكتب امتدادات الملفات التي لا تريد اعتراضها، وافصل بينها بفاصلة"
+  },
+  "catImages": {
+    "message": "صور"
+  },
+  "catDocuments": {
+    "message": "مستندات"
+  },
+  "catAudio": {
+    "message": "صوت"
+  },
+  "invertSelection": {
+    "message": "عكس التحديد"
+  },
+  "itemCount": {
+    "message": "$1 عنصر",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "8"
+      }
+    }
+  },
+  "launchDesktop": {
+    "message": "تشغيل تطبيق سطح المكتب"
+  },
+  "lightTheme": {
+    "message": "فاتح"
+  },
+  "localServerAddress": {
+    "message": "عنوان الخادم المحلي"
+  },
+  "loop": {
+    "message": "تكرار"
+  },
+  "mediaBridgeNotReady": {
+    "message": "جسر الوسائط في الصفحة الحالية غير جاهز بعد"
+  },
+  "mediaConnected": {
+    "message": "الوسائط الحالية متصلة"
+  },
+  "mediaControl": {
+    "message": "التحكم بالوسائط"
+  },
+  "mediaReleased": {
+    "message": "تم تحرير الوسائط"
+  },
+  "merge": {
+    "message": "دمج"
+  },
+  "mergeTaskSentToDesktop": {
+    "message": "تم إرسال مهمة الدمج إلى Ghost Downloader"
+  },
+  "minInterceptSize": {
+    "message": "الحد الأدنى لحجم الاعتراض"
+  },
+  "minInterceptSizeHint": {
+    "message": "الملفات الأصغر من هذا الحجم ينزّلها المتصفح مباشرة، والقيمة 0 تعني اعتراض الكل"
+  },
+  "mobileUserAgent": {
+    "message": "محاكاة الهاتف"
+  },
+  "mobileUserAgentDescription": {
+    "message": "فتح الصفحات كأنها من جهاز محمول"
+  },
+  "mobileUserAgentDisabled": {
+    "message": "تم إيقاف محاكاة الهاتف"
+  },
+  "mobileUserAgentEnabled": {
+    "message": "تم تفعيل محاكاة الهاتف وستعمل بعد تحديث الصفحة"
+  },
+  "mute": {
+    "message": "كتم الصوت"
+  },
+  "navAdvanced": {
+    "message": "متقدم"
+  },
+  "navImages": {
+    "message": "الصور"
+  },
+  "navResources": {
+    "message": "الموارد"
+  },
+  "navTasks": {
+    "message": "المهام"
+  },
+  "noActiveTabForMedia": {
+    "message": "لا يوجد تبويب نشط يمكن التعامل معه"
+  },
+  "noControllableMedia": {
+    "message": "لا توجد وسائط يمكن التحكم بها حاليًا"
+  },
+  "noControllableMediaDetected": {
+    "message": "لم يتم اكتشاف وسائط يمكن التحكم بها حاليًا"
+  },
+  "noMediaDetected": {
+    "message": "لم يتم اكتشاف وسائط يمكن التحكم بها حاليًا"
+  },
+  "noMediaStateResponse": {
+    "message": "لم تُرجع الصفحة حالة الوسائط"
+  },
+  "notConnected": {
+    "message": "غير متصل"
+  },
+  "openFile": {
+    "message": "فتح الملف"
+  },
+  "openFolder": {
+    "message": "فتح المجلد"
+  },
+  "openWhenDone": {
+    "message": "فتح الملف بعد الاكتمال"
+  },
+  "pageNoControllableMedia": {
+    "message": "لم يتم اكتشاف وسائط يمكن التحكم بها في هذه الصفحة"
+  },
+  "pairing": {
+    "message": "جارٍ الاقتران"
+  },
+  "pairingRequestSentConfirmOnDesktop": {
+    "message": "تم إرسال طلب الاقتران، يرجى تأكيده من تطبيق سطح المكتب"
+  },
+  "pairingToken": {
+    "message": "رمز الاقتران"
+  },
+  "pairingTokenPlaceholder": {
+    "message": "أدخل رمز الاقتران"
+  },
+  "pairingTokenSaved": {
+    "message": "تم حفظ رمز الاقتران"
+  },
+  "pasteToken": {
+    "message": "لصق الرمز"
+  },
+  "pause": {
+    "message": "إيقاف مؤقت"
+  },
+  "paused": {
+    "message": "متوقف مؤقتًا"
+  },
+  "pendingPairing": {
+    "message": "بانتظار الاقتران"
+  },
+  "pendingQueueBadge": {
+    "message": "$1 · $2 في الانتظار",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "已连接"
+      },
+      "2": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "pictureInPicture": {
+    "message": "صورة داخل صورة"
+  },
+  "play": {
+    "message": "تشغيل"
+  },
+  "reconnect": {
+    "message": "إعادة الاتصال"
+  },
+  "recordWebRTC": {
+    "message": "تسجيل WebRTC"
+  },
+  "recordWebRTCDescription": {
+    "message": "تسجيل محتوى الاتصال الفوري عبر WebRTC"
+  },
+  "redownload": {
+    "message": "إعادة التنزيل"
+  },
+  "removeTask": {
+    "message": "إزالة المهمة فقط"
+  },
+  "reloadRequired": {
+    "message": "يلزم تحديث الصفحة"
+  },
+  "rescan": {
+    "message": "إعادة الفحص"
+  },
+  "resolving": {
+    "message": "جارٍ التحليل"
+  },
+  "resourceProcessed": {
+    "message": "تمت معالجة المورد بنجاح"
+  },
+  "resourceSentToBrowser": {
+    "message": "تم تسليم المورد إلى المتصفح للتنزيل"
+  },
+  "resourceSentToDesktop": {
+    "message": "تم إرسال المورد إلى Ghost Downloader"
+  },
+  "restoringCapturedResources": {
+    "message": "جارٍ استعادة الموارد الملتقطة"
+  },
+  "restoringCatCatchResources": {
+    "message": "جارٍ استعادة الموارد الملتقطة من cat-catch"
+  },
+  "restoringResourcesDescription": {
+    "message": "جارٍ استعادة الموارد الملتقطة."
+  },
+  "restoringResourcesTitle": {
+    "message": "جارٍ استعادة موارد الصفحة الحالية"
+  },
+  "resume": {
+    "message": "استئناف"
+  },
+  "scanning": {
+    "message": "جارٍ الفحص…"
+  },
+  "screenCapture": {
+    "message": "التقاط الشاشة"
+  },
+  "screenCaptureDescription": {
+    "message": "التقاط الشاشة أو نافذة أو تبويب"
+  },
+  "screenshot": {
+    "message": "لقطة شاشة"
+  },
+  "selectAll": {
+    "message": "تحديد الكل"
+  },
+  "selectMedia": {
+    "message": "اختيار الوسائط"
+  },
+  "selectMediaPlaceholder": {
+    "message": "اختر الوسائط"
+  },
+  "selectResourceLabel": {
+    "message": "تحديد $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "video.mp4"
+      }
+    }
+  },
+  "sendCurrentMediaToGhostDownloader": {
+    "message": "إرسال الوسائط الحالية إلى Ghost Downloader"
+  },
+  "sending": {
+    "message": "جارٍ الإرسال"
+  },
+  "sent": {
+    "message": "تم الإرسال"
+  },
+  "serverUrlSaved": {
+    "message": "تم حفظ العنوان"
+  },
+  "settings": {
+    "message": "الإعدادات"
+  },
+  "sortByArea": {
+    "message": "المساحة"
+  },
+  "sortByHeight": {
+    "message": "الارتفاع"
+  },
+  "sortByWidth": {
+    "message": "العرض"
+  },
+  "tabNotSupportResourceBridge": {
+    "message": "هذا التبويب لا يدعم جسر موارد cat-catch"
+  },
+  "takeOverDownloads": {
+    "message": "اعتراض التنزيلات"
+  },
+  "taskQueued": {
+    "message": "تطبيق سطح المكتب غير متصل، وأُضيفت المهمة إلى قائمة الانتظار"
+  },
+  "theme": {
+    "message": "المظهر"
+  },
+  "tokenInvalid": {
+    "message": "الرمز غير صالح"
+  },
+  "unmute": {
+    "message": "إلغاء كتم الصوت"
+  },
+  "videoRecording": {
+    "message": "تسجيل الفيديو"
+  },
+  "videoRecordingDescription": {
+    "message": "تسجيل محتوى الفيديو في صفحة الويب"
+  },
+  "videoTrack": {
+    "message": "مسار الفيديو"
+  },
+  "waitedTimeout": {
+    "message": "$1 (بعد انتظار $2 ثانية)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "等待音视频分轨齐全"
+      },
+      "2": {
+        "content": "$2",
+        "example": "8"
+      }
+    }
+  },
+  "waiting": {
+    "message": "بالانتظار"
+  },
+  "waitingForInstagramSeparateTracks": {
+    "message": "بانتظار اكتمال مساري الصوت والفيديو من Instagram"
+  },
+  "waitingForResource": {
+    "message": "بانتظار المورد…"
+  },
+  "waitingForResourceCapture": {
+    "message": "بانتظار أن يلتقط cat-catch المورد"
+  },
+  "waitingForSeparateTracks": {
+    "message": "بانتظار اكتمال مساري الصوت والفيديو"
+  },
+  "waitingForVideoResource": {
+    "message": "بانتظار اكتشاف مورد الفيديو الحالي"
+  },
+  "waitingForXMasterPlaylist": {
+    "message": "بانتظار قائمة التشغيل الرئيسية من X"
+  },
+  "skipDomains": {
+    "message": "مواقع لا يعترضها التطبيق"
+  },
+  "skipDomainsHint": {
+    "message": "لن يعترض التطبيق التنزيلات القادمة من هذه المواقع"
+  },
+  "addCurrentSite": {
+    "message": "إضافة الموقع الحالي"
+  },
+  "openPopupOnSent": {
+    "message": "فتح نافذة الإضافة بعد إرسال المهمة"
+  },
+  "filterPdf": {
+    "message": "PDF"
+  },
+  "filterImage": {
+    "message": "صور"
+  },
+  "filterArchive": {
+    "message": "ملفات مضغوطة"
+  },
+  "filterDocument": {
+    "message": "مستندات"
+  },
+  "filterSpreadsheet": {
+    "message": "جداول بيانات"
+  },
+  "filterOther": {
+    "message": "أخرى"
+  },
+  "sortByTime": {
+    "message": "الوقت"
+  },
+  "sortBySize": {
+    "message": "الحجم"
+  },
+  "sortByName": {
+    "message": "الاسم"
+  },
+  "noMatchingResourcesTitle": {
+    "message": "لا توجد موارد مطابقة"
+  },
+  "noMatchingResourcesDescription": {
+    "message": "جرّب كلمة بحث أخرى أو امسح عوامل التصفية."
+  },
+  "clearFilters": {
+    "message": "مسح عوامل التصفية"
+  },
+  "sortByStatus": {
+    "message": "الحالة"
+  },
+  "sortAscending": {
+    "message": "تصاعدي"
+  },
+  "sortDescending": {
+    "message": "تنازلي"
+  },
+  "searchTasksPlaceholder": {
+    "message": "ابحث في أسماء المهام"
+  },
+  "noMatchingTasksTitle": {
+    "message": "لا توجد مهام مطابقة"
+  },
+  "noMatchingTasksDescription": {
+    "message": "جرّب كلمة بحث أخرى."
+  },
+  "moreOptions": {
+    "message": "خيارات إضافية"
+  },
+  "removeCompletedTasks": {
+    "message": "إزالة المهام المكتملة"
+  },
+  "removeMissingTasks": {
+    "message": "إزالة المهام المفقودة"
+  },
+  "errorRemoveTasksFailed": {
+    "message": "تعذّرت إزالة $1 من المهام",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "mediaButtonStyle": {
+    "message": "شكل زر الوسائط"
+  },
+  "mediaButtonStyleStandard": {
+    "message": "عادي"
+  },
+  "mediaButtonStyleCompact": {
+    "message": "مبسّط"
+  },
+  "mediaButtonStyleHint": {
+    "message": "الشكل المبسّط يعرض الأيقونة فقط"
+  }
+}

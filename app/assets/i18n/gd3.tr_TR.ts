@@ -492,7 +492,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>BilibiliPack</name>
     <message>
-      <location filename="../../../features/bili_pack/pack.py" line="236"/>
+      <location filename="../../../features/bili_pack/pack.py" line="246"/>
       <source>哔哩哔哩视频、番剧</source>
       <translation>Bilibili videoları ve dizileri</translation>
     </message>
@@ -2372,7 +2372,7 @@ Tüm seçenekleri istediğiniz zaman ayarlardan ayarlayabilirsiniz.</translation
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="256"/>
+      <location filename="../../../features/http_pack/pack.py" line="270"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Dosya doğrudan bağlantısı (video, ses, sıkıştırılmış paket, kurulum paketi, ayna, belge)</translation>
     </message>
