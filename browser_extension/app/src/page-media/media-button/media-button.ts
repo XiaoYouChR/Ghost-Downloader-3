@@ -10,7 +10,7 @@ import {MEDIA_BUTTON_STYLE_KEY, type MediaButtonStyle} from "../../shared/types"
 
 declare global {
   interface Window {
-    GhostDownloaderMediaButton?: { installed: boolean };
+    GhostDownloaderMediaButton?: { isInstalled: boolean };
   }
 }
 
@@ -19,8 +19,66 @@ const FADE_DURATION_MS = 300;
 const SENT_RESET_MS = 1600;
 const ERROR_EXPAND_MS = 3000;
 const TOOLTIP_DELAY_MS = 500;
+const DRAG_THRESHOLD_PX = 5;
+const EDGE_GAP_PX = 8;
 
 type Phase = "idle" | "busy" | "sent" | "failed";
+
+interface Placement {
+  anchorX: "left" | "right";
+  anchorY: "top" | "bottom";
+  offsetX: number;
+  offsetY: number;
+}
+
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startLeft: number;
+  startTop: number;
+  width: number;
+  height: number;
+  hasMoved: boolean;
+}
+
+function buildPlacement(button: DOMRect, video: DOMRect): Placement {
+  const centerX = button.left + button.width / 2;
+  const centerY = button.top + button.height / 2;
+  const anchorX = centerX - video.left <= video.right - centerX ? "left" : "right";
+  const anchorY = centerY - video.top <= video.bottom - centerY ? "top" : "bottom";
+  return {
+    anchorX,
+    anchorY,
+    offsetX: Math.round(anchorX === "left" ? button.left - video.left : button.right - video.right),
+    offsetY: Math.round(anchorY === "top" ? button.top - video.top : button.bottom - video.bottom),
+  };
+}
+
+function buildPosition(video: DOMRect, width: number, height: number, placement: Placement | null): [number, number] {
+  if (placement) {
+    const left = placement.anchorX === "left"
+      ? video.left + placement.offsetX
+      : video.right + placement.offsetX - width;
+    const top = placement.anchorY === "top"
+      ? video.top + placement.offsetY
+      : video.bottom + placement.offsetY - height;
+    return [left, top];
+  }
+  let left = video.right - width;
+  let top = video.top - height - EDGE_GAP_PX;
+  if (top < EDGE_GAP_PX) {
+    top = video.bottom + EDGE_GAP_PX;
+  }
+  if (top + height > innerHeight - EDGE_GAP_PX) {
+    left = video.right + EDGE_GAP_PX;
+    top = video.top;
+    if (left + width > innerWidth - EDGE_GAP_PX) {
+      left = video.left - width - EDGE_GAP_PX;
+    }
+  }
+  return [left, top];
+}
 
 const PHASE_ICONS: Record<Phase, string> = {
   idle: `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5M10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5"/></svg>`,
@@ -31,33 +89,31 @@ const PHASE_ICONS: Record<Phase, string> = {
 
 const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="m2.09 2.22.06-.07a.5.5 0 0 1 .63-.06l.07.06L6 5.29l3.15-3.14a.5.5 0 1 1 .7.7L6.71 6l3.14 3.15c.18.17.2.44.06.63l-.06.07a.5.5 0 0 1-.63.06l-.07-.06L6 6.71 2.85 9.85a.5.5 0 0 1-.7-.7L5.29 6 2.15 2.85a.5.5 0 0 1-.06-.63l.06-.07z"/></svg>`;
 
-(function installGhostDownloaderMediaButton() {
-  if (window.GhostDownloaderMediaButton?.installed) { return; }
+function install(): void {
+  if (window.GhostDownloaderMediaButton?.isInstalled) { return; }
   if (!globalThis.chrome?.runtime?.sendMessage) { return; }
 
   const host = document.createElement("gd-media-button");
   const root = host.attachShadow({ mode: "open" });
-  let resetTimer = 0;
-  let expandTimer = 0;
+  const placementKey = `mediaButtonPlacement:${location.hostname}`;
+  let overlayAbort: AbortController | null = null;
+  let phaseTimer = 0;
   let tooltipTimer = 0;
-  let updateQueued = false;
-  let enabled = false;
-  let positionTimer = 0;
   let idleTimer = 0;
-  let isVisible = false;
-  let isHoveringButton = false;
-  let mouseMoveQueued = false;
+  let positionFrame = 0;
+  let mouseFrame = 0;
   let lastMouseX = -1;
   let lastMouseY = -1;
-  let dismissed = false;
-  let dragOffsetX = 0;
-  let dragOffsetY = 0;
+  let isVisible = false;
+  let isDismissed = false;
   let boundMedia: HTMLVideoElement | null = null;
+  let placement: Placement | null = null;
+  let drag: DragState | null = null;
+  let shouldSkipClick = false;
   let style: MediaButtonStyle = "standard";
   let phase: Phase = "idle";
   let phaseText = "";
   let isErrorExpanded = false;
-  const DRAG_THRESHOLD = 5;
 
   Object.assign(host.style, {
     display: "none",
@@ -116,7 +172,15 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
                 gap: 6px;
                 height: 32px;
                 padding: 0 12px;
+                touch-action: none;
+                user-select: none;
                 white-space: nowrap;
+            }
+            [data-dragging] .main,
+            [data-dragging] .main:hover,
+            [data-dragging] .main:active {
+                background: #e0e0e0;
+                cursor: grabbing;
             }
             .main:disabled {
                 cursor: default;
@@ -190,7 +254,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
                 width: 8px;
                 height: 8px;
             }
-            [data-style="compact"]:hover .close {
+            [data-style="compact"]:hover:not([data-dragging]) .close {
                 display: flex;
             }
             .tooltip {
@@ -216,6 +280,10 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
                 top: auto;
                 bottom: calc(100% + 4px);
             }
+            .tooltip.align-left {
+                left: 0;
+                right: auto;
+            }
             .tooltip[hidden] {
                 display: none;
             }
@@ -235,12 +303,12 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
   const icon = root.querySelector(".icon")!;
   const label = root.querySelector(".label")!;
   const status = root.querySelector(".status")!;
-  const closeBtn = root.querySelector<HTMLButtonElement>(".close")!;
+  const closeButton = root.querySelector<HTMLButtonElement>(".close")!;
   const tooltip = root.querySelector<HTMLElement>(".tooltip")!;
   let tooltipTarget: HTMLButtonElement | null = null;
 
   function tooltipText(): string {
-    if (tooltipTarget === closeBtn) { return chrome.i18n.getMessage("cancel"); }
+    if (tooltipTarget === closeButton) { return chrome.i18n.getMessage("cancel"); }
     if (style === "compact" && phase !== "idle") { return phaseText; }
     return chrome.i18n.getMessage("sendCurrentMediaToGhostDownloader");
   }
@@ -254,20 +322,18 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     label.textContent = phase === "busy" ? phaseText : chrome.i18n.getMessage("downloadThisMedia");
     status.textContent = phase === "sent" || phase === "failed" ? phaseText : "";
     tooltip.textContent = tooltipText();
-    scheduleUpdate();
+    scheduleRefresh();
   }
 
   function setPhase(next: Phase, text = ""): void {
     phase = next;
     phaseText = text;
-    clearTimeout(resetTimer);
-    clearTimeout(expandTimer);
+    clearTimeout(phaseTimer);
     isErrorExpanded = next === "failed";
     if (next === "sent") {
-      resetTimer = window.setTimeout(() => setPhase("idle"), SENT_RESET_MS);
-    }
-    if (next === "failed") {
-      expandTimer = window.setTimeout(() => {
+      phaseTimer = window.setTimeout(() => setPhase("idle"), SENT_RESET_MS);
+    } else if (next === "failed") {
+      phaseTimer = window.setTimeout(() => {
         isErrorExpanded = false;
         render();
       }, ERROR_EXPAND_MS);
@@ -277,11 +343,10 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
 
   function showTooltip(): void {
     tooltip.textContent = tooltipText();
-    tooltip.classList.remove("above");
     tooltip.hidden = false;
-    if (host.getBoundingClientRect().bottom + 4 + tooltip.offsetHeight > innerHeight - 8) {
-      tooltip.classList.add("above");
-    }
+    const box = host.getBoundingClientRect();
+    tooltip.classList.toggle("above", box.bottom + 4 + tooltip.offsetHeight > innerHeight - EDGE_GAP_PX);
+    tooltip.classList.toggle("align-left", box.right - tooltip.offsetWidth < EDGE_GAP_PX);
   }
 
   function hideTooltip(): void {
@@ -290,8 +355,9 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     tooltip.hidden = true;
   }
 
-  for (const target of [button, closeBtn]) {
+  for (const target of [button, closeButton]) {
     target.addEventListener("mouseenter", () => {
+      if (drag) { return; }
       hideTooltip();
       tooltipTarget = target;
       tooltipTimer = window.setTimeout(showTooltip, TOOLTIP_DELAY_MS);
@@ -299,11 +365,27 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     target.addEventListener("mouseleave", hideTooltip);
   }
 
+  const mediaResizeObserver = new ResizeObserver(scheduleRefresh);
+
+  function bindMedia(next: HTMLVideoElement | null): void {
+    if (next === boundMedia) { return; }
+    if (boundMedia) { mediaResizeObserver.unobserve(boundMedia); }
+    boundMedia = next;
+    if (boundMedia) { mediaResizeObserver.observe(boundMedia); }
+  }
+
+  function setPosition(left: number, top: number, width: number, height: number): void {
+    const x = Math.round(Math.max(EDGE_GAP_PX, Math.min(left, innerWidth - width - EDGE_GAP_PX)));
+    const y = Math.round(Math.max(EDGE_GAP_PX, Math.min(top, innerHeight - height - EDGE_GAP_PX)));
+    host.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
+
   function showButton(): void {
-    if (isVisible || dismissed) { return; }
+    if (isVisible || isDismissed) { return; }
     isVisible = true;
     host.style.display = "block";
     host.style.pointerEvents = "auto";
+    refreshPosition();
     void host.offsetHeight;
     host.style.opacity = "1";
   }
@@ -311,6 +393,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
   function hideButton(): void {
     if (!isVisible) { return; }
     isVisible = false;
+    bindMedia(null);
     hideTooltip();
     host.style.pointerEvents = "none";
     host.style.opacity = "0";
@@ -319,7 +402,7 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
   function resetIdleTimer(): void {
     clearTimeout(idleTimer);
     idleTimer = window.setTimeout(() => {
-      if (!isHoveringButton) { hideButton(); }
+      if (!drag && !host.matches(":hover")) { hideButton(); }
     }, IDLE_TIMEOUT_MS);
   }
 
@@ -329,110 +412,85 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
     }
   });
 
-  host.addEventListener("mouseenter", () => {
-    isHoveringButton = true;
-    clearTimeout(idleTimer);
-  });
-
+  host.addEventListener("mouseenter", () => clearTimeout(idleTimer));
   host.addEventListener("mouseleave", () => {
-    isHoveringButton = false;
-    resetIdleTimer();
+    if (!drag) { resetIdleTimer(); }
   });
 
-  function onMouseMoveFrame(): void {
-    mouseMoveQueued = false;
-    if (!enabled || isHoveringButton || isDragging) { return; }
-    const hit = mediaAtPoint(lastMouseX, lastMouseY);
-    if (!hit) { return; }
-    if (hit !== boundMedia) {
-      boundMedia = hit;
-      dragOffsetX = 0;
-      dragOffsetY = 0;
+  function onMouseMove(event: MouseEvent): void {
+    if (isDismissed || drag) { return; }
+    lastMouseX = event.clientX;
+    lastMouseY = event.clientY;
+    if (!mouseFrame) {
+      mouseFrame = requestAnimationFrame(onMouseMoveFrame);
     }
-    showButton();
-    resetIdleTimer();
-    scheduleUpdate();
   }
 
-  function updatePosition(): void {
-    updateQueued = false;
-    if (!enabled || !isVisible) {
-      return;
+  function onMouseMoveFrame(): void {
+    mouseFrame = 0;
+    if (isDismissed || drag || host.matches(":hover")) { return; }
+    const hit = mediaAtPoint(lastMouseX, lastMouseY);
+    if (!hit) { return; }
+    bindMedia(hit);
+    if (!isVisible) {
+      showButton();
+    } else {
+      scheduleRefresh();
     }
+    resetIdleTimer();
+  }
+
+  function scheduleRefresh(): void {
+    if (!isVisible || drag || positionFrame) { return; }
+    positionFrame = requestAnimationFrame(refreshPosition);
+  }
+
+  function refreshPosition(): void {
+    positionFrame = 0;
+    if (!isVisible || drag) { return; }
     const rect = boundMedia ? mediaRect(boundMedia) : null;
     if (!rect) {
-      boundMedia = null;
       hideButton();
       return;
     }
-
-    const gap = 8;
-    const buttonWidth = host.offsetWidth || 112;
-    const buttonHeight = host.offsetHeight || 32;
-    let left = Math.min(rect.right - buttonWidth, innerWidth - buttonWidth - gap);
-    let top = rect.top - buttonHeight - gap;
-
-    if (top < gap) {
-      top = rect.bottom + gap;
-    }
-    if (top + buttonHeight > innerHeight - gap) {
-      left = rect.right + gap;
-      top = rect.top;
-      if (left + buttonWidth > innerWidth - gap) {
-        left = rect.left - buttonWidth - gap;
-      }
-    }
-
-    left += dragOffsetX;
-    top += dragOffsetY;
-    host.style.left = `${Math.max(gap, Math.min(left, innerWidth - buttonWidth - gap))}px`;
-    host.style.top = `${Math.max(gap, Math.min(top, innerHeight - buttonHeight - gap))}px`;
+    const width = host.offsetWidth;
+    const height = host.offsetHeight;
+    const [left, top] = buildPosition(rect, width, height, placement);
+    setPosition(left, top, width, height);
   }
 
   function enableOverlay(): void {
-    enabled = true;
-    dismissed = false;
-    if (document.documentElement && !host.isConnected) {
+    isDismissed = false;
+    if (!host.isConnected) {
       document.documentElement.appendChild(host);
     }
-    document.addEventListener("mousemove", onMouseMove, { passive: true });
-    if (positionTimer) { clearInterval(positionTimer); }
-    positionTimer = window.setInterval(() => {
-      if (isVisible) { scheduleUpdate(); }
-    }, 1000);
+    if (overlayAbort) { return; }
+    overlayAbort = new AbortController();
+    const { signal } = overlayAbort;
+    document.addEventListener("mousemove", onMouseMove, { passive: true, signal });
+    addEventListener("resize", scheduleRefresh, { passive: true, signal });
+    addEventListener("scroll", scheduleRefresh, { passive: true, capture: true, signal });
+    document.addEventListener("loadedmetadata", scheduleRefresh, { capture: true, signal });
+    addEventListener("blur", () => endDrag(), { signal });
   }
 
   function disableOverlay(): void {
-    enabled = false;
-    boundMedia = null;
+    overlayAbort?.abort();
+    overlayAbort = null;
+    drag = null;
+    delete wrapper.dataset.dragging;
     hideButton();
+    host.style.display = "none";
     host.remove();
-    document.removeEventListener("mousemove", onMouseMove);
     clearTimeout(idleTimer);
-    if (positionTimer) {
-      clearInterval(positionTimer);
-      positionTimer = 0;
-    }
+    cancelAnimationFrame(mouseFrame);
+    cancelAnimationFrame(positionFrame);
+    mouseFrame = 0;
+    positionFrame = 0;
   }
 
-  function onMouseMove(event: MouseEvent): void {
-    lastMouseX = event.clientX;
-    lastMouseY = event.clientY;
-    if (!mouseMoveQueued) {
-      mouseMoveQueued = true;
-      requestAnimationFrame(onMouseMoveFrame);
-    }
-  }
-
-  function scheduleUpdate(): void {
-    if (updateQueued) { return; }
-    updateQueued = true;
-    requestAnimationFrame(updatePosition);
-  }
-
-  let downloadInFlight = false;
-  async function downloadMedia(): Promise<void> {
-    if (downloadInFlight) { return; }
+  async function sendMedia(): Promise<void> {
+    if (phase === "busy") { return; }
     const media = boundMedia?.isConnected ? boundMedia : null;
     if (!media) {
       setPhase("failed", chrome.i18n.getMessage("errorNoMediaDetected"));
@@ -445,25 +503,21 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
       return;
     }
 
-    downloadInFlight = true;
     setPhase("busy", chrome.i18n.getMessage("resolving"));
 
-    const onState = (next: VideoSessionState) => {
+    function onState(next: VideoSessionState): void {
       if (next === "waiting") { setPhase("busy", chrome.i18n.getMessage("waitingForResource")); }
       else if (next === "resolving" || next === "dispatched") { setPhase("busy", chrome.i18n.getMessage("sending")); }
-    };
+    }
 
     try {
       const resolution = await pageMedia.selectMediaForElement(media, {
         poster: media.poster || "",
         linkUrl: media.closest<HTMLAnchorElement>("a[href]")?.href ?? "",
       }, onState);
-      if (!resolution || resolution.kind === "refused") {
-        setPhase("failed", resolution?.message || chrome.i18n.getMessage("errorCannotLocateMedia"));
-        return;
-      }
-      if (resolution.kind !== "selection") {
-        setPhase("failed", chrome.i18n.getMessage("errorCannotLocateMedia"));
+      if (resolution?.kind !== "selection") {
+        const message = resolution?.kind === "refused" ? resolution.message : "";
+        setPhase("failed", message || chrome.i18n.getMessage("errorCannotLocateMedia"));
         return;
       }
       const result = await chrome.runtime.sendMessage({
@@ -472,115 +526,137 @@ const DISMISS_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="cu
         href: location.href,
         title: document.title,
       });
-      const ok = Boolean(result?.ok);
-      if (ok) {
+      const isSent = Boolean(result?.ok);
+      if (isSent) {
         setPhase("sent", chrome.i18n.getMessage("sent"));
       } else {
         setPhase("failed", result?.message || chrome.i18n.getMessage("errorSendFailed"));
       }
-      pageMedia.markDispatchResult?.(media, ok, result?.message || "");
+      pageMedia.markDispatchResult?.(media, isSent, result?.message || "");
     } catch (error) {
       const message = error instanceof Error ? error.message : chrome.i18n.getMessage("errorSendFailed");
       setPhase("failed", message);
       pageMedia.markDispatchResult?.(media, false, message);
-    } finally {
-      downloadInFlight = false;
     }
   }
 
-  closeBtn.addEventListener("click", (event) => {
+  closeButton.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    dismissed = true;
+    isDismissed = true;
     hideButton();
   });
 
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragStartLeft = 0;
-  let dragStartTop = 0;
-  let isDragging = false;
-  let didDrag = false;
-
-  function onDragMove(event: MouseEvent): void {
-    const dx = event.clientX - dragStartX;
-    const dy = event.clientY - dragStartY;
-    if (!isDragging) {
-      if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) { return; }
-      isDragging = true;
-      host.style.transition = "none";
+  function endDrag(event?: PointerEvent): void {
+    if (!drag || (event && event.pointerId !== drag.pointerId)) { return; }
+    const { hasMoved, pointerId } = drag;
+    drag = null;
+    delete wrapper.dataset.dragging;
+    if (button.hasPointerCapture(pointerId)) {
+      button.releasePointerCapture(pointerId);
     }
-    host.style.left = `${dragStartLeft + dx}px`;
-    host.style.top = `${dragStartTop + dy}px`;
-  }
-
-  function onDragEnd(event: MouseEvent): void {
-    document.removeEventListener("mousemove", onDragMove);
-    document.removeEventListener("mouseup", onDragEnd);
-    if (isDragging) {
-      dragOffsetX += event.clientX - dragStartX;
-      dragOffsetY += event.clientY - dragStartY;
-      host.style.transition = `opacity ${FADE_DURATION_MS}ms ease`;
-      didDrag = true;
-      isDragging = false;
-      scheduleUpdate();
+    if (hasMoved) {
+      shouldSkipClick = true;
+      window.setTimeout(() => { shouldSkipClick = false; }, 0);
+      const rect = boundMedia ? mediaRect(boundMedia) : null;
+      if (rect) {
+        placement = buildPlacement(host.getBoundingClientRect(), rect);
+        void chrome.storage.local.set({ [placementKey]: placement });
+      } else {
+        hideButton();
+      }
+    }
+    if (!host.matches(":hover")) {
+      resetIdleTimer();
     }
   }
 
-  host.addEventListener("mousedown", (event) => {
-    if ((event.composedPath()[0] as Element)?.closest?.(".close")) { return; }
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || drag) { return; }
     event.preventDefault();
     hideTooltip();
-    dragStartX = event.clientX;
-    dragStartY = event.clientY;
-    dragStartLeft = parseFloat(host.style.left) || 0;
-    dragStartTop = parseFloat(host.style.top) || 0;
-    isDragging = false;
-    didDrag = false;
-    document.addEventListener("mousemove", onDragMove);
-    document.addEventListener("mouseup", onDragEnd);
+    clearTimeout(idleTimer);
+    const box = host.getBoundingClientRect();
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startLeft: box.left,
+      startTop: box.top,
+      width: box.width,
+      height: box.height,
+      hasMoved: false,
+    };
+    shouldSkipClick = false;
+    button.setPointerCapture(event.pointerId);
   });
+
+  button.addEventListener("pointermove", (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) { return; }
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.hasMoved) {
+      if (dx * dx + dy * dy < DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) { return; }
+      drag.hasMoved = true;
+      wrapper.dataset.dragging = "";
+    }
+    setPosition(drag.startLeft + dx, drag.startTop + dy, drag.width, drag.height);
+  });
+
+  button.addEventListener("pointerup", endDrag);
+  button.addEventListener("lostpointercapture", endDrag);
 
   button.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    if (didDrag) { didDrag = false; return; }
-    void downloadMedia();
+    if (shouldSkipClick) { shouldSkipClick = false; return; }
+    void sendMedia();
   });
-
-  addEventListener("resize", scheduleUpdate, { passive: true });
-  addEventListener("scroll", scheduleUpdate, { passive: true });
-  document.addEventListener("loadedmetadata", scheduleUpdate, true);
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type !== "media_button_set_enabled") { return; }
-    Boolean(message.enabled) ? enableOverlay() : disableOverlay();
+    if (message.enabled) {
+      enableOverlay();
+    } else {
+      disableOverlay();
+    }
     sendResponse({ ok: true });
   });
 
-  chrome.runtime.sendMessage({ type: "page_media_button_state" }, (result) => {
-    const lastError = chrome.runtime.lastError;
-    if (!lastError && result?.enabled === false) {
-      disableOverlay();
-      return;
-    }
-    enableOverlay();
-  });
+  void chrome.runtime.sendMessage({ type: "page_media_button_state" }).then(
+    (result) => {
+      if (result?.enabled !== false) {
+        enableOverlay();
+      }
+    },
+    enableOverlay,
+  );
 
-  chrome.storage.local.get({ [MEDIA_BUTTON_STYLE_KEY]: "standard" }, (result) => {
-    style = result[MEDIA_BUTTON_STYLE_KEY] as MediaButtonStyle;
-    render();
-  });
+  void chrome.storage.local
+    .get({ [MEDIA_BUTTON_STYLE_KEY]: "standard", [placementKey]: null })
+    .then((result) => {
+      style = result[MEDIA_BUTTON_STYLE_KEY] as MediaButtonStyle;
+      placement = result[placementKey] as Placement | null;
+      render();
+    });
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes[MEDIA_BUTTON_STYLE_KEY]) { return; }
-    style = (changes[MEDIA_BUTTON_STYLE_KEY].newValue ?? "standard") as MediaButtonStyle;
-    render();
+    if (areaName !== "local") { return; }
+    if (changes[MEDIA_BUTTON_STYLE_KEY]) {
+      style = (changes[MEDIA_BUTTON_STYLE_KEY].newValue ?? "standard") as MediaButtonStyle;
+      render();
+    }
+    if (changes[placementKey]) {
+      placement = (changes[placementKey].newValue ?? null) as Placement | null;
+      scheduleRefresh();
+    }
   });
 
   render();
 
   window.GhostDownloaderMediaButton = {
-    installed: true,
+    isInstalled: true,
   };
-})();
+}
+
+install();

@@ -115,7 +115,7 @@ _Avoid_: content lock、origin file
 （如预加载场景中多个视频共享相同的 CDN URL）。
 
 **Media Button**:
-悬浮在活跃媒体上的下载按钮。点击时请求 Attribution Engine 解析，
+悬浮在活跃媒体上的下载按钮，支持相对媒体自由拖动并按站点记住位置。点击时请求 Attribution Engine 解析，
 获取 Resolution 后发送到 Resource Bridge 转发给桌面。用户可在 Popup 中全局开关。
 _Avoid_: Download Button、下载按钮
 
