@@ -168,9 +168,11 @@ class M3U8Parser(TaskParser):
                         name = name[:-4]
 
         if name:
-            suffix = Path(name).suffix
-            stem = name[:-len(suffix)] if suffix.lower() in MEDIA_SUFFIXES else name
-            name = toSafeFilename(stem, fallback="stream")
+            # 扩展会给清单名再补一次容器后缀（video.m3u8 -> video.m3u8.mp4），逐个剥掉
+            path = Path(name)
+            while path.suffix.lower() in MEDIA_SUFFIXES:
+                path = path.with_suffix("")
+            name = toSafeFilename(path.name, fallback="stream")
         name = f"{name or 'stream'}.{extension}"
 
         task = M3U8Task(

@@ -112,6 +112,14 @@ async def test_parse_resource_playlist_takes_resource_name(features, startServer
     assert task.name == f"Nocturne.{m3u8Config.outputFormat.value}"
 
 
+async def test_parse_resource_playlist_strips_stacked_media_suffix(features, startServer):
+    url = await startServer(buildDisguisedHandler(PLAYLIST))
+
+    task = await features.parse(ResourceTaskOptions(url=url, name="Nocturne.m3u8.mp4"))
+
+    assert task.name == f"Nocturne.{m3u8Config.outputFormat.value}"
+
+
 async def test_parse_vimeo_playlist_adds_stream(features, startServer):
     requests: list[str] = []
     inner = buildTypedHandler(VIMEO_SAMPLE.read_bytes(), "application/json")
