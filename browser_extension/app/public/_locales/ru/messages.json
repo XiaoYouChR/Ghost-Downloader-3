@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "Включайте по необходимости, некоторые функции требуют внедрения скриптов или особых разрешений"
   },
-  "audio": {
-    "message": "Аудио",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "Аудиодорожка"
   },
@@ -588,16 +584,6 @@
   "resolving": {
     "message": "Разрешение"
   },
-  "resource": {
-    "message": "Ресурс",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "Текущая вкладка временно не может предоставить список ресурсов."
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "Текущая вкладка не поддерживает мост ресурсов"
-  },
   "resourceProcessed": {
     "message": "Ресурс обработан"
   },
@@ -624,12 +610,6 @@
   },
   "scanning": {
     "message": "Сканирование…"
-  },
-  "scopeCurrentPage": {
-    "message": "Текущая страница"
-  },
-  "scopeOtherPages": {
-    "message": "Другие страницы"
   },
   "screenCapture": {
     "message": "Захват экрана"
@@ -658,32 +638,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "Отправить ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "Отправить текущее медиа в Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "Отправить в Ghost Downloader"
   },
   "sending": {
     "message": "Отправка"
   },
   "sent": {
     "message": "Отправлено"
-  },
-  "sentToBrowserDownload": {
-    "message": "Передано браузеру для загрузки"
-  },
-  "sentToDesktop": {
-    "message": "Отправлено в Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "Адрес сохранён"
@@ -717,10 +679,6 @@
   },
   "unmute": {
     "message": "Включить звук"
-  },
-  "video": {
-    "message": "Видео",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "Запись видео"
@@ -795,9 +753,6 @@
   "filterOther": {
     "message": "Другое"
   },
-  "moreKinds": {
-    "message": "Больше типов"
-  },
   "sortByTime": {
     "message": "Время"
   },
@@ -806,9 +761,6 @@
   },
   "sortByName": {
     "message": "Название"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "Поиск по названию или ссылке"
   },
   "noMatchingResourcesTitle": {
     "message": "Нет подходящих ресурсов"

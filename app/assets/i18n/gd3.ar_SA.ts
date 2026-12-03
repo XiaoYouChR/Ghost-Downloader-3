@@ -16,7 +16,7 @@
     <message>
       <location filename="../../view/windows/oobe_window.py" line="664"/>
       <source>复制下载链接时由本程序接管</source>
-      <translation>يعترض هذا البرنامَج روابط التنزيل عند نسخها</translation>
+      <translation>يتولى هذا البرنامج تنزيل الروابط عند نسخها</translation>
     </message>
     <message>
       <location filename="../../view/windows/oobe_window.py" line="668"/>
@@ -148,12 +148,12 @@
     <message>
       <location filename="../../view/components/setting_cards.py" line="385"/>
       <source>文件与协议关联</source>
-      <translation>ربط المستندات بالاتفاقيات</translation>
+      <translation>ربط الملفات والبروتوكولات</translation>
     </message>
     <message>
       <location filename="../../view/components/setting_cards.py" line="386"/>
       <source>选择交给 Ghost Downloader 打开的本地文件类型与链接协议</source>
-      <translation>اختر نوع المِلَفّ المحلي وبروتوكول الربط الذي سيتم فتحه بواسطة برنامَج Ghost Downloader</translation>
+      <translation>اختر أنواع الملفات المحلية وبروتوكولات الروابط التي سيفتحها Ghost Downloader</translation>
     </message>
     <message>
       <location filename="../../view/components/setting_cards.py" line="406"/>
@@ -492,7 +492,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>BilibiliPack</name>
     <message>
-      <location filename="../../../features/bili_pack/pack.py" line="236"/>
+      <location filename="../../../features/bili_pack/pack.py" line="246"/>
       <source>哔哩哔哩视频、番剧</source>
       <translation>فيديوهات وأنمي Bilibili</translation>
     </message>
@@ -669,12 +669,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/bittorrent_pack/config.py" line="109"/>
       <source>解析在线种子链接</source>
-      <translation type="unfinished"/>
+      <translation>تحليل روابط التورنت عبر الإنترنت</translation>
     </message>
     <message>
       <location filename="../../../features/bittorrent_pack/config.py" line="110"/>
       <source>HTTP 链接指向 .torrent 文件时解析为 BT 任务，关闭时仅下载 .torrent 文件</source>
-      <translation type="unfinished"/>
+      <translation>عند توجيه رابط HTTP إلى ملف .torrent يُحلَّل كمهمة BT، وعند إيقاف الخيار يُنزَّل ملف .torrent فقط</translation>
     </message>
     <message>
       <location filename="../../../features/bittorrent_pack/config.py" line="112"/>
@@ -1409,7 +1409,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="445"/>
       <source>填入 KID</source>
-      <translation type="unfinished"/>
+      <translation>إدخال KID</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="448"/>
@@ -1420,12 +1420,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="451"/>
       <source>清除 KEY 文本文件</source>
-      <translation type="unfinished"/>
+      <translation>مسح ملف KEY النصي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="460"/>
       <source>检测到 {0} 加密，请填写 KID:KEY</source>
-      <translation type="unfinished"/>
+      <translation>تم اكتشاف تشفير {0}، يرجى إدخال KID:KEY</translation>
     </message>
   </context>
   <context>
@@ -2178,22 +2178,22 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="193"/>
       <source>速度 {0}/s，已下载 {1} / {2}，剩余 {3}</source>
-      <translation type="unfinished"/>
+      <translation>السرعة {0}/ث، تم تنزيل {1} من {2}، المتبقي {3}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="196"/>
       <source>正在计算速度，已下载 {0} / {1}</source>
-      <translation type="unfinished"/>
+      <translation>جارٍ حساب السرعة، تم تنزيل {0} من {1}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="199"/>
       <source>速度 {0}/s，已下载 {1}</source>
-      <translation type="unfinished"/>
+      <translation>السرعة {0}/ث، تم تنزيل {1}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="200"/>
       <source>正在计算速度，已下载 {0}</source>
-      <translation type="unfinished"/>
+      <translation>جارٍ حساب السرعة، تم تنزيل {0}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="202"/>
@@ -2372,7 +2372,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="256"/>
+      <location filename="../../../features/http_pack/pack.py" line="270"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>روابط الملفات المباشرة (فيديو، صوت، أرشيفات، حزم تثبيت، صور نظام، مستندات)</translation>
     </message>
@@ -2584,7 +2584,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="77"/>
       <source>MP4Decrypt / Shaka Packager 可执行文件路径，留空则从 PATH 查找</source>
-      <translation type="unfinished"/>
+      <translation>مسار ملف MP4Decrypt / Shaka Packager التنفيذي، اتركه فارغًا ليُبحث عنه في PATH</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="85"/>
@@ -2599,42 +2599,42 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="89"/>
       <source>默认音轨</source>
-      <translation type="unfinished"/>
+      <translation>المسار الصوتي الافتراضي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="90"/>
       <source>存在独立音轨时的默认选择策略</source>
-      <translation type="unfinished"/>
+      <translation>طريقة الاختيار الافتراضية عند وجود مسارات صوتية منفصلة</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="90"/>
       <source>全部音轨</source>
-      <translation type="unfinished"/>
+      <translation>كل المسارات الصوتية</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="90"/>
       <source>最佳音轨</source>
-      <translation type="unfinished"/>
+      <translation>أفضل مسار صوتي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="91"/>
       <source>默认字幕语言</source>
-      <translation type="unfinished"/>
+      <translation>لغة الترجمة الافتراضية</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="92"/>
       <source>逗号分隔的语言代码前缀，留空则默认不勾选字幕</source>
-      <translation type="unfinished"/>
+      <translation>رموز اللغات مفصولة بفواصل، اتركها فارغة لعدم تحديد أي ترجمة افتراضيًا</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="98"/>
       <source>允许 HLS 多初始化分片</source>
-      <translation type="unfinished"/>
+      <translation>السماح بعدة أجزاء تهيئة في HLS</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="99"/>
       <source>允许 HLS 包含多个 EXT-X-MAP，存在风险</source>
-      <translation type="unfinished"/>
+      <translation>السماح بأكثر من EXT-X-MAP في HLS، وهذا قد يسبب مشكلات</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="100"/>
@@ -2669,22 +2669,22 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="115"/>
       <source>默认密钥文件</source>
-      <translation type="unfinished"/>
+      <translation>ملف المفاتيح الافتراضي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="116"/>
       <source>每行一条 KID:KEY 的文本文件，留空则不默认加载</source>
-      <translation type="unfinished"/>
+      <translation>ملف نصي فيه KID:KEY في كل سطر، اتركه فارغًا لعدم التحميل افتراضيًا</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="122"/>
       <source>直播开录首次取片数</source>
-      <translation type="unfinished"/>
+      <translation>عدد الأجزاء المأخوذة عند بدء تسجيل البث المباشر</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="123"/>
       <source>首次开始录制时从直播窗口取走的分片数量，0 为自动</source>
-      <translation type="unfinished"/>
+      <translation>عدد الأجزاء المأخوذة من نافذة البث عند بدء التسجيل لأول مرة، والقيمة 0 تعني تلقائي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="68"/>
@@ -2798,40 +2798,40 @@ http://example.com/{mp4,mkv}/video</translation>
       <location filename="../../../features/m3u8_pack/android.py" line="43"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="57"/>
       <source>最佳画质</source>
-      <translation type="unfinished"/>
+      <translation>أفضل جودة</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/android.py" line="54"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="59"/>
       <source>全部音轨</source>
-      <translation type="unfinished"/>
+      <translation>كل المسارات الصوتية</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/android.py" line="55"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="60"/>
       <source>最佳音轨</source>
-      <translation type="unfinished"/>
+      <translation>أفضل مسار صوتي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/android.py" line="69"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="207"/>
       <source>直播</source>
-      <translation type="unfinished"/>
+      <translation>بث مباشر</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="90"/>
       <source>截取片段</source>
-      <translation type="unfinished"/>
+      <translation>اقتطاع مقطع</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="195"/>
       <source>已附带解密密钥，点击查看或修改</source>
-      <translation type="unfinished"/>
+      <translation>مرفق معه مفتاح فك التشفير، اضغط للعرض أو التعديل</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="200"/>
       <source>检测到 {0} 加密，点击填写解密密钥</source>
-      <translation type="unfinished"/>
+      <translation>تم اكتشاف تشفير {0}، اضغط لإدخال مفتاح فك التشفير</translation>
     </message>
   </context>
   <context>
@@ -2862,33 +2862,33 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="249"/>
       <source>最佳画质</source>
-      <translation type="unfinished"/>
+      <translation>أفضل جودة</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="253"/>
       <location filename="../../../features/m3u8_pack/pack.py" line="266"/>
       <source>不下载</source>
-      <translation type="unfinished"/>
+      <translation>عدم التنزيل</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="256"/>
       <source>视频轨</source>
-      <translation type="unfinished"/>
+      <translation>مسار الفيديو</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="263"/>
       <source>全部音轨</source>
-      <translation type="unfinished"/>
+      <translation>كل المسارات الصوتية</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="264"/>
       <source>最佳音轨</source>
-      <translation type="unfinished"/>
+      <translation>أفضل مسار صوتي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="270"/>
       <source>音轨</source>
-      <translation type="unfinished"/>
+      <translation>المسار الصوتي</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="295"/>
@@ -2903,7 +2903,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="307"/>
       <source>Smooth Streaming 清单</source>
-      <translation type="unfinished"/>
+      <translation>قائمة Smooth Streaming</translation>
     </message>
   </context>
   <context>
@@ -2911,12 +2911,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/windows/main_window.py" line="372"/>
       <source>功能包更新</source>
-      <translation type="unfinished"/>
+      <translation>تحديث حزمة الميزات</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="373"/>
       <source>{0} 将在下次启动时生效</source>
-      <translation type="unfinished"/>
+      <translation>سيسري {0} عند التشغيل القادم</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="439"/>
@@ -3062,7 +3062,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../Ghost-Downloader-3.py" line="158"/>
       <source>浏览器扩展已更新</source>
-      <translation type="unfinished"/>
+      <translation>تم تحديث إضافة المتصفح</translation>
     </message>
   </context>
   <context>
@@ -3119,7 +3119,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/cards/task_cards.py" line="574"/>
       <source>选择文件</source>
-      <translation type="unfinished"/>
+      <translation>اختيار الملفات</translation>
     </message>
     <message>
       <location filename="../../view/cards/task_cards.py" line="597"/>
@@ -3280,7 +3280,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../platform/desktop_notification.py" line="166"/>
       <source>仅在你刚刚点击扩展里的&quot;自动配对&quot;时允许</source>
-      <translation type="unfinished"/>
+      <translation>اسمح بذلك فقط إذا ضغطت للتو على &quot;الاقتران التلقائي&quot; في الإضافة</translation>
     </message>
     <message>
       <location filename="../../platform/desktop_notification.py" line="169"/>
@@ -3458,7 +3458,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/dialogs/plan_task.py" line="23"/>
       <source>退出程序</source>
-      <translation type="unfinished"/>
+      <translation>إغلاق البرنامج</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/plan_task.py" line="24"/>
@@ -4318,12 +4318,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="203"/>
       <source>记住上次使用的下载路径</source>
-      <translation type="unfinished"/>
+      <translation>تذكّر آخر مسار تنزيل</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="204"/>
       <source>新建任务默认使用上次下载的文件夹，无记录时使用默认下载路径</source>
-      <translation type="unfinished"/>
+      <translation>تستخدم المهام الجديدة مجلد آخر تنزيل، وإن لم يوجد فتستخدم مسار التنزيل الافتراضي</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="207"/>
@@ -4373,22 +4373,22 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="299"/>
       <source>收到外部任务时</source>
-      <translation type="unfinished"/>
+      <translation>عند وصول مهمة من خارج التطبيق</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="300"/>
       <source>浏览器扩展或 Aria2 RPC 发来任务时，按默认设置直接开始，或先弹窗修改保存位置、文件名等选项</source>
-      <translation type="unfinished"/>
+      <translation>عندما تصل مهمة من إضافة المتصفح أو Aria2 RPC، تبدأ مباشرة بالإعدادات الافتراضية أو تظهر نافذة لتعديل مكان الحفظ واسم الملف وغيرها</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="301"/>
       <source>直接开始下载</source>
-      <translation type="unfinished"/>
+      <translation>بدء التنزيل مباشرة</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="301"/>
       <source>弹窗确认后再下载</source>
-      <translation type="unfinished"/>
+      <translation>التأكيد في نافذة قبل التنزيل</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="321"/>
@@ -4509,12 +4509,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="442"/>
       <source>下载完成提示音</source>
-      <translation type="unfinished"/>
+      <translation>صوت تنبيه اكتمال التنزيل</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="443"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
-      <translation type="unfinished"/>
+      <translation>تشغيل صوت عند اكتمال التنزيل، ويعمل حتى عند إيقاف الإشعارات</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
@@ -4828,7 +4828,7 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../Ghost-Downloader-3.py" line="304"/>
       <source>正在保存任务进度</source>
-      <translation type="unfinished"/>
+      <translation>جارٍ حفظ تقدم المهام</translation>
     </message>
   </context>
   <context>
@@ -5235,13 +5235,13 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/http_pack/i18n.py" line="8"/>
       <source>服务器返回了异常的范围响应</source>
-      <translation type="unfinished"/>
+      <translation>أعاد الخادم استجابة نطاق غير متوقعة</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="4"/>
       <location filename="../../../features/http_pack/i18n.py" line="7"/>
       <source>连接已中断，已下载的内容已保留（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>انقطع الاتصال، وتم الاحتفاظ بما نُزّل ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/ed2k_pack/i18n.py" line="7"/>
@@ -5447,12 +5447,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/ffmpeg_pack/i18n.py" line="5"/>
       <source>无权限写入成品文件，请更换下载目录或以管理员身份运行后重试</source>
-      <translation type="unfinished"/>
+      <translation>لا توجد صلاحية لكتابة الملف النهائي، غيّر مجلد التنزيل أو شغّل البرنامج كمسؤول ثم أعد المحاولة</translation>
     </message>
     <message>
       <location filename="../../../features/ffmpeg_pack/i18n.py" line="6"/>
       <source>无权限写入成品文件，请检查目录权限或更换下载目录</source>
-      <translation type="unfinished"/>
+      <translation>لا توجد صلاحية لكتابة الملف النهائي، غيّر مجلد التنزيل أو شغّل البرنامج كمسؤول ثم أعد المحاولة</translation>
     </message>
     <message>
       <location filename="../../../features/ffmpeg_pack/i18n.py" line="7"/>
@@ -5492,32 +5492,32 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="9"/>
       <source>QuickJS 运行环境异常，请在设置中重新安装 yt-dlp（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>بيئة تشغيل QuickJS بها مشكلة، أعد تثبيت yt-dlp من الإعدادات ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="10"/>
       <source>YouTube 解密组件缺失或不可用，请在设置中更新或重新安装 yt-dlp（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>مكوّن فك التشفير الخاص بـ YouTube مفقود أو لا يعمل، حدّث yt-dlp أو أعد تثبيته من الإعدادات ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="11"/>
       <source>YouTube Cookie 已失效或受限，请在设置中清除或重新导入 Cookie（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>ملفات Cookie الخاصة بـ YouTube انتهت صلاحيتها أو مقيّدة، امسحها أو أعد استيرادها من الإعدادات ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="12"/>
       <source>请求的格式不可用，请在设置中更新 yt-dlp 后重试（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>الصيغة المطلوبة غير متاحة، حدّث yt-dlp من الإعدادات ثم أعد المحاولة ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="16"/>
       <source>未找到 yt-dlp nightly</source>
-      <translation type="unfinished"/>
+      <translation>لم يُعثر على yt-dlp nightly</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="17"/>
       <source>未找到 yt-dlp-ejs {version}</source>
-      <translation type="unfinished"/>
+      <translation>لم يُعثر على yt-dlp-ejs {version}</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="13"/>
@@ -5607,12 +5607,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/m3u8_pack/i18n.py" line="17"/>
       <source>下载失败（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>فشل التنزيل ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/i18n.py" line="18"/>
       <source>流受加密保护，请在编辑任务参数中填写解密密钥后重试</source>
-      <translation type="unfinished"/>
+      <translation>المحتوى مشفّر، أدخل مفتاح فك التشفير في معاملات تعديل المهمة ثم أعد المحاولة</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="76"/>
@@ -6354,17 +6354,17 @@ http://example.com/{mp4,mkv}/video</translation>
       <location filename="../../../features/yt_dlp_pack/config.py" line="29"/>
       <location filename="../../../features/yt_dlp_pack/config.py" line="33"/>
       <source>最高</source>
-      <translation type="unfinished"/>
+      <translation>الأعلى</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="31"/>
       <source>自动</source>
-      <translation type="unfinished"/>
+      <translation>تلقائي</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="31"/>
       <source>H.264（兼容优先）</source>
-      <translation type="unfinished"/>
+      <translation>H.264 (أفضل توافق)</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="51"/>
@@ -6379,32 +6379,32 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="72"/>
       <source>默认画质</source>
-      <translation type="unfinished"/>
+      <translation>الجودة الافتراضية</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="73"/>
       <source>选择偏好的最高视频画质</source>
-      <translation type="unfinished"/>
+      <translation>اختر أعلى جودة فيديو تفضلها</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="80"/>
       <source>首选视频编码</source>
-      <translation type="unfinished"/>
+      <translation>ترميز الفيديو المفضل</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="81"/>
       <source>选择同画质下优先使用的视频编码</source>
-      <translation type="unfinished"/>
+      <translation>اختر ترميز الفيديو الذي يُفضَّل عند تساوي الجودة</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="88"/>
       <source>默认音质</source>
-      <translation type="unfinished"/>
+      <translation>جودة الصوت الافتراضية</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="89"/>
       <source>选择偏好的最高音质</source>
-      <translation type="unfinished"/>
+      <translation>اختر أعلى جودة صوت تفضلها</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="96"/>

@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "필요할 때만 켜 주세요. 일부 기능은 페이지 주입이나 추가 권한이 필요해요."
   },
-  "audio": {
-    "message": "오디오",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "오디오 트랙"
   },
@@ -588,16 +584,6 @@
   "resolving": {
     "message": "분석 중"
   },
-  "resource": {
-    "message": "리소스",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "현재 탭은 지금 리소스 목록을 제공할 수 없어요."
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "현재 탭은 리소스 연결을 지원하지 않아요"
-  },
   "resourceProcessed": {
     "message": "리소스를 처리했어요"
   },
@@ -624,12 +610,6 @@
   },
   "scanning": {
     "message": "스캔 중"
-  },
-  "scopeCurrentPage": {
-    "message": "현재 페이지"
-  },
-  "scopeOtherPages": {
-    "message": "다른 페이지"
   },
   "screenCapture": {
     "message": "화면 캡처"
@@ -658,32 +638,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "보내기 ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "현재 미디어를 Ghost Downloader로 보내기"
-  },
-  "sendToDesktop": {
-    "message": "Ghost Downloader로 보내기"
   },
   "sending": {
     "message": "보내는 중"
   },
   "sent": {
     "message": "보냈어요"
-  },
-  "sentToBrowserDownload": {
-    "message": "브라우저 다운로드로 넘겼어요"
-  },
-  "sentToDesktop": {
-    "message": "Ghost Downloader로 보냈어요"
   },
   "serverUrlSaved": {
     "message": "주소를 저장했어요"
@@ -717,10 +679,6 @@
   },
   "unmute": {
     "message": "음소거 해제"
-  },
-  "video": {
-    "message": "동영상",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "동영상 녹화"
@@ -795,9 +753,6 @@
   "filterOther": {
     "message": "기타"
   },
-  "moreKinds": {
-    "message": "더 많은 종류"
-  },
   "sortByTime": {
     "message": "시간"
   },
@@ -806,9 +761,6 @@
   },
   "sortByName": {
     "message": "이름"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "이름이나 링크 검색"
   },
   "noMatchingResourcesTitle": {
     "message": "맞는 리소스가 없어요"

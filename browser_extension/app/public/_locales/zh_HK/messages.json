@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "按需開啟，部分功能需要頁面注入或特殊權限"
   },
-  "audio": {
-    "message": "音頻",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "音頻軌"
   },
@@ -588,16 +584,6 @@
   "resolving": {
     "message": "正在解析"
   },
-  "resource": {
-    "message": "資源",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "目前此分頁暫時無法提供資源列表。"
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "目前此分頁暫不支援資源橋接"
-  },
   "resourceProcessed": {
     "message": "資源處理成功"
   },
@@ -624,12 +610,6 @@
   },
   "scanning": {
     "message": "掃描中…"
-  },
-  "scopeCurrentPage": {
-    "message": "目前頁面"
-  },
-  "scopeOtherPages": {
-    "message": "其他頁面"
   },
   "screenCapture": {
     "message": "螢幕捕捉"
@@ -658,32 +638,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "傳送 ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "發送目前媒體至 Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "傳送至 Ghost Downloader"
   },
   "sending": {
     "message": "正在傳送"
   },
   "sent": {
     "message": "已傳送"
-  },
-  "sentToBrowserDownload": {
-    "message": "已交給瀏覽器下載"
-  },
-  "sentToDesktop": {
-    "message": "已傳送至 Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "地址已儲存"
@@ -717,10 +679,6 @@
   },
   "unmute": {
     "message": "取消靜音"
-  },
-  "video": {
-    "message": "影片",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "影片錄製"
@@ -795,9 +753,6 @@
   "filterOther": {
     "message": "其他"
   },
-  "moreKinds": {
-    "message": "更多類型"
-  },
   "sortByTime": {
     "message": "時間"
   },
@@ -806,9 +761,6 @@
   },
   "sortByName": {
     "message": "名稱"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "搜尋名稱或連結"
   },
   "noMatchingResourcesTitle": {
     "message": "沒有匹配的資源"

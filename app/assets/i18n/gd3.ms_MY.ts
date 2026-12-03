@@ -492,7 +492,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>BilibiliPack</name>
     <message>
-      <location filename="../../../features/bili_pack/pack.py" line="236"/>
+      <location filename="../../../features/bili_pack/pack.py" line="246"/>
       <source>哔哩哔哩视频、番剧</source>
       <translation>Video dan anime Bilibili</translation>
     </message>
@@ -2373,7 +2373,7 @@ pilih "Tiada Emulasi" untuk menghantar seperti asal</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="256"/>
+      <location filename="../../../features/http_pack/pack.py" line="270"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Pautan terus fail (video, audio, arkib, pemasang, imej cakera, dokumen)</translation>
     </message>

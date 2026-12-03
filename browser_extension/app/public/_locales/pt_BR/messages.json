@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "Ative conforme necessário; alguns recursos exigem injeção de página ou permissões especiais"
   },
-  "audio": {
-    "message": "Áudio",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "Faixa de áudio"
   },
@@ -184,6 +180,9 @@
   },
   "errorMediaSourceUnrecognized": {
     "message": "Origem da mídia não reconhecida"
+  },
+  "errorMseStreamUseCacheCapture": {
+    "message": "Nenhum link direto foi detectado. Tente Extensão -> Avançado -> Captura de cache"
   },
   "errorMergeFailed": {
     "message": "Falha na mesclagem online"
@@ -588,16 +587,6 @@
   "resolving": {
     "message": "Resolvendo"
   },
-  "resource": {
-    "message": "Recurso",
-    "description": "Fallback badge label when type is unknown"
-  },
-  "resourceBridgeUnavailableDescription": {
-    "message": "A aba atual não pode fornecer a lista de recursos no momento."
-  },
-  "resourceBridgeUnavailableTitle": {
-    "message": "A aba atual não suporta ponte de recursos"
-  },
   "resourceProcessed": {
     "message": "Recurso processado com sucesso"
   },
@@ -624,12 +613,6 @@
   },
   "scanning": {
     "message": "Examinando…"
-  },
-  "scopeCurrentPage": {
-    "message": "Página atual"
-  },
-  "scopeOtherPages": {
-    "message": "Outras páginas"
   },
   "screenCapture": {
     "message": "Captura de tela"
@@ -658,32 +641,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "Enviar ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "Enviar mídia atual para Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "Enviar para Ghost Downloader"
   },
   "sending": {
     "message": "Enviando"
   },
   "sent": {
     "message": "Enviado"
-  },
-  "sentToBrowserDownload": {
-    "message": "Enviado ao navegador para download"
-  },
-  "sentToDesktop": {
-    "message": "Enviado para Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "Endereço salvo"
@@ -717,10 +682,6 @@
   },
   "unmute": {
     "message": "Ativar som"
-  },
-  "video": {
-    "message": "Vídeo",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "Gravação de vídeo"
@@ -795,9 +756,6 @@
   "filterOther": {
     "message": "Outros"
   },
-  "moreKinds": {
-    "message": "Mais tipos"
-  },
   "sortByTime": {
     "message": "Tempo"
   },
@@ -806,9 +764,6 @@
   },
   "sortByName": {
     "message": "Nome"
-  },
-  "searchResourcesPlaceholder": {
-    "message": "Pesquisar nome ou link"
   },
   "noMatchingResourcesTitle": {
     "message": "Nenhum recurso correspondente"

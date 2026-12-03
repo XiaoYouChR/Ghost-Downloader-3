@@ -492,7 +492,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>BilibiliPack</name>
     <message>
-      <location filename="../../../features/bili_pack/pack.py" line="236"/>
+      <location filename="../../../features/bili_pack/pack.py" line="246"/>
       <source>哔哩哔哩视频、番剧</source>
       <translation>Bilibili videos and anime</translation>
     </message>
@@ -2373,7 +2373,7 @@ select &quot;No Emulation&quot; to send as-is</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="256"/>
+      <location filename="../../../features/http_pack/pack.py" line="270"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Direct file links (video, audio, archives, installers, disk images, documents)</translation>
     </message>
@@ -4086,7 +4086,8 @@ Over 64 threads may trigger rate limiting and corrupt files</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="193"/>
       <source>AI 实时检测各线程效率并自动增加线程数以提高下载速度</source>
-      <translation>Intelligently monitor thread efficiencies and automatically increase the number of threads to boost download speed</translation>
+      <translation>Intelligently monitor thread efficiencies and automatically
+increase the number of threads to boost download speed</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="196"/>
@@ -4102,7 +4103,8 @@ when a thread completes or Auto Boost is enabled</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="182"/>
       <source>当下载任务界面限速开关开启时，所有任务将根据此值进行限速</source>
-      <translation>When Speed Limit is enabled at the Tasks page, combined speed of all tasks will be limited to this value</translation>
+      <translation>When Speed Limit is enabled at the Tasks page, combined speed of all tasks
+will be limited to this value</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="224"/>
@@ -4382,7 +4384,9 @@ caused by file operations or possible disk disconnections</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="300"/>
       <source>浏览器扩展或 Aria2 RPC 发来任务时，按默认设置直接开始，或先弹窗修改保存位置、文件名等选项</source>
-      <translation>When tasks are sent by the browser extension or Aria2 RPC, start immediately with default settings or show a popup first to change save location, file name, and other options</translation>
+      <translation>When tasks are sent by the browser extension or Aria2 RPC,
+start immediately with default settings or show a popup to change
+save location, file name, and other options</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="301"/>
@@ -4520,7 +4524,7 @@ caused by file operations or possible disk disconnections</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="443"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
-      <translation>Play a sound when a download completes; also applies when Notification Style is Disabled</translation>
+      <translation>Play a sound on download completion; applies even when Notification Style is Disabled</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
