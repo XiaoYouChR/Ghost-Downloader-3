@@ -37,6 +37,8 @@ const DURATIONS_CAP = 512;
 
 type MatchClickedVideo = (url: string) => ClickedVideoMatch;
 
+const isHttpUrl = (url: string) => /^https?:/i.test(url);
+
 function toFormKind(mimeTypes: Set<string>): VideoSessionFormKind {
   if (mimeTypes.size === 0) { return "unknown"; }
 
@@ -79,11 +81,16 @@ function toView(url: string, meta: AttributedUrlMeta, matchClickedVideo: MatchCl
   });
 }
 
-function toSessionSnapshot(session: VideoSession, matchClickedVideo: MatchClickedVideo): SessionSnapshot {
+function toSessionSnapshot(
+  session: VideoSession,
+  matchClickedVideo: MatchClickedVideo,
+  directSrc: string,
+): SessionSnapshot {
   const attributedUrls: SessionSnapshot["attributedUrls"] = Object.freeze(
     [...session.attributedUrls.entries()].map(([url, meta]) => toView(url, meta, matchClickedVideo)),
   );
   return Object.freeze({
+    directSrc,
     formKind: session.formKind,
     lastBoundAt: session.lastBoundAt,
     attributedUrls,
@@ -159,14 +166,14 @@ class MediaAttribution {
     element.addEventListener("durationchange", () => this.onMediaDurationChange(element));
     element.addEventListener("emptied", () => this.onMediaEmptied(element));
 
-    const initialSrc = element.currentSrc || element.src || "";
+    const initialSrc = element.srcObject ? "" : (element.currentSrc || element.src || "");
     if (initialSrc || element.srcObject) {
       this.openSessionFor(element);
     }
   }
 
   private onMediaLoadStart(element: HTMLMediaElement): void {
-    const src = element.currentSrc || element.src || "";
+    const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
     if (!src && !element.srcObject) { return; }
     const existing = this.sessionsByElement.get(element);
     if (!existing) {
@@ -182,12 +189,12 @@ class MediaAttribution {
   private onMediaLoadedMetadata(element: HTMLMediaElement): void {
     let session = this.sessionsByElement.get(element);
     if (!session) {
-      const src = element.currentSrc || element.src || "";
+      const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
       if (!src && !element.srcObject) { return; }
       session = this.openSessionFor(element);
     }
     this.transition(session, "armed", "loadedmetadata");
-    const src = element.currentSrc || element.src || "";
+    const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
     console.log(`${LOG_PREFIX} ${session.id} loadedmetadata`, { state: session.state, src });
     this.bindBlobToMediaSource(session, src);
     this.emitMediaMetadata(element, session);
@@ -241,7 +248,7 @@ class MediaAttribution {
 
   private openSessionFor(element: HTMLMediaElement): VideoSession {
     this.sessionCounter += 1;
-    const src = element.currentSrc || element.src || "";
+    const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
     const session: VideoSession = {
       id: `v-${this.sessionCounter}`,
       elementRef: new WeakRef(element),
@@ -266,8 +273,7 @@ class MediaAttribution {
 
     if (src) {
       this.bindBlobToMediaSource(session, src);
-      if (!src.startsWith("blob:")) {
-        // Direct <video src=...>, no MSE — provisional until something else confirms.
+      if (isHttpUrl(src)) {
         this.attribute(session, src, mimeFromUrl(src), 2, false);
       }
     }
@@ -513,7 +519,7 @@ class MediaAttribution {
         return;
 
       case "stream_detected": {
-        if (!/^https?:/i.test(signal.url)) { return; }
+        if (!isHttpUrl(signal.url)) { return; }
         this.detectStream(signal.url, signal.isMaster);
         return;
       }
@@ -567,12 +573,13 @@ class MediaAttribution {
     if (!this.isMediaUrl(url, contentType)) { return; }
 
     const existingEntry = this.ledger.lookup(url);
-    if (existingEntry?.lockedByMse) {
+    if (existingEntry) {
       const owner = this.sessionsById.get(existingEntry.sessionId);
-      if (owner && !owner.attributedUrls.has(url)) {
-        this.recordAttribution(owner, url, contentType, "mse", true);
+      if (owner?.attributedUrls.has(url)) { return; }
+      if (existingEntry.lockedByMse) {
+        if (owner) { this.recordAttribution(owner, url, contentType, "mse", true); }
+        return;
       }
-      return;
     }
 
     const { session, tier } = this.pickSessionAndTier(url);
@@ -586,13 +593,13 @@ class MediaAttribution {
 
   private pickSessionAndTier(url: string): { session: VideoSession | null; tier: AttributionTier } {
     const incoming = urlIdHints(url);
-
-    if (incoming.size > 0) {
-      for (const session of this.sessionsById.values()) {
-        for (const d of incoming) {
-          if (session.idHints.has(d)) {
-            return { session, tier: 1 };
-          }
+    const indirect: VideoSession[] = [];
+    for (const session of this.sessionsById.values()) {
+      if (isHttpUrl(session.src)) { continue; }
+      indirect.push(session);
+      for (const d of incoming) {
+        if (session.idHints.has(d)) {
+          return { session, tier: 1 };
         }
       }
     }
@@ -601,10 +608,8 @@ class MediaAttribution {
       return { session: this.lastBoundSession, tier: 2 };
     }
 
-    if (this.sessionsById.size === 1) {
-      for (const session of this.sessionsById.values()) {
-        return { session, tier: 3 };
-      }
+    if (indirect.length === 1) {
+      return { session: indirect[0], tier: 3 };
     }
 
     return { session: null, tier: 3 };
@@ -640,7 +645,7 @@ class MediaAttribution {
   }
 
   private isMediaUrl(url: string, contentType: string): boolean {
-    if (!/^https?:/i.test(url)) { return false; }
+    if (!isHttpUrl(url)) { return false; }
     const extension = fileExtension(filenameFromUrl(url));
     const mime = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
     return isCatCatchMedia(extension, mime);
@@ -691,10 +696,14 @@ class MediaAttribution {
       return { kind: "refused", message: chrome.i18n.getMessage("errorMediaSourceUnrecognized") };
     }
 
+    const directSrc = () => {
+      const src = element.srcObject ? "" : (element.currentSrc || element.src || session.src);
+      return isHttpUrl(src) ? src : "";
+    };
     const hasStream = [...session.attributedUrls.entries()].some(
       ([url, meta]) => isStreamUrl(url, meta.contentType),
     );
-    if (session.attributedUrls.size === 0 || !hasStream) {
+    if (!directSrc() && (session.attributedUrls.size === 0 || !hasStream)) {
       await this.fetchUrlsFromBackground(session);
     }
 
@@ -705,7 +714,7 @@ class MediaAttribution {
     const buildCtx = (): ResolveContext => {
       const matchClickedVideo = this.buildClickedVideoMatcher(pageUrl, element);
       return {
-        clicked: toSessionSnapshot(session, matchClickedVideo),
+        clicked: toSessionSnapshot(session, matchClickedVideo, directSrc()),
         pageUrl,
         hints,
         clickedVideoUrls: this.viewsOfAllSessions(matchClickedVideo).filter((view) => view.clickedVideo === "same"),
