@@ -128,6 +128,15 @@ class TestTransport:
         assert result["result"]["version"] == VERSION
 
 
+async def test_request_session_info_returns_stable_id(aria2):
+    first = (await aria2.request("aria2.getSessionInfo", []))["result"]
+    second = (await aria2.request("aria2.getSessionInfo", ["token:"]))["result"]
+
+    sessionId = first["sessionId"]
+    assert isinstance(sessionId, str) and len(sessionId) == 40 and all(c in "0123456789abcdef" for c in sessionId)
+    assert first == second == {"sessionId": sessionId}
+
+
 async def test_request_with_wrong_token_is_refused(aria2):
     cfg.set(cfg.aria2RpcToken, "secret")
     result = await aria2.request("aria2.getVersion", ["token:guess"])

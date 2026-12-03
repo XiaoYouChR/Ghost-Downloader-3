@@ -148,6 +148,7 @@ class Aria2RpcService:
         self._coroutineRunner = coroutineRunner
         self._parse = parse
         self._addTask = addTask
+        self._sessionId = token_hex(20)
 
     async def handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         head = await readHead(reader)
@@ -245,6 +246,8 @@ class Aria2RpcService:
                 return {"version": VERSION, "enabledFeatures": ["HTTPS"]}
             case "aria2.getGlobalOption":
                 return {"dir": str(currentOutputFolder())}
+            case "aria2.getSessionInfo":
+                return {"sessionId": self._sessionId}
             case "aria2.addUri":
                 return self._addUri(params)
             case _:

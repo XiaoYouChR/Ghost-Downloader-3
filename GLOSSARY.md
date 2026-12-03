@@ -245,7 +245,7 @@ _Avoid_: 运行时目录、安装路径
 浏览器扩展的协议适配器：接收扩展消息，翻译为 Task Service 动词，返回结果。
 
 **Aria2 RPC Service**:
-aria2 JSON-RPC 的最小兼容协议适配器，只为接收网页和脚本投递的任务。行为以 aria2 原始实现为准。
+aria2 JSON-RPC 的最小兼容协议适配器，只接收网页和脚本投递的任务并提供必要的只读握手，不提供任务查询与控制。行为以 aria2 原始实现为准。
 _Avoid_: aria2 服务（Ghost 不运行 aria2）；监听端口的是它的 Port Listener
 
 **Port Listener**:
