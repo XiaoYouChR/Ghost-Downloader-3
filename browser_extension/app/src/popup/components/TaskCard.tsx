@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {memo, useState} from "react";
 import {Avatar, Button, Caption1, Card, makeStyles, MenuItem, MenuList, ProgressBar, tokens} from "@fluentui/react-components";
 import {
     ArrowClockwiseRegular,
@@ -19,6 +19,8 @@ const useStyles = makeStyles({
     position: "relative",
     padding: "8px 10px",
     overflow: "hidden",
+    contentVisibility: "auto",
+    containIntrinsicSize: "auto 54px",
   },
   clickable: {
     cursor: "pointer",
@@ -128,7 +130,7 @@ function progressColor(status: string): "brand" | "warning" | "error" {
   }
 }
 
-export function TaskCard({
+export const TaskCard = memo(function TaskCard({
   task,
   busy,
   onAction,
@@ -274,4 +276,4 @@ export function TaskCard({
       )}
     </>
   );
-}
+});

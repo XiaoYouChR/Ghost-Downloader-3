@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "按需开启，部分功能需要页面注入或特殊权限"
   },
-  "audio": {
-    "message": "音频",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "音频轨"
   },
@@ -591,15 +587,11 @@
   "resolving": {
     "message": "正在解析"
   },
-  "resource": {
-    "message": "资源",
-    "description": "Fallback badge label when type is unknown"
-  },
   "resourceBridgeUnavailableDescription": {
-    "message": "当前标签页暂时无法提供资源列表。"
+    "message": "浏览器内置页面或受限页面不支持读取媒体资源。"
   },
   "resourceBridgeUnavailableTitle": {
-    "message": "当前标签页暂不支持资源桥接"
+    "message": "当前页面无法获取资源"
   },
   "resourceProcessed": {
     "message": "资源处理成功"
@@ -628,12 +620,6 @@
   "scanning": {
     "message": "扫描中…"
   },
-  "scopeCurrentPage": {
-    "message": "当前页面"
-  },
-  "scopeOtherPages": {
-    "message": "其他页面"
-  },
   "screenCapture": {
     "message": "屏幕捕捉"
   },
@@ -661,32 +647,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "发送 ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "发送当前媒体到 Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "发送到 Ghost Downloader"
   },
   "sending": {
     "message": "正在发送"
   },
   "sent": {
     "message": "已发送"
-  },
-  "sentToBrowserDownload": {
-    "message": "已交给浏览器下载"
-  },
-  "sentToDesktop": {
-    "message": "已发送到 Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "地址已保存"
@@ -720,10 +688,6 @@
   },
   "unmute": {
     "message": "取消静音"
-  },
-  "video": {
-    "message": "视频",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "视频录制"
@@ -798,9 +762,6 @@
   "filterOther": {
     "message": "其他"
   },
-  "moreKinds": {
-    "message": "更多类型"
-  },
   "sortByTime": {
     "message": "时间"
   },
@@ -811,7 +772,7 @@
     "message": "名称"
   },
   "searchResourcesPlaceholder": {
-    "message": "搜索名称或链接"
+    "message": "搜索标题或来源"
   },
   "noMatchingResourcesTitle": {
     "message": "没有匹配的资源"
@@ -869,5 +830,240 @@
   },
   "mediaButtonStyleHint": {
     "message": "精简样式只显示图标"
+  },
+  "sortByResolution": {
+    "message": "分辨率"
+  },
+  "sortByDuration": {
+    "message": "时长"
+  },
+  "liveStream": {
+    "message": "直播"
+  },
+  "probeFailed": {
+    "message": "探测失败"
+  },
+  "resendToDesktop": {
+    "message": "再次发送"
+  },
+  "offlineCannotSend": {
+    "message": "桌面端未连接，无法发送"
+  },
+  "offlineCannotMerge": {
+    "message": "桌面端未连接，无法合并"
+  },
+  "mergeBlockCount": {
+    "message": "请选择 2 项资源进行合并"
+  },
+  "mergeBlockUnsupported": {
+    "message": "所选资源不支持在线合并"
+  },
+  "mergeBlockSameRole": {
+    "message": "请选择 1 条视频轨和 1 条音频轨"
+  },
+  "mergeSelectedTooltip": {
+    "message": "合并所选音视频轨"
+  },
+  "copyLink": {
+    "message": "复制链接"
+  },
+  "linkCopied": {
+    "message": "链接已复制"
+  },
+  "errorCopyFailed": {
+    "message": "复制链接失败"
+  },
+  "clearSentResources": {
+    "message": "清除已发送"
+  },
+  "dashSectionTitle": {
+    "message": "DASH 音视频轨 ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "dashSectionHint": {
+    "message": "分轨媒体，可配对合并"
+  },
+  "hlsSectionTitle": {
+    "message": "HLS 分片 ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "hlsSectionHint": {
+    "message": "建议直接下载 M3U8 清单"
+  },
+  "resourcesSentSummary": {
+    "message": "已发送 $1 项资源",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "resourcesSentPartial": {
+    "message": "已发送 $1 项，$2 项失败",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      },
+      "2": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "errorSendResourcesFailed": {
+    "message": "$1 项资源发送失败",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "errorRemoveResourcesFailed": {
+    "message": "移除资源失败"
+  },
+  "resourcesRemoved": {
+    "message": "已移除 $1 项资源",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "probeErrorTimeout": {
+    "message": "加载超时"
+  },
+  "probeErrorNetwork": {
+    "message": "网络请求失败"
+  },
+  "probeErrorDecode": {
+    "message": "媒体解码失败"
+  },
+  "probeErrorUnsupported": {
+    "message": "不支持的媒体格式或链接已失效"
+  },
+  "probeErrorMediaAccess": {
+    "message": "无法配置媒体访问请求头"
+  },
+  "audioStream": {
+    "message": "音频"
+  },
+  "videoStream": {
+    "message": "视频"
+  },
+  "download": {
+    "message": "下载"
+  },
+  "downloadFullVideoTooltip": {
+    "message": "下载完整视频（自动合并音视频）"
+  },
+  "unmutePreview": {
+    "message": "开启声音"
+  },
+  "mutePreview": {
+    "message": "静音"
+  },
+  "collapse": {
+    "message": "收起"
+  },
+  "preview": {
+    "message": "预览"
+  },
+  "chooseQuality": {
+    "message": "选择画质"
+  },
+  "downloadVideoTrackOnly": {
+    "message": "仅下载视频轨"
+  },
+  "downloadAudioTrackOnly": {
+    "message": "仅下载音频轨"
+  },
+  "multiSelect": {
+    "message": "多选"
+  },
+  "exitMultiSelect": {
+    "message": "完成"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "qualityCount": {
+    "message": "$1 种画质",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "videoOnlyTag": {
+    "message": "无音轨"
+  },
+  "pairedTag": {
+    "message": "已配对"
+  },
+  "qualitiesTitle": {
+    "message": "可选画质"
+  },
+  "downloadQuality": {
+    "message": "下载此画质"
+  },
+  "sortByCapturedAt": {
+    "message": "发现时间"
+  },
+  "currentPage": {
+    "message": "当前页面"
+  },
+  "otherPages": {
+    "message": "其他页面"
+  },
+  "clearCurrentScope": {
+    "message": "清空当前列表"
+  },
+  "streamPartsTitle": {
+    "message": "媒体分片 ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "streamPartsHint": {
+    "message": "通常下载上方完整视频即可"
+  },
+  "selectedSummary": {
+    "message": "已选 $1 项",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "hiddenSelectedCount": {
+    "message": "（含 $1 隐藏）",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "filterImagesTooltip": {
+    "message": "筛选图片"
   }
 }

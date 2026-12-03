@@ -5,6 +5,7 @@ const SESSION_KEY = "pendingTasks";
 type TaskPayload = Record<string, unknown>;
 
 let queueLock: Promise<unknown> = Promise.resolve();
+let cachedCount: number | null = null;
 
 function withQueueLock<T>(fn: () => Promise<T>): Promise<T> {
   const next = queueLock.then(fn, fn);
@@ -15,11 +16,14 @@ function withQueueLock<T>(fn: () => Promise<T>): Promise<T> {
 async function readQueue(): Promise<TaskPayload[]> {
   const data = await loadSessionState<{ [SESSION_KEY]: unknown }>({ [SESSION_KEY]: [] });
   const items = data[SESSION_KEY];
-  return Array.isArray(items) ? items as TaskPayload[] : [];
+  const queue = Array.isArray(items) ? items as TaskPayload[] : [];
+  cachedCount = queue.length;
+  return queue;
 }
 
 async function writeQueue(items: TaskPayload[]): Promise<void> {
   await saveSessionState({ [SESSION_KEY]: items });
+  cachedCount = items.length;
 }
 
 export function enqueue(payload: TaskPayload): Promise<number> {
@@ -65,5 +69,8 @@ export async function flush<T>(
 }
 
 export function pendingCount(): Promise<number> {
-  return withQueueLock(async () => (await readQueue()).length);
+  if (cachedCount !== null) {
+    return Promise.resolve(cachedCount);
+  }
+  return withQueueLock(async () => cachedCount ?? (await readQueue()).length);
 }

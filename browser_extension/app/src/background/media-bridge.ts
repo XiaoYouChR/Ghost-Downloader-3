@@ -3,7 +3,7 @@ import type {MediaAction, MediaItemOption, MediaPlaybackState} from "../shared/t
 import {MAIN_FRAME_ID} from "./constants";
 import {sendMessageToTab, type TabMessageResult,} from "./chrome-helpers";
 
-type RawMediaState = {
+export type RawMediaState = {
   count: number;
   src?: string[];
   currentTime?: number;
@@ -16,7 +16,7 @@ type RawMediaState = {
   muted?: boolean;
 };
 
-type BuiltMediaPanelState = {
+export type BuiltMediaPanelState = {
   mediaItems: MediaItemOption[];
   playbackState: MediaPlaybackState;
 };
@@ -34,6 +34,7 @@ type MediaSnapshot = {
 
 export function createMediaBridge() {
   let mediaSnapshot: MediaSnapshot | null = null;
+  let subscribedTabId: number | null = null;
 
   function createEmptyPlaybackState(message = chrome.i18n.getMessage("noControllableMediaDetected")): MediaPlaybackState {
     return {
@@ -199,13 +200,10 @@ export function createMediaBridge() {
     const index = mediaSnapshot.index;
     const current = mediaSnapshot.playbackState;
 
-    // Only toggle_play needs a fresh isPaused — all other actions use the cached snapshot.
-    if (action === "toggle_play") {
-      const probe = await requestMediaState(tabId, index);
-      if (probe.status === "ok" && probe.response?.count) {
-        const fresh = buildPlaybackState(tabId, index, probe.response);
-        mediaSnapshot = { tabId, index, playbackState: fresh };
-      }
+    const probe = await requestMediaState(tabId, index);
+    if (probe.status === "ok" && probe.response?.count) {
+      const fresh = buildPlaybackState(tabId, index, probe.response);
+      mediaSnapshot = { tabId, index, playbackState: fresh };
     }
 
     const message = buildMediaMessage(action, value, mediaSnapshot);
@@ -238,6 +236,53 @@ export function createMediaBridge() {
     return optimistic;
   }
 
+  function setSubscription(tabId: number | null, enabled: boolean): void {
+    const nextTabId = enabled ? tabId : null;
+    if (subscribedTabId === nextTabId) {
+      return;
+    }
+    if (subscribedTabId !== null) {
+      void sendMessageToTab(subscribedTabId, { type: "media_subscribe", enabled: false }, { frameId: MAIN_FRAME_ID });
+    }
+    subscribedTabId = nextTabId;
+    if (subscribedTabId !== null) {
+      const targetTabId = subscribedTabId;
+      void sendMessageToTab(targetTabId, { type: "media_subscribe", enabled: true }, { frameId: MAIN_FRAME_ID }).then((result) => {
+        if (result.status !== "ok" && subscribedTabId === targetTabId) {
+          subscribedTabId = null;
+        }
+      });
+    }
+  }
+
+  function onPlaybackEvent(tabId: number, raw: RawMediaState & { index?: number }): BuiltMediaPanelState | null {
+    if (subscribedTabId !== tabId) {
+      return null;
+    }
+    const count = Number(raw.count ?? 0);
+    if (count <= 0) {
+      if (mediaSnapshot?.tabId === tabId) {
+        mediaSnapshot = null;
+      }
+      return createEmptyMediaPanelState(chrome.i18n.getMessage("pageNoControllableMedia"));
+    }
+
+    const preferredIndex = mediaSnapshot?.tabId === tabId ? mediaSnapshot.index : 0;
+    const rawIndex = typeof raw.index === "number" && raw.index >= 0 && raw.index < count ? raw.index : preferredIndex;
+    const mediaIndex = rawIndex >= 0 && rawIndex < count ? rawIndex : 0;
+    if (mediaSnapshot?.tabId === tabId && mediaSnapshot.index >= 0 && mediaSnapshot.index < count && mediaIndex !== mediaSnapshot.index) {
+      return null;
+    }
+
+    const srcList = Array.isArray(raw.src) ? raw.src : [];
+    const playbackState = buildPlaybackState(tabId, mediaIndex, raw);
+    mediaSnapshot = { tabId, index: mediaIndex, playbackState };
+    return {
+      mediaItems: createMediaItems(srcList, count),
+      playbackState,
+    };
+  }
+
   function setMediaIndex(tabId: number, index: number) {
     if (!mediaSnapshot || mediaSnapshot.tabId !== tabId) {
       return;
@@ -246,16 +291,31 @@ export function createMediaBridge() {
     mediaSnapshot.playbackState.mediaIndex = index;
   }
 
-  function onTabRemoved(tabId: number) {
+  function onNavigationCommitted(tabId: number) {
+    if (subscribedTabId === tabId) {
+      subscribedTabId = null;
+    }
     if (mediaSnapshot?.tabId === tabId) {
       mediaSnapshot = null;
     }
   }
 
+  function onTabRemoved(tabId: number) {
+    if (mediaSnapshot?.tabId === tabId) {
+      mediaSnapshot = null;
+    }
+    if (subscribedTabId === tabId) {
+      subscribedTabId = null;
+    }
+  }
+
   return {
     buildPanelState,
+    onNavigationCommitted,
+    onPlaybackEvent,
     runAction,
     onTabRemoved,
     setMediaIndex,
+    setSubscription,
   };
 }

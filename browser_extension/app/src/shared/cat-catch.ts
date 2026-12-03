@@ -53,7 +53,7 @@ const CAT_CATCH_MEDIA_EXTENSIONS = new Set([
 ]);
 
 export function isCatCatchM3u8(extension: string, mime = ""): boolean {
-  const type = String(mime || "").toLowerCase();
+  const type = String(mime || "").split(";")[0].trim().toLowerCase();
   return (
     extension === "m3u8"
     || extension === "m3u"
@@ -66,7 +66,8 @@ export function isCatCatchM3u8(extension: string, mime = ""): boolean {
 }
 
 export function isCatCatchMpd(extension: string, mime = ""): boolean {
-  return extension === "mpd" || CAT_CATCH_MPD_TYPES.has(String(mime || "").toLowerCase());
+  const type = String(mime || "").split(";")[0].trim().toLowerCase();
+  return extension === "mpd" || CAT_CATCH_MPD_TYPES.has(type);
 }
 
 export function isCatCatchMedia(extension: string, mime = ""): boolean {

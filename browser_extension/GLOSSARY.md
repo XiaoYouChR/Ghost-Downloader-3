@@ -57,8 +57,28 @@ Popup 资源面板按它筛选。媒体文件按它喂的轨道归为视频或�
 _Avoid_: category、filter type
 
 **Manifest**:
-流媒体清单（m3u8、mpd），描述一个流。它可以归属某个视频，但它的字节不进 SourceBuffer，所以永远不是轨道。
+流媒体清单（m3u8、mpd），描述一个流。它可以归属某个视频，但它的字节不进 SourceBuffer，所以永远不是轨道。Master Manifest 包含多个清晰度或音轨变体，捕获到 Master 时其下属子清单合并归属于该 Master。
 _Avoid_: playlist、stream URL
+
+**Stream Part**:
+流媒体内部组件，包括被 Manifest 引用的媒体分片（.ts、.m4s）、初始化段（#EXT-X-MAP）以及仅含盒头无媒体帧的独立 init 文件。不可单独作为完整视频交付，不参与 DASH 音视频配对，在资源面板底部默认折叠。
+_Avoid_: 把 HLS .m4s 分片与 DASH 完整轨道混为一谈
+
+**DASH Track**:
+不属于任何流媒体清单、可完整交付的单轨视频或音频文件（如 Bilibili、YouTube、抖音、Instagram 的分轨 .m4s 或 Range 切片 .mp4）。视频轨与同会话音频轨配对后在资源面板合并呈现，支持一键合并发送。
+_Avoid_: dash segment（容易与流媒体短分片混淆）
+
+**Thumbnail**:
+代表一条视频 Resource 内容的静止画面，优先取自页面已有解码帧，缺失时在打开资源面板进入视口后由 Resource Probe 懒加载截取。
+_Avoid_: poster、cover
+
+**Media Label**:
+从页面 DOM 中与媒体元素存在明确语义归属的节点提取的内容标题，优先于页面标题用于资源面板展示与生成下载任务 Name；缺失时回退页面标题，不通过启发式猜测文本。
+_Avoid_: video title、page title（页面标签页标题只是兜底）
+
+**Resource Probe**:
+在用户打开弹窗资源面板、视频 Resource 进入视口且缺失 Thumbnail、分辨率或时长时触发的低并发懒加载探测（Manifest 资源在缺失分辨率或时长时触发）。区别于浏览网页期零额外请求的 MSE Probe。
+_Avoid_: auto probe、preload preview
 
 ### 页面媒体
 
@@ -67,7 +87,7 @@ Content script 侧的媒体检测和归因系统。检测页面中正在播放�
 归因到具体的 video 元素，为用户提供下载按钮。由四个协作层组成：
 MSE Probe → Attribution Engine → Media Button，Resolution Strategy 提供按站点的解析逻辑。
 Page Media 与 Resource 不是两条独立路径：Media Button 以本 tab 的 Resource 作为兜底候选，
-发送时复用 Resource 的请求头；Page Media 也为 Resource 补充时长、尺寸和封面。
+发送时复用 Resource 的请求头；Page Media 也为 Resource 补充时长、尺寸、编码和 Thumbnail。
 Media Button 失败时，Popup 资源面板是用户手动挑选的兜底。
 
 **MSE Probe**:
@@ -138,7 +158,7 @@ single（单文件）、stream（流媒体段）、merge（视频+音频合并�
 ### 媒体控制
 
 **Media Bridge**:
-媒体播放控制。通过 cat-catch content script 获取视频播放状态和发送控制命令。
+媒体播放控制。通过 `content-script.ts` 的 `media_subscribe` 接收页面播放状态推送更新，并通过 `cat-catch` 分发播放控制命令。
 Media Snapshot 是单一真相源。
 
 **Media Snapshot**:
@@ -154,6 +174,5 @@ Media Snapshot 是单一真相源。
 ### Popup 通信
 
 **Popup Protocol**:
-Popup 与 background 之间的类型化通信协议。
-命令分两类：StateCommand（查询状态）和 ActionCommand（执行动作）。
+Popup 与 background 之间的类型化通信协议。状态同步通过单向 Port 事件流（PopupEvent）推送，用户操作通过扁平的一次性命令（PopupCommand）发送。
 _Avoid_: popup API、popup bridge

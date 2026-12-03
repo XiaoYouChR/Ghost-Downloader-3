@@ -10,35 +10,98 @@ import {BYPASS_SHORTCUT_KEY} from "./background/constants";
 installCatCatchBridge();
 startMediaAttribution();
 
-function sendPagePoster(): void {
-  const ogImage = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content?.trim();
-  if (!ogImage) { return; }
+const MEDIA_PLAYBACK_EVENTS = [
+  "play",
+  "pause",
+  "ratechange",
+  "volumechange",
+  "ended",
+  "loadedmetadata",
+  "timeupdate",
+] as const;
 
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.onload = () => {
+let isMediaSubscribed = false;
+let lastReportedSecond = new WeakMap<HTMLMediaElement, number>();
+
+function isHtmlMediaElement(target: EventTarget | null): target is HTMLMediaElement {
+  const view = (target as Node | null)?.ownerDocument?.defaultView;
+  const MediaCtor = view?.HTMLMediaElement ?? HTMLMediaElement;
+  return target instanceof MediaCtor;
+}
+
+function mediaDocuments(): Document[] {
+  const docs: Document[] = [document];
+  document.querySelectorAll("iframe").forEach((frame) => {
     try {
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 160 / img.naturalWidth);
-      canvas.width = Math.round(img.naturalWidth * scale);
-      canvas.height = Math.round(img.naturalHeight * scale);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) { return; }
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
-      chrome.runtime.sendMessage({ type: "page_poster", posterUrl: dataUrl });
-    } catch {
-      // Tainted canvas on cross-origin images without CORS — silent fallback.
-    }
-  };
-  img.src = ogImage;
+      if (frame.contentDocument) { docs.push(frame.contentDocument); }
+    } catch { /* cross-origin iframe */ }
+  });
+  return docs;
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", sendPagePoster);
-} else {
-  sendPagePoster();
+function listActiveMedia(): HTMLMediaElement[] {
+  const list: HTMLMediaElement[] = [];
+  for (const doc of mediaDocuments()) {
+    doc.querySelectorAll<HTMLMediaElement>("video, audio").forEach((el) => {
+      if (el.currentSrc) { list.push(el); }
+    });
+  }
+  return list;
 }
+
+function onMediaPlaybackEvent(event: Event): void {
+  const target = event.target;
+  if (!isHtmlMediaElement(target) || !target.currentSrc) { return; }
+  const second = Math.floor(target.currentTime);
+  if (event.type === "timeupdate") {
+    if (lastReportedSecond.get(target) === second) { return; }
+  }
+  lastReportedSecond.set(target, second);
+
+  const mediaList = listActiveMedia();
+  const index = mediaList.indexOf(target);
+  if (index < 0) { return; }
+
+  const duration = Number.isFinite(target.duration) ? target.duration : 0;
+  const currentTime = Number.isFinite(target.currentTime) ? target.currentTime : 0;
+  try {
+    chrome.runtime.sendMessage({
+      type: "media_playback_event",
+      count: mediaList.length,
+      src: mediaList.map((el) => el.currentSrc),
+      index,
+      currentTime,
+      duration,
+      time: duration > 0 ? (currentTime / duration) * 100 : 0,
+      volume: target.volume,
+      paused: target.paused,
+      loop: target.loop,
+      muted: target.muted,
+      speed: target.playbackRate,
+    });
+  } catch { /* Extension context invalidated. */ }
+}
+
+function setMediaSubscribed(enabled: boolean): void {
+  if (isMediaSubscribed === enabled) { return; }
+  isMediaSubscribed = enabled;
+  lastReportedSecond = new WeakMap();
+  for (const doc of mediaDocuments()) {
+    for (const type of MEDIA_PLAYBACK_EVENTS) {
+      if (enabled) {
+        doc.addEventListener(type, onMediaPlaybackEvent, true);
+      } else {
+        doc.removeEventListener(type, onMediaPlaybackEvent, true);
+      }
+    }
+  }
+}
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type !== "media_subscribe" || window !== window.top) { return; }
+  setMediaSubscribed(Boolean(message.enabled));
+  sendResponse({ ok: true });
+});
 
 let bypassShortcut: BypassShortcut = DEFAULT_BYPASS_SHORTCUT;
 let isBypassHeld = false;

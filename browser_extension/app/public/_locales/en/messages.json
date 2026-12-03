@@ -8,10 +8,6 @@
   "advancedFeaturesHint": {
     "message": "Enable as needed; some features require page injection or special permissions"
   },
-  "audio": {
-    "message": "Audio",
-    "description": "Badge label for audio resources"
-  },
   "audioTrack": {
     "message": "Audio Track"
   },
@@ -591,15 +587,11 @@
   "resolving": {
     "message": "Resolving"
   },
-  "resource": {
-    "message": "Resource",
-    "description": "Fallback badge label when type is unknown"
-  },
   "resourceBridgeUnavailableDescription": {
-    "message": "The current tab cannot provide the resource list at the moment."
+    "message": "Browser internal or restricted pages do not allow reading media resources."
   },
   "resourceBridgeUnavailableTitle": {
-    "message": "Current tab does not support resource bridge"
+    "message": "Cannot read resources on this page"
   },
   "resourceProcessed": {
     "message": "Resource processed successfully"
@@ -628,12 +620,6 @@
   "scanning": {
     "message": "Scanning…"
   },
-  "scopeCurrentPage": {
-    "message": "Current Page"
-  },
-  "scopeOtherPages": {
-    "message": "Other Pages"
-  },
   "screenCapture": {
     "message": "Screen Capture"
   },
@@ -661,32 +647,14 @@
       }
     }
   },
-  "sendCount": {
-    "message": "Send ($1)",
-    "placeholders": {
-      "1": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "sendCurrentMediaToGhostDownloader": {
     "message": "Send current media to Ghost Downloader"
-  },
-  "sendToDesktop": {
-    "message": "Send to Ghost Downloader"
   },
   "sending": {
     "message": "Sending"
   },
   "sent": {
     "message": "Sent"
-  },
-  "sentToBrowserDownload": {
-    "message": "Sent to browser download"
-  },
-  "sentToDesktop": {
-    "message": "Sent to Ghost Downloader"
   },
   "serverUrlSaved": {
     "message": "Address saved"
@@ -720,10 +688,6 @@
   },
   "unmute": {
     "message": "Unmute"
-  },
-  "video": {
-    "message": "Video",
-    "description": "Badge label for video resources"
   },
   "videoRecording": {
     "message": "Video Recording"
@@ -798,9 +762,6 @@
   "filterOther": {
     "message": "Other"
   },
-  "moreKinds": {
-    "message": "More kinds"
-  },
   "sortByTime": {
     "message": "Time"
   },
@@ -811,7 +772,7 @@
     "message": "Name"
   },
   "searchResourcesPlaceholder": {
-    "message": "Search name or link"
+    "message": "Search title or site"
   },
   "noMatchingResourcesTitle": {
     "message": "No matching resources"
@@ -869,5 +830,240 @@
   },
   "mediaButtonStyleHint": {
     "message": "Compact style shows only the icon"
+  },
+  "sortByResolution": {
+    "message": "Resolution"
+  },
+  "sortByDuration": {
+    "message": "Duration"
+  },
+  "liveStream": {
+    "message": "LIVE"
+  },
+  "probeFailed": {
+    "message": "Probe failed"
+  },
+  "resendToDesktop": {
+    "message": "Send again"
+  },
+  "offlineCannotSend": {
+    "message": "Desktop offline, cannot send"
+  },
+  "offlineCannotMerge": {
+    "message": "Desktop offline, cannot merge"
+  },
+  "mergeBlockCount": {
+    "message": "Select 2 resources to merge"
+  },
+  "mergeBlockUnsupported": {
+    "message": "Selected resources cannot be merged"
+  },
+  "mergeBlockSameRole": {
+    "message": "Select 1 video track and 1 audio track"
+  },
+  "mergeSelectedTooltip": {
+    "message": "Merge selected video & audio tracks"
+  },
+  "copyLink": {
+    "message": "Copy link"
+  },
+  "linkCopied": {
+    "message": "Link copied"
+  },
+  "errorCopyFailed": {
+    "message": "Failed to copy link"
+  },
+  "clearSentResources": {
+    "message": "Clear sent"
+  },
+  "dashSectionTitle": {
+    "message": "DASH Tracks ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "dashSectionHint": {
+    "message": "Separate tracks, mergeable"
+  },
+  "hlsSectionTitle": {
+    "message": "HLS Segments ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "hlsSectionHint": {
+    "message": "Prefer downloading the M3U8 manifest"
+  },
+  "resourcesSentSummary": {
+    "message": "Sent $1 resources",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "resourcesSentPartial": {
+    "message": "Sent $1, $2 failed",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      },
+      "2": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "errorSendResourcesFailed": {
+    "message": "Failed to send $1 resources",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "errorRemoveResourcesFailed": {
+    "message": "Failed to remove resources"
+  },
+  "resourcesRemoved": {
+    "message": "Removed $1 resources",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "probeErrorTimeout": {
+    "message": "Timed out"
+  },
+  "probeErrorNetwork": {
+    "message": "Network error"
+  },
+  "probeErrorDecode": {
+    "message": "Decode error"
+  },
+  "probeErrorUnsupported": {
+    "message": "Unsupported media format or expired link"
+  },
+  "probeErrorMediaAccess": {
+    "message": "Failed to configure media access headers"
+  },
+  "audioStream": {
+    "message": "Audio"
+  },
+  "videoStream": {
+    "message": "Video"
+  },
+  "download": {
+    "message": "Download"
+  },
+  "downloadFullVideoTooltip": {
+    "message": "Download full video (auto-merge audio & video)"
+  },
+  "unmutePreview": {
+    "message": "Unmute"
+  },
+  "mutePreview": {
+    "message": "Mute"
+  },
+  "collapse": {
+    "message": "Collapse"
+  },
+  "preview": {
+    "message": "Preview"
+  },
+  "chooseQuality": {
+    "message": "Choose quality"
+  },
+  "downloadVideoTrackOnly": {
+    "message": "Download video track"
+  },
+  "downloadAudioTrackOnly": {
+    "message": "Download audio track"
+  },
+  "multiSelect": {
+    "message": "Select"
+  },
+  "exitMultiSelect": {
+    "message": "Done"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "qualityCount": {
+    "message": "$1 qualities",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "videoOnlyTag": {
+    "message": "Video only"
+  },
+  "pairedTag": {
+    "message": "Paired"
+  },
+  "qualitiesTitle": {
+    "message": "Available qualities"
+  },
+  "downloadQuality": {
+    "message": "Download this quality"
+  },
+  "sortByCapturedAt": {
+    "message": "Found"
+  },
+  "currentPage": {
+    "message": "This page"
+  },
+  "otherPages": {
+    "message": "Other pages"
+  },
+  "clearCurrentScope": {
+    "message": "Clear this list"
+  },
+  "streamPartsTitle": {
+    "message": "Media segments ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "streamPartsHint": {
+    "message": "Usually just download the full video above"
+  },
+  "selectedSummary": {
+    "message": "$1 selected",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "hiddenSelectedCount": {
+    "message": "($1 hidden)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "filterImagesTooltip": {
+    "message": "Filter images"
   }
 }

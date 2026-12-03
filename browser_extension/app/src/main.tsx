@@ -6,6 +6,9 @@ import {App} from "./popup/App";
 import {useThemePreference} from "./popup/useThemePreference";
 import "./index.css";
 
+const popupViews = chrome.extension?.getViews?.({ type: "popup" });
+document.documentElement.dataset.surface = popupViews ? (popupViews.includes(window) ? "popup" : "sidepanel") : "popup";
+
 function PopupRoot() {
   const { theme, themePreference, setThemePreference } = useThemePreference();
 

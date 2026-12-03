@@ -382,6 +382,7 @@ function install(): void {
 
   function showButton(): void {
     if (isVisible || isDismissed) { return; }
+    if (!host.isConnected) { (document.documentElement || document.body)?.appendChild(host); }
     isVisible = true;
     host.style.display = "block";
     host.style.pointerEvents = "auto";
@@ -525,6 +526,7 @@ function install(): void {
         selection: resolution.selection,
         href: location.href,
         title: document.title,
+        mediaLabel: resolution.mediaLabel,
       });
       const isSent = Boolean(result?.ok);
       if (isSent) {
