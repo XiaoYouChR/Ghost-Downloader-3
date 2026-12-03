@@ -507,7 +507,11 @@ class BrowserService:
 
         if title:
             existingSuffix = Path(task.name).suffix
-            if existingSuffix and not title.lower().endswith(existingSuffix.lower()):
+            if (
+                existingSuffix
+                and not existingSuffix[1:].isdigit()
+                and not title.lower().endswith(existingSuffix.lower())
+            ):
                 task.setName(title + existingSuffix)
             else:
                 task.setName(title)

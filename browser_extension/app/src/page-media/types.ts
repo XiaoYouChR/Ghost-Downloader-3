@@ -1,3 +1,5 @@
+import type {MediaHeadMeta} from "./attribution/media-head";
+
 export type VideoSessionState =
   | "inert"
   | "armed"
@@ -28,8 +30,7 @@ export type MseAttributionSignal =
   | { kind: "mse_buffer_appended"; mediaSourceId: string; mimeType: string }
   | { kind: "mse_buffer_matched"; mediaSourceId: string; mimeType: string; urls: string[] }
   | { kind: "request_completed"; url: string; contentType: string }
-  | { kind: "media_duration"; url: string; duration: number }
-  | { kind: "stream_detected"; url: string; isMaster: boolean };
+  | { kind: "media_head_parsed"; url: string; meta: MediaHeadMeta };
 
 export type VideoSession = {
   id: string;
@@ -45,6 +46,8 @@ export type VideoSession = {
   mediaSourceIds: Set<string>;
   idHints: Set<string>;
   formKind: VideoSessionFormKind;
+  frameCaptureState: "idle" | "black" | "done";
+  mediaLabel?: string;
 };
 
 export type Selection =
@@ -55,6 +58,6 @@ export type Selection =
   | { kind: "external"; pageUrl: string };
 
 export type Resolution =
-  | { kind: "selection"; selection: Selection }
+  | { kind: "selection"; selection: Selection; mediaLabel?: string }
   | { kind: "pending"; reason: string }
   | { kind: "refused"; message: string };

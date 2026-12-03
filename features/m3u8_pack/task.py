@@ -393,6 +393,11 @@ class M3U8Task(Task):
         if suffix.lower() in MANIFEST_SUFFIXES:
             targetSuffix = Path(self.name).suffix or (".ts" if self.isLive else ".mp4")
             name = f"{name[:-len(suffix)]}{targetSuffix}"
+        elif suffix:
+            stem = name[:-len(suffix)]
+            innerSuffix = Path(stem).suffix
+            if innerSuffix.lower() in MANIFEST_SUFFIXES:
+                name = f"{stem[:-len(innerSuffix)]}{suffix}"
         super().setName(name)
         stem, ext = splitStemExt(self.name)
         cleanStem = TIME_SUFFIX_RE.sub("", stem)

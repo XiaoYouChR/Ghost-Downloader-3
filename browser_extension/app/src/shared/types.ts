@@ -23,14 +23,21 @@ export type DesktopConnectionState =
   | "disconnected";
 
 export type ResourceKind = "video" | "audio" | "pdf" | "image" | "archive" | "document" | "spreadsheet" | "other";
-export type ResourceSort = "time" | "size" | "name";
+export type TrackComposition = "video_only" | "audio_only" | "muxed";
+export type ResourceSortField = "time" | "resolution" | "duration" | "size" | "name";
 export type TaskSortField = "time" | "status" | "name" | "size";
 export type SortDirection = "asc" | "desc";
+
+export interface ResourceSort {
+  field: ResourceSortField;
+  direction: SortDirection;
+}
 
 export interface TaskSort {
   field: TaskSortField;
   direction: SortDirection;
 }
+
 export type ResourceScope = "current" | "other";
 export type ResourceCollectionState = "restoring" | "ready" | "unavailable";
 
@@ -59,6 +66,29 @@ export interface TaskSummary {
   packName: string;
 }
 
+export interface StreamVariant {
+  url: string;
+  role: "video" | "audio";
+  videoWidth?: number;
+  videoHeight?: number;
+  mime?: string;
+  bandwidth?: number;
+  label?: string;
+}
+
+export interface MediaMetaPatch {
+  mime?: string;
+  trackComposition?: TrackComposition;
+  duration?: number;
+  videoWidth?: number;
+  videoHeight?: number;
+  isLive?: boolean;
+  thumbnailDataUrl?: string;
+  mediaLabel?: string;
+  isStreamPart?: boolean;
+  variants?: StreamVariant[];
+}
+
 export interface Resource {
   id: string;
   tabId: number;
@@ -67,6 +97,7 @@ export interface Resource {
   pageUrl: string;
   filename: string;
   mime: string;
+  trackComposition?: TrackComposition;
   size: number;
   supportsRange: boolean;
   requestHeaders: Record<string, string>;
@@ -75,14 +106,20 @@ export interface Resource {
   duration?: number;
   videoWidth?: number;
   videoHeight?: number;
-  posterUrl?: string;
+  isLive?: boolean;
+  sessionId?: string;
+  thumbnailId?: string;
+  mediaLabel?: string;
+  isStreamPart?: boolean;
+  variants?: StreamVariant[];
+  isProbed?: boolean;
+  probeError?: string;
 }
 
-export interface TaskCounters {
-  total: number;
-  active: number;
-  completed: number;
-}
+// Popup list projection: strips raw requestHeaders/Cookie and internal sessionId.
+export type PopupResource = Omit<Resource, "requestHeaders" | "sessionId"> & {
+  pairedAudioId?: string;
+};
 
 export interface FeatureStateMap {
   recorder: boolean;
@@ -122,11 +159,9 @@ export interface PopupState {
   shouldTakeDownloads: boolean;
   isMediaButtonEnabled: boolean;
   tasks: TaskSummary[];
-  taskCounters: TaskCounters;
   resourceState: ResourceCollectionState;
-  resourceStateMessage: string;
-  currentResources: Resource[];
-  otherResources: Resource[];
+  currentResources: PopupResource[];
+  otherResources: PopupResource[];
   tabId: number | null;
   activePageDomain: string;
   featureStates: FeatureStateMap;

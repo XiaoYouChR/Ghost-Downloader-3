@@ -5,11 +5,11 @@ export type ToastIntent = "info" | "success" | "error";
 const useStyles = makeStyles({
   root: {
     pointerEvents: "none",
-    position: "absolute",
+    position: "fixed",
+    top: "8px",
     right: 0,
-    bottom: "20px",
     left: 0,
-    zIndex: 20,
+    zIndex: 1000001,
     width: "380px",
     maxWidth: "calc(100% - 24px)",
     margin: "0 auto",

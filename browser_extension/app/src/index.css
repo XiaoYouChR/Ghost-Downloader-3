@@ -11,8 +11,15 @@ body {
 body {
   width: 455px;
   max-width: 100%;
-  min-height: 600px;
+  height: 600px;
   overflow: hidden;
+}
+
+html[data-surface="sidepanel"],
+html[data-surface="sidepanel"] body {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
 }
 
 body,

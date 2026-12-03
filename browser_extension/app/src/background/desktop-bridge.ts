@@ -78,6 +78,7 @@ export type DesktopBridgeSnapshot = {
 
 export interface DesktopBridgeOptions {
   onTaskSnapshotChanged?: (tasks: TaskSummary[]) => void;
+  onStateChanged?: () => void;
   onConnected?: () => void;
   hasPendingTasks?: () => Promise<boolean>;
 }
@@ -111,8 +112,12 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
   }
 
   function setConnectionState(state: DesktopConnectionState, message: string) {
+    if (connectionState === state && connectionMessage === message) {
+      return;
+    }
     connectionState = state;
     connectionMessage = message;
+    options.onStateChanged?.();
   }
 
   function rejectPendingRequests(message: string) {
@@ -372,6 +377,7 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
     if (url !== serverUrl) {
       serverUrl = url;
       void saveLocalState({ [SERVER_URL_KEY]: serverUrl });
+      options.onStateChanged?.();
     }
   }
 
@@ -550,12 +556,20 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
       setConnectionState("disconnected", chrome.i18n.getMessage("disconnected"));
     } else if (!pairToken && !connectionMessage) {
       connectionMessage = chrome.i18n.getMessage("pendingPairing");
+      options.onStateChanged?.();
+    } else {
+      options.onStateChanged?.();
     }
   }
 
   async function setToken(token: string) {
-    pairToken = String(token ?? "").trim();
+    const nextToken = String(token ?? "").trim();
+    const tokenChanged = nextToken !== pairToken;
+    pairToken = nextToken;
     await saveLocalState({ [PAIR_TOKEN_KEY]: pairToken });
+    if (tokenChanged) {
+      options.onStateChanged?.();
+    }
     if (pairToken) {
       await connect(true);
       return;
@@ -572,17 +586,34 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
   }
 
   async function setServerUrl(nextServerUrl: string) {
-    serverUrl = String(nextServerUrl ?? DEFAULT_SERVER_URL).trim() || DEFAULT_SERVER_URL;
+    const normalized = String(nextServerUrl ?? DEFAULT_SERVER_URL).trim() || DEFAULT_SERVER_URL;
+    const urlChanged = normalized !== serverUrl;
+    serverUrl = normalized;
     await saveLocalState({ [SERVER_URL_KEY]: serverUrl });
+    if (urlChanged) {
+      options.onStateChanged?.();
+    }
     await connect(true);
   }
 
   function onLocalStorageChanged(changes: { [key: string]: chrome.storage.StorageChange }) {
+    let changed = false;
     if (changes[PAIR_TOKEN_KEY]) {
-      pairToken = String(changes[PAIR_TOKEN_KEY].newValue ?? "").trim();
+      const next = String(changes[PAIR_TOKEN_KEY].newValue ?? "").trim();
+      if (next !== pairToken) {
+        pairToken = next;
+        changed = true;
+      }
     }
     if (changes[SERVER_URL_KEY]) {
-      serverUrl = String(changes[SERVER_URL_KEY].newValue ?? DEFAULT_SERVER_URL).trim() || DEFAULT_SERVER_URL;
+      const next = String(changes[SERVER_URL_KEY].newValue ?? DEFAULT_SERVER_URL).trim() || DEFAULT_SERVER_URL;
+      if (next !== serverUrl) {
+        serverUrl = next;
+        changed = true;
+      }
+    }
+    if (changed) {
+      options.onStateChanged?.();
     }
     if (changes[SHOULD_AUTO_SELECT_PORT_KEY]) {
       shouldAutoSelectPort = Boolean(changes[SHOULD_AUTO_SELECT_PORT_KEY].newValue ?? true);

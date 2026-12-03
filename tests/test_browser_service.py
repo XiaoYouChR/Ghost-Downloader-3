@@ -210,6 +210,15 @@ async def test_add_task(browser, downloadFolder):
     assert (task.name, task.outputFolder) == ("Clip.mp4", downloadFolder / "out")
 
 
+async def test_add_task_ignores_numeric_suffix_on_probed_name(browser):
+    result = await createTask(browser, source="download", title="My App",
+                              payload={"url": "http://test/app-v2.0"})
+
+    [task] = browser.engine.taskService.tasks
+    assert result["status"] == "created"
+    assert task.name == "My App"
+
+
 async def test_add_task_with_decryption_keys(browser):
     result = await createTask(browser, source="page_media", payload={
         "url": "http://test/master.m3u8", "decryptionKeys": ["kid:key"]})

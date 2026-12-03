@@ -91,6 +91,28 @@ async def test_parse_browser_resource_delegates_to_video_parser(features, startS
     assert task.fileSize == len(mp4)
 
 
+@pytest.mark.parametrize(
+    ("resourceName", "expectedName"),
+    [
+        ("教程视频", "教程视频.mp4"),
+        ("教程 v2.0", "教程 v2.0.mp4"),
+        ("clip.mp4", "clip.mp4"),
+    ],
+)
+async def test_parse_resource_video_without_suffix_keeps_video_extension(
+    features, startServer, resourceName, expectedName,
+):
+    mp4 = buildProgressiveMp4(faststart=True)
+    url = await startServer(buildVideoHandler(mp4))
+
+    task = await features.parse(ResourceTaskOptions(url=url, name=resourceName))
+
+    assert isinstance(task, FFmpegTask)
+    assert task.name == expectedName
+    assert task.steps[0].extension == "mp4"
+    assert task.steps[1].videoExtension == "mp4"
+
+
 async def test_parse_unindexed_video_adds_plain_file(features, startServer):
     url = await startServer(buildVideoHandler(b"not a valid mp4" * 200))
 

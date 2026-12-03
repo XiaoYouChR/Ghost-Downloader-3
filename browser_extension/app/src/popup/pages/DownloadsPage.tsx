@@ -4,7 +4,6 @@ import {
     makeStyles,
     Menu,
     MenuButton,
-    MenuDivider,
     MenuItem,
     MenuItemRadio,
     MenuList,
@@ -171,17 +170,11 @@ export function DownloadsPage({
           onChange={(_e, data) => setText(data.value)}
         />
         <Menu
-          checkedValues={{ field: [sort.field], direction: [sort.direction] }}
-          onCheckedValueChange={(_e, data) => saveSort(data.name === "field"
-            ? { ...sort, field: data.checkedItems[0] as TaskSortField }
-            : { ...sort, direction: data.checkedItems[0] as SortDirection })}
+          checkedValues={{ field: [sort.field] }}
+          onCheckedValueChange={(_e, data) => saveSort({ ...sort, field: data.checkedItems[0] as TaskSortField })}
         >
           <MenuTrigger disableButtonEnhancement>
-            <MenuButton
-              appearance="subtle"
-              icon={sort.direction === "asc" ? <ArrowSortUpRegular /> : <ArrowSortDownRegular />}
-              size="small"
-            >
+            <MenuButton appearance="subtle" size="small">
               {SORT_FIELD_LABELS[sort.field]}
             </MenuButton>
           </MenuTrigger>
@@ -190,13 +183,18 @@ export function DownloadsPage({
               {(Object.keys(SORT_FIELD_LABELS) as TaskSortField[]).map((field) => (
                 <MenuItemRadio key={field} name="field" value={field}>{SORT_FIELD_LABELS[field]}</MenuItemRadio>
               ))}
-              <MenuDivider />
-              {(Object.keys(SORT_DIRECTION_LABELS) as SortDirection[]).map((direction) => (
-                <MenuItemRadio key={direction} name="direction" value={direction}>{SORT_DIRECTION_LABELS[direction]}</MenuItemRadio>
-              ))}
             </MenuList>
           </MenuPopover>
         </Menu>
+        <Tooltip content={SORT_DIRECTION_LABELS[sort.direction]} relationship="label">
+          <Button
+            appearance="subtle"
+            aria-label={SORT_DIRECTION_LABELS[sort.direction]}
+            icon={sort.direction === "asc" ? <ArrowSortUpRegular /> : <ArrowSortDownRegular />}
+            size="small"
+            onClick={() => saveSort({ ...sort, direction: sort.direction === "asc" ? "desc" : "asc" })}
+          />
+        </Tooltip>
         <Menu>
           <MenuTrigger disableButtonEnhancement>
             <Tooltip content={chrome.i18n.getMessage("moreOptions")} relationship="label">

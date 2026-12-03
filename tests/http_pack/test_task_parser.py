@@ -66,3 +66,23 @@ async def test_parse_resource_with_size_sends_no_request(http, startServer):
 
     assert task.name == "a.zip"
     assert requests == []
+
+
+@pytest.mark.parametrize(
+    ("resourceName", "serverName", "expectedName"),
+    [
+        ("教程视频", "video.mp4", "教程视频.mp4"),
+        ("教程 v2.0", "video.mkv", "教程 v2.0.mkv"),
+        ("clip.mp4", "video.mkv", "clip.mp4"),
+        ("教程视频", "download.php", "教程视频"),
+    ],
+)
+async def test_parse_resource_without_suffix_keeps_probed_extension(
+    http, startServer, resourceName, serverName, expectedName,
+):
+    url = await startServer(buildNamedHandler(serverName))
+
+    task = await http.parse(ResourceTaskOptions(url=url, name=resourceName))
+
+    assert isinstance(task, HttpTask)
+    assert task.name == expectedName

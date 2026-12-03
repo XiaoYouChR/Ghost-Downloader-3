@@ -14,7 +14,7 @@ from app.models.task import (
     TaskOptions,
 )
 from app.platform.filesystem import toSafeFilename
-from http_pack.pack import buildEditCards, buildOptionCards, buildStep, probe
+from http_pack.pack import buildEditCards, buildOptionCards, buildStep, hasFileSuffix, probe
 from .config import ffmpegConfig, ffmpegRuntime
 from .task import FFmpegResourceStep, FFmpegStep, FFmpegTask, probeContainerIndex
 
@@ -163,9 +163,17 @@ class VideoParser(TaskParser):
         if duration <= 0:
             raise ValueError("视频时长无效")
 
-        name = options.name if isinstance(options, ResourceTaskOptions) and options.name else file.name
-        name = toSafeFilename(name, fallback="video.mp4")
-        videoExt = Path(name).suffix.lstrip(".").lower() or ("webm" if videoIndex.format == "webm" else "mp4")
+        defaultSuffix = ".webm" if videoIndex.format == "webm" else ".mp4"
+        if isinstance(options, ResourceTaskOptions) and options.name:
+            name = toSafeFilename(options.name, fallback=f"video{defaultSuffix}")
+            if not hasFileSuffix(name):
+                fileSuffix = Path(file.name).suffix
+                targetSuffix = fileSuffix if fileSuffix.lower() in VIDEO_EXTENSIONS else defaultSuffix
+                name = toSafeFilename(f"{name}{targetSuffix}", fallback=name)
+        else:
+            name = toSafeFilename(file.name, fallback=f"video{defaultSuffix}")
+        suffix = Path(name).suffix.lower()
+        videoExt = suffix.lstrip(".") if suffix in VIDEO_EXTENSIONS else defaultSuffix.lstrip(".")
 
         videoStep = buildStep(
             FFmpegResourceStep,

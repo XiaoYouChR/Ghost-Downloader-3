@@ -5,6 +5,7 @@ from dataclasses import replace
 from email.message import Message
 from email.utils import collapse_rfc2231_value
 from mimetypes import guess_extension
+from pathlib import Path
 from time import time_ns
 from typing import TYPE_CHECKING
 from urllib.parse import unquote, urlparse, parse_qs
@@ -16,7 +17,7 @@ from app.config.cfg import cfg
 from app.i18n import N
 from app.models.pack import FeaturePack, TaskParser
 from app.models.task import (
-    RemoteFile, Task, TaskOptions, ResourceTaskOptions, SpecialFileSize,
+    RemoteFile, Task, TaskOptions, ResourceTaskOptions, SpecialFileSize, WEB_PAGE_SUFFIXES,
 )
 from app.platform.filesystem import toSafeFilename
 from .task import HttpTask, HttpTaskStep
@@ -192,10 +193,23 @@ def buildStep(stepType: type[HttpTaskStep], stepIndex: int, url: str, options: T
     return stepType(**{**fields, **kwargs})
 
 
+def hasFileSuffix(name: str) -> bool:
+    ext = Path(name).suffix.lstrip(".")
+    return (
+        2 <= len(ext) <= 6
+        and ext.isascii()
+        and ext.isalnum()
+        and not ext.isdigit()
+        and f".{ext.lower()}" not in WEB_PAGE_SUFFIXES
+    )
+
+
 def buildTask(options: TaskOptions) -> HttpTask:
     name = options.file.name
     if isinstance(options, ResourceTaskOptions) and options.name:
         name = toSafeFilename(options.name, fallback=f"file_{time_ns()}")
+        if not hasFileSuffix(name) and hasFileSuffix(options.file.name):
+            name = toSafeFilename(f"{name}{Path(options.file.name).suffix}", fallback=name)
     task = HttpTask(
         name=name,
         url=options.url,

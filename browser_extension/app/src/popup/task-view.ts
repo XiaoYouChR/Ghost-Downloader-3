@@ -6,6 +6,7 @@ export interface TaskQuery {
 }
 
 const STATUS_ORDER = ["running", "waiting", "paused", "failed", "completed"];
+const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function statusRank(task: TaskSummary): number {
   if (task.status === "completed" && !task.canOpenFile) {
@@ -21,7 +22,7 @@ function byNewest(left: TaskSummary, right: TaskSummary): number {
 const ASCENDING: Record<TaskSortField, (left: TaskSummary, right: TaskSummary) => number> = {
   time: (left, right) => left.createdAt - right.createdAt,
   status: (left, right) => statusRank(left) - statusRank(right),
-  name: (left, right) => left.name.localeCompare(right.name, undefined, { numeric: true, sensitivity: "base" }),
+  name: (left, right) => NAME_COLLATOR.compare(left.name, right.name),
   size: (left, right) => left.fileSize - right.fileSize,
 };
 

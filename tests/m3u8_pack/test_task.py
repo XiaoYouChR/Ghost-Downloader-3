@@ -48,6 +48,19 @@ def test_set_name_replaces_manifest_suffix():
     assert live.name == "channel.ts"
 
 
+def test_set_name_strips_manifest_suffix_before_output_suffix():
+    vod = buildTask()
+    vod.setName("index.m3u8.mp4")
+    assert vod.name == "index.mp4"
+
+    vod.setName("manifest.MPD.mp4")
+    assert vod.name == "manifest.mp4"
+
+    live = buildTask("live.ts", isLive=True)
+    live.setName("index.m3u8.ts")
+    assert live.name == "index.ts"
+
+
 def test_set_name_keeps_non_manifest_suffix():
     task = buildTask()
     task.setName("clip.mkv")

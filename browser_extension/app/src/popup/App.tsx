@@ -1,4 +1,4 @@
-import {makeStyles} from "@fluentui/react-components";
+import {makeStyles, mergeClasses} from "@fluentui/react-components";
 import {useState} from "react";
 
 import type {PopupView, ThemePreference} from "../shared/types";
@@ -27,6 +27,9 @@ const useStyles = makeStyles({
     flex: 1,
     minHeight: 0,
     overflowY: "auto",
+  },
+  contentLocked: {
+    overflowY: "hidden",
   },
 });
 
@@ -60,7 +63,12 @@ export function App({
         onRefreshConnection={() => void bridge.refreshConnection()}
       />
 
-      <main className={styles.content}>
+      <main
+        className={mergeClasses(
+          styles.content,
+          (currentView === "resources" || currentView === "images") && styles.contentLocked,
+        )}
+      >
         {currentView === "tasks" ? (
           <DownloadsPage
             tasks={bridge.tasks}
@@ -77,7 +85,7 @@ export function App({
         {currentView === "images" ? (
           <ImagesPage
             connected={bridge.isConnected}
-            onSendImages={(images) => bridge.sendImages(images)}
+            onSendImages={bridge.sendImages}
           />
         ) : null}
 
@@ -85,13 +93,15 @@ export function App({
           <ResourcesPage
             currentResources={bridge.currentResources}
             otherResources={bridge.otherResources}
-            activePageDomain={bridge.activePageDomain}
+            thumbnails={bridge.thumbnails}
             resourceState={bridge.resourceState}
-            resourceStateMessage={bridge.resourceStateMessage}
             connected={bridge.isConnected}
             isResourceBusy={bridge.isResourceBusy}
-            onSendResource={(resourceId) => void bridge.sendResource(resourceId)}
-            onMergeResources={(resourceIds) => bridge.mergeResources(resourceIds)}
+            onSendResource={bridge.sendResource}
+            onSendResources={bridge.sendResources}
+            onMergeResources={bridge.mergeResources}
+            onRemoveResources={bridge.removeResources}
+            onToast={bridge.showToast}
           />
         ) : null}
 

@@ -2,27 +2,26 @@ import type {Dispatch, SetStateAction} from "react";
 import {useCallback, useEffect, useRef, useState} from "react";
 
 import {ADVANCED_FEATURES} from "../shared/constants";
+import type {PopupCommand, PopupEvent, PopupPortMessage} from "../shared/popup-protocol";
 import type {
-    AdvancedFeatureKey,
-    CommandResult,
-    FeatureStateMap,
-    MediaAction,
-    MediaPlaybackState,
-    PopupState,
-    PopupView,
-    ScannedImage,
-    TaskAction,
+  AdvancedFeatureKey,
+  CommandResult,
+  FeatureStateMap,
+  MediaAction,
+  MediaPlaybackState,
+  PopupState,
+  PopupView,
+  ScannedImage,
+  TaskAction,
 } from "../shared/types";
-import type {ActionCommand, PopupCommand, StateCommand} from "../shared/popup-protocol";
 import type {ToastIntent} from "./components/ToastHost";
 import {wakeDesktop} from "./launch-desktop";
 
-const REFRESH_INTERVAL_MS = 1000;
 const TOAST_TIMEOUT_MS = 2800;
 
-function sendRuntimeMessage<T>(message: unknown): Promise<T> {
+function sendRuntimeCommand(command: PopupCommand): Promise<CommandResult> {
   return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(message, (response: T) => {
+    chrome.runtime.sendMessage(command, (response: CommandResult) => {
       const lastError = chrome.runtime.lastError;
       if (lastError) {
         reject(new Error(lastError.message));
@@ -35,6 +34,14 @@ function sendRuntimeMessage<T>(message: unknown): Promise<T> {
       resolve(response);
     });
   });
+}
+
+async function sendActionCommand(command: PopupCommand, fallback: string): Promise<CommandResult> {
+  const result = await sendRuntimeCommand(command);
+  if (!result.ok) {
+    throw new Error(result.message || fallback);
+  }
+  return result;
 }
 
 function emptyFeatureStates(): FeatureStateMap {
@@ -72,9 +79,7 @@ function emptyPopupState(): PopupState {
     shouldTakeDownloads: true,
     isMediaButtonEnabled: true,
     tasks: [],
-    taskCounters: { total: 0, active: 0, completed: 0 },
     resourceState: "restoring",
-    resourceStateMessage: chrome.i18n.getMessage("restoringCapturedResources"),
     currentResources: [],
     otherResources: [],
     tabId: null,
@@ -104,20 +109,6 @@ function updateBusyState<T>(
 
 function errorMessageOr(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
-}
-
-function dispatch(command: StateCommand): Promise<PopupState>;
-function dispatch(command: ActionCommand): Promise<CommandResult>;
-function dispatch(command: PopupCommand): Promise<PopupState | CommandResult> {
-  return sendRuntimeMessage<PopupState | CommandResult>(command);
-}
-
-async function sendActionCommand(command: ActionCommand, fallback: string): Promise<CommandResult> {
-  const result = await dispatch(command);
-  if (!result.ok) {
-    throw new Error(result.message || fallback);
-  }
-  return result;
 }
 
 async function sendFullscreenMessage(tabId: number, index: number) {
@@ -154,6 +145,7 @@ async function sendFullscreenMessage(tabId: number, index: number) {
 
 export function usePopupBridge(activeView: PopupView) {
   const [payload, setPayload] = useState<PopupState>(emptyPopupState);
+  const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
   const [busyTaskIds, setBusyTaskIds] = useState<ReadonlySet<string>>(() => new Set());
   const [busyResourceIds, setBusyResourceIds] = useState<ReadonlySet<string>>(() => new Set());
   const [busyFeatureKeys, setBusyFeatureKeys] = useState<ReadonlySet<AdvancedFeatureKey>>(() => new Set());
@@ -168,20 +160,12 @@ export function usePopupBridge(activeView: PopupView) {
 
   const mountedRef = useRef(true);
   const toastTimerRef = useRef<number | null>(null);
-  const refreshPromiseRef = useRef<Promise<PopupState> | null>(null);
-  const lastContentViewRef = useRef<Exclude<PopupView, "settings">>("tasks");
+  const portRef = useRef<chrome.runtime.Port | null>(null);
   const activeViewRef = useRef(activeView);
+  const connectionStateRef = useRef(payload.connectionState);
+  const hasCheckedInitialWakeRef = useRef(false);
 
-  const requestView = useCallback((view: PopupView): Exclude<PopupView, "settings"> => {
-    return view === "settings" ? lastContentViewRef.current : view;
-  }, []);
-
-  const applyPopupState = useCallback((next: PopupState) => {
-    if (!mountedRef.current) {
-      return;
-    }
-    setPayload(next);
-  }, []);
+  connectionStateRef.current = payload.connectionState;
 
   const showToast = useCallback((message: string, intent: ToastIntent = "info") => {
     if (!mountedRef.current) {
@@ -201,73 +185,73 @@ export function usePopupBridge(activeView: PopupView) {
     }, TOAST_TIMEOUT_MS);
   }, []);
 
-  const refreshState = useCallback(
-    async (view: PopupView, shouldConnect = false): Promise<PopupState> => {
-      if (refreshPromiseRef.current) {
-        return refreshPromiseRef.current;
-      }
-
-      refreshPromiseRef.current = (async () => {
-        const next = await dispatch({
-          type: "popup_get_state",
-          view: requestView(view),
-          shouldConnect,
-        });
-        applyPopupState(next);
-        return next;
-      })();
-
-      try {
-        return await refreshPromiseRef.current;
-      } finally {
-        refreshPromiseRef.current = null;
-      }
-    },
-    [applyPopupState, requestView],
-  );
-
-  const wakeIfQueued = useCallback((state: PopupState) => {
-    if (mountedRef.current && state.connectionState === "disconnected" && state.pendingTaskCount > 0) {
-      wakeDesktop();
-    }
-  }, []);
-
   useEffect(() => {
     mountedRef.current = true;
-    void refreshState(activeViewRef.current, true)
-      .then(wakeIfQueued)
-      .catch(() => {
-        // Ignore transient initial refresh failures.
-      });
+    const port = chrome.runtime.connect({ name: "popup" });
+    portRef.current = port;
+
+    const handleEvent = (event: PopupEvent) => {
+      if (!mountedRef.current) {
+        return;
+      }
+      if (event.type === "thumbnail") {
+        setThumbnails((prev) => ({ ...prev, [event.id]: event.dataUrl }));
+        return;
+      }
+      if (event.type === "state") {
+        setPayload((prev) => ({ ...prev, ...event.patch }));
+        if (event.thumbnails) {
+          setThumbnails(event.thumbnails);
+        }
+        if (!hasCheckedInitialWakeRef.current && event.patch.connectionState !== undefined) {
+          hasCheckedInitialWakeRef.current = true;
+          if (event.patch.connectionState === "disconnected" && (event.patch.pendingTaskCount ?? 0) > 0) {
+            wakeDesktop();
+          }
+        }
+      }
+    };
+
+    const handleDisconnect = () => {
+      if (portRef.current === port) {
+        portRef.current = null;
+      }
+    };
+
+    port.onMessage.addListener(handleEvent);
+    port.onDisconnect.addListener(handleDisconnect);
+    try {
+      port.postMessage({ type: "set_view", view: activeViewRef.current } satisfies PopupPortMessage);
+    } catch {
+      // Port disconnected immediately.
+    }
+
     return () => {
       mountedRef.current = false;
+      port.onMessage.removeListener(handleEvent);
+      port.onDisconnect.removeListener(handleDisconnect);
+      port.disconnect();
+      if (portRef.current === port) {
+        portRef.current = null;
+      }
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
-  }, [refreshState, wakeIfQueued]);
+  }, []);
 
   useEffect(() => {
     activeViewRef.current = activeView;
-    if (activeView !== "settings") {
-      lastContentViewRef.current = activeView;
+    const port = portRef.current;
+    if (!port) {
+      return;
     }
-    void refreshState(activeView).catch(() => {
-      // Ignore transient popup refresh failures.
-    });
-  }, [activeView, refreshState]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      void refreshState(activeViewRef.current).catch(() => {
-        // Ignore transient popup polling failures.
-      });
-    }, REFRESH_INTERVAL_MS);
-
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [refreshState]);
+    try {
+      port.postMessage({ type: "set_view", view: activeView } satisfies PopupPortMessage);
+    } catch {
+      // Ignore post to disconnected port.
+    }
+  }, [activeView]);
 
   const setBusyFeature = useCallback((feature: AdvancedFeatureKey, active: boolean) => {
     updateBusyState(setBusyFeatureKeys, feature, active);
@@ -277,16 +261,11 @@ export function usePopupBridge(activeView: PopupView) {
     async (value: string) => {
       setIsSavingToken(true);
       try {
-        const next = await dispatch({
-          type: "popup_set_token",
-          token: value.trim(),
-          view: requestView(activeViewRef.current),
-        });
-        applyPopupState(next);
-        showToast(
-          next.connectionState === "connected" ? chrome.i18n.getMessage("pairingTokenSaved") : next.connectionMessage,
-          next.connectionState === "connected" ? "success" : "info",
+        const result = await sendActionCommand(
+          { type: "popup_set_token", token: value.trim() },
+          chrome.i18n.getMessage("errorSavePairingTokenFailed"),
         );
+        showToast(result.message || chrome.i18n.getMessage("pairingTokenSaved"), "success");
         return true;
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorSavePairingTokenFailed")), "error");
@@ -297,23 +276,18 @@ export function usePopupBridge(activeView: PopupView) {
         }
       }
     },
-    [applyPopupState, requestView, showToast],
+    [showToast],
   );
 
   const saveServerUrl = useCallback(
     async (value: string) => {
       setIsSavingServerUrl(true);
       try {
-        const next = await dispatch({
-          type: "popup_set_server_url",
-          serverUrl: value,
-          view: requestView(activeViewRef.current),
-        });
-        applyPopupState(next);
-        showToast(
-          next.connectionState === "connected" ? chrome.i18n.getMessage("serverUrlSaved") : next.connectionMessage,
-          next.connectionState === "connected" ? "success" : "info",
+        const result = await sendActionCommand(
+          { type: "popup_set_server_url", serverUrl: value },
+          chrome.i18n.getMessage("errorSaveServerUrlFailed"),
         );
+        showToast(result.message || chrome.i18n.getMessage("serverUrlSaved"), "success");
         return true;
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorSaveServerUrlFailed")), "error");
@@ -324,18 +298,19 @@ export function usePopupBridge(activeView: PopupView) {
         }
       }
     },
-    [applyPopupState, requestView, showToast],
+    [showToast],
   );
 
   const refreshConnection = useCallback(async () => {
     setIsRefreshingConnection(true);
     try {
-      const next = await dispatch({
-        type: "popup_refresh_connection",
-        view: requestView(activeViewRef.current),
-      });
-      applyPopupState(next);
-      showToast(next.connectionMessage, next.connectionState === "connected" ? "success" : "info");
+      const result = await sendActionCommand(
+        { type: "popup_refresh_connection" },
+        chrome.i18n.getMessage("errorReconnectFailed"),
+      );
+      if (result.message) {
+        showToast(result.message, "info");
+      }
       return true;
     } catch (error) {
       showToast(errorMessageOr(error, chrome.i18n.getMessage("errorReconnectFailed")), "error");
@@ -345,21 +320,16 @@ export function usePopupBridge(activeView: PopupView) {
         setIsRefreshingConnection(false);
       }
     }
-  }, [applyPopupState, requestView, showToast]);
+  }, [showToast]);
 
   const requestPairing = useCallback(async () => {
     setIsRequestingPairing(true);
     try {
-      const result = await dispatch({
-        type: "popup_request_pairing",
-      });
-      if (!result.ok) {
-        throw new Error(result.message || chrome.i18n.getMessage("errorAutoPairingFailed"));
-      }
+      const result = await sendActionCommand(
+        { type: "popup_request_pairing" },
+        chrome.i18n.getMessage("errorAutoPairingFailed"),
+      );
       showToast(result.message || chrome.i18n.getMessage("pairingRequestSentConfirmOnDesktop"));
-      void refreshState(activeViewRef.current).catch(() => {
-        // Ignore transient popup refresh failures.
-      });
       return true;
     } catch (error) {
       showToast(errorMessageOr(error, chrome.i18n.getMessage("errorAutoPairingFailed")), "error");
@@ -369,18 +339,16 @@ export function usePopupBridge(activeView: PopupView) {
         setIsRequestingPairing(false);
       }
     }
-  }, [refreshState, showToast]);
+  }, [showToast]);
 
   const setShouldTakeDownloads = useCallback(
     async (enabled: boolean) => {
       setIsUpdatingTakeDownloads(true);
       try {
-        const next = await dispatch({
-          type: "popup_set_take_downloads",
-          enabled,
-          view: requestView(activeViewRef.current),
-        });
-        applyPopupState(next);
+        await sendActionCommand(
+          { type: "popup_set_take_downloads", enabled },
+          chrome.i18n.getMessage("errorUpdateTakeDownloadsFailed"),
+        );
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorUpdateTakeDownloadsFailed")), "error");
       } finally {
@@ -389,19 +357,17 @@ export function usePopupBridge(activeView: PopupView) {
         }
       }
     },
-    [applyPopupState, requestView, showToast],
+    [showToast],
   );
 
   const setMediaButtonEnabled = useCallback(
     async (enabled: boolean) => {
       setIsUpdatingMediaButton(true);
       try {
-        const next = await dispatch({
-          type: "popup_set_media_button",
-          enabled,
-          view: requestView(activeViewRef.current),
-        });
-        applyPopupState(next);
+        await sendActionCommand(
+          { type: "popup_set_media_button", enabled },
+          chrome.i18n.getMessage("errorUpdateMediaButtonFailed"),
+        );
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorUpdateMediaButtonFailed")), "error");
       } finally {
@@ -410,26 +376,24 @@ export function usePopupBridge(activeView: PopupView) {
         }
       }
     },
-    [applyPopupState, requestView, showToast],
+    [showToast],
   );
 
   const sendTaskAction = useCallback(
     async (taskId: string, action: TaskAction) => {
       updateBusyState(setBusyTaskIds, taskId, true);
       try {
-        await sendActionCommand({
-          type: "popup_task_action",
-          taskId,
-          action,
-        }, chrome.i18n.getMessage("errorTaskActionFailed"));
-        await refreshState(activeViewRef.current);
+        await sendActionCommand(
+          { type: "popup_task_action", taskId, action },
+          chrome.i18n.getMessage("errorTaskActionFailed"),
+        );
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorTaskActionFailed")), "error");
       } finally {
         updateBusyState(setBusyTaskIds, taskId, false);
       }
     },
-    [refreshState, showToast],
+    [showToast],
   );
 
   const removeTasks = useCallback(
@@ -439,7 +403,10 @@ export function usePopupBridge(activeView: PopupView) {
       }
       const results = await Promise.allSettled(taskIds.map(async (taskId) => {
         try {
-          await sendActionCommand({ type: "popup_task_action", taskId, action: "remove" }, chrome.i18n.getMessage("errorTaskActionFailed"));
+          await sendActionCommand(
+            { type: "popup_task_action", taskId, action: "remove" },
+            chrome.i18n.getMessage("errorTaskActionFailed"),
+          );
         } finally {
           updateBusyState(setBusyTaskIds, taskId, false);
         }
@@ -448,22 +415,21 @@ export function usePopupBridge(activeView: PopupView) {
       if (failedCount > 0) {
         showToast(chrome.i18n.getMessage("errorRemoveTasksFailed", [String(failedCount)]), "error");
       }
-      // The periodic refresh retries if this one fails.
-      await refreshState(activeViewRef.current).catch(() => undefined);
     },
-    [refreshState, showToast],
+    [showToast],
   );
 
   const sendResource = useCallback(
-    async (resourceId: string) => {
+    async (resourceId: string, variantUrl?: string) => {
       updateBusyState(setBusyResourceIds, resourceId, true);
       try {
-        const result = await sendActionCommand({
-          type: "popup_send_resource",
-          resourceId,
-        }, chrome.i18n.getMessage("errorSendResourceFailed"));
-        const next = await refreshState(activeViewRef.current);
-        wakeIfQueued(next);
+        const result = await sendActionCommand(
+          { type: "popup_send_resource", resourceId, variantUrl },
+          chrome.i18n.getMessage("errorSendResourceFailed"),
+        );
+        if (connectionStateRef.current === "disconnected") {
+          wakeDesktop();
+        }
         showToast(result.message || chrome.i18n.getMessage("resourceProcessed"), "success");
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorSendResourceFailed")), "error");
@@ -471,7 +437,43 @@ export function usePopupBridge(activeView: PopupView) {
         updateBusyState(setBusyResourceIds, resourceId, false);
       }
     },
-    [refreshState, showToast, wakeIfQueued],
+    [showToast],
+  );
+
+  const sendResources = useCallback(
+    async (resourceIds: string[]) => {
+      const ids = [...new Set(resourceIds.filter(Boolean))];
+      if (ids.length === 0) {
+        return false;
+      }
+      for (const resourceId of ids) {
+        updateBusyState(setBusyResourceIds, resourceId, true);
+      }
+      const results = await Promise.allSettled(ids.map(async (resourceId) => {
+        try {
+          await sendActionCommand(
+            { type: "popup_send_resource", resourceId },
+            chrome.i18n.getMessage("errorSendResourceFailed"),
+          );
+        } finally {
+          updateBusyState(setBusyResourceIds, resourceId, false);
+        }
+      }));
+      const failedCount = results.filter((r) => r.status === "rejected").length;
+      const okCount = ids.length - failedCount;
+      if (okCount > 0 && connectionStateRef.current === "disconnected") {
+        wakeDesktop();
+      }
+      if (failedCount === 0) {
+        showToast(chrome.i18n.getMessage("resourcesSentSummary", [String(okCount)]), "success");
+      } else if (okCount === 0) {
+        showToast(chrome.i18n.getMessage("errorSendResourcesFailed", [String(failedCount)]), "error");
+      } else {
+        showToast(chrome.i18n.getMessage("resourcesSentPartial", [String(okCount), String(failedCount)]), "info");
+      }
+      return failedCount === 0;
+    },
+    [showToast],
   );
 
   const mergeResources = useCallback(
@@ -479,12 +481,13 @@ export function usePopupBridge(activeView: PopupView) {
       const ids = [...new Set(resourceIds.map((value) => String(value || "")).filter(Boolean))];
       ids.forEach((resourceId) => updateBusyState(setBusyResourceIds, resourceId, true));
       try {
-        const result = await sendActionCommand({
-          type: "popup_merge_resources",
-          resourceIds: ids,
-        }, chrome.i18n.getMessage("errorOnlineMergeFailed"));
-        const next = await refreshState(activeViewRef.current);
-        wakeIfQueued(next);
+        const result = await sendActionCommand(
+          { type: "popup_merge_resources", resourceIds: ids },
+          chrome.i18n.getMessage("errorOnlineMergeFailed"),
+        );
+        if (connectionStateRef.current === "disconnected") {
+          wakeDesktop();
+        }
         showToast(result.message || chrome.i18n.getMessage("resourceSentToDesktop"), "success");
         return true;
       } catch (error) {
@@ -494,7 +497,31 @@ export function usePopupBridge(activeView: PopupView) {
         ids.forEach((resourceId) => updateBusyState(setBusyResourceIds, resourceId, false));
       }
     },
-    [refreshState, showToast, wakeIfQueued],
+    [showToast],
+  );
+
+  const removeResources = useCallback(
+    async (resourceIds: string[]) => {
+      const ids = [...new Set(resourceIds.filter(Boolean))];
+      if (ids.length === 0) {
+        return true;
+      }
+      ids.forEach((resourceId) => updateBusyState(setBusyResourceIds, resourceId, true));
+      try {
+        const result = await sendActionCommand(
+          { type: "popup_remove_resources", resourceIds: ids },
+          chrome.i18n.getMessage("errorRemoveResourcesFailed"),
+        );
+        showToast(result.message || chrome.i18n.getMessage("resourcesRemoved", [String(ids.length)]), "info");
+        return true;
+      } catch (error) {
+        showToast(errorMessageOr(error, chrome.i18n.getMessage("errorRemoveResourcesFailed")), "error");
+        return false;
+      } finally {
+        ids.forEach((resourceId) => updateBusyState(setBusyResourceIds, resourceId, false));
+      }
+    },
+    [showToast],
   );
 
   const toggleFeature = useCallback(
@@ -506,12 +533,10 @@ export function usePopupBridge(activeView: PopupView) {
       }
       setBusyFeature(feature, true);
       try {
-        const result = await sendActionCommand({
-          type: "popup_toggle_feature",
-          feature,
-          tabId,
-        }, chrome.i18n.getMessage("errorFeatureToggleFailed"));
-        await refreshState(activeViewRef.current);
+        const result = await sendActionCommand(
+          { type: "popup_toggle_feature", feature, tabId },
+          chrome.i18n.getMessage("errorFeatureToggleFailed"),
+        );
         showToast(result.message || chrome.i18n.getMessage("featureStateUpdated"), "success");
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorFeatureToggleFailed")), "error");
@@ -519,7 +544,7 @@ export function usePopupBridge(activeView: PopupView) {
         setBusyFeature(feature, false);
       }
     },
-    [payload.tabId, refreshState, setBusyFeature, showToast],
+    [payload.tabId, setBusyFeature, showToast],
   );
 
   const setMediaIndex = useCallback(
@@ -529,17 +554,15 @@ export function usePopupBridge(activeView: PopupView) {
         return;
       }
       try {
-        const next = await dispatch({
-          type: "popup_set_media_index",
-          tabId,
-          index,
-        });
-        applyPopupState(next);
+        await sendActionCommand(
+          { type: "popup_set_media_index", tabId, index },
+          chrome.i18n.getMessage("errorSwitchMediaFailed"),
+        );
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorSwitchMediaFailed")), "error");
       }
     },
-    [applyPopupState, payload.mediaPlaybackState.tabId, showToast],
+    [payload.mediaPlaybackState.tabId, showToast],
   );
 
   const sendMediaAction = useCallback(
@@ -559,7 +582,15 @@ export function usePopupBridge(activeView: PopupView) {
             chrome.tabs.sendMessage(tabId, { Message: "pip", index });
           }
         } catch (error) {
-          showToast(errorMessageOr(error, action === "fullscreen" ? chrome.i18n.getMessage("errorFullscreenFailed") : chrome.i18n.getMessage("errorPipFailed")), "error");
+          showToast(
+            errorMessageOr(
+              error,
+              action === "fullscreen"
+                ? chrome.i18n.getMessage("errorFullscreenFailed")
+                : chrome.i18n.getMessage("errorPipFailed"),
+            ),
+            "error",
+          );
         }
         return;
       }
@@ -586,13 +617,13 @@ export function usePopupBridge(activeView: PopupView) {
           chrome.tabs.query({ active: true, currentWindow: true }, resolve);
         });
         const pageUrl = tab?.url ?? "";
-        const result = await sendActionCommand({
-          type: "popup_send_images",
-          images,
-          pageUrl,
-        }, chrome.i18n.getMessage("errorSendImagesFailed"));
-        const next = await refreshState(activeViewRef.current);
-        wakeIfQueued(next);
+        const result = await sendActionCommand(
+          { type: "popup_send_images", images, pageUrl },
+          chrome.i18n.getMessage("errorSendImagesFailed"),
+        );
+        if (connectionStateRef.current === "disconnected") {
+          wakeDesktop();
+        }
         showToast(result.message || chrome.i18n.getMessage("imagesSent"), "success");
         return true;
       } catch (error) {
@@ -600,13 +631,19 @@ export function usePopupBridge(activeView: PopupView) {
         return false;
       }
     },
-    [refreshState, showToast, wakeIfQueued],
+    [showToast],
   );
+
+  const isTaskBusy = useCallback((taskId: string) => busyTaskIds.has(taskId), [busyTaskIds]);
+  const isResourceBusy = useCallback((resourceId: string) => busyResourceIds.has(resourceId), [busyResourceIds]);
+  const isFeatureBusy = useCallback((featureKey: AdvancedFeatureKey) => busyFeatureKeys.has(featureKey), [busyFeatureKeys]);
 
   return {
     ...payload,
+    thumbnails,
     toastMessage,
     toastIntent,
+    showToast,
     isConnected: payload.connectionState === "connected",
     isSavingToken,
     isSavingServerUrl,
@@ -623,13 +660,15 @@ export function usePopupBridge(activeView: PopupView) {
     sendTaskAction,
     removeTasks,
     sendResource,
+    sendResources,
     mergeResources,
+    removeResources,
     toggleFeature,
     setMediaIndex,
     sendMediaAction,
-    isTaskBusy: (taskId: string) => busyTaskIds.has(taskId),
     sendImages,
-    isResourceBusy: (resourceId: string) => busyResourceIds.has(resourceId),
-    isFeatureBusy: (featureKey: AdvancedFeatureKey) => busyFeatureKeys.has(featureKey),
+    isTaskBusy,
+    isResourceBusy,
+    isFeatureBusy,
   };
 }

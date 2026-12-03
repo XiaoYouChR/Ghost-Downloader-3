@@ -2,14 +2,17 @@ import type {TaskSummary} from "../shared/types";
 
 let baseIcon16: ImageBitmap | null = null;
 let baseIcon32: ImageBitmap | null = null;
+let canvas16: OffscreenCanvas | null = null;
+let canvas32: OffscreenCanvas | null = null;
 let indeterminateAngle = 0;
 let indeterminateTimer: number | null = null;
 let isShowingProgress = false;
+let lastProgressBucket = -1;
 
 const BRAND_COLOR = "#0078d4";
 const TRACK_COLOR = "rgba(0, 0, 0, 0.12)";
 const ARC_LENGTH = Math.PI / 2;
-const FRAME_INTERVAL_MS = 80;
+const FRAME_INTERVAL_MS = 180;
 const ANGLE_STEP = Math.PI / 12;
 
 export async function loadBaseIcons(): Promise<void> {
@@ -23,10 +26,18 @@ export async function loadBaseIcons(): Promise<void> {
   }
 }
 
-function drawIcon(size: number, icon: ImageBitmap, arc: { start: number; end: number }): ImageData {
-  const canvas = new OffscreenCanvas(size, size);
+function drawIcon(size: 16 | 32, icon: ImageBitmap, arc: { start: number; end: number }): ImageData {
+  let canvas = size === 16 ? canvas16 : canvas32;
+  if (!canvas) {
+    canvas = new OffscreenCanvas(size, size);
+    if (size === 16) {
+      canvas16 = canvas;
+    } else {
+      canvas32 = canvas;
+    }
+  }
   const ctx = canvas.getContext("2d")!;
-
+  ctx.clearRect(0, 0, size, size);
   ctx.drawImage(icon, 0, 0, size, size);
 
   const lineWidth = size >= 32 ? 2 : 1.5;
@@ -67,6 +78,7 @@ function resetIcon(): void {
   }
   stopIndeterminate();
   isShowingProgress = false;
+  lastProgressBucket = -1;
   chrome.action.setIcon({
     path: { 16: "icon16.png", 32: "icon32.png", 48: "icon48.png", 128: "icon128.png" },
   });
@@ -111,9 +123,15 @@ export function updateIconForTasks(tasks: TaskSummary[]): void {
   if (knownTotal > 0) {
     stopIndeterminate();
     const progress = Math.min(knownReceived / knownTotal, 1);
+    const bucket = Math.round(progress * 64);
+    if (bucket === lastProgressBucket) {
+      return;
+    }
+    lastProgressBucket = bucket;
     const startAngle = -Math.PI / 2;
-    pushIcon({ start: startAngle, end: startAngle + progress * Math.PI * 2 });
+    pushIcon({ start: startAngle, end: startAngle + (bucket / 64) * Math.PI * 2 });
   } else {
+    lastProgressBucket = -1;
     startIndeterminate();
   }
 }
