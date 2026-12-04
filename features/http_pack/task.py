@@ -9,14 +9,14 @@ from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from dataclasses import field, dataclass
 from pathlib import Path
-from struct import unpack, pack
+from struct import pack
 
 from loguru import logger
 from wreq import HeaderMap
 
 from app.client import buildClient, toEmulation
 from app.config.cfg import cfg
-from app.models.task import Task, TaskError, TaskStep, TaskStatus, SpecialFileSize
+from app.models.task import SpecialFileSize, Subworker, Task, TaskError, TaskStatus, TaskStep, loadSubworkers
 from app.platform.file_writer import FileWriter
 
 STREAM_READ_TIMEOUT = 30
@@ -45,16 +45,7 @@ def matchRange(contentRange: bytes, start: int, end: int, total: int | None) -> 
     return int(first) == start and start <= int(last) <= end and total in {None, int(size)}
 
 
-@dataclass
-class HttpSubworker:
-    index: int
-    start: int
-    end: int
-    receivedBytes: int = 0
-
-    @property
-    def position(self) -> int:
-        return self.start + self.receivedBytes
+HttpSubworker = Subworker
 
 
 @dataclass(kw_only=True, eq=False)
@@ -151,23 +142,7 @@ class HttpTaskStep(TaskStep):
         return Path(f"{self.outputPath}.ghd")
 
     def _loadRecord(self) -> list[HttpSubworker]:
-        if not self.recordPath.exists():
-            return []
-        try:
-            subworkers = []
-            with open(self.recordPath, "rb") as f:
-                index = 0
-                while data := f.read(24):
-                    start, position, end = unpack("<QQQ", data)
-                    subworkers.append(HttpSubworker(
-                        index=index, start=start, end=end,
-                        receivedBytes=position - start,
-                    ))
-                    index += 1
-            return subworkers
-        except Exception as e:
-            logger.opt(exception=e).error("恢复下载分片失败 {}", self.outputPath)
-            return []
+        return loadSubworkers(self.recordPath, Path(self.outputPath), self.fileSize)
 
     def _buildSubworkers(self) -> list[HttpSubworker]:
         if not self.canUseRangeRequests:
@@ -325,6 +300,8 @@ class HttpTaskStep(TaskStep):
                         if status != 206:
                             raise Exception(f"服务器拒绝了范围请求，状态码：{status}")
                         badRangeCount = 0
+                        if subworker.position == 0:
+                            await writer.truncate(0)
                         async for chunk in response.stream():
                             # 服务器发送 HTTP trailer 时，wreq 在流末尾以 HeaderMap 交出
                             if isinstance(chunk, HeaderMap) or not chunk:
@@ -335,6 +312,7 @@ class HttpTaskStep(TaskStep):
                             await self._waitForSpeedLimit()
                     finally:
                         response.close()
+                    await writer.truncate(subworker.position)
                     return
                 except CancelledError:
                     raise
@@ -539,6 +517,8 @@ class HttpTaskStep(TaskStep):
         if not isResuming:
             self._deleteRecord()
             self.subworkers = self._buildSubworkers()
+            self.receivedBytes = 0
+            self.progress = 0
 
         try:
             async with FileWriter(self.outputPath) as writer:

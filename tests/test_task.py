@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 
 from app.config.cfg import cfg
@@ -237,6 +238,61 @@ async def test_edit_folder_into_blocked_folder_keeps_finished_task(engine, downl
     assert (task.status, task.outputFolder) == (TaskStatus.COMPLETED, downloadFolder)
     assert (downloadFolder / "a.zip").read_bytes() == b"downloaded"
     assert len(failed) == 1 and str(blockedFolder) in failed[0]
+
+
+async def test_delete_completed_task_keeps_user_part_path(engine, downloadFolder):
+    task = await addCompleted(engine, "a.zip")
+    userPart = downloadFolder / "a.zip.ghd"
+    userPart.write_bytes(b"mine")
+
+    engine.taskService.delete(task, shouldDeleteFiles=True)
+    await waitUntil(lambda: engine.taskService.taskById(task.taskId) is None)
+
+    assert userPart.read_bytes() == b"mine"
+
+
+async def test_start_completed_task_keeps_user_part_path(engine, downloadFolder):
+    task = await addCompleted(engine, "a.zip")
+    userPart = downloadFolder / "a.zip.ghd"
+    userPart.write_bytes(b"mine")
+
+    engine.taskService.start(task)
+    await task.run(lambda _: None, lambda: asyncio.sleep(0))
+
+    assert task.status == TaskStatus.COMPLETED
+    assert userPart.read_bytes() == b"mine"
+
+
+async def test_redownload_completed_task_keeps_user_part_path(engine, downloadFolder):
+    step = FakeStep(stepIndex=0)
+    task = buildTask(steps=[step])
+    engine.taskService.add(task)
+    await waitUntil(lambda: task.status == TaskStatus.COMPLETED)
+    userPart = downloadFolder / "a.zip.ghd"
+    userPart.write_bytes(b"mine")
+
+    step.content = "again"
+    engine.taskService.redownload(task)
+    await waitUntil(lambda: task.status == TaskStatus.COMPLETED)
+
+    assert task.name == "a(1).zip"
+    assert userPart.read_bytes() == b"mine"
+    assert (downloadFolder / "a(1).zip").read_bytes() == b"again"
+
+
+async def test_edit_folder_onto_taken_part_path_numbers_task(engine, downloadFolder):
+    task = buildTask(steps=[FakeStep(stepIndex=0, outcome="hang")])
+    engine.taskService.add(task, autoStart=False)
+    task.partPath.write_bytes(b"offsets")
+    newFolder = downloadFolder / "new"
+    newFolder.mkdir()
+    (newFolder / "a.zip.ghd").write_bytes(b"mine")
+
+    engine.taskService.edit(task, {"outputFolder": str(newFolder)})
+
+    assert task.name == "a(1).zip"
+    assert (newFolder / "a.zip.ghd").read_bytes() == b"mine"
+    assert (newFolder / "a(1).zip.ghd").read_bytes() == b"offsets"
 
 
 async def test_edit_folder_carries_progress(engine, downloadFolder):

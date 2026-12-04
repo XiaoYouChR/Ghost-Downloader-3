@@ -98,16 +98,20 @@ class ZipTask(Task):
         self.steps[0] = new
         self.updateStatus()
 
-    def deleteFiles(self) -> None:
-        super().deleteFiles()
+    def deleteFiles(self, partPaths: Iterable[Path] | None = None) -> None:
+        super().deleteFiles(partPaths=partPaths)
         if not self.isWhole and self.hasArchive:
             deletePath(self.archivePath)
         if self.isWhole and any(file.completed for file in self.files):
             deletePath(self.folderPath)
 
-    def deletePlaceholders(self) -> None:
-        deletePath(Path(f"{self.archivePath}.ghd"))
-        deletePath(Path(f"{self.folderPath}.ghd"))
+    def deletePlaceholders(self, partPaths: Iterable[Path] | None = None) -> None:
+        allowedParts = set(partPaths) if partPaths is not None else (
+            set() if self.status == TaskStatus.COMPLETED else set(self.partPaths)
+        )
+        for path in (Path(f"{self.archivePath}.ghd"), Path(f"{self.folderPath}.ghd")):
+            if path in allowedParts:
+                deletePath(path)
         for path in self.placeholderPaths:
             deletePlaceholder(path)
 

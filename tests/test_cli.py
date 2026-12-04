@@ -139,6 +139,20 @@ async def test_wait_returns_when_task_completes(cli, engine):
     assert output["result"][0]["status"] == "completed"
 
 
+async def test_start_completed_task_keeps_user_part_path(cli, engine, downloadFolder):
+    task = buildTask("complete")
+    engine.taskService.add(task)
+    await run(cli, "wait", task.taskId)
+    userPart = downloadFolder / "a.zip.ghd"
+    userPart.write_bytes(b"mine")
+
+    output, exitCode = await run(cli, "start", task.taskId)
+
+    assert exitCode == 0
+    assert output["result"][0]["status"] == "completed"
+    assert userPart.read_bytes() == b"mine"
+
+
 async def test_wait_on_failing_task_exits_with_error(cli, engine):
     task = buildTask("fail")
     engine.taskService.add(task)

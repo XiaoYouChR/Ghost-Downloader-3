@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from struct import pack, unpack
+from struct import pack
 from urllib.parse import unquote, urlparse
 
 import aioftp
@@ -16,7 +16,7 @@ import certifi
 from loguru import logger
 
 from app.config.cfg import cfg
-from app.models.task import Task, TaskError, TaskStep, TaskFile, TaskStatus, SpecialFileSize
+from app.models.task import SpecialFileSize, Subworker, Task, TaskError, TaskFile, TaskStatus, TaskStep, loadSubworkers
 from app.platform.file_writer import FileWriter
 from app.platform.filesystem import toPosixPath
 
@@ -104,16 +104,7 @@ class FtpConnectionInfo:
         raise TaskError("无法建立 FTP 连接") from lastError
 
 
-@dataclass
-class FtpSubworker:
-    index: int
-    start: int
-    end: int
-    receivedBytes: int = 0
-
-    @property
-    def position(self) -> int:
-        return self.start + self.receivedBytes
+FtpSubworker = Subworker
 
 
 @dataclass(kw_only=True)
@@ -168,23 +159,7 @@ class FtpStep(TaskStep):
         )
 
     def _loadRecord(self) -> list[FtpSubworker]:
-        if not self.recordPath.exists():
-            return []
-        try:
-            subworkers = []
-            with open(self.recordPath, "rb") as f:
-                index = 0
-                while data := f.read(24):
-                    start, position, end = unpack("<QQQ", data)
-                    subworkers.append(FtpSubworker(
-                        index=index, start=start, end=end,
-                        receivedBytes=position - start,
-                    ))
-                    index += 1
-            return subworkers
-        except Exception as e:
-            logger.opt(exception=e).error("恢复 FTP 下载分片失败 {}", self.outputPath)
-            return []
+        return loadSubworkers(self.recordPath, Path(self.outputPath), self.fileSize)
 
     def _buildSubworkers(self) -> list[FtpSubworker]:
         if not self.canUseRangeRequests:
@@ -334,9 +309,12 @@ class FtpStep(TaskStep):
                         PurePosixPath(self.remotePath),
                         offset=subworker.position,
                     )
+                    if subworker.position == 0:
+                        await writer.truncate(0)
                     while True:
                         chunk = await stream.read(65536)
                         if not chunk:
+                            await writer.truncate(subworker.position)
                             return
                         await writer.write(subworker.position, chunk)
                         subworker.receivedBytes += len(chunk)
@@ -434,17 +412,13 @@ class FtpStep(TaskStep):
         self._accelCheckTime = 0.0
         shouldDeleteRecord = False
 
-        restored = False
-        if self.canUseRangeRequests:
-            loaded = self._loadRecord()
-            if loaded:
-                self._subworkers = loaded
-                restored = True
-
+        self._subworkers = self._loadRecord() if self.canUseRangeRequests else []
+        restored = bool(self._subworkers)
         if not restored:
-            if not self.canUseRangeRequests:
-                self._deleteRecord()
+            self._deleteRecord()
             self._subworkers = self._buildSubworkers()
+            self.receivedBytes = 0
+            self.progress = 0
 
         try:
             async with FileWriter(self.outputPath) as writer:

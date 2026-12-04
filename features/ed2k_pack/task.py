@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.models.task import Task, TaskStep, TaskStatus
 from .config import ed2kConfig
@@ -36,9 +37,9 @@ class ED2kTask(Task):
                 if not isManual and isSeedingLimitReached(self.seedingTimeSeconds, progress.uploaded, progress.size):
                     return
 
-    def deletePlaceholders(self) -> None:
+    def deletePlaceholders(self, partPaths: Iterable[Path] | None = None) -> None:
         ed2kSession.delete(self)
-        super().deletePlaceholders()
+        super().deletePlaceholders(partPaths=partPaths)
 
 
 @dataclass(kw_only=True)

@@ -762,3 +762,87 @@ async def test_run_single_byte_range_step_reads_only_one_byte(startServer, tmp_p
     await runStep(step)
 
     assert (tmp_path / "test.bin").read_bytes() == content[500:501]
+
+
+@pytest.mark.parametrize(("existingSize", "record"), [
+    (None, ((0, 4, 3),)),
+    (None, ((0, 4, 9),)),
+    (0, ((0, 4, 9),)),
+    (2, ((0, 4, 9),)),
+    (20, ((0, 4, 9),)),
+])
+async def test_resume_starts_over_when_target_file_is_missing_or_mismatched(startServer, tmp_path, existingSize, record):
+    fileSize = record[-1][2] + 1
+    content = buildFileContent(fileSize)
+    url = await startServer(buildRangeHandler(content))
+    path = tmp_path / "test.bin"
+    if existingSize is not None:
+        path.write_bytes(b"\xaa" * existingSize)
+    createRecord(path, *record)
+    task, step = buildStep(url, tmp_path, fileSize=fileSize, subworkerCount=2)
+
+    await runStep(step)
+
+    assert path.read_bytes() == content
+    assert not Path(f"{path}.ghd").exists()
+
+
+@pytest.mark.parametrize("record", [
+    ((0, 50, 59), (50, 60, 99)),
+    ((0, 40, 39), (50, 50, 99)),
+    ((10, 10, 99),),
+    ((0, 50, 89),),
+    ((0, 50, 119),),
+    ((0, 50, 49), (50, 40, 99)),
+    ((0, 60, 49), (50, 50, 99)),
+    ((0, 0, 49), (50, 50, 40)),
+])
+async def test_resume_starts_over_when_record_ranges_are_invalid(startServer, tmp_path, record):
+    content = buildFileContent(100)
+    url = await startServer(buildRangeHandler(content))
+    path = tmp_path / "test.bin"
+    path.write_bytes(bytes(100))
+    createRecord(path, *record)
+    task, step = buildStep(url, tmp_path, fileSize=100, subworkerCount=2)
+
+    await runStep(step)
+
+    assert path.read_bytes() == content
+    assert not Path(f"{path}.ghd").exists()
+
+
+@pytest.mark.parametrize(("existingBytes", "expectedRangeStart"), [
+    ("prefix", 400),
+    (b"", 0),
+    (b"short", 0),
+    (None, 0),
+])
+async def test_resume_unknown_size_validates_target_file(startServer, tmp_path, existingBytes, expectedRangeStart):
+    content = buildFileContent(1000)
+    ranges = []
+
+    async def unknownSizeHandler(request: web.Request) -> web.StreamResponse:
+        rangeHeader = request.headers.get("Range", "")
+        ranges.append(rangeHeader)
+        first = int(rangeHeader.removeprefix("bytes=").partition("-")[0])
+        body = content[first:]
+        return web.Response(
+            status=206,
+            body=body,
+            headers={"Content-Range": f"bytes {first}-{len(content) - 1}/*", "Content-Length": str(len(body))},
+        )
+
+    url = await startServer(unknownSizeHandler)
+    path = tmp_path / "test.bin"
+    if existingBytes == "prefix":
+        path.write_bytes(content[:400])
+    elif existingBytes is not None:
+        path.write_bytes(existingBytes)
+    createRecord(path, (0, 400, 0))
+    task, step = buildStep(url, tmp_path, fileSize=SpecialFileSize.UNKNOWN, subworkerCount=1)
+
+    await runStep(step)
+
+    assert path.read_bytes() == content
+    assert ranges == [f"bytes={expectedRangeStart}-"]
+    assert not Path(f"{path}.ghd").exists()

@@ -52,9 +52,10 @@ class NameConflictQueue:
         if isAppliedToRest:
             rest, self._tasks = self._tasks[:conflict.restCount], self._tasks[conflict.restCount:]
             tasks += rest
-        for task in tasks:
+        for i, task in enumerate(tasks):
             try:
-                self._add(task, choice=choice)
+                confirmedPath = conflict.takenPath if i == 0 else None
+                self._add(task, choice=choice, confirmedPath=confirmedPath)
             except TaskError as e:
                 logger.warning("无法加入 {}：{}", task.name, e)
         self._refresh()
@@ -73,7 +74,10 @@ class NameConflictQueue:
             if takenPath is None:
                 self._add(task, choice=NameConflictChoice.KEEP_BOTH)
                 continue
-            info = takenPath.stat()
+            try:
+                info = takenPath.stat()
+            except OSError:
+                info = takenPath.lstat()
             self._conflict = NameConflict(task, takenPath, stat.S_ISDIR(info.st_mode), info.st_size,
                                           int(info.st_mtime), len(self._tasks))
             break

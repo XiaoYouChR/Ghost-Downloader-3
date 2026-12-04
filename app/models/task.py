@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass, field
 from enum import auto, IntEnum
 from pathlib import Path
+from struct import unpack
 from time import time
 from collections.abc import Awaitable, Callable, Iterable
 from typing import Any, ClassVar
@@ -52,6 +53,58 @@ class TaskStatus(IntEnum):
 class SpecialFileSize(IntEnum):
     NOT_SUPPORTED = -1
     UNKNOWN = 0
+
+
+@dataclass
+class Subworker:
+    index: int
+    start: int
+    end: int
+    receivedBytes: int = 0
+
+    @property
+    def position(self) -> int:
+        return self.start + self.receivedBytes
+
+
+def loadSubworkers(recordPath: Path, outputPath: Path, fileSize: int) -> list[Subworker]:
+    if not recordPath.is_file() or not outputPath.is_file():
+        return []
+    try:
+        recordSize = recordPath.stat().st_size
+        if recordSize == 0 or recordSize % 24 != 0:
+            return []
+        localSize = outputPath.stat().st_size
+        entries: list[tuple[int, int, int]] = []
+        with open(recordPath, "rb") as f:
+            while data := f.read(24):
+                entries.append(unpack("<QQQ", data))
+    except Exception as e:
+        logger.opt(exception=e).error("恢复下载分片失败 {}", outputPath)
+        return []
+
+    if fileSize <= 0:
+        if len(entries) != 1:
+            return []
+        start, position, end = entries[0]
+        if start != 0 or end != SpecialFileSize.UNKNOWN or position > localSize:
+            return []
+        return [Subworker(index=0, start=0, end=SpecialFileSize.UNKNOWN, receivedBytes=position)]
+
+    expectedStart = 0
+    maxPosition = 0
+    subworkers: list[Subworker] = []
+    for index, (start, position, end) in enumerate(entries):
+        if start != expectedStart or end < start or position < start or position > end + 1:
+            return []
+        expectedStart = end + 1
+        if position > maxPosition:
+            maxPosition = position
+        subworkers.append(Subworker(index=index, start=start, end=end, receivedBytes=position - start))
+
+    if expectedStart != fileSize or localSize < maxPosition or localSize > fileSize:
+        return []
+    return subworkers
 
 
 class TaskError(Exception):
@@ -282,6 +335,10 @@ class Task:
         return Path(f"{self.outputPath}.ghd")
 
     @property
+    def partPaths(self) -> list[Path]:
+        return [Path(f"{path}.ghd") for path in self.placeholderPaths]
+
+    @property
     def placeholderPaths(self) -> list[Path]:
         if not self.hasOutputFile:
             return []
@@ -466,14 +523,19 @@ class Task:
                 continue
             yield step
 
-    def deleteFiles(self) -> None:
+    def deleteFiles(self, partPaths: Iterable[Path] | None = None) -> None:
+        allowedParts = set(partPaths) if partPaths is not None else (
+            set() if self.status == TaskStatus.COMPLETED else set(self.partPaths)
+        )
         for path in self.placeholderPaths:
             if path.is_dir():
                 for child in path.iterdir():
                     deletePath(child)
             elif path.is_file():
                 os.truncate(path, 0)
-            deletePath(Path(f"{path}.ghd"))
+            partPath = Path(f"{path}.ghd")
+            if partPath in allowedParts:
+                deletePath(partPath)
 
     def relink(self, newTask: Task) -> None:
         raise TaskError("该链接不能用于更换")
@@ -496,7 +558,7 @@ class Task:
                     parent.mkdir(parents=True, exist_ok=True)
                 await step.run(reportSpeed, waitForSpeedLimit)
                 step.setStatus(TaskStatus.COMPLETED)
-            if self.status == TaskStatus.COMPLETED:
+            if currentStep is not None and self.status == TaskStatus.COMPLETED:
                 deletePath(self.partPath)
         except asyncio.CancelledError:
             logger.info("{} stopped", self.name)
@@ -507,13 +569,25 @@ class Task:
             logger.opt(exception=e).error("{} failed", self.name)
             raise
 
-    def deletePlaceholders(self) -> None:
+    def deletePlaceholders(self, partPaths: Iterable[Path] | None = None) -> None:
+        allowedParts = set(partPaths) if partPaths is not None else (
+            set() if self.status == TaskStatus.COMPLETED else set(self.partPaths)
+        )
         for step in self.steps:
-            if step.outputPath:
-                deletePath(Path(f"{step.outputPath}.ghd"))
+            if not step.outputPath:
+                continue
+            partPath = Path(f"{step.outputPath}.ghd")
+            if partPath in allowedParts or (
+                self.status != TaskStatus.COMPLETED
+                and self.isOutputFolder
+                and partPath.is_relative_to(Path(self.outputPath))
+            ):
+                deletePath(partPath)
         for path in self.placeholderPaths:
             deletePlaceholder(path)
-            deletePath(Path(f"{path}.ghd"))
+            partPath = Path(f"{path}.ghd")
+            if partPath in allowedParts:
+                deletePath(partPath)
 
     async def runSeeding(self, isManual: bool) -> None:
         raise NotImplementedError

@@ -14,7 +14,7 @@ from loguru import logger
 
 from app.config.cfg import cfg, saveLastOutputFolder
 from app.config.paths import APP_DATA_DIR
-from app.platform.filesystem import deletePath, isExisting, splitStemExt
+from app.platform.filesystem import deletePath, isEntryExisting, isExisting, splitStemExt
 from app.checksum import toChecksum
 from app.models.task import Task, TaskError, TaskOptions, TaskStatus, deletePlaceholder
 from app.signal import Signal
@@ -50,6 +50,7 @@ class Placeholders:
     outputFolder: Path
     name: str
     paths: list[Path]
+    partPaths: list[Path]
 
 
 class TaskStore:
@@ -60,16 +61,18 @@ class TaskStore:
         self._deleteRecoverably = deleteRecoverably
         self._placeholders: dict[str, Placeholders] = {}
         self._taskByPlaceholder: dict[Path, Task] = {}
+        self._taskByPartPath: dict[Path, Task] = {}
 
-    def add(self, task: Task, choice: NameConflictChoice) -> AddResult | None:
+    def add(self, task: Task, choice: NameConflictChoice, confirmedPath: Path | None = None) -> AddResult | None:
         isOverwriteFailed = False
         stem, ext = splitStemExt(task.name)
         index = 0
         while (takenPath := self._createPlaceholders(task)) is not None:
-            isUnfinished = self._isUnfinishedPlaceholder(takenPath)
+            isUnfinished = self._isUnfinishedPath(takenPath, task)
             if not isUnfinished and choice == NameConflictChoice.ASK:
                 return None
-            if not isUnfinished and choice == NameConflictChoice.OVERWRITE:
+            if not isUnfinished and choice == NameConflictChoice.OVERWRITE and self._canOverwrite(
+                    task, takenPath, confirmedPath):
                 if self._deleteRecoverably(takenPath):
                     continue
                 isOverwriteFailed = True
@@ -89,7 +92,8 @@ class TaskStore:
 
     def updatePlaceholders(self, task: Task) -> None:
         placeholders = self._placeholders[task.taskId]
-        if task.placeholderPaths == placeholders.paths:
+        partPaths = self._partPathsOf(task)
+        if task.placeholderPaths == placeholders.paths and partPaths == placeholders.partPaths:
             return
         stem, ext = splitStemExt(task.name)
         index = 0
@@ -107,13 +111,21 @@ class TaskStore:
             for oldPath, newPath in zip(oldPaths, newPaths):
                 if oldPath not in placeholders.paths:
                     continue
-                for old, new in ((oldPath, newPath), (Path(f"{oldPath}.ghd"), Path(f"{newPath}.ghd"))):
-                    if old.exists():
+                pairs = [(oldPath, newPath)]
+                oldPart = Path(f"{oldPath}.ghd")
+                if oldPart in placeholders.partPaths:
+                    pairs.append((oldPart, Path(f"{newPath}.ghd")))
+                for old, new in pairs:
+                    if old != new and old.exists():
                         deletePath(new)
                         move(old, new)
         for path in placeholders.paths:
             if path not in newPaths:
                 deletePlaceholder(path)
+        newPartPaths = self._partPathsOf(task)
+        for partPath in placeholders.partPaths:
+            if partPath not in newPartPaths:
+                deletePath(partPath)
         self._setPlaceholders(task)
 
     def remove(self, taskId: str) -> Task | None:
@@ -121,18 +133,65 @@ class TaskStore:
         return self._tasks.pop(taskId, None)
 
     def probeConflict(self, task: Task, folder: Path) -> Path | None:
-        paths = sorted(folder / path.relative_to(task.outputFolder) for path in task.placeholderPaths)
-        return next((path for path in paths if isExisting(path) and not self._isUnfinishedPlaceholder(path)), None)
+        basePaths = [folder / path.relative_to(task.outputFolder) for path in task.placeholderPaths]
+        paths = sorted({*basePaths, *(Path(f"{path}.ghd") for path in basePaths)})
+        if any(self._isUnfinishedPath(path, task) for path in paths):
+            return None
+        return next((path for path in paths if isEntryExisting(path)), None)
 
-    def _isUnfinishedPlaceholder(self, path: Path) -> bool:
-        task = self._taskByPlaceholder.get(path)
-        return task is not None and task.status != TaskStatus.COMPLETED
+    def ownedPartPaths(self, task: Task) -> list[Path]:
+        if task.status == TaskStatus.COMPLETED:
+            return []
+        placeholders = self._placeholders.get(task.taskId)
+        return list(placeholders.partPaths) if placeholders else []
+
+    def releasePartPaths(self, task: Task) -> None:
+        placeholders = self._placeholders.get(task.taskId)
+        if placeholders is None or not placeholders.partPaths:
+            return
+        for path in placeholders.partPaths:
+            owner = self._taskByPartPath.get(path)
+            if owner is not None and owner.taskId == task.taskId:
+                del self._taskByPartPath[path]
+        self._placeholders[task.taskId] = Placeholders(
+            placeholders.outputFolder, placeholders.name, placeholders.paths, [],
+        )
+
+    def _partPathsOf(self, task: Task) -> list[Path]:
+        return [] if task.status == TaskStatus.COMPLETED else task.partPaths
+
+    def _canOverwrite(self, task: Task, takenPath: Path, confirmedPath: Path | None) -> bool:
+        if takenPath not in task.placeholderPaths and takenPath != confirmedPath:
+            return False
+        placeholders = self._placeholders.get(task.taskId)
+        existingParts = set(placeholders.partPaths) if placeholders else set()
+        for partPath in self._partPathsOf(task):
+            if partPath not in existingParts and partPath != confirmedPath and isEntryExisting(partPath):
+                return False
+        return True
+
+    def _isUnfinishedTask(self, owner: Task | None, excluding: Task | None) -> bool:
+        return owner is not None and owner is not excluding and owner.status != TaskStatus.COMPLETED
+
+    def _isUnfinishedPath(self, path: Path, excluding: Task | None = None) -> bool:
+        placeholderOwner = self._taskByPlaceholder.get(path)
+        partOwner = self._taskByPartPath.get(path)
+        if isEntryExisting(path):
+            return (self._isUnfinishedTask(placeholderOwner, excluding)
+                    or self._isUnfinishedTask(partOwner, excluding))
+        return (self._isUnfinishedTask(partOwner, excluding)
+                and any(isEntryExisting(p) for p in self._placeholders[partOwner.taskId].paths))
 
     def _createPlaceholders(self, task: Task) -> Path | None:
         placeholders = self._placeholders.get(task.taskId)
         existingPaths = placeholders.paths if placeholders else []
+        existingPartPaths = placeholders.partPaths if placeholders else []
         newPaths = [path for path in task.placeholderPaths if path not in existingPaths]
-        takenPath = next((path for path in newPaths if isExisting(path)), None)
+        newPartPaths = [path for path in self._partPathsOf(task) if path not in existingPartPaths]
+        candidatePaths = (*newPaths, *newPartPaths)
+        takenPath = next((path for path in candidatePaths if self._isUnfinishedPath(path, task)), None)
+        if takenPath is None:
+            takenPath = next((path for path in candidatePaths if isEntryExisting(path)), None)
         if takenPath is not None:
             return takenPath
         created: list[Path] = []
@@ -144,7 +203,6 @@ class TaskStore:
                 else:
                     path.touch(exist_ok=False)
                 created.append(path)
-                deletePath(Path(f"{path}.ghd"))
         except OSError as e:
             for path in created:
                 deletePath(path)
@@ -155,9 +213,12 @@ class TaskStore:
     def _setPlaceholders(self, task: Task) -> None:
         self._removePlaceholders(task.taskId)
         paths = task.placeholderPaths
-        self._placeholders[task.taskId] = Placeholders(task.outputFolder, task.name, paths)
+        partPaths = self._partPathsOf(task)
+        self._placeholders[task.taskId] = Placeholders(task.outputFolder, task.name, paths, partPaths)
         for path in paths:
             self._taskByPlaceholder[path] = task
+        for path in partPaths:
+            self._taskByPartPath[path] = task
 
     def _removePlaceholders(self, taskId: str) -> None:
         placeholders = self._placeholders.pop(taskId, None)
@@ -167,6 +228,10 @@ class TaskStore:
             task = self._taskByPlaceholder.get(path)
             if task is not None and task.taskId == taskId:
                 del self._taskByPlaceholder[path]
+        for path in placeholders.partPaths:
+            task = self._taskByPartPath.get(path)
+            if task is not None and task.taskId == taskId:
+                del self._taskByPartPath[path]
 
     def taskById(self, taskId: str) -> Task | None:
         return self._tasks.get(taskId)
@@ -341,12 +406,13 @@ class TaskService:
             return None
         return min(100.0, totalReceived / totalSize * 100)
 
-    def add(self, task: Task, autoStart=True, choice: NameConflictChoice | None = None) -> bool:
+    def add(self, task: Task, autoStart=True, choice: NameConflictChoice | None = None,
+            confirmedPath: Path | None = None) -> bool:
         if task.taskId in self._store.tasks:
             return True
         task.category, task.outputFolder = self._categoryService.outputFolderOf(task)
         task.shouldSeed = True
-        result = self._store.add(task, choice or self._nameConflictChoice())
+        result = self._store.add(task, choice or self._nameConflictChoice(), confirmedPath=confirmedPath)
         if result is None:
             self.nameConflicted.emit(task)
             return False
@@ -377,6 +443,8 @@ class TaskService:
         return self._store.probeConflict(task, folder)
 
     def start(self, task: Task) -> None:
+        if task.status == TaskStatus.COMPLETED:
+            return
         if self._queue.isRunning(task.taskId) or self._queue.isWaiting(task.taskId):
             return
         self._schedule(task)
@@ -427,10 +495,11 @@ class TaskService:
         canDelete = shouldDeleteFiles and self._canDeleteIn(task.outputFolder)
         if shouldDeleteFiles and not canDelete:
             self.fileDeleteDenied.emit()
+        ownedPartPaths = self._store.ownedPartPaths(task)
         def onStopped():
             if canDelete:
-                task.deleteFiles()
-            task.deletePlaceholders()
+                task.deleteFiles(partPaths=ownedPartPaths)
+            task.deletePlaceholders(partPaths=ownedPartPaths)
         self._cancelWork(task, finished=onStopped)
         self._store.remove(task.taskId)
         self._flushSoon()
@@ -440,9 +509,15 @@ class TaskService:
     def redownload(self, task: Task) -> None:
         self.cancelChecksum(task)
         self._unwatchFile(task)
+        ownedPartPaths = self._store.ownedPartPaths(task)
         def onStopped():
-            task.deleteFiles()
+            task.deleteFiles(partPaths=ownedPartPaths)
             task.reset()
+            try:
+                self._store.updatePlaceholders(task)
+            except TaskError as e:
+                self.editFailed.emit(task, e)
+                return
             self._flushSoon()
             self._schedule(task)
         self._cancelWork(task, finished=onStopped)
@@ -678,6 +753,8 @@ class TaskService:
 
     def _onRunDone(self, task: Task) -> None:
         self._queue.done(task.taskId)
+        if task.status == TaskStatus.COMPLETED:
+            self._store.releasePartPaths(task)
         self._flushSoon()
         self.taskCompleted.emit(task)
         if task.hasOutputFile:

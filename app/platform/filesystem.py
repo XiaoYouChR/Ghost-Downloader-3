@@ -26,6 +26,14 @@ def isExisting(path: str | PathLike[str]) -> bool:
     return True
 
 
+def isEntryExisting(path: str | PathLike[str]) -> bool:
+    try:
+        Path(path).lstat()
+    except (OSError, ValueError):
+        return False
+    return True
+
+
 def isFolder(path: str | PathLike[str]) -> bool:
     try:
         return S_ISDIR(Path(path).stat().st_mode)
