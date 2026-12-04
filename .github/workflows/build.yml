@@ -353,7 +353,7 @@ jobs:
           }
 
           $patchFile = "patch-Windows-${{ matrix.architecture }}-${baseVer}-to-${{ env.VERSION }}.hdiff"
-          & "hdiffpatch/${{ matrix.hdiff_arch }}/hdiffz.exe" -f "$oldDir" dist/Ghost-Downloader-3.dist "$patchFile"
+          & "hdiffpatch/${{ matrix.hdiff_arch }}/hdiffz.exe" -f -c-lzma2 "$oldDir" dist/Ghost-Downloader-3.dist "$patchFile"
           echo "PATCH_FILE=$patchFile" >> $env:GITHUB_ENV
 
       - name: Upload to release
@@ -587,7 +587,7 @@ jobs:
           find "$NEW_COPY/Contents/MacOS" -type l -delete 2>/dev/null || true
 
           PATCH_FILE="patch-macOS-${{ matrix.architecture }}-${BASE_VER}-to-${{ env.VERSION }}.hdiff"
-          HDIFF_FLAGS="-f"
+          HDIFF_FLAGS="-f -c-lzma2"
           # Transition: exclude old features/ to avoid corruption from hot-updated packs
           if [ ! -d "$OLD_COPY/Contents/Resources/features" ]; then
             HDIFF_FLAGS="$HDIFF_FLAGS -g-old#Contents/MacOS/features/"
@@ -846,7 +846,7 @@ jobs:
           gh release download "v$BASE_VER" -p "$BASE_TAR" -D prev-download/
           tar -xJf "prev-download/$BASE_TAR" -C prev-dir
           PATCH_FILE="patch-Linux-${{ matrix.architecture }}-${BASE_VER}-to-${{ env.VERSION }}.hdiff"
-          "hdiffpatch/${{ matrix.hdiff_arch }}/hdiffz" -f prev-dir dist/Ghost-Downloader-3.dist "$PATCH_FILE"
+          "hdiffpatch/${{ matrix.hdiff_arch }}/hdiffz" -f -c-lzma2 prev-dir dist/Ghost-Downloader-3.dist "$PATCH_FILE"
           rm -rf prev-download prev-dir
           echo "PATCH_FILE=$PATCH_FILE" >> "$GITHUB_ENV"
 
