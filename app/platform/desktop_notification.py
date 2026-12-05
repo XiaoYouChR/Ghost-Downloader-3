@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import shutil
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from PySide6.QtCore import (
     QResource, QStandardPaths, Qt, QTimer, Signal as QtSignal,
 )
 from PySide6.QtGui import QColor, QCursor, QGuiApplication, QPainter, QPixmap, QScreen
-from PySide6.QtWidgets import QFileIconProvider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QFileIconProvider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 from qfluentwidgets import (
     BodyLabel, CaptionLabel, FluentIcon, IconWidget, InfoBarIcon, PushButton, StrongBodyLabel,
     TransparentToolButton, isDarkTheme, qconfig,
@@ -50,6 +51,7 @@ CORNER_RADIUS = 8
 DEFAULT_DURATION = 5
 SOUND_INTERVAL = 1.0
 ENTER_DURATION, EXIT_DURATION, MOVE_DURATION = 333, 167, 250
+LEFT_DRAG_LIMIT = 16
 
 
 def toEasingCurve(x1: float, y1: float, x2: float, y2: float) -> QEasingCurve:
@@ -403,7 +405,8 @@ class Popup(QWidget):
         self.isExiting = False
         self._isHovered = False
         self._targetPos = QPoint()
-        self._pressX: float | None = None
+        self._pressPos: QPointF | None = None
+        self._isDragged = False
 
     @property
     def isLongLived(self) -> bool:
@@ -504,7 +507,7 @@ class Popup(QWidget):
             self.show()
             self._animate(pos, ENTER_DURATION, ENTER_CURVE)
             self._restartTimer()
-        elif isMoved and self._pressX is None:
+        elif isMoved and self._pressPos is None:
             self._animate(pos, MOVE_DURATION, MOVE_CURVE)
 
     def _detachFromActiveWindow(self) -> None:
@@ -625,28 +628,35 @@ class Popup(QWidget):
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
-            self._pressX = event.globalPosition().x()
+            self._pressPos = event.globalPosition()
+            self._isDragged = False
             self.moveAnimation.stop()
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event) -> None:
-        if self._pressX is not None:
-            offset = max(0, round(event.globalPosition().x() - self._pressX))
-            self.move(self._targetPos.x() + offset, self._targetPos.y())
+        if self._pressPos is not None:
+            delta = event.globalPosition() - self._pressPos
+            # 拖出阈值后即使拖回原处也不算点击
+            if delta.manhattanLength() > QApplication.startDragDistance():
+                self._isDragged = True
+            dx = delta.x()
+            # 只能右滑关闭，向左给一点渐近阻尼的跟手反馈
+            offset = dx if dx >= 0 else -LEFT_DRAG_LIMIT * (1 - math.exp(dx / LEFT_DRAG_LIMIT))
+            self.move(self._targetPos.x() + round(offset), self._targetPos.y())
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event) -> None:
         super().mouseReleaseEvent(event)
-        if event.button() != Qt.MouseButton.LeftButton or self._pressX is None:
+        if event.button() != Qt.MouseButton.LeftButton or self._pressPos is None:
             return
-        offset = event.globalPosition().x() - self._pressX
-        self._pressX = None
-        if offset > self.width() / 3:
+        dx = event.globalPosition().x() - self._pressPos.x()
+        self._pressPos = None
+        if dx > self.width() / 3:
             self.exit(isDismissed=True)
-        elif offset > 4:
-            self._animate(self._targetPos, MOVE_DURATION, MOVE_CURVE)
-        else:
+        elif not self._isDragged and self.rect().contains(event.position().toPoint()):
             self.clicked.emit()
+        else:
+            self._animate(self._targetPos, MOVE_DURATION, MOVE_CURVE)
 
 
 class NotificationPopup(Popup):
