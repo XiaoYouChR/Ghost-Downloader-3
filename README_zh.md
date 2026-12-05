@@ -11,6 +11,15 @@
   <tbody>
     <tr>
       <td align="center" valign="middle" width="346">
+        <a href="https://timidata.com/?utm_source=xiaoyouchr&amp;utm_medium=referral&amp;utm_campaign=xiaoyouchr"><img width="320" alt="TimiData AD" src=".github/assets/ad/TimiData.webp" /></a>
+      </td>
+      <td valign="middle">
+        <a href="https://timidata.com/?utm_source=xiaoyouchr&amp;utm_medium=referral&amp;utm_campaign=xiaoyouchr">TimiData</a> – 全球高品质住宅代理服务商<br />
+        为跨地区资源下载、网页采集及自动化任务提供可靠的住宅代理服务。支持精准地区定位、轮换与粘性会话、HTTP/SOCKS5 协议，住宅流量永久有效。住宅代理低至 $0.2/GB，灵活套餐满足不同业务需求，现可申请免费测试！
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="middle" width="346">
         <a href="https://www.swiftproxy.net/?ref=GhostDownloader"><img width="320" alt="Swiftproxy AD" src=".github/assets/ad/Swiftproxy_zh.webp" /></a>
       </td>
       <td valign="middle">

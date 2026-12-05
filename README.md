@@ -11,6 +11,15 @@
   <tbody>
     <tr>
       <td align="center" valign="middle" width="346">
+        <a href="https://timidata.com/?utm_source=xiaoyouchr&amp;utm_medium=referral&amp;utm_campaign=xiaoyouchr"><img width="320" alt="TimiData AD" src=".github/assets/ad/TimiData.webp" /></a>
+      </td>
+      <td valign="middle">
+        <a href="https://timidata.com/?utm_source=xiaoyouchr&amp;utm_medium=referral&amp;utm_campaign=xiaoyouchr">TimiData</a> – Reliable Global Residential Proxies<br />
+        Access global residential IPs for cross-region downloads, web scraping, and automation. Enjoy non-expiring traffic, flexible rotating and sticky sessions, precise location targeting, and HTTP/SOCKS5 support. Residential proxies start at just $0.2/GB, with flexible plans to suit different workloads. Start your free trial today!
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="middle" width="346">
         <a href="https://www.swiftproxy.net/?ref=GhostDownloader"><img width="320" alt="Swiftproxy AD" src=".github/assets/ad/Swiftproxy.webp" /></a>
       </td>
       <td valign="middle">
