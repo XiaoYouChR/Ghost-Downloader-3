@@ -23,7 +23,8 @@
         <a href="https://ipstar.io/?referrer=ghost"><img width="320" alt="IPStar AD" src=".github/assets/ad/IPStar.webp" /></a>
       </td>
       <td valign="middle">
-        <a href="https://ipstar.io/?referrer=ghost">IPStar</a> is a professional provider of global residential IP proxy solutions. We own legally sourced, clean residential IP resources across more than 190 countries and regions worldwide, with a total pool of over 90 million IPs that is continuously updated. Our proxy IPs are 100% genuine residential IPs, delivering stable and reliable service with a request success rate above 99.9%, and supporting ultra-high concurrency. We are compatible with standard SOCKS5 and HTTP(S) protocols. With affordable pricing and traffic that never expires after purchase, IPStar is the ideal choice for big data scraping, large-scale cross-region downloading, e-commerce operations, and other automation tasks. Recharge now to enjoy an extra bonus of up to 8%.
+        <a href="https://ipstar.io/?referrer=ghost">IPStar</a> – Global Residential IP Proxy Solutions<br />
+        IPStar provides 90M+ legally sourced, genuine residential IPs across 190+ countries, with a 99.9%+ success rate, ultra-high concurrency, and HTTP(S)/SOCKS5 support. Offering affordable pricing and never-expiring traffic, it is ideal for data scraping, cross-region downloads, e-commerce, and automation. Recharge now for up to an 8% bonus.
       </td>
     </tr>
   </tbody>
