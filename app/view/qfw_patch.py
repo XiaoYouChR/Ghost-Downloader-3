@@ -18,7 +18,10 @@ def resizableEdges(window: QWidget, edges: Qt.Edge) -> Qt.Edge:
 
 def patchLinuxFrameless() -> None:
     # Wayland 无法获取窗口位置，改在 QWindow 上按窗口内坐标判断边框 #508
+    import os
+
     from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QGuiApplication
     from qframelesswindow import linux
     from qframelesswindow.titlebar import TitleBar
 
@@ -42,9 +45,17 @@ def patchLinuxFrameless() -> None:
         self._isResizeEnabled = True
 
         self.updateFrameless()
+        hasDecoration = False
+        if (QGuiApplication.platformName().startswith("wayland")
+                and "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
+                and shadow.createKwinShadow() is None):
+            from app.view.wayland_decoration import WaylandDecoration
+
+            hasDecoration = WaylandDecoration.bind(self)
         self.winId()
         self.windowHandle().installEventFilter(self)
-        shadow.registerWindow(self.windowHandle())
+        if not hasDecoration:
+            shadow.registerWindow(self.windowHandle())
 
         self.titleBar.raise_()
         self.resize(500, 500)
