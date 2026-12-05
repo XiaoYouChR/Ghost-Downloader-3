@@ -654,6 +654,7 @@ class Popup(QWidget):
         if dx > self.width() / 3:
             self.exit(isDismissed=True)
         elif not self._isDragged and self.rect().contains(event.position().toPoint()):
+            self.move(self._targetPos)
             self.clicked.emit()
         else:
             self._animate(self._targetPos, MOVE_DURATION, MOVE_CURVE)
