@@ -139,10 +139,13 @@ class FakeBrowserService {
   appVersion = "4.6.4";
   protocolVersion = PROTOCOL_VERSION;
   listeningPort: number | null = 14370;
+  httpOnlyPorts = new Set<number>();
   hangingPorts = new Set<number>();
+  connectDelayMs = 0;
   helloDelayMs = 0;
   shouldReloadOnHelloAck = false;
   shouldHoldCreateTasks = false;
+  probeAttempts = 0;
   dialAttempts = 0;
   openedSockets = 0;
   receivedTasks: Array<Record<string, unknown>> = [];
@@ -154,12 +157,43 @@ class FakeBrowserService {
   private readonly heldCreates: Array<() => void> = [];
   private tasks: TaskSummary[] = [];
 
+  probeHttp(url: string, signal?: AbortSignal): Promise<Response> {
+    const port = Number(new URL(url).port);
+    this.probeAttempts += 1;
+    return new Promise((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(new DOMException("Aborted", "AbortError"));
+        return;
+      }
+      const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+      signal?.addEventListener("abort", onAbort, { once: true });
+      if (this.hangingPorts.has(port)) {
+        return;
+      }
+      queueMicrotask(() => {
+        signal?.removeEventListener("abort", onAbort);
+        if (signal?.aborted) {
+          return;
+        }
+        if (this.listeningPort === port) {
+          resolve(new Response(null, { status: 426, headers: { upgrade: "websocket" } }));
+          return;
+        }
+        if (this.httpOnlyPorts.has(port)) {
+          resolve(new Response("ok", { status: 200 }));
+          return;
+        }
+        reject(new TypeError("Failed to fetch"));
+      });
+    });
+  }
+
   accept(socket: FakeClientSocket): void {
     this.dialAttempts += 1;
     if (this.hangingPorts.has(socket.port)) {
       return;
     }
-    queueMicrotask(() => {
+    const openOrFail = () => {
       if (socket.readyState !== FakeClientSocket.CONNECTING) {
         return;
       }
@@ -170,7 +204,12 @@ class FakeBrowserService {
       this.openedSockets += 1;
       this.clients.add(socket);
       socket.openFromServer();
-    });
+    };
+    if (this.connectDelayMs > 0) {
+      setTimeout(openOrFail, this.connectDelayMs);
+    } else {
+      queueMicrotask(openOrFail);
+    }
   }
 
   disconnect(socket: FakeClientSocket): void {
@@ -344,6 +383,7 @@ async function flushMicrotasks(rounds = 8): Promise<void> {
 
 function setupTestEnv(t: TestContext, options: { local?: FakeStorageArea; session?: FakeStorageArea | null } = {}) {
   const prevWebSocket = globalThis.WebSocket;
+  const prevFetch = globalThis.fetch;
   const prevChrome = (globalThis as { chrome?: unknown }).chrome;
 
   t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
@@ -382,6 +422,7 @@ function setupTestEnv(t: TestContext, options: { local?: FakeStorageArea; sessio
 
   Object.assign(globalThis, {
     WebSocket: BoundWebSocket,
+    fetch: (input: string | URL | Request, init?: RequestInit) => server.probeHttp(String(input), init?.signal ?? undefined),
     chrome: fakeChrome,
     self: globalThis,
   });
@@ -390,6 +431,7 @@ function setupTestEnv(t: TestContext, options: { local?: FakeStorageArea; sessio
     t.mock.timers.reset();
     Object.assign(globalThis, {
       WebSocket: prevWebSocket,
+      fetch: prevFetch,
       chrome: prevChrome,
     });
   });
@@ -492,7 +534,22 @@ test("request_pair_attaches_session_without_listener_gap_during_slow_storage_wri
   assert.equal(env.local.data.get(PAIR_TOKEN_KEY), "tok-secret");
 });
 
-test("request_pair_fails_fast_when_desktop_unreachable", async (t) => {
+test("open_skips_non_websocket_http_server_on_primary_port_and_connects_fallback", async (t) => {
+  const env = setupTestEnv(t);
+  await env.local.set({ [PAIR_TOKEN_KEY]: "tok-secret" });
+  env.server.httpOnlyPorts.add(14370);
+  env.server.listeningPort = 24370;
+
+  const bridge = createDesktopBridge();
+  await bridge.load();
+  await bridge.open();
+
+  assert.equal(bridge.buildSnapshot().connectionState, "connected");
+  assert.equal(bridge.buildSnapshot().serverUrl, "ws://127.0.0.1:24370");
+  assert.equal(env.server.openedSockets, 1);
+});
+
+test("request_pair_fails_fast_without_opening_websocket_when_desktop_ports_hang", async (t) => {
   const env = setupTestEnv(t);
   env.server.listeningPort = null;
   for (const port of [14370, 24370, 34370, 44370, 38370]) {
@@ -507,7 +564,32 @@ test("request_pair_fails_fast_when_desktop_unreachable", async (t) => {
 
   const result = await pairing;
   assert.equal(result.ok, false);
+  assert.equal(env.server.dialAttempts, 0);
   assert.equal(bridge.buildSnapshot().connectionState, "missing_token");
+});
+
+test("refresh_skips_websocket_when_offline_and_connects_even_under_throttled_open", async (t) => {
+  const env = setupTestEnv(t);
+  await env.local.set({ [PAIR_TOKEN_KEY]: "tok-secret" });
+  env.server.listeningPort = null;
+
+  const bridge = createDesktopBridge();
+  await bridge.load();
+  await bridge.refresh();
+  await bridge.refresh();
+  assert.equal(bridge.buildSnapshot().connectionState, "disconnected");
+  assert.equal(env.server.dialAttempts, 0);
+
+  // Even if WebSocket open is delayed up to Chromium's 5s throttle cap, single socket still completes.
+  env.server.listeningPort = 14370;
+  env.server.connectDelayMs = 4_900;
+  const reconnect = bridge.refresh();
+  await flushMicrotasks();
+  await env.tick(4_900);
+  await reconnect;
+
+  assert.equal(bridge.buildSnapshot().connectionState, "connected");
+  assert.equal(env.server.dialAttempts, 1);
 });
 
 test("open_auto_pairs_once_when_desktop_starts_and_stays_silent_after_rejection", async (t) => {
@@ -669,13 +751,13 @@ test("open_retries_once_on_unexpected_close_then_stays_idle_when_queue_empty", a
   assert.equal(bridge.buildSnapshot().connectionState, "disconnected");
   assert.equal(env.alarms.has(RECONNECT_ALARM), false);
 
-  const beforeRetry = env.server.dialAttempts;
+  const beforeRetry = env.server.probeAttempts;
   await env.tick(1_500);
-  const afterSingleRetry = env.server.dialAttempts;
+  const afterSingleRetry = env.server.probeAttempts;
   assert.equal(afterSingleRetry > beforeRetry, true);
 
   await env.tick(60_000);
-  assert.equal(env.server.dialAttempts, afterSingleRetry);
+  assert.equal(env.server.probeAttempts, afterSingleRetry);
   assert.equal(env.alarms.has(RECONNECT_ALARM), false);
 });
 
@@ -721,9 +803,9 @@ test("request_create_task_while_offline_queues_wakes_popup_and_flushes_on_alarm"
   await env.tick(1_500);
   await env.tick(3_000);
   await env.tick(6_000);
-  const attemptsAfterBackoff = env.server.dialAttempts;
+  const attemptsAfterBackoff = env.server.probeAttempts;
   await env.tick(15_000);
-  assert.equal(env.server.dialAttempts, attemptsAfterBackoff);
+  assert.equal(env.server.probeAttempts, attemptsAfterBackoff);
 
   env.server.listeningPort = 24370;
   bridge.onAlarm({ name: RECONNECT_ALARM } as chrome.alarms.Alarm);

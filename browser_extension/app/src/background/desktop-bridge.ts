@@ -65,9 +65,10 @@ const PAIRING_TIMEOUT_MS = 60_000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 12_000;
 const PAGE_MEDIA_REQUEST_TIMEOUT_MS = 120_000;
 const HAPPY_EYEBALLS_DELAY_MS = 80;
-const PRIMARY_OPEN_GRACE_MS = 800;
-const LOCAL_CONNECT_TIMEOUT_MS = 600;
-const REMOTE_CONNECT_TIMEOUT_MS = 3_000;
+const PROBE_TIMEOUT_MS = 600;
+// Chromium's per-process WebSocket throttler delays handshakes up to 5s after repeated failures;
+// closing earlier counts as another failure and traps subsequent retries until browser restart.
+const CONNECT_TIMEOUT_MS = 6_500;
 const HANDSHAKE_TIMEOUT_MS = 3_000;
 const FAST_RETRY_DELAYS_MS = [1_500, 3_000, 6_000];
 const WAKE_COOLDOWN_MS = 3_000;
@@ -92,16 +93,79 @@ function isLoopbackUrl(url: string): boolean {
   }
 }
 
-function toFallbackUrls(primaryUrl: string, shouldAutoSelect: boolean): string[] {
-  if (!shouldAutoSelect || !isLoopbackUrl(primaryUrl)) {
+function toLoopbackCandidates(primaryUrl: string, shouldAutoSelect: boolean): string[] {
+  try {
+    const parsed = new URL(primaryUrl);
+    if (parsed.protocol !== "ws:" || (parsed.hostname !== "127.0.0.1" && parsed.hostname !== "localhost")) {
+      return [];
+    }
+    if (!shouldAutoSelect) {
+      return [primaryUrl];
+    }
+    const primaryPort = Number(parsed.port);
+    const suffix = `${parsed.pathname === "/" && !primaryUrl.endsWith("/") ? "" : parsed.pathname}${parsed.search}`;
+    return [
+      primaryUrl,
+      ...CANDIDATE_PORTS
+        .filter((port) => port !== primaryPort)
+        .map((port) => `${parsed.protocol}//${parsed.hostname}:${port}${suffix}`),
+    ];
+  } catch {
     return [];
   }
-  const parsed = new URL(primaryUrl);
-  const primaryPort = Number(parsed.port);
-  const suffix = `${parsed.pathname === "/" && !primaryUrl.endsWith("/") ? "" : parsed.pathname}${parsed.search}`;
-  return CANDIDATE_PORTS
-    .filter((port) => port !== primaryPort)
-    .map((port) => `${parsed.protocol}//${parsed.hostname}:${port}${suffix}`);
+}
+
+// Probe loopback ports via no-cors HTTP before opening WebSocket so offline
+// retries never trigger Chromium's per-process WebSocket throttler.
+function probeLoopbackUrl(urls: string[], signal: AbortSignal): Promise<string | null> {
+  return new Promise((resolve) => {
+    const controller = new AbortController();
+    const [primary, ...fallbacks] = urls;
+    let remaining = urls.length;
+    let headStartTimer = 0;
+
+    function done(found: string | null): void {
+      if (remaining < 0) {
+        return;
+      }
+      remaining = -1;
+      self.clearTimeout(headStartTimer);
+      self.clearTimeout(timeoutId);
+      signal.removeEventListener("abort", onCancel);
+      controller.abort();
+      resolve(found);
+    }
+
+    const onCancel = () => done(null);
+
+    function startFallbacks(): void {
+      self.clearTimeout(headStartTimer);
+      for (const url of fallbacks.splice(0)) {
+        probeOne(url);
+      }
+    }
+
+    function probeOne(url: string, isPrimary = false): void {
+      void fetch(url.replace(/^ws:/i, "http:"), { mode: "no-cors", cache: "no-store", signal: controller.signal }).then(
+        () => done(url),
+        () => {
+          if (isPrimary) {
+            startFallbacks();
+          }
+          if (--remaining === 0) {
+            done(null);
+          }
+        },
+      );
+    }
+
+    const timeoutId = self.setTimeout(onCancel, PROBE_TIMEOUT_MS);
+    signal.addEventListener("abort", onCancel, { once: true });
+    if (fallbacks.length > 0) {
+      headStartTimer = self.setTimeout(startFallbacks, HAPPY_EYEBALLS_DELAY_MS);
+    }
+    probeOne(primary, true);
+  });
 }
 
 export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
@@ -328,28 +392,17 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
 
   function startDial(mode: "hello" | "pair", wasUnauthorized = false): Promise<CommandResult> {
     const primaryUrl = serverUrl;
-    const fallbackUrls = toFallbackUrls(primaryUrl, shouldAutoSelectPort);
-    const sockets = new Set<WebSocket>();
+    const remainingUrls = toLoopbackCandidates(primaryUrl, shouldAutoSelectPort);
+    const probeController = new AbortController();
+    let activeSocket: WebSocket | null = null;
     let hasReachedDesktop = false;
     let hasSocketError = false;
-    let headStartTimer = 0;
     let timeoutId = 0;
     let resolveDone!: (result: CommandResult) => void;
 
     const done = new Promise<CommandResult>((resolve) => {
       resolveDone = resolve;
     });
-
-    function closeCandidates(keep: WebSocket | null = null): void {
-      self.clearTimeout(headStartTimer);
-      fallbackUrls.length = 0;
-      for (const socket of sockets) {
-        if (socket !== keep) {
-          sockets.delete(socket);
-          socket.close();
-        }
-      }
-    }
 
     const dial: DialingPhase = {
       kind: "dialing",
@@ -358,7 +411,10 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
       done,
       close() {
         self.clearTimeout(timeoutId);
-        closeCandidates();
+        probeController.abort();
+        const socket = activeSocket;
+        activeSocket = null;
+        socket?.close();
         resolveDone({ ok: false, message: connectionMessage });
       },
     };
@@ -369,9 +425,6 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
     }
 
     function lose(reason: "closed" | "timeout"): void {
-      if (phase !== dial) {
-        return;
-      }
       if (mode === "pair") {
         let key = "errorPairingDisconnected";
         if (reason === "timeout" && hasReachedDesktop && !dial.isAuthenticating) {
@@ -382,26 +435,14 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
         toIdle(chrome.i18n.getMessage(key), wasUnauthorized ? "unauthorized" : undefined);
         return;
       }
-      toIdle(chrome.i18n.getMessage(hasSocketError ? "errorConnectionFailed" : "disconnected"));
+      toIdle(chrome.i18n.getMessage(hasSocketError || reason === "timeout" ? "errorConnectionFailed" : "disconnected"));
       scheduleReconnect();
     }
 
-    function startFallbacks(): void {
-      if (phase !== dial || fallbackUrls.length === 0) {
-        return;
-      }
-      self.clearTimeout(headStartTimer);
-      for (const url of fallbackUrls.splice(0)) {
-        openCandidate(url, false);
-      }
-    }
-
     function sendHello(socket: WebSocket): void {
-      if (!dial.isAuthenticating) {
-        dial.isAuthenticating = true;
-        connectionMessage = chrome.i18n.getMessage("authenticating");
-        emitState();
-      }
+      dial.isAuthenticating = true;
+      connectionMessage = chrome.i18n.getMessage("authenticating");
+      emitState();
       armTimeout(HANDSHAKE_TIMEOUT_MS);
       socket.send(JSON.stringify({
         type: "hello",
@@ -430,7 +471,6 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
           toIdle(text, wasUnauthorized ? "unauthorized" : undefined);
           return;
         }
-        closeCandidates(socket);
         pairToken = nextToken;
         wasUnauthorized = false;
         void saveLocalState({ [PAIR_TOKEN_KEY]: nextToken });
@@ -451,11 +491,6 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
         toIdle(String(msg.message ?? chrome.i18n.getMessage("errorInvalidPairToken")), block);
         return;
       }
-      if (socket.readyState !== WebSocket.OPEN) {
-        toIdle(chrome.i18n.getMessage("disconnected"));
-        scheduleReconnect();
-        return;
-      }
 
       const session: ConnectedSession = {
         kind: "connected",
@@ -466,9 +501,8 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
         isFlushing: false,
       };
       phase = session;
+      activeSocket = null;
       self.clearTimeout(timeoutId);
-      closeCandidates(socket);
-      sockets.clear();
       cancelReconnect(taskQueue.length === 0);
       retryAttempt = 0;
       connectionMessage = chrome.i18n.getMessage("connected");
@@ -478,36 +512,25 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
       resolveDone({ ok: true, message: connectionMessage });
     }
 
-    function openCandidate(url: string, isPrimary: boolean): void {
+    function openSocket(url: string): void {
+      armTimeout(CONNECT_TIMEOUT_MS);
       let socket: WebSocket;
       try {
         socket = new WebSocket(url);
       } catch {
         hasSocketError = true;
-        if (isPrimary) {
-          startFallbacks();
-        }
+        lose("closed");
         return;
       }
-
-      sockets.add(socket);
+      activeSocket = socket;
 
       socket.addEventListener("open", () => {
-        if (phase !== dial || !sockets.has(socket)) {
+        if (activeSocket !== socket) {
           return;
         }
-        const isFirstOpen = !hasReachedDesktop;
         hasReachedDesktop = true;
-        if (isPrimary && fallbackUrls.length > 0) {
-          self.clearTimeout(headStartTimer);
-          if (mode === "hello") {
-            headStartTimer = self.setTimeout(startFallbacks, PRIMARY_OPEN_GRACE_MS);
-          }
-        }
         if (mode === "pair") {
-          if (isFirstOpen) {
-            armTimeout(PAIRING_TIMEOUT_MS);
-          }
+          armTimeout(PAIRING_TIMEOUT_MS);
           hasAttemptedAutoPair = true;
           void chrome.storage.session?.set({ [AUTO_PAIR_ATTEMPTED_KEY]: true });
           socket.send(JSON.stringify({
@@ -529,7 +552,7 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
         }
         if (phase.kind === "connected" && phase.socket === socket) {
           onSessionMessage(phase, msg);
-        } else if (phase === dial && sockets.has(socket)) {
+        } else if (activeSocket === socket) {
           onHandshakeMessage(socket, url, msg);
         }
       });
@@ -541,23 +564,36 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
           scheduleReconnect(true);
           return;
         }
-        if (phase === dial && sockets.delete(socket)) {
-          if (isPrimary) {
-            startFallbacks();
+        if (activeSocket === socket) {
+          activeSocket = null;
+          if (!hasReachedDesktop && remainingUrls.length > 0) {
+            probeNext();
+            return;
           }
-          if (sockets.size === 0) {
-            lose("closed");
-          }
+          lose("closed");
         }
       });
 
       socket.addEventListener("error", () => {
-        if (phase === dial && sockets.has(socket)) {
+        if (activeSocket === socket) {
           hasSocketError = true;
-          if (isPrimary) {
-            startFallbacks();
-          }
         }
+      });
+    }
+
+    function probeNext(): void {
+      self.clearTimeout(timeoutId);
+      void probeLoopbackUrl(remainingUrls, probeController.signal).then((targetUrl) => {
+        if (phase !== dial) {
+          return;
+        }
+        if (!targetUrl) {
+          hasSocketError = true;
+          lose("closed");
+          return;
+        }
+        remainingUrls.splice(remainingUrls.indexOf(targetUrl), 1);
+        openSocket(targetUrl);
       });
     }
 
@@ -565,13 +601,11 @@ export function createDesktopBridge(options: DesktopBridgeOptions = {}) {
     phase = dial;
     connectionMessage = chrome.i18n.getMessage(mode === "pair" ? "pairing" : "connecting");
     emitState();
-    armTimeout(isLoopbackUrl(primaryUrl) ? LOCAL_CONNECT_TIMEOUT_MS : REMOTE_CONNECT_TIMEOUT_MS);
-    if (fallbackUrls.length > 0) {
-      headStartTimer = self.setTimeout(startFallbacks, HAPPY_EYEBALLS_DELAY_MS);
-    }
-    openCandidate(primaryUrl, true);
-    if (sockets.size === 0 && phase === dial) {
-      lose("closed");
+
+    if (remainingUrls.length > 0) {
+      probeNext();
+    } else {
+      openSocket(primaryUrl);
     }
     return done;
   }
