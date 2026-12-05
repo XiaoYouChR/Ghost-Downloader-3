@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING
 from desktop_notifier.common import DEFAULT_SOUND, Button, Icon, Notification, Sound, Urgency
 from loguru import logger
 from PySide6.QtCore import (
-    QCoreApplication, QEasingCurve, QEvent, QFileInfo, QPoint, QPointF, QPropertyAnimation, QRectF,
-    QResource, QStandardPaths, Qt, QTimer, Signal as QtSignal,
+    QCoreApplication, QEasingCurve, QEvent, QFileInfo, QPoint, QPointF, QPropertyAnimation, QRect, QRectF,
+    QResource, QStandardPaths, Qt, QTimer, QVariantAnimation, Signal as QtSignal,
 )
 from PySide6.QtGui import QColor, QCursor, QGuiApplication, QPainter, QPixmap, QScreen
 from PySide6.QtWidgets import QFileIconProvider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
@@ -50,6 +50,9 @@ CORNER_RADIUS = 8
 DEFAULT_DURATION = 5
 SOUND_INTERVAL = 1.0
 ENTER_DURATION, EXIT_DURATION, MOVE_DURATION = 333, 167, 250
+SCROLL_STEP = 100
+SCROLL_BAR_HIDE_DELAY = 1000
+SCROLL_BAR_MIN_THUMB = 24
 
 
 def toEasingCurve(x1: float, y1: float, x2: float, y2: float) -> QEasingCurve:
@@ -392,6 +395,8 @@ class Popup(QWidget):
     dismissed = QtSignal()
     clicked = QtSignal()
     layoutChanged = QtSignal()
+    scrolled = QtSignal(int)
+    hoverChanged = QtSignal(bool)
     hasTaskbarButton = False
 
     def __init__(self):
@@ -607,6 +612,7 @@ class Popup(QWidget):
 
     def _setHovered(self, isHovered: bool) -> None:
         self._isHovered = isHovered
+        self.hoverChanged.emit(isHovered)
         for button in self.headerButtons:
             button.setVisible(isHovered)
         self.update()
@@ -622,6 +628,9 @@ class Popup(QWidget):
     def leaveEvent(self, event) -> None:
         self._setHovered(False)
         super().leaveEvent(event)
+
+    def wheelEvent(self, event) -> None:
+        self.scrolled.emit(event.angleDelta().y())
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
@@ -736,6 +745,146 @@ class NotificationPopup(Popup):
             QTimer.singleShot(0, callback)
 
 
+class PopupScrollBar(QWidget):
+    dragged = QtSignal(int)
+
+    def __init__(self):
+        super().__init__()
+        self._height = 0
+        self._offset = 0
+        self._isPopupHovered = False
+        self._isHovered = False
+        self._pressY: float | None = None
+        self._pressOffset = 0
+        self._initWidget()
+        self._bind()
+
+    @property
+    def isScrollable(self) -> bool:
+        return self._height > self.height()
+
+    def _initWidget(self) -> None:
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
+                            | Qt.WindowType.WindowDoesNotAcceptFocus | Qt.WindowType.Tool)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_X11DoNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.hideTimer = QTimer(self)
+        self.hideTimer.setSingleShot(True)
+        self.hideTimer.setInterval(SCROLL_BAR_HIDE_DELAY)
+        self.fadeAnimation = QPropertyAnimation(self, b"windowOpacity", self)
+        self.fadeAnimation.setDuration(EXIT_DURATION)
+        # 和弹窗的移动动画同步
+        self.offsetAnimation = QVariantAnimation(self)
+        self.offsetAnimation.setDuration(MOVE_DURATION)
+        self.offsetAnimation.setEasingCurve(MOVE_CURVE)
+
+    def _bind(self) -> None:
+        self.hideTimer.timeout.connect(lambda: self._fadeTo(0))
+        self.fadeAnimation.finished.connect(self._onFadeFinished)
+        self.offsetAnimation.valueChanged.connect(self._onOffsetChanged)
+
+    def setScroll(self, geometry: QRect, height: int, offset: int) -> None:
+        self.setGeometry(geometry)
+        self._height = height
+        self.offsetAnimation.stop()
+        if self._pressY is None and self.isVisible():
+            self.offsetAnimation.setStartValue(float(self._offset))
+            self.offsetAnimation.setEndValue(float(offset))
+            self.offsetAnimation.start()
+        else:
+            self._offset = offset
+        if self.isScrollable:
+            self._refreshVisible()
+        else:
+            self.hideTimer.stop()
+            self.hide()
+        self.update()
+
+    def _onOffsetChanged(self, offset: float) -> None:
+        self._offset = offset
+        self.update()
+
+    def setPopupHovered(self, isHovered: bool) -> None:
+        self._isPopupHovered = isHovered
+        self._refreshVisible()
+
+    def _refreshVisible(self) -> None:
+        if self._isPopupHovered or self._isHovered or self._pressY is not None:
+            self.hideTimer.stop()
+            if self.isScrollable:
+                self._fadeTo(1)
+        else:
+            self.hideTimer.start()
+
+    def _fadeTo(self, opacity: float) -> None:
+        if opacity and not self.isVisible():
+            self.setWindowOpacity(0)
+            self.show()
+        self.fadeAnimation.stop()
+        self.fadeAnimation.setStartValue(self.windowOpacity())
+        self.fadeAnimation.setEndValue(opacity)
+        self.fadeAnimation.start()
+
+    def _onFadeFinished(self) -> None:
+        if not self.windowOpacity():
+            self.hide()
+
+    def _thumbRect(self) -> QRectF:
+        track = self.height()
+        length = max(SCROLL_BAR_MIN_THUMB, track * track / self._height)
+        # 偏移为 0 时整列贴底，滑块也贴底
+        top = (track - length) * (1 - self._offset / (self._height - track))
+        width = 6 if self._isHovered or self._pressY is not None else 3
+        return QRectF((self.width() - width) / 2, top, width, length)
+
+    def paintEvent(self, event) -> None:
+        if not self.isScrollable:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        # layered 窗口里全透明的像素会让鼠标点穿
+        painter.fillRect(self.rect(), QColor(0, 0, 0, 1))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(255, 255, 255, 139) if isDarkTheme() else QColor(0, 0, 0, 114))
+        thumb = self._thumbRect()
+        painter.drawRoundedRect(thumb, thumb.width() / 2, thumb.width() / 2)
+
+    def _setHovered(self, isHovered: bool) -> None:
+        self._isHovered = isHovered
+        self._refreshVisible()
+        self.update()
+
+    def enterEvent(self, event) -> None:
+        self._setHovered(True)
+        super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self._setHovered(False)
+        super().leaveEvent(event)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self._thumbRect().contains(event.position()):
+            self._pressY = event.globalPosition().y()
+            self._pressOffset = self._offset
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._pressY is not None:
+            track = self.height()
+            space = track - self._thumbRect().height()
+            dy = event.globalPosition().y() - self._pressY
+            self.dragged.emit(round(self._pressOffset - dy * (self._height - track) / space))
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._pressY = None
+            self._refreshVisible()
+            self.update()
+        super().mouseReleaseEvent(event)
+
+
 class PopupStack:
     def __init__(self, doNotDisturb: DoNotDisturb, playSound: Callable[[], None] = lambda: None):
         self._doNotDisturb = doNotDisturb
@@ -743,6 +892,9 @@ class PopupStack:
         self._popups: list[Popup] = []  # 没有 parent，窗口靠这份列表活着
         self._pending: deque[Popup] = deque()
         self._isClosed = False
+        self._scrollOffset = 0
+        self._scrollBar = PopupScrollBar()
+        self._scrollBar.dragged.connect(self._onScrollBarDragged)
         doNotDisturb.changed.connect(self._showPending)
         application = QGuiApplication.instance()
         application.primaryScreenChanged.connect(self._onPrimaryScreenChanged)
@@ -758,6 +910,8 @@ class PopupStack:
             replacing = self._byId(popup.popupId)
         popup.exited.connect(lambda: self._remove(popup))
         popup.layoutChanged.connect(self._arrange)
+        popup.scrolled.connect(self._onScrolled)
+        popup.hoverChanged.connect(self._scrollBar.setPopupHovered)
         if replacing in self._pending:
             self._pending[self._pending.index(replacing)] = popup
             self._close(replacing)
@@ -811,6 +965,8 @@ class PopupStack:
             self._close(popup)
         self._pending.clear()
         self._popups.clear()
+        self._scrollBar.close()
+        self._scrollBar.deleteLater()
 
     def _showPending(self) -> None:
         if not self._pending or QGuiApplication.primaryScreen() is None or self._doNotDisturb.isOn():
@@ -820,6 +976,8 @@ class PopupStack:
             self._popups.append(popup)
             if popup.hasSound:
                 self._playSound()
+        # 滚动后新弹窗可能排在屏幕外，看不到
+        self._scrollOffset = 0
         self._arrange()
 
     def _arrange(self) -> None:
@@ -831,16 +989,24 @@ class PopupStack:
         bottom = area.y() + area.height() - SCREEN_MARGIN
         top = area.y() + SCREEN_MARGIN
         shown = [p for p in self._popups if not p.isExiting and not p.isMinimized()]
-        isFull = False
-        for popup in [*reversed([p for p in shown if p.isLongLived]),
-                      *reversed([p for p in shown if not p.isLongLived])]:
-            y = bottom - popup.height()
-            if not popup.isLongLived and (isFull or y < top):
-                isFull = True
-                popup.exit(isDismissed=True)
-                continue
+        popups = [*reversed([p for p in shown if p.isLongLived]), *reversed([p for p in shown if not p.isLongLived])]
+        height = sum(p.height() + SPACING for p in popups) - SPACING
+        self._scrollOffset = max(0, min(self._scrollOffset, height - (bottom - top)))
+        y = bottom + self._scrollOffset
+        for popup in popups:
+            y -= popup.height()
             popup.moveTo(QPoint(right - popup.width(), y))
-            bottom = y - SPACING
+            y -= SPACING
+        self._scrollBar.setScroll(QRect(right, top, SCREEN_MARGIN, bottom - top), height, self._scrollOffset)
+
+    def _onScrolled(self, delta: int) -> None:
+        # angleDelta 每格为 120
+        self._scrollOffset += round(delta * SCROLL_STEP / 120)
+        self._arrange()
+
+    def _onScrollBarDragged(self, offset: int) -> None:
+        self._scrollOffset = offset
+        self._arrange()
 
     def _remove(self, popup: Popup) -> None:
         if popup not in self._popups:
