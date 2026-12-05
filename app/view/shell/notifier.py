@@ -13,6 +13,7 @@ from app.platform.desktop_notification import (
 
 if TYPE_CHECKING:
     from desktop_notifier.common import Notification
+    from PySide6.QtWidgets import QWidget
 
     from app.models.task import Task
     from app.services.task_service import TaskService
@@ -27,12 +28,14 @@ class Notifier:
         self,
         taskService: TaskService,
         speedChanged: Signal,
+        createProgressBar: Callable[[Task, QWidget], QWidget | None],
         submit: Callable[[Coroutine], object],
         activate: Callable[[], None],
         isWindowAway: Callable[[], bool],
     ) -> None:
         self._taskService = taskService
         self._speedChanged = speedChanged
+        self._createProgressBar = createProgressBar
         self._activate = activate
         self._isWindowAway = isWindowAway
         self._isClosed = False
@@ -124,7 +127,7 @@ class Notifier:
         if not minimized and self._popupStack.countShown(TASK_POPUP_PREFIX) >= MAX_SHOWN_TASK_POPUPS:
             return
         from app.view.shell.task_popup import TaskPopup
-        popup = TaskPopup(task, self._taskService, self._speedChanged)
+        popup = TaskPopup(task, self._taskService, self._speedChanged, self._createProgressBar)
         popup.openOnTaskbar = minimized
         self._popupStack.add(popup)
 

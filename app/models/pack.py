@@ -293,6 +293,9 @@ class FeaturePack:
     def draftCardClass(self, task: Task) -> type[DraftCard] | None:
         return None
 
+    def progressBar(self, task: Task, parent: QWidget | None = None) -> QWidget | None:
+        return None
+
     def optionCards(self, task: Task, parent: QWidget | None = None) -> list[OptionCard]:
         return []
 

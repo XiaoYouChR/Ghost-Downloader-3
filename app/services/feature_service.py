@@ -151,6 +151,10 @@ class FeatureService:
         CardClass = pack.draftCardClass(task) or DraftCard
         return CardClass(task, self._categoryService, self._coroutineRunner, self._taskService.probeConflict, parent)
 
+    def progressBar(self, task: Task, parent: QWidget | None = None) -> QWidget | None:
+        pack = self._packByPackId.get(task.packId)
+        return pack.progressBar(task, parent) if pack else None
+
     def createEditDialog(self, task: Task, parent: QWidget | None = None) -> LiveEditDialog:
         from app.view.dialogs.edit_task import LiveEditDialog
         editCards = self.editCards(task, parent)

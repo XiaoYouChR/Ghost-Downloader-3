@@ -260,6 +260,13 @@ class HttpPack(FeaturePack):
         from .cards import HttpTaskCard
         return HttpTaskCard
 
+    def progressBar(self, task: Task, parent: QWidget | None = None) -> QWidget | None:
+        from .cards import SegmentedProgressBar
+        step = task.steps[0] if task.steps else None
+        if isinstance(step, HttpTaskStep) and step.canUseRangeRequests and step.fileSize > 0 and step.subworkerCount > 1:
+            return SegmentedProgressBar(step, parent)
+        return None
+
     def optionCards(self, task: Task, parent: QWidget | None = None) -> list[OptionCard]:
         return buildOptionCards(task, parent)
 

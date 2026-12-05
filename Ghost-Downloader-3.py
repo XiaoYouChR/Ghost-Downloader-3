@@ -251,7 +251,7 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
 
     activate = signalBus.activationRequested.emit
     notifier = Notifier(
-        taskService, speedMeter.speedChanged, coroutineRunner.submit, activate,
+        taskService, speedMeter.speedChanged, featureService.progressBar, coroutineRunner.submit, activate,
         isWindowAway=lambda: window is None or not window.isVisible() or window.isMinimized(),
     )
     signalBus.taskPopupRequested.connect(notifier.openTaskPopup)

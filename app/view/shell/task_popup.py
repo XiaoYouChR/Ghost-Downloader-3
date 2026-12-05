@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QFileInfo, Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QFileIconProvider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout
+from PySide6.QtWidgets import QFileIconProvider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 from qfluentwidgets import (
     BodyLabel, CaptionLabel, FluentIcon, IndeterminateProgressBar, ProgressBar, PushButton, StrongBodyLabel,
 )
@@ -26,11 +27,13 @@ if TYPE_CHECKING:
 class TaskPopup(Popup):
     hasTaskbarButton = True
 
-    def __init__(self, task: Task, taskService: TaskService, speedChanged: Signal):
+    def __init__(self, task: Task, taskService: TaskService, speedChanged: Signal,
+                 createProgressBar: Callable[[Task, QWidget], QWidget | None]):
         super().__init__()
         self._task = task
         self._taskService = taskService
         self._speedChanged = speedChanged
+        self._createProgressBar = createProgressBar
         self.popupId = f"task:{task.taskId}"
         self._initWidget()
         self._initLayout()
@@ -59,7 +62,9 @@ class TaskPopup(Popup):
         self.statusLabel = BodyLabel(self)
         self.sizeLabel = CaptionLabel(self)
         self.sizeLabel.setTextColor(QColor(0, 0, 0, 155), QColor(255, 255, 255, 155))
-        if self._task.fileSize in {SpecialFileSize.UNKNOWN, SpecialFileSize.NOT_SUPPORTED}:
+        if bar := self._createProgressBar(self._task, self):
+            self.progressBar = bar
+        elif self._task.fileSize in {SpecialFileSize.UNKNOWN, SpecialFileSize.NOT_SUPPORTED}:
             self.progressBar = IndeterminateProgressBar(self)
         else:
             self.progressBar = ProgressBar(self)
@@ -130,7 +135,7 @@ class TaskPopup(Popup):
 
         hasFileSize = task.fileSize > 0
         isPaused = task.status == TaskStatus.PAUSED
-        if isinstance(self.progressBar, ProgressBar):
+        if not isinstance(self.progressBar, IndeterminateProgressBar):
             self.progressBar.setValue(int(progress))
         title = f"{int(progress)}% {task.name}" if hasFileSize else task.name
         if self.windowTitle() != title:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from math import floor
 
 from PySide6.QtCore import Qt, QRectF, QTimer
 from PySide6.QtGui import QColor, QPainter, QPaintEvent
@@ -17,9 +18,12 @@ FILL_EASING = 0.25
 class SegmentedProgressBar(QWidget):
     def __init__(self, step: HttpTaskStep, parent: QWidget | None = None):
         super().__init__(parent)
+        self.setFixedHeight(4)
         self._step = step
         self._isPaused = False
         self._isError = False
+        self.lightBackgroundColor = QColor(0, 0, 0, 155)
+        self.darkBackgroundColor = QColor(255, 255, 255, 155)
         self._fillProgress: dict[int, float] = {}
         self._spans: list[tuple[float, float]] = []
         self._fillTimer = QTimer(self)
@@ -59,6 +63,16 @@ class SegmentedProgressBar(QWidget):
         self._isPaused = True
         self.update()
 
+    def resume(self) -> None:
+        self._isPaused = False
+        self._isError = False
+        self.update()
+
+    def setCustomBackgroundColor(self, light: QColor, dark: QColor) -> None:
+        self.lightBackgroundColor = QColor(light)
+        self.darkBackgroundColor = QColor(dark)
+        self.update()
+
     def barColor(self) -> QColor:
         if self._isPaused:
             return QColor(252, 225, 0) if isDarkTheme() else QColor(157, 93, 0)
@@ -79,12 +93,16 @@ class SegmentedProgressBar(QWidget):
         return merged
 
     def paintEvent(self, event: QPaintEvent) -> None:
-        fileSize = self._step.fileSize
-        if fileSize <= 0 or not self._spans:
-            return
-
         painter = QPainter(self)
         painter.setRenderHints(QPainter.RenderHint.Antialiasing)
+        painter.setPen(self.darkBackgroundColor if isDarkTheme() else self.lightBackgroundColor)
+        y = floor(self.height() / 2)
+        painter.drawLine(0, y, self.width(), y)
+
+        fileSize = self._step.fileSize
+        if fileSize <= 0:
+            return
+
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(self.barColor())
 
@@ -128,9 +146,3 @@ class HttpTaskCard(TaskCard):
             step.finish()
             return
         super()._onToggleClicked()
-
-    def _createProgressBar(self) -> QWidget:
-        step = self.task.steps[0] if self.task.steps else None
-        if isinstance(step, HttpTaskStep) and step.canUseRangeRequests and step.fileSize > 0 and step.subworkerCount > 1:
-            return SegmentedProgressBar(step, self)
-        return super()._createProgressBar()

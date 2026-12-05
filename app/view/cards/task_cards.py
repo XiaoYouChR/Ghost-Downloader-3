@@ -218,9 +218,10 @@ class TaskCard(CardWidget):
         return self._task
 
     def _createProgressBar(self) -> QWidget:
-        if self._task.fileSize in {SpecialFileSize.UNKNOWN, SpecialFileSize.NOT_SUPPORTED}:
+        bar = self._featureService.progressBar(self._task, self)
+        if bar is None and self._task.fileSize in {SpecialFileSize.UNKNOWN, SpecialFileSize.NOT_SUPPORTED}:
             return IndeterminateProgressBar(self)
-        bar = ProgressBar(self)
+        bar = bar or ProgressBar(self)
         bar.setCustomBackgroundColor(QColor(0, 0, 0, 0), QColor(0, 0, 0, 0))
         return bar
 
