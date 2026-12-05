@@ -145,6 +145,8 @@ class TaskPage(QWidget):
         self._selectionAnchor: str | None = None
         self._liveCards: dict[str, TaskCard] = {}
         self._pendingUnmounts: list[TaskCard] = []
+        self._isRefreshingViewport = False
+        self._hasPendingViewportRefresh = False
         self._displayOrder: list[str] = []
         self._selectedIds: set[str] = set()
         self._bandSnapshot: set[str] = set()
@@ -691,6 +693,21 @@ class TaskPage(QWidget):
             card.deleteLater()
 
     def _refreshViewport(self) -> None:
+        if self._isRefreshingViewport:
+            # Hiding a focused card can scroll the list again before this pass finishes.
+            self._hasPendingViewportRefresh = True
+            return
+        self._isRefreshingViewport = True
+        try:
+            while True:
+                self._hasPendingViewportRefresh = False
+                self._refreshViewportCards()
+                if not self._hasPendingViewportRefresh:
+                    break
+        finally:
+            self._isRefreshingViewport = False
+
+    def _refreshViewportCards(self) -> None:
         if self._pendingUnmounts and QThread.currentThread().loopLevel() == 1:
             for card in self._pendingUnmounts:
                 card.deleteLater()
