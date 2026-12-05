@@ -626,17 +626,17 @@ class M3U8TaskStep(TaskStep):
         return args
 
     def buildProcessEnv(self) -> dict[str, str] | None:
-        overrides: dict[str, str] = {}
+        # 不设置 RE_LIVE_PIPE_TMP_DIR：上游 PipeUtil.CreatePipe 在非 Windows 下始终在 Path.GetTempPath() 建 FIFO
+        # 且 mkfifo 参数未加引号，只有 StartPipeMux 读取该变量，设置会导致 ffmpeg 找不到管道而卡死
         engine = m3u8Config.decryptionEngine.value
         decryptionBinary = m3u8Config.decryptionBinaryPath.value.strip()
         if engine != "FFmpeg" and decryptionBinary:
             # N_m3u8DL-RE 0.6.0-beta 会覆盖 --decryption-binary-path 并从 PATH 搜索可执行文件
             binaryDir = str(Path(decryptionBinary).parent)
             currentPath = os.environ.get("PATH", "")
-            overrides["PATH"] = f"{binaryDir}{os.pathsep}{currentPath}" if currentPath else binaryDir
-        if self.task.isLive and sys.platform != "win32":
-            overrides["RE_LIVE_PIPE_TMP_DIR"] = self._tempFolder
-        return {**os.environ, **overrides} if overrides else None
+            pathValue = f"{binaryDir}{os.pathsep}{currentPath}" if currentPath else binaryDir
+            return {**os.environ, "PATH": pathValue}
+        return None
 
     def parseOutputLine(self, line: str) -> None:
         text = line.strip()

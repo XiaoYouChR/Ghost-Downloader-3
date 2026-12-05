@@ -133,9 +133,9 @@
       "gdMinVersion": "4.5.0"
     },
     "m3u8_pack": {
-      "version": "1.5.0",
+      "version": "1.5.1",
       "file": "m3u8_pack.zip",
-      "sha256": "fd6c3f128e0339c9697101bbdd4de250bab92587afdaf5c0fe7332d4d0de1674",
+      "sha256": "cec7c1dc0f49fda18fe7d863abab430a4cbeb7439486ca11e1656bfd65ea0b48",
       "gdMinVersion": "4.5.0"
     },
     "yt_dlp_pack": {

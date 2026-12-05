@@ -343,26 +343,22 @@ def test_build_process_env_prepends_decryption_binary_dir_for_external_engine(tm
     assert env["PATH"].split(os.pathsep)[0] == str(binary.parent)
 
 
-def test_build_process_env_sets_live_pipe_tmp_dir_on_non_windows(tmp_path: Path, monkeypatch):
+def test_build_process_env_omits_live_pipe_tmp_dir_on_non_windows(tmp_path: Path, monkeypatch):
     liveStep = buildStep(name="live.ts", outputFolder=tmp_path, isLive=True)
     binary = tmp_path / "decrypt_bin" / "mp4decrypt"
+    monkeypatch.delenv("RE_LIVE_PIPE_TMP_DIR", raising=False)
 
-    monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr(m3u8Config.decryptionEngine, "value", "FFmpeg")
-    env = liveStep.buildProcessEnv()
-    assert env is not None
-    assert env["RE_LIVE_PIPE_TMP_DIR"] == (liveStep.task.partPath / "tmp").as_posix()
+    for platform in ("darwin", "linux"):
+        monkeypatch.setattr(sys, "platform", platform)
+        monkeypatch.setattr(m3u8Config.decryptionEngine, "value", "FFmpeg")
+        assert liveStep.buildProcessEnv() is None
 
-    monkeypatch.setattr(m3u8Config.decryptionEngine, "value", "MP4Decrypt")
-    monkeypatch.setattr(m3u8Config.decryptionBinaryPath, "value", f" {binary} ")
-    merged = liveStep.buildProcessEnv()
-    assert merged is not None
-    assert merged["RE_LIVE_PIPE_TMP_DIR"] == (liveStep.task.partPath / "tmp").as_posix()
-    assert merged["PATH"].split(os.pathsep)[0] == str(binary.parent)
-
-    monkeypatch.setattr(sys, "platform", "win32")
-    monkeypatch.setattr(m3u8Config.decryptionEngine, "value", "FFmpeg")
-    assert liveStep.buildProcessEnv() is None
+        monkeypatch.setattr(m3u8Config.decryptionEngine, "value", "MP4Decrypt")
+        monkeypatch.setattr(m3u8Config.decryptionBinaryPath, "value", f" {binary} ")
+        merged = liveStep.buildProcessEnv()
+        assert merged is not None
+        assert "RE_LIVE_PIPE_TMP_DIR" not in merged
+        assert merged["PATH"].split(os.pathsep)[0] == str(binary.parent)
 
 
 def test_parse_subtitle_progress_does_not_overwrite_task_file_size(tmp_path: Path):
