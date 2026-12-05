@@ -316,7 +316,7 @@ async function setupBackground() {
     [SKIP_DOMAINS_KEY]: [],
   });
 
-  shouldTakeDownloads = Boolean(localState[SHOULD_TAKE_DOWNLOADS_KEY] ?? true);
+  setShouldTakeDownloads(Boolean(localState[SHOULD_TAKE_DOWNLOADS_KEY] ?? true));
   isMediaButtonEnabled = Boolean(localState[IS_MEDIA_BUTTON_ENABLED_KEY] ?? true);
   minTakeSizeKB = Number(localState[MIN_TAKE_SIZE_KB_KEY]) || 0;
   shouldTakeUnknownSize = Boolean(localState[SHOULD_TAKE_UNKNOWN_SIZE_KEY] ?? true);
@@ -426,7 +426,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
   const settingsPatch: Partial<PopupState> = {};
   if (changes[SHOULD_TAKE_DOWNLOADS_KEY]) {
-    shouldTakeDownloads = Boolean(changes[SHOULD_TAKE_DOWNLOADS_KEY].newValue ?? true);
+    setShouldTakeDownloads(Boolean(changes[SHOULD_TAKE_DOWNLOADS_KEY].newValue ?? true));
     settingsPatch.shouldTakeDownloads = shouldTakeDownloads;
   }
   if (changes[IS_MEDIA_BUTTON_ENABLED_KEY]) {
@@ -634,11 +634,27 @@ function sendReply(sendResponse: (response?: unknown) => void, response: Promise
   return true;
 }
 
+function onDeterminingFilename(downloadItem: chrome.downloads.DownloadItem, suggest: () => void): boolean {
+  void takeBrowserDownload(downloadItem, suggest);
+  return true;
+}
+
+function setShouldTakeDownloads(isEnabled: boolean): void {
+  shouldTakeDownloads = isEnabled;
+  const event = chrome.downloads?.onDeterminingFilename;
+  if (!event?.addListener) return;
+
+  // Even a no-op listener can discard a filename supplied by another extension in Chromium.
+  if (!isEnabled) {
+    event.removeListener(onDeterminingFilename);
+  } else if (!event.hasListener(onDeterminingFilename)) {
+    event.addListener(onDeterminingFilename);
+  }
+}
+
 if (chrome.downloads?.onDeterminingFilename?.addListener) {
-  chrome.downloads.onDeterminingFilename.addListener((downloadItem, suggest) => {
-    void takeBrowserDownload(downloadItem, suggest);
-    return true;
-  });
+  // Register before the worker yields so the download that wakes it can be intercepted.
+  chrome.downloads.onDeterminingFilename.addListener(onDeterminingFilename);
 } else if (chrome.downloads?.onCreated?.addListener) {
   chrome.downloads.onCreated.addListener((downloadItem) => {
     void takeBrowserDownload(downloadItem);
@@ -657,7 +673,7 @@ async function runPopupCommand(command: PopupCommand): Promise<CommandResult> {
     case "popup_refresh_connection":
       return desktopBridge.refresh();
     case "popup_set_take_downloads":
-      shouldTakeDownloads = command.enabled;
+      setShouldTakeDownloads(command.enabled);
       await chrome.storage.local.set({ [SHOULD_TAKE_DOWNLOADS_KEY]: shouldTakeDownloads });
       pushToPorts({ type: "state", patch: { shouldTakeDownloads } });
       return { ok: true };
