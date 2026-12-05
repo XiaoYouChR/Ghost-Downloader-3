@@ -5,7 +5,7 @@ import {
   DEFAULT_BYPASS_SHORTCUT,
   parseBypassShortcut,
 } from "./shared/bypass-shortcut";
-import {BYPASS_SHORTCUT_KEY} from "./background/constants";
+import {BYPASS_SHORTCUT_KEY} from "./shared/constants";
 
 installCatCatchBridge();
 startMediaAttribution();
@@ -21,7 +21,7 @@ const MEDIA_PLAYBACK_EVENTS = [
 ] as const;
 
 let isMediaSubscribed = false;
-let lastReportedSecond = new WeakMap<HTMLMediaElement, number>();
+let lastSecondByElement = new WeakMap<HTMLMediaElement, number>();
 
 function isHtmlMediaElement(target: EventTarget | null): target is HTMLMediaElement {
   const view = (target as Node | null)?.ownerDocument?.defaultView;
@@ -31,34 +31,24 @@ function isHtmlMediaElement(target: EventTarget | null): target is HTMLMediaElem
 
 function mediaDocuments(): Document[] {
   const docs: Document[] = [document];
-  document.querySelectorAll("iframe").forEach((frame) => {
+  for (const frame of document.querySelectorAll("iframe")) {
     try {
       if (frame.contentDocument) { docs.push(frame.contentDocument); }
-    } catch { /* cross-origin iframe */ }
-  });
-  return docs;
-}
-
-function listActiveMedia(): HTMLMediaElement[] {
-  const list: HTMLMediaElement[] = [];
-  for (const doc of mediaDocuments()) {
-    doc.querySelectorAll<HTMLMediaElement>("video, audio").forEach((el) => {
-      if (el.currentSrc) { list.push(el); }
-    });
+    } catch { /* Cross-origin iframe. */ }
   }
-  return list;
+  return docs;
 }
 
 function onMediaPlaybackEvent(event: Event): void {
   const target = event.target;
   if (!isHtmlMediaElement(target) || !target.currentSrc) { return; }
   const second = Math.floor(target.currentTime);
-  if (event.type === "timeupdate") {
-    if (lastReportedSecond.get(target) === second) { return; }
-  }
-  lastReportedSecond.set(target, second);
+  if (event.type === "timeupdate" && lastSecondByElement.get(target) === second) { return; }
+  lastSecondByElement.set(target, second);
 
-  const mediaList = listActiveMedia();
+  const mediaList = mediaDocuments().flatMap((doc) =>
+    [...doc.querySelectorAll<HTMLMediaElement>("video, audio")].filter((el) => Boolean(el.currentSrc)),
+  );
   const index = mediaList.indexOf(target);
   if (index < 0) { return; }
 
@@ -82,13 +72,13 @@ function onMediaPlaybackEvent(event: Event): void {
   } catch { /* Extension context invalidated. */ }
 }
 
-function setMediaSubscribed(enabled: boolean): void {
-  if (isMediaSubscribed === enabled) { return; }
-  isMediaSubscribed = enabled;
-  lastReportedSecond = new WeakMap();
+function setMediaSubscribed(isEnabled: boolean): void {
+  if (isMediaSubscribed === isEnabled) { return; }
+  isMediaSubscribed = isEnabled;
+  lastSecondByElement = new WeakMap();
   for (const doc of mediaDocuments()) {
     for (const type of MEDIA_PLAYBACK_EVENTS) {
-      if (enabled) {
+      if (isEnabled) {
         doc.addEventListener(type, onMediaPlaybackEvent, true);
       } else {
         doc.removeEventListener(type, onMediaPlaybackEvent, true);
@@ -116,33 +106,36 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
 });
 
-function shortcutMatchesEvent(event: KeyboardEvent): boolean {
-  if (bypassShortcut.ctrlKey !== event.ctrlKey) return false;
-  if (bypassShortcut.altKey !== event.altKey) return false;
-  if (bypassShortcut.shiftKey !== event.shiftKey) return false;
-  if (bypassShortcut.metaKey !== event.metaKey) return false;
-  if (bypassShortcut.code && event.code !== bypassShortcut.code) return false;
-  return true;
+function matchBypassShortcut(event: KeyboardEvent): boolean {
+  return (
+    bypassShortcut.ctrlKey === event.ctrlKey
+    && bypassShortcut.altKey === event.altKey
+    && bypassShortcut.shiftKey === event.shiftKey
+    && bypassShortcut.metaKey === event.metaKey
+    && (!bypassShortcut.code || event.code === bypassShortcut.code)
+  );
 }
 
-function sendBypassState(pressed: boolean): void {
-  chrome.runtime.sendMessage({ type: "bypass_key_state", pressed });
+function sendBypassState(isPressed: boolean): void {
+  try {
+    chrome.runtime.sendMessage({ type: "bypass_key_state", pressed: isPressed });
+  } catch { /* Extension context invalidated. */ }
 }
 
 document.addEventListener("keydown", (event) => {
-  if (!isBypassHeld && shortcutMatchesEvent(event)) {
+  if (!isBypassHeld && matchBypassShortcut(event)) {
     isBypassHeld = true;
     sendBypassState(true);
   }
 }, true);
 
 document.addEventListener("keyup", (event) => {
-  if (!isBypassHeld) return;
+  if (!isBypassHeld) { return; }
   const isModifierReleased =
-    (bypassShortcut.ctrlKey && !event.ctrlKey) ||
-    (bypassShortcut.altKey && !event.altKey) ||
-    (bypassShortcut.shiftKey && !event.shiftKey) ||
-    (bypassShortcut.metaKey && !event.metaKey);
+    (bypassShortcut.ctrlKey && !event.ctrlKey)
+    || (bypassShortcut.altKey && !event.altKey)
+    || (bypassShortcut.shiftKey && !event.shiftKey)
+    || (bypassShortcut.metaKey && !event.metaKey);
   const isKeyReleased = bypassShortcut.code !== "" && event.code === bypassShortcut.code;
   if (isModifierReleased || isKeyReleased) {
     isBypassHeld = false;

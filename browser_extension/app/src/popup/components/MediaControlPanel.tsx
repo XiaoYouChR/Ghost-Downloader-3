@@ -24,7 +24,7 @@ import {useEffect, useState} from "react";
 
 import {PLAYBACK_RATE_OPTIONS} from "../../shared/constants";
 import type {MediaAction, MediaItemOption, MediaPlaybackState} from "../../shared/types";
-import {formatDuration} from "../../shared/utils";
+import {toReadableDuration} from "../format";
 
 const useStyles = makeStyles({
   root: {
@@ -202,8 +202,8 @@ export function MediaControlPanel({
             onTouchEnd={() => commitSeek()}
           />
           <div className={styles.sliderMeta}>
-            <span>{formatDuration(displayCurrentTime)}</span>
-            <span>{formatDuration(playbackState.duration)}</span>
+            <span>{toReadableDuration(displayCurrentTime)}</span>
+            <span>{toReadableDuration(playbackState.duration)}</span>
           </div>
         </div>
 

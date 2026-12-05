@@ -1,7 +1,11 @@
-import type {PopupCommand} from "../shared/popup-protocol";
-import type {CommandResult, MediaMetaPatch, PopupResource} from "../shared/types";
-import {isManifestResource} from "../shared/utils";
+import type {RefObject} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 
+import type {Resource} from "../models/resource";
+import type {PopupCommand} from "../shared/popup-protocol";
+import {LIVE_DURATION, type CommandResult, type MediaPatch, type ResourceScope} from "../shared/types";
+
+const PROBE_CONCURRENCY = 2;
 const PROBE_TIMEOUT_MS = 12_000;
 const AUDIO_DRIFT_THRESHOLD_S = 0.3;
 const THUMBNAIL_MAX_WIDTH = 320;
@@ -22,11 +26,24 @@ function sendCommand(command: PopupCommand): Promise<CommandResult> {
   });
 }
 
-function releaseMediaAccess(resourceId: string): void {
-  void sendCommand({ type: "popup_media_access", resourceId, enabled: false }).catch(() => undefined);
+async function openMedia(ids: string[]): Promise<void> {
+  const result = await sendCommand({ type: "popup_open_media", ids });
+  if (!result.ok) {
+    throw new Error(result.message || chrome.i18n.getMessage("probeErrorMediaAccess"));
+  }
 }
 
-function mediaErrorReason(error: MediaError | null): string {
+function closeMedia(ids: string[]): void {
+  void sendCommand({ type: "popup_close_media", ids }).catch(() => undefined);
+}
+
+function clearMediaElement(media: HTMLMediaElement): void {
+  media.pause();
+  media.removeAttribute("src");
+  media.load();
+}
+
+function toMediaErrorMessage(error: MediaError | null): string {
   switch (error?.code) {
     case MediaError.MEDIA_ERR_NETWORK:
       return chrome.i18n.getMessage("probeErrorNetwork");
@@ -54,15 +71,16 @@ function waitMediaEvent(
   }
 
   return new Promise((resolve, reject) => {
-    const cleanup = () => {
+    function cleanup(): void {
       window.clearTimeout(timer);
       video.removeEventListener(eventName, onDone);
       video.removeEventListener("error", onError);
       signal.removeEventListener("abort", onAbort);
-    };
-    const onDone = () => { cleanup(); resolve(); };
-    const onError = () => { cleanup(); reject(new Error(mediaErrorReason(video.error))); };
-    const onAbort = () => { cleanup(); reject(ABORT_SENTINEL); };
+    }
+    function onDone(): void { cleanup(); resolve(); }
+    function onError(): void { cleanup(); reject(new Error(toMediaErrorMessage(video.error))); }
+    function onAbort(): void { cleanup(); reject(ABORT_SENTINEL); }
+
     const timer = window.setTimeout(() => {
       cleanup();
       reject(new Error(chrome.i18n.getMessage("probeErrorTimeout")));
@@ -88,7 +106,7 @@ function isBlackFrame(ctx: CanvasRenderingContext2D, width: number, height: numb
   return true;
 }
 
-async function captureThumbnail(
+async function probeThumbnail(
   video: HTMLVideoElement,
   deadline: number,
   signal: AbortSignal,
@@ -130,24 +148,20 @@ async function captureThumbnail(
   }
 }
 
-export async function probeResource(resource: PopupResource, signal: AbortSignal): Promise<void> {
+async function probeResource(resource: Resource, signal: AbortSignal): Promise<void> {
   if (signal.aborted) {
     return;
   }
-
-  if (isManifestResource(resource)) {
-    await sendCommand({ type: "popup_probe_manifest", resourceId: resource.id }).catch(() => undefined);
+  if (resource.isManifest) {
+    await sendCommand({ type: "popup_probe_resource", id: resource.id }).catch(() => undefined);
     return;
   }
 
   const deadline = Date.now() + PROBE_TIMEOUT_MS;
-  let hasMediaAccess = false;
+  let isMediaOpened = false;
   try {
-    const access = await sendCommand({ type: "popup_media_access", resourceId: resource.id, enabled: true });
-    if (!access.ok) {
-      throw new Error(access.message || chrome.i18n.getMessage("probeErrorMediaAccess"));
-    }
-    hasMediaAccess = true;
+    await openMedia([resource.id]);
+    isMediaOpened = true;
     if (signal.aborted) {
       return;
     }
@@ -158,101 +172,191 @@ export async function probeResource(resource: PopupResource, signal: AbortSignal
     video.playsInline = true;
     video.preload = "metadata";
 
-    const patch: MediaMetaPatch = {};
+    const patch: MediaPatch = {};
     try {
       video.src = resource.url;
       await waitMediaEvent(video, "loadedmetadata", deadline, signal);
 
       if (video.duration === Infinity) {
-        patch.isLive = true;
+        patch.duration = LIVE_DURATION;
+        patch.durationRank = 2;
       } else if (Number.isFinite(video.duration) && video.duration > 0) {
         patch.duration = video.duration;
+        patch.durationRank = 2;
       }
 
       if (video.videoWidth === 0 && video.videoHeight === 0) {
         patch.mime = "audio/mp4";
-        patch.trackComposition = "audio_only";
+        patch.hasVideo = false;
+        patch.hasAudio = true;
       } else {
-        patch.videoWidth = video.videoWidth;
-        patch.videoHeight = video.videoHeight;
-        const thumbnailDataUrl = await captureThumbnail(video, deadline, signal);
+        patch.width = video.videoWidth;
+        patch.height = video.videoHeight;
+        const thumbnailDataUrl = await probeThumbnail(video, deadline, signal);
         if (thumbnailDataUrl) {
           patch.thumbnailDataUrl = thumbnailDataUrl;
         }
       }
     } finally {
-      video.removeAttribute("src");
-      video.load();
+      clearMediaElement(video);
     }
 
     if (signal.aborted) {
       return;
     }
-    await sendCommand({ type: "popup_save_probe_result", resourceId: resource.id, patch });
+    await sendCommand({ type: "popup_probe_resource", id: resource.id, patch });
   } catch (error) {
     if (error === ABORT_SENTINEL || signal.aborted) {
       return;
     }
-    const reason = error instanceof Error ? error.message : chrome.i18n.getMessage("probeFailed");
-    await sendCommand({ type: "popup_save_probe_result", resourceId: resource.id, error: reason }).catch(() => undefined);
+    await sendCommand({ type: "popup_probe_resource", id: resource.id, patch: {} }).catch(() => undefined);
   } finally {
-    if (hasMediaAccess) {
-      releaseMediaAccess(resource.id);
+    if (isMediaOpened) {
+      closeMedia([resource.id]);
     }
   }
 }
 
-export interface PreviewMediaHandle {
-  setMuted(muted: boolean): void;
-  dispose(): void;
+export function useResourceProbe(
+  scrollRootRef: RefObject<HTMLDivElement | null>,
+  scope: ResourceScope,
+  resources: readonly Resource[],
+): ReadonlySet<string> {
+  const [probingIds, setProbingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const resourceByIdRef = useRef(new Map<string, Resource>());
+  resourceByIdRef.current = new Map(resources.map((resource) => [resource.id, resource]));
+
+  const stateRef = useRef({
+    queue: [] as string[],
+    inFlight: new Map<string, AbortController>(),
+    attempted: new Set<string>(),
+  });
+
+  const runQueue = useCallback((): void => {
+    const state = stateRef.current;
+    while (state.inFlight.size < PROBE_CONCURRENCY && state.queue.length > 0) {
+      const id = state.queue.shift()!;
+      if (state.attempted.has(id)) {
+        continue;
+      }
+      const resource = resourceByIdRef.current.get(id);
+      if (!resource?.canProbe) {
+        continue;
+      }
+      state.attempted.add(id);
+      const controller = new AbortController();
+      state.inFlight.set(id, controller);
+      setProbingIds((prev) => new Set(prev).add(id));
+
+      void probeResource(resource, controller.signal).finally(() => {
+        if (state.inFlight.get(id) !== controller) {
+          return;
+        }
+        state.inFlight.delete(id);
+        setProbingIds((prev) => {
+          if (!prev.has(id)) {
+            return prev;
+          }
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        runQueue();
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const state = stateRef.current;
+    return () => {
+      state.queue.length = 0;
+      for (const [id, controller] of state.inFlight) {
+        controller.abort();
+        state.attempted.delete(id);
+      }
+      state.inFlight.clear();
+      setProbingIds((prev) => (prev.size === 0 ? prev : new Set()));
+    };
+  }, [scope]);
+
+  useEffect(() => {
+    const root = scrollRootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const state = stateRef.current;
+    state.queue.length = 0;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let hasAdded = false;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            continue;
+          }
+          const target = entry.target as HTMLElement;
+          const id = target.dataset.probeId;
+          observer.unobserve(target);
+          if (!id || state.attempted.has(id) || state.queue.includes(id)) {
+            continue;
+          }
+          state.queue.push(id);
+          hasAdded = true;
+        }
+        if (hasAdded) {
+          runQueue();
+        }
+      },
+      { root, rootMargin: "160px 0px", threshold: 0.01 },
+    );
+
+    for (const el of root.querySelectorAll<HTMLElement>("[data-probe-id]")) {
+      const id = el.dataset.probeId;
+      if (id && !state.attempted.has(id)) {
+        observer.observe(el);
+      }
+    }
+    return () => observer.disconnect();
+  }, [scrollRootRef, resources, scope, runQueue]);
+
+  return probingIds;
 }
 
-export function attachPreviewMedia(
+export interface MediaPreviewHandle {
+  setMuted(muted: boolean): void;
+  unmount(): void;
+}
+
+export function mountMediaPreview(
   element: HTMLMediaElement,
-  resource: PopupResource,
+  resource: Resource,
   options: {
-    pairedAudio?: PopupResource;
     initialMuted?: boolean;
     onReady: () => void;
     onError: (reason: string) => void;
     onMutedChange?: (muted: boolean) => void;
   },
-): PreviewMediaHandle {
-  const { pairedAudio } = options;
+): MediaPreviewHandle {
+  const pairedAudio = resource.kind === "video" ? resource.pairedAudio : null;
+  const openedIds = pairedAudio ? [resource.id, pairedAudio.id] : [resource.id];
   const listeners = new AbortController();
   const listenerOpts = { signal: listeners.signal };
-  let disposed = false;
-  let hasAccess = false;
-  let hasAudioAccess = false;
+
+  let isUnmounted = false;
+  let isMediaOpened = false;
   let isMuted = options.initialMuted ?? true;
   let audio: HTMLAudioElement | null = null;
   let lastVolume = element.volume;
 
   element.muted = Boolean(pairedAudio) || isMuted;
 
-  const isPastAudioEnd = () => Boolean(
-    audio && Number.isFinite(audio.duration) && audio.duration > 0 && element.currentTime >= audio.duration - 0.1,
-  );
+  function isPastAudioEnd(): boolean {
+    return Boolean(
+      audio && Number.isFinite(audio.duration) && audio.duration > 0 && element.currentTime >= audio.duration - 0.1,
+    );
+  }
 
-  const teardownPairedAudio = () => {
-    const current = audio;
-    audio = null;
-    if (current) {
-      current.pause();
-      current.removeAttribute("src");
-      current.load();
-    }
-    if (hasAudioAccess && pairedAudio) {
-      hasAudioAccess = false;
-      releaseMediaAccess(pairedAudio.id);
-    }
-    isMuted = true;
-    if (!disposed) {
-      options.onMutedChange?.(true);
-    }
-  };
-
-  const syncAudioTime = (force = false): boolean => {
+  function syncAudioTime(force = false): boolean {
     if (!audio || audio.readyState < HTMLMediaElement.HAVE_METADATA) {
       return false;
     }
@@ -264,9 +368,9 @@ export function attachPreviewMedia(
       audio.currentTime = element.currentTime;
     }
     return true;
-  };
+  }
 
-  const syncAudioPlayback = () => {
+  function syncAudioPlayback(): void {
     if (!audio || isMuted) {
       return;
     }
@@ -280,53 +384,38 @@ export function attachPreviewMedia(
     if (!element.paused && !element.ended) {
       void audio.play().catch(() => undefined);
     }
-  };
+  }
 
-  const mountPairedAudio = () => {
-    if (!pairedAudio || audio || disposed) {
+  function mountPairedAudio(): void {
+    if (!pairedAudio || audio || isUnmounted) {
       return;
     }
     const audioEl = document.createElement("audio");
     audioEl.preload = "auto";
-    audioEl.muted = false;
     audioEl.volume = element.volume;
     audioEl.addEventListener("canplay", () => {
-      if (!disposed && !isMuted && audio === audioEl) {
+      if (!isMuted && audio === audioEl) {
         syncAudioPlayback();
       }
     }, listenerOpts);
     audioEl.addEventListener("error", () => {
       if (audio === audioEl) {
-        teardownPairedAudio();
+        audio = null;
+        clearMediaElement(audioEl);
+        isMuted = true;
+        options.onMutedChange?.(true);
       }
     }, listenerOpts);
     audio = audioEl;
 
-    void sendCommand({ type: "popup_media_access", resourceId: pairedAudio.id, enabled: true })
-      .then((result) => {
-        if (!result.ok) {
-          if (audio === audioEl) {
-            teardownPairedAudio();
-          }
-          return;
-        }
-        if (disposed || audio !== audioEl) {
-          releaseMediaAccess(pairedAudio.id);
-          return;
-        }
-        hasAudioAccess = true;
-        audioEl.src = pairedAudio.url;
-        audioEl.load();
-      })
-      .catch(() => {
-        if (audio === audioEl) {
-          teardownPairedAudio();
-        }
-      });
-  };
+    if (isMediaOpened) {
+      audioEl.src = pairedAudio.url;
+      audioEl.load();
+    }
+  }
 
-  const setMuted = (muted: boolean) => {
-    if (disposed) {
+  function setMuted(muted: boolean): void {
+    if (isUnmounted) {
       return;
     }
     isMuted = muted;
@@ -347,23 +436,14 @@ export function attachPreviewMedia(
     }
     audio.muted = false;
     syncAudioPlayback();
-  };
+  }
 
-  element.addEventListener("canplay", () => {
-    if (!disposed) {
-      options.onReady();
-    }
-  }, listenerOpts);
+  element.addEventListener("canplay", () => options.onReady(), listenerOpts);
   element.addEventListener("error", () => {
-    if (!disposed) {
-      audio?.pause();
-      options.onError(mediaErrorReason(element.error));
-    }
+    audio?.pause();
+    options.onError(toMediaErrorMessage(element.error));
   }, listenerOpts);
   element.addEventListener("volumechange", () => {
-    if (disposed) {
-      return;
-    }
     if (audio) {
       audio.volume = element.volume;
     }
@@ -374,28 +454,25 @@ export function attachPreviewMedia(
       }
       return;
     }
-    const volumeChanged = element.volume !== lastVolume;
+    const hasVolumeChanged = element.volume !== lastVolume;
     lastVolume = element.volume;
     if (!element.muted) {
       element.muted = true;
-      const nextMuted = volumeChanged && element.volume > 0 ? false : !isMuted;
+      const nextMuted = hasVolumeChanged && element.volume > 0 ? false : !isMuted;
       setMuted(nextMuted);
       options.onMutedChange?.(nextMuted);
     }
   }, listenerOpts);
 
   if (pairedAudio) {
-    const onPause = () => audio?.pause();
+    const pauseAudio = (): void => { audio?.pause(); };
     element.addEventListener("play", syncAudioPlayback, listenerOpts);
     element.addEventListener("playing", syncAudioPlayback, listenerOpts);
-    element.addEventListener("pause", onPause, listenerOpts);
-    element.addEventListener("waiting", onPause, listenerOpts);
-    element.addEventListener("ended", onPause, listenerOpts);
+    element.addEventListener("pause", pauseAudio, listenerOpts);
+    element.addEventListener("waiting", pauseAudio, listenerOpts);
+    element.addEventListener("ended", pauseAudio, listenerOpts);
     element.addEventListener("seeked", () => {
-      if (!syncAudioTime(true)) {
-        return;
-      }
-      if (!isMuted && !element.paused && !element.ended) {
+      if (syncAudioTime(true) && !isMuted && !element.paused && !element.ended) {
         void audio?.play().catch(() => undefined);
       }
     }, listenerOpts);
@@ -415,43 +492,42 @@ export function attachPreviewMedia(
     }
   }
 
-  void sendCommand({ type: "popup_media_access", resourceId: resource.id, enabled: true })
-    .then((result) => {
-      if (!result.ok) {
-        if (!disposed) {
-          options.onError(result.message || chrome.i18n.getMessage("probeErrorMediaAccess"));
-        }
+  void openMedia(openedIds)
+    .then(() => {
+      if (isUnmounted) {
+        closeMedia(openedIds);
         return;
       }
-      if (disposed) {
-        releaseMediaAccess(resource.id);
-        return;
-      }
-      hasAccess = true;
+      isMediaOpened = true;
       element.src = resource.url;
       element.load();
+      if (audio && pairedAudio && !audio.getAttribute("src")) {
+        audio.src = pairedAudio.url;
+        audio.load();
+      }
     })
     .catch((error) => {
-      if (!disposed) {
+      if (!isUnmounted) {
         options.onError(error instanceof Error ? error.message : chrome.i18n.getMessage("probeErrorMediaAccess"));
       }
     });
 
   return {
     setMuted,
-    dispose() {
-      if (disposed) {
+    unmount(): void {
+      if (isUnmounted) {
         return;
       }
-      disposed = true;
+      isUnmounted = true;
       listeners.abort();
-      element.pause();
-      element.removeAttribute("src");
-      element.load();
-      teardownPairedAudio();
-      if (hasAccess) {
-        hasAccess = false;
-        releaseMediaAccess(resource.id);
+      clearMediaElement(element);
+      if (audio) {
+        clearMediaElement(audio);
+        audio = null;
+      }
+      if (isMediaOpened) {
+        isMediaOpened = false;
+        closeMedia(openedIds);
       }
     },
   };

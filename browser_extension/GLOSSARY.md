@@ -15,7 +15,7 @@ _Avoid_: 把 cat-catch 功能与自研 Page Media 系统混为一谈
 
 **Deep Search**:
 cat-catch 的页面工具：检查页面脚本处理的数据，找出不以媒体请求形式出现的媒体 URL 和 HLS 密钥。
-发现的媒体作为 Resource 进入 Resource Cache。
+发现的媒体作为 Resource 进入 Tab Resources。
 _Avoid_: 深度嗅探
 
 ### 桌面连接
@@ -30,7 +30,7 @@ Desktop Bridge 建立连接前的授权流程。用户在桌面端确认授权�
 
 **Task Queue**:
 扩展侧的离线发送队列。Desktop Bridge 不可达时缓存下载请求，重连后逐条发送。
-_Avoid_: 与桌面应用的 Task Queue 混淆——这里是扩展侧的离线缓冲
+_Avoid_: 与桌面应用的 Task Queue 混淆，这里是扩展侧的离线缓冲
 
 **Connection State**:
 Desktop Bridge 的连接状态：missing\_token、connecting、authenticating、
@@ -43,13 +43,12 @@ connected、unauthorized、disconnected。Popup UI 据此显示连接指示器�
 
 **Resource Bridge**:
 资源捕获器。从网络请求捕获可下载资源（开启 Deep Search 时也接收页面脚本发现的资源），
-缓存到 Resource Cache 后转换为桌面可理解的 Task Options。
+汇总到按标签页隔离的 Tab Resources 并维护会话级请求头快照（让桌面端能复用浏览器的认证凭据下载需要登录的资源；已观测到浏览器出站请求时按实际发出的请求头为准，未观测到出站请求时以所在页面地址作为兜底 Referer），最终转换为桌面可理解的 Task Options。
 _Avoid_: resource manager
 
-**Resource Cache**:
-已捕获资源的内存缓存。同时保存 Header Snapshot——网络请求的请求头快照，
-让桌面端能复用浏览器的认证凭据下载需要登录的资源。已观测到浏览器出站请求时，按浏览器实际发出的请求头为准（包括刻意不发 Referer）；未观测到出站请求时，才以所在页面地址作为兜底 Referer。
-_Avoid_: resource store、resource map
+**Tab Resources**:
+单个浏览器标签页内已捕获 Resource 的聚合根，随主框架导航或关闭标签页整块销毁。负责同一标签页内 Master Manifest 子清单归并、Stream Part 标记与 DASH 音视频轨配对。
+_Avoid_: resource store、resource map、resource cache
 
 **Resource Kind**:
 Resource 所属的类别：视频、音频、PDF、图片、压缩包、文档、表格、其他。
@@ -85,7 +84,7 @@ _Avoid_: auto probe、preload preview
 **Page Media**:
 Content script 侧的媒体检测和归因系统。检测页面中正在播放的媒体，将网络 URL
 归因到具体的 video 元素，为用户提供下载按钮。由四个协作层组成：
-MSE Probe → Attribution Engine → Media Button，Resolution Strategy 提供按站点的解析逻辑。
+MSE Probe -> Attribution Engine -> Media Button，Resolution Strategy 提供按站点的解析逻辑。
 Page Media 与 Resource 不是两条独立路径：Media Button 以本 tab 的 Resource 作为兜底候选，
 发送时复用 Resource 的请求头；Page Media 也为 Resource 补充时长、尺寸、编码和 Thumbnail。
 Media Button 失败时，Popup 资源面板是用户手动挑选的兜底。
@@ -105,12 +104,12 @@ MSE Probe 与 Attribution Engine 之间的跨执行环境通信通道。
 
 **Video Session**:
 Attribution Engine 中一个 video 元素的生命周期追踪单元。
-状态：inert → armed → ready → waiting → resolving → dispatched / failed / refused。
+状态：inert -> armed -> ready -> waiting -> resolving -> dispatched / failed / refused。
 追踪归因到该视频的所有 URL。
 _Avoid_: video tracker、media session
 
 **Attribution Tier**:
-归因置信度分级。决定 URL 归属的优先级——从最高置信（缓冲追加确认）
+归因置信度分级。决定 URL 归属的优先级，从最高置信（缓冲追加确认）
 到最低（唯一 session 兜底）。高 tier 可以从低 tier 夺取 URL 所有权。
 
 **MSE Lock**:
@@ -120,12 +119,12 @@ _Avoid_: confirmed、bound
 
 **Clicked Video Match**:
 判断一个 URL 是否装着用户点击的那个视频：same / other / unknown。
-证据是精确的——页面上的视频 id 与 URL 里的视频 id 相同，或文件时长与该 video 元素的时长相差不超过一帧；文件比该 video 元素长出一秒以上才判为 other。
+证据是精确的：页面上的视频 id 与 URL 里的视频 id 相同，或文件时长与该 video 元素的时长相差不超过一帧；文件比该 video 元素长出一秒以上才判为 other。
 解析时 Clicked Video Match 优先于 MSE Lock，MSE Lock 优先于捕获时间。
 _Avoid_: page video
 
 **Source File**:
-SourceBuffer 里正在播放的样本所在的文件——播放器追加的样本字节在该文件里原样出现。
+SourceBuffer 里正在播放的样本所在的文件，播放器追加的样本字节在该文件里原样出现。
 共用同一段音乐的视频，音频可能有多个 Source File。
 Source File 已知时直接决定下载内容，优先于 Clicked Video Match 和 MSE Lock。
 _Avoid_: content lock、origin file

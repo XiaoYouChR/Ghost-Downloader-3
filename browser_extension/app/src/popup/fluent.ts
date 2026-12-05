@@ -1,33 +1,24 @@
 import type {ComponentType} from "react";
-import type {BadgeProps} from "@fluentui/react-components";
 import {
-    ArrowClockwiseRegular,
-    CheckmarkCircleRegular,
-    ClockRegular,
-    DataUsageRegular,
-    DismissCircleRegular,
-    DocumentArrowDownRegular,
-    DocumentPdfRegular,
-    DocumentTableRegular,
-    DocumentTextRegular,
-    FolderZipRegular,
-    GlobeVideoRegular,
-    ImageRegular,
-    MusicNote2Regular,
-    PauseCircleRegular,
-    PhoneRegular,
-    PlayCircleRegular,
-    SearchRegular,
-    StorageRegular,
-    TabDesktopRegular,
-    VideoClipRegular,
+  DataUsageRegular,
+  DocumentArrowDownRegular,
+  DocumentPdfRegular,
+  DocumentTableRegular,
+  DocumentTextRegular,
+  FolderZipRegular,
+  GlobeVideoRegular,
+  ImageRegular,
+  MusicNote2Regular,
+  PhoneRegular,
+  SearchRegular,
+  StorageRegular,
+  TabDesktopRegular,
+  VideoClipRegular,
 } from "@fluentui/react-icons";
 
-import type {AdvancedFeatureKey} from "../shared/types";
-import type {VisualKind} from "../shared/utils";
+import type {AdvancedFeatureKey, ResourceKind} from "../shared/types";
 
-const VISUAL_ICON_MAP: Record<VisualKind, ComponentType> = {
-  download: DocumentArrowDownRegular,
+const ICON_BY_KIND: Record<ResourceKind, ComponentType> = {
   video: VideoClipRegular,
   audio: MusicNote2Regular,
   archive: FolderZipRegular,
@@ -35,10 +26,10 @@ const VISUAL_ICON_MAP: Record<VisualKind, ComponentType> = {
   pdf: DocumentPdfRegular,
   spreadsheet: DocumentTableRegular,
   image: ImageRegular,
-  stream: GlobeVideoRegular,
+  other: DocumentArrowDownRegular,
 };
 
-const FEATURE_ICON_MAP: Record<AdvancedFeatureKey, ComponentType> = {
+const ICON_BY_FEATURE: Record<AdvancedFeatureKey, ComponentType> = {
   recorder: VideoClipRegular,
   webrtc: DataUsageRegular,
   recorder2: TabDesktopRegular,
@@ -47,42 +38,10 @@ const FEATURE_ICON_MAP: Record<AdvancedFeatureKey, ComponentType> = {
   catch: StorageRegular,
 };
 
-export function visualIcon(kind: VisualKind) {
-  return VISUAL_ICON_MAP[kind];
+export function resourceIcon(kind: ResourceKind, isManifest = false): ComponentType {
+  return isManifest ? GlobeVideoRegular : ICON_BY_KIND[kind];
 }
 
-export function featureIcon(key: AdvancedFeatureKey) {
-  return FEATURE_ICON_MAP[key];
-}
-
-export function taskStatusToBadgeColor(status: string): NonNullable<BadgeProps["color"]> {
-  switch (status) {
-    case "completed":
-      return "success";
-    case "running":
-      return "informative";
-    case "paused":
-      return "warning";
-    case "failed":
-      return "danger";
-    default:
-      return "subtle";
-  }
-}
-
-export function taskStatusToBadgeIcon(status: string): ComponentType {
-  switch (status) {
-    case "completed":
-      return CheckmarkCircleRegular;
-    case "running":
-      return ArrowClockwiseRegular;
-    case "waiting":
-      return ClockRegular;
-    case "paused":
-      return PauseCircleRegular;
-    case "failed":
-      return DismissCircleRegular;
-    default:
-      return PlayCircleRegular;
-  }
+export function featureIcon(key: AdvancedFeatureKey): ComponentType {
+  return ICON_BY_FEATURE[key];
 }

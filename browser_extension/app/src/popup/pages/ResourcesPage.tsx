@@ -34,25 +34,43 @@ import {
   TabDesktopRegular,
   WindowMultipleRegular,
 } from "@fluentui/react-icons";
-import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState} from "react";
+import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type JSX} from "react";
 
+import {
+  buildInvertedSelection,
+  buildResourceView,
+  mergeBlockReason,
+  primaryResourceCount,
+  updateSelection,
+  type MergeBlockReason,
+  type Resource,
+} from "../../models/resource";
 import type {
-  PopupResource,
   ResourceCollectionState,
   ResourceKind,
   ResourceScope,
   ResourceSort,
   ResourceSortField,
-  SortDirection,
+  SendMode,
 } from "../../shared/types";
-import {canProbeResource, domainFromUrl, mergeBlockReason, type MergeBlockReason} from "../../shared/utils";
+import {toHost} from "../../shared/url";
 import {EmptyState} from "../components/EmptyState";
 import {ResourceCard, type CardSelection} from "../components/ResourceCard";
 import type {ToastIntent} from "../components/ToastHost";
-import {probeResource} from "../resource-probe";
-import {buildResourceView, primaryResourceCount} from "../resource-view";
+import {useResourceProbe} from "../resource-probe";
 
-const PROBE_CONCURRENCY = 2;
+export interface ResourcesPageProps {
+  currentResources: Resource[];
+  otherResources: Resource[];
+  thumbnails: Record<string, string>;
+  resourceState: ResourceCollectionState;
+  isConnected: boolean;
+  isResourceBusy: (resourceId: string) => boolean;
+  onSendResources: (ids: string[], options?: { mode?: SendMode; variantUrl?: string }) => Promise<boolean>;
+  onRemoveResources: (options: { ids?: string[]; scope?: ResourceScope; isSentOnly?: boolean }) => Promise<boolean>;
+  onToast: (message: string, intent?: ToastIntent) => void;
+}
+
 const SORT_STORAGE_KEY = "gd4bResourceSort";
 const DEFAULT_SORT: ResourceSort = { field: "time", direction: "desc" };
 
@@ -76,47 +94,42 @@ const SORT_FIELD_LABELS: Record<ResourceSortField, string> = {
   name: chrome.i18n.getMessage("sortByName"),
 };
 
-const SORT_DIRECTION_LABELS: Record<SortDirection, string> = {
-  asc: chrome.i18n.getMessage("sortAscending"),
-  desc: chrome.i18n.getMessage("sortDescending"),
-};
-
 function isResourceSort(value: unknown): value is ResourceSort {
   if (typeof value !== "object" || value === null) {
     return false;
   }
   const { field, direction } = value as Record<string, unknown>;
   return typeof field === "string" && Object.hasOwn(SORT_FIELD_LABELS, field)
-    && typeof direction === "string" && Object.hasOwn(SORT_DIRECTION_LABELS, direction);
+    && (direction === "asc" || direction === "desc");
 }
 
-function emptyCopy(scope: ResourceScope, state: ResourceCollectionState) {
-  if (scope === "current" && state === "restoring") {
+function toEmptyCopy(scope: ResourceScope, state: ResourceCollectionState): { title: string; description: string } {
+  if (scope === "other") {
+    return {
+      title: chrome.i18n.getMessage("emptyOtherResourcesTitle"),
+      description: chrome.i18n.getMessage("emptyOtherResourcesDescription"),
+    };
+  }
+  if (state === "restoring") {
     return {
       title: chrome.i18n.getMessage("restoringResourcesTitle"),
       description: chrome.i18n.getMessage("restoringResourcesDescription"),
     };
   }
-  if (scope === "current" && state === "unavailable") {
+  if (state === "unavailable") {
     return {
       title: chrome.i18n.getMessage("resourceBridgeUnavailableTitle"),
       description: chrome.i18n.getMessage("resourceBridgeUnavailableDescription"),
     };
   }
-  if (scope === "current") {
-    return {
-      title: chrome.i18n.getMessage("emptyCurrentResourcesTitle"),
-      description: chrome.i18n.getMessage("emptyCurrentResourcesDescription"),
-    };
-  }
   return {
-    title: chrome.i18n.getMessage("emptyOtherResourcesTitle"),
-    description: chrome.i18n.getMessage("emptyOtherResourcesDescription"),
+    title: chrome.i18n.getMessage("emptyCurrentResourcesTitle"),
+    description: chrome.i18n.getMessage("emptyCurrentResourcesDescription"),
   };
 }
 
-function mergeTooltipFor(connected: boolean, blockReason: MergeBlockReason | null): string {
-  if (!connected) {
+function toMergeTooltip(isConnected: boolean, blockReason: MergeBlockReason | null): string {
+  if (!isConnected) {
     return chrome.i18n.getMessage("offlineCannotMerge");
   }
   switch (blockReason) {
@@ -131,16 +144,12 @@ function mergeTooltipFor(connected: boolean, blockReason: MergeBlockReason | nul
   }
 }
 
-function cardSelectionOf(
-  resource: PopupResource,
-  pairedAudio: PopupResource | undefined,
-  selection: ReadonlySet<string> | null,
-): CardSelection | undefined {
+function toCardSelection(resource: Resource, selection: ReadonlySet<string> | null): CardSelection | undefined {
   if (selection === null) {
     return undefined;
   }
   const hasSelf = selection.has(resource.id);
-  const hasAudio = Boolean(pairedAudio && selection.has(pairedAudio.id));
+  const hasAudio = Boolean(resource.pairedAudio && selection.has(resource.pairedAudio.id));
   if (hasSelf && hasAudio) {
     return "both";
   }
@@ -321,26 +330,12 @@ export function ResourcesPage({
   otherResources,
   thumbnails,
   resourceState,
-  connected,
+  isConnected,
   isResourceBusy,
-  onSendResource,
   onSendResources,
-  onMergeResources,
   onRemoveResources,
   onToast,
-}: {
-  currentResources: PopupResource[];
-  otherResources: PopupResource[];
-  thumbnails: Record<string, string>;
-  resourceState: ResourceCollectionState;
-  connected: boolean;
-  isResourceBusy: (resourceId: string) => boolean;
-  onSendResource: (resourceId: string, variantUrl?: string) => void;
-  onSendResources: (resourceIds: string[]) => Promise<boolean>;
-  onMergeResources: (resourceIds: string[]) => Promise<boolean>;
-  onRemoveResources: (resourceIds: string[]) => Promise<boolean>;
-  onToast: (message: string, intent?: ToastIntent) => void;
-}) {
+}: ResourcesPageProps): JSX.Element {
   const styles = useStyles();
   const [scope, setScope] = useState<ResourceScope>("current");
   const [kind, setKind] = useState<ResourceKind | "all">("all");
@@ -350,138 +345,21 @@ export function ResourcesPage({
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isStreamPartsExpanded, setStreamPartsExpanded] = useState(false);
-  const [probingIds, setProbingIds] = useState<ReadonlySet<string>>(() => new Set());
   const [isSendingSelected, setIsSendingSelected] = useState(false);
 
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const probeRef = useRef({
-    queue: [] as string[],
-    inFlight: new Map<string, AbortController>(),
-    attempted: new Set<string>(),
-  });
 
   const scopedResources = scope === "current" ? currentResources : otherResources;
   const view = useMemo(
     () => buildResourceView(scopedResources, { kind, text: deferredText, sort }),
     [scopedResources, kind, deferredText, sort],
   );
-  const currentPrimaryCount = useMemo(
-    () => (scope === "current" ? view.primaryCount : primaryResourceCount(currentResources)),
-    [scope, view.primaryCount, currentResources],
-  );
-  const otherPrimaryCount = useMemo(
-    () => (scope === "other" ? view.primaryCount : primaryResourceCount(otherResources)),
-    [scope, view.primaryCount, otherResources],
-  );
+  const currentPrimaryCount = useMemo(() => primaryResourceCount(currentResources), [currentResources]);
+  const otherPrimaryCount = useMemo(() => primaryResourceCount(otherResources), [otherResources]);
+  const resourceIds = useMemo(() => new Set(scopedResources.map((r) => r.id)), [scopedResources]);
 
-  const resourceById = useMemo(() => {
-    const map = new Map<string, PopupResource>();
-    for (const resource of scopedResources) {
-      map.set(resource.id, resource);
-    }
-    return map;
-  }, [scopedResources]);
-
-  const resourceByIdRef = useRef(resourceById);
-  resourceByIdRef.current = resourceById;
-
-  const drainProbeQueue = useCallback(() => {
-    const state = probeRef.current;
-    while (state.inFlight.size < PROBE_CONCURRENCY && state.queue.length > 0) {
-      const resourceId = state.queue.shift()!;
-      if (state.attempted.has(resourceId)) {
-        continue;
-      }
-      const resource = resourceByIdRef.current.get(resourceId);
-      if (!resource || !canProbeResource(resource)) {
-        continue;
-      }
-      state.attempted.add(resourceId);
-      const controller = new AbortController();
-      state.inFlight.set(resourceId, controller);
-      setProbingIds((prev) => {
-        const next = new Set(prev);
-        next.add(resourceId);
-        return next;
-      });
-      void probeResource(resource, controller.signal).finally(() => {
-        if (state.inFlight.get(resourceId) !== controller) {
-          return;
-        }
-        state.inFlight.delete(resourceId);
-        setProbingIds((prev) => {
-          if (!prev.has(resourceId)) {
-            return prev;
-          }
-          const next = new Set(prev);
-          next.delete(resourceId);
-          return next;
-        });
-        drainProbeQueue();
-      });
-    }
-  }, []);
-
-  useEffect(() => {
-    const state = probeRef.current;
-    return () => {
-      state.queue.length = 0;
-      for (const controller of state.inFlight.values()) {
-        controller.abort();
-      }
-      state.inFlight.clear();
-    };
-  }, []);
-
-  useEffect(() => {
-    const state = probeRef.current;
-    state.queue.length = 0;
-    for (const [id, controller] of state.inFlight) {
-      controller.abort();
-      state.attempted.delete(id);
-    }
-    state.inFlight.clear();
-    setProbingIds((prev) => (prev.size === 0 ? prev : new Set()));
-  }, [scope]);
-
-  useEffect(() => {
-    const root = scrollAreaRef.current;
-    if (!root || typeof IntersectionObserver === "undefined") {
-      return;
-    }
-    probeRef.current.queue.length = 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const state = probeRef.current;
-        let added = false;
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue;
-          }
-          const target = entry.target as HTMLElement;
-          const id = target.dataset.probeId;
-          observer.unobserve(target);
-          if (!id || state.attempted.has(id) || state.queue.includes(id)) {
-            continue;
-          }
-          state.queue.push(id);
-          added = true;
-        }
-        if (added) {
-          drainProbeQueue();
-        }
-      },
-      { root, rootMargin: "160px 0px", threshold: 0.01 },
-    );
-    for (const el of root.querySelectorAll<HTMLElement>("[data-probe-id]")) {
-      const id = el.dataset.probeId;
-      if (id && !probeRef.current.attempted.has(id)) {
-        observer.observe(el);
-      }
-    }
-    return () => observer.disconnect();
-  }, [view.resources, scope, drainProbeQueue]);
+  const probingIds = useResourceProbe(scrollAreaRef, scope, view.resources);
 
   useEffect(() => {
     void chrome.storage.local
@@ -492,13 +370,11 @@ export function ResourcesPage({
           setSort(value);
         }
       })
-      .catch(() => {
-        // Keep the default sort when storage is unavailable.
-      });
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
@@ -509,7 +385,7 @@ export function ResourcesPage({
       event.preventDefault();
       setSearchText((current) => current ?? "");
       searchInputRef.current?.focus();
-    };
+    }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
@@ -521,236 +397,89 @@ export function ResourcesPage({
     }
   }, [isSearchOpen]);
 
-  // Keep selections across filter changes, dropping only resources removed from this scope.
   useEffect(() => {
     setSelection((current) => {
       if (current === null) {
         return null;
       }
-      const next = new Set([...current].filter((id) => resourceById.has(id)));
+      const next = new Set([...current].filter((id) => resourceIds.has(id)));
       return next.size === current.size ? current : next;
     });
-  }, [resourceById]);
+  }, [resourceIds]);
 
   useEffect(() => {
-    if (expandedId && !resourceById.has(expandedId)) {
+    if (expandedId && !resourceIds.has(expandedId)) {
       setExpandedId(null);
     }
-  }, [expandedId, resourceById]);
+  }, [expandedId, resourceIds]);
 
   const isMultiSelect = selection !== null;
-  const isViewEmpty = view.resources.length + view.streamParts.length === 0;
-  const visibleResources = useMemo(() => {
-    if (!isStreamPartsExpanded) {
-      return view.resources;
+  const visibleResources = isStreamPartsExpanded ? [...view.resources, ...view.streamParts] : view.resources;
+  const visibleSelectableIds = new Set<string>();
+  for (const resource of visibleResources) {
+    visibleSelectableIds.add(resource.id);
+    if (resource.pairedAudio && resourceIds.has(resource.pairedAudio.id)) {
+      visibleSelectableIds.add(resource.pairedAudio.id);
     }
-    return [...view.resources, ...view.streamParts];
-  }, [view.resources, view.streamParts, isStreamPartsExpanded]);
+  }
 
-  const visibleSelectableIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const resource of visibleResources) {
-      ids.add(resource.id);
-      if (resource.pairedAudioId && resourceById.has(resource.pairedAudioId)) {
-        ids.add(resource.pairedAudioId);
-      }
-    }
-    return ids;
-  }, [visibleResources, resourceById]);
-
-  const selectedResources = useMemo(
-    () => (selection ? scopedResources.filter((resource) => selection.has(resource.id)) : []),
-    [scopedResources, selection],
-  );
-  const hiddenSelectedCount = useMemo(
-    () => selectedResources.filter((resource) => !visibleSelectableIds.has(resource.id)).length,
-    [selectedResources, visibleSelectableIds],
-  );
-  const streamPartsSelectedCount = useMemo(
-    () => (selection ? view.streamParts.filter((resource) => selection.has(resource.id)).length : 0),
-    [view.streamParts, selection],
-  );
-
-  const sentScopedIds = useMemo(() => {
-    const protectedAudioIds = new Set<string>();
-    for (const resource of scopedResources) {
-      if (!resource.sentToDesktopAt && resource.pairedAudioId) {
-        protectedAudioIds.add(resource.pairedAudioId);
-      }
-    }
-    return scopedResources
-      .filter((resource) => Boolean(resource.sentToDesktopAt) && !protectedAudioIds.has(resource.id))
-      .map((resource) => resource.id);
-  }, [scopedResources]);
+  const selectedResources = selection ? scopedResources.filter((r) => selection.has(r.id)) : [];
+  const sendableIds = selectedResources
+    .filter((r) => isConnected || r.url.startsWith("blob:"))
+    .map((r) => r.id);
+  const hiddenSelectedCount = selectedResources.filter((r) => !visibleSelectableIds.has(r.id)).length;
+  const streamPartsSelectedCount = selection
+    ? view.streamParts.filter((r) => selection.has(r.id)).length
+    : 0;
 
   const blockReason = mergeBlockReason(selectedResources);
-  const canMerge = connected && blockReason === null && !isSendingSelected;
-  const sendableSelectedCount = connected
-    ? selectedResources.length
-    : selectedResources.filter((resource) => resource.url.startsWith("blob:")).length;
-  const canSendSelected = !isSendingSelected && sendableSelectedCount > 0;
-  const mergeTooltip = mergeTooltipFor(connected, blockReason);
-  const emptyState = emptyCopy(scope, resourceState);
+  const canMerge = isConnected && blockReason === null && !isSendingSelected;
+  const canSendSelected = !isSendingSelected && sendableIds.length > 0;
   const hasFilters = kind !== "all" || deferredText.trim().length > 0;
 
-  function saveSort(next: ResourceSort) {
+  function saveSort(next: ResourceSort): void {
     setSort(next);
     void chrome.storage.local.set({ [SORT_STORAGE_KEY]: next });
   }
 
-  function clearFilters() {
-    setKind("all");
-    setSearchText(null);
-  }
-
-  const toggleExpand = useCallback((resourceId: string) => {
+  const onToggleExpand = useCallback((resourceId: string): void => {
     setExpandedId((current) => (current === resourceId ? null : resourceId));
   }, []);
 
-  const removeResource = useCallback((resourceId: string) => {
-    const resource = resourceByIdRef.current.get(resourceId);
-    const pairedAudioId = resource?.pairedAudioId;
-    if (!pairedAudioId || !resourceByIdRef.current.has(pairedAudioId)) {
-      void onRemoveResources([resourceId]);
-      return;
-    }
-    const isShared = Array.from(resourceByIdRef.current.values()).some(
-      (item) => item.id !== resourceId && item.pairedAudioId === pairedAudioId,
-    );
-    void onRemoveResources(isShared ? [resourceId] : [resourceId, pairedAudioId]);
-  }, [onRemoveResources]);
+  const onCardSend = useCallback(
+    (ids: string[], options?: { mode?: SendMode; variantUrl?: string }): void => {
+      void onSendResources(ids, options);
+    },
+    [onSendResources],
+  );
 
-  const copyUrl = useCallback((url: string) => {
-    void navigator.clipboard.writeText(url)
-      .then(() => onToast(chrome.i18n.getMessage("linkCopied"), "success"))
-      .catch(() => onToast(chrome.i18n.getMessage("errorCopyFailed"), "error"));
-  }, [onToast]);
+  const onCardRemove = useCallback(
+    (resourceId: string): void => {
+      void onRemoveResources({ ids: [resourceId] });
+    },
+    [onRemoveResources],
+  );
 
-  const updateSelection = useCallback((ids: string[], checked: boolean) => {
-    setSelection((current) => {
-      const next = new Set(current ?? []);
-      if (checked) {
-        for (const id of ids) {
-          next.add(id);
-        }
-        return next;
-      }
-      if (ids.length === 2) {
-        const [videoId, audioId] = ids;
-        next.delete(videoId);
-        const isAudioStillNeeded = [...next].some(
-          (id) => resourceByIdRef.current.get(id)?.pairedAudioId === audioId,
-        );
-        if (!isAudioStillNeeded) {
-          next.delete(audioId);
-        }
-        return next;
-      }
-      for (const id of ids) {
-        next.delete(id);
-      }
-      return next;
-    });
-  }, []);
+  const onCopyUrl = useCallback(
+    (url: string): void => {
+      void navigator.clipboard.writeText(url)
+        .then(() => onToast(chrome.i18n.getMessage("linkCopied"), "success"))
+        .catch(() => onToast(chrome.i18n.getMessage("errorCopyFailed"), "error"));
+    },
+    [onToast],
+  );
 
-  function selectAll() {
-    setSelection(new Set([...(selection ?? []), ...visibleSelectableIds]));
-  }
+  const onSelectedChange = useCallback(
+    (ids: string[], isChecked: boolean): void => {
+      setSelection((current) => updateSelection(current ?? new Set(), scopedResources, ids, isChecked));
+    },
+    [scopedResources],
+  );
 
-  function invertSelection() {
-    const prev = selection ?? new Set<string>();
-    const toAddVideos = new Set<string>();
-    const toRemoveVideos = new Set<string>();
-    const toAddAudios = new Set<string>();
-    const toRemoveAudios = new Set<string>();
-
-    for (const resource of visibleResources) {
-      const audioId = resource.pairedAudioId && resourceById.has(resource.pairedAudioId)
-        ? resource.pairedAudioId
-        : null;
-      if (audioId) {
-        if (prev.has(resource.id) && prev.has(audioId)) {
-          toRemoveVideos.add(resource.id);
-          toRemoveAudios.add(audioId);
-        } else {
-          toAddVideos.add(resource.id);
-          toAddAudios.add(audioId);
-        }
-      } else if (prev.has(resource.id)) {
-        toRemoveVideos.add(resource.id);
-      } else {
-        toAddVideos.add(resource.id);
-      }
-    }
-
-    const next = new Set(prev);
-    for (const id of toRemoveVideos) {
-      next.delete(id);
-    }
-    for (const id of toAddVideos) {
-      next.add(id);
-    }
-    for (const id of toAddAudios) {
-      next.add(id);
-    }
-    for (const audioId of toRemoveAudios) {
-      if (toAddAudios.has(audioId)) {
-        continue;
-      }
-      const isStillReferenced = [...next].some((id) => resourceById.get(id)?.pairedAudioId === audioId);
-      if (!isStillReferenced) {
-        next.delete(audioId);
-      }
-    }
-    setSelection(next);
-  }
-
-  async function sendSelected() {
-    if (!selection || isSendingSelected) {
-      return;
-    }
-    const sendable = connected
-      ? selectedResources
-      : selectedResources.filter((resource) => resource.url.startsWith("blob:"));
-    if (sendable.length === 0) {
-      return;
-    }
-
-    const mergedPairs: Array<[string, string]> = [];
-    const consumedAudioIds = new Set<string>();
-    const pairedVideoIds = new Set<string>();
-
-    if (connected) {
-      for (const resource of sendable) {
-        const audioId = resource.pairedAudioId;
-        if (audioId && selection.has(audioId) && resourceById.has(audioId)) {
-          mergedPairs.push([resource.id, audioId]);
-          pairedVideoIds.add(resource.id);
-          consumedAudioIds.add(audioId);
-        }
-      }
-    }
-
-    const standaloneIds = sendable
-      .filter((resource) => !pairedVideoIds.has(resource.id) && !consumedAudioIds.has(resource.id))
-      .map((resource) => resource.id);
-
+  async function submitSelection(ids: string[], mode: SendMode): Promise<void> {
     setIsSendingSelected(true);
     try {
-      let allOk = true;
-      for (const pair of mergedPairs) {
-        const ok = await onMergeResources(pair);
-        if (!ok) {
-          allOk = false;
-        }
-      }
-      if (standaloneIds.length > 0) {
-        const ok = await onSendResources(standaloneIds);
-        if (!ok) {
-          allOk = false;
-        }
-      }
-      if (allOk) {
+      if (await onSendResources(ids, { mode })) {
         setSelection(null);
       }
     } finally {
@@ -758,55 +487,35 @@ export function ResourcesPage({
     }
   }
 
-  async function mergeSelected() {
-    if (!canMerge) {
-      return;
-    }
-    setIsSendingSelected(true);
-    try {
-      const ok = await onMergeResources(selectedResources.map((resource) => resource.id));
-      if (ok) {
-        setSelection(null);
-      }
-    } finally {
-      setIsSendingSelected(false);
-    }
-  }
-
-  function renderCard(resource: PopupResource) {
-    const pairedAudio = resource.pairedAudioId ? resourceById.get(resource.pairedAudioId) : undefined;
+  function renderCard(resource: Resource): JSX.Element {
+    const pairedAudio = resource.pairedAudio;
     const subtitleHint = view.disambiguatorById.get(resource.id)
-      || (scope === "other" ? domainFromUrl(resource.pageUrl) : undefined);
+      || (scope === "other" ? toHost(resource.pageUrl) : undefined);
 
     return (
       <ResourceCard
         key={resource.id}
-        busy={isResourceBusy(resource.id) || Boolean(pairedAudio && isResourceBusy(pairedAudio.id))}
-        connected={connected}
+        isBusy={isResourceBusy(resource.id) || Boolean(pairedAudio && isResourceBusy(pairedAudio.id))}
+        isConnected={isConnected}
         isAbsorbedAudio={kind === "audio" && view.absorbedAudioIds.has(resource.id)}
         isExpanded={expandedId === resource.id}
         isProbing={probingIds.has(resource.id)}
-        pairedAudio={pairedAudio}
         resource={resource}
-        selection={cardSelectionOf(resource, pairedAudio, selection)}
+        selection={toCardSelection(resource, selection)}
         subtitleHint={subtitleHint}
         thumbnailUrl={resource.thumbnailId ? thumbnails[resource.thumbnailId] : undefined}
-        onCopyUrl={copyUrl}
-        onMerge={onMergeResources}
-        onRemove={removeResource}
-        onSelectedChange={updateSelection}
-        onSend={onSendResource}
-        onToggleExpand={toggleExpand}
+        onCopyUrl={onCopyUrl}
+        onRemove={onCardRemove}
+        onSelectedChange={onSelectedChange}
+        onSend={onCardSend}
+        onToggleExpand={onToggleExpand}
       />
     );
   }
 
-  const showKindChips = view.kindCounts.length > 2;
-  const directionTooltip = SORT_DIRECTION_LABELS[sort.direction];
-  const multiSelectLabel = chrome.i18n.getMessage(isMultiSelect ? "exitMultiSelect" : "multiSelect");
-
-  function renderScrollContent() {
+  function renderScrollContent(): JSX.Element {
     if (scopedResources.length === 0) {
+      const emptyState = toEmptyCopy(scope, resourceState);
       return (
         <EmptyState
           icon={scope === "current" ? <TabDesktopRegular /> : <WindowMultipleRegular />}
@@ -815,14 +524,21 @@ export function ResourcesPage({
         />
       );
     }
-    if (isViewEmpty) {
+    if (view.resources.length + view.streamParts.length === 0) {
       return (
         <EmptyState
           icon={<FilterDismissRegular />}
           title={chrome.i18n.getMessage("noMatchingResourcesTitle")}
           description={chrome.i18n.getMessage("noMatchingResourcesDescription")}
           action={hasFilters ? (
-            <Button appearance="subtle" size="small" onClick={clearFilters}>
+            <Button
+              appearance="subtle"
+              size="small"
+              onClick={() => {
+                setKind("all");
+                setSearchText(null);
+              }}
+            >
               {chrome.i18n.getMessage("clearFilters")}
             </Button>
           ) : undefined}
@@ -863,6 +579,9 @@ export function ResourcesPage({
     );
   }
 
+  const directionTooltip = chrome.i18n.getMessage(sort.direction === "asc" ? "sortAscending" : "sortDescending");
+  const multiSelectLabel = chrome.i18n.getMessage(isMultiSelect ? "exitMultiSelect" : "multiSelect");
+
   return (
     <div className={styles.root}>
       <div className={styles.header}>
@@ -872,7 +591,7 @@ export function ResourcesPage({
             className={styles.scopeTabs}
             selectedValue={scope}
             size="small"
-            onTabSelect={(_event, data: SelectTabData) => {
+            onTabSelect={(_, data: SelectTabData) => {
               setScope(data.value as ResourceScope);
               setKind("all");
               setSelection(null);
@@ -904,7 +623,7 @@ export function ResourcesPage({
 
           <Menu
             checkedValues={{ field: [sort.field] }}
-            onCheckedValueChange={(_event, data) =>
+            onCheckedValueChange={(_, data) =>
               saveSort({ ...sort, field: data.checkedItems[0] as ResourceSortField })
             }
           >
@@ -958,10 +677,10 @@ export function ResourcesPage({
             <MenuPopover>
               <MenuList>
                 <MenuItem
-                  disabled={sentScopedIds.length === 0}
+                  disabled={view.sentCount === 0}
                   icon={<DeleteRegular />}
-                  secondaryContent={String(sentScopedIds.length)}
-                  onClick={() => void onRemoveResources(sentScopedIds)}
+                  secondaryContent={String(view.sentCount)}
+                  onClick={() => void onRemoveResources({ scope, isSentOnly: true })}
                 >
                   {chrome.i18n.getMessage("clearSentResources")}
                 </MenuItem>
@@ -969,7 +688,7 @@ export function ResourcesPage({
                   disabled={scopedResources.length === 0}
                   icon={<DeleteRegular />}
                   secondaryContent={String(scopedResources.length)}
-                  onClick={() => void onRemoveResources(scopedResources.map((resource) => resource.id))}
+                  onClick={() => void onRemoveResources({ scope })}
                 >
                   {chrome.i18n.getMessage("clearCurrentScope")}
                 </MenuItem>
@@ -986,7 +705,7 @@ export function ResourcesPage({
               placeholder={chrome.i18n.getMessage("searchResourcesPlaceholder")}
               size="small"
               value={searchText}
-              onChange={(_event, data) => setSearchText(data.value)}
+              onChange={(_, data) => setSearchText(data.value)}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.preventDefault();
@@ -998,7 +717,7 @@ export function ResourcesPage({
         )}
       </div>
 
-      {showKindChips && (
+      {view.kindCounts.length > 2 && (
         <div className={styles.chipStrip} role="tablist">
           {view.kindCounts.map((item) => {
             const isActive = kind === item.kind;
@@ -1031,7 +750,7 @@ export function ResourcesPage({
               aria-label={chrome.i18n.getMessage("selectAll")}
               icon={<CheckboxCheckedRegular />}
               size="small"
-              onClick={selectAll}
+              onClick={() => setSelection(new Set([...selection, ...visibleSelectableIds]))}
             />
           </Tooltip>
           <Tooltip content={chrome.i18n.getMessage("invertSelection")} relationship="label">
@@ -1040,7 +759,7 @@ export function ResourcesPage({
               aria-label={chrome.i18n.getMessage("invertSelection")}
               icon={<CheckboxIndeterminateRegular />}
               size="small"
-              onClick={invertSelection}
+              onClick={() => setSelection((current) => buildInvertedSelection(current ?? new Set(), visibleResources, scopedResources))}
             />
           </Tooltip>
           <span className={styles.selectionSummary}>
@@ -1051,13 +770,17 @@ export function ResourcesPage({
               </span>
             )}
           </span>
-          <Tooltip content={mergeTooltip} relationship="label">
+          <Tooltip content={toMergeTooltip(isConnected, blockReason)} relationship="label">
             <Button
               appearance="subtle"
               disabledFocusable={!canMerge}
               icon={<MergeRegular />}
               size="small"
-              onClick={() => void mergeSelected()}
+              onClick={() => {
+                if (canMerge) {
+                  void submitSelection(selectedResources.map((r) => r.id), "merge");
+                }
+              }}
             >
               {chrome.i18n.getMessage("merge")}
             </Button>
@@ -1067,9 +790,13 @@ export function ResourcesPage({
             disabled={!canSendSelected}
             icon={<ArrowDownloadRegular />}
             size="small"
-            onClick={() => void sendSelected()}
+            onClick={() => {
+              if (canSendSelected) {
+                void submitSelection(sendableIds, "auto");
+              }
+            }}
           >
-            {`${chrome.i18n.getMessage("download")} (${sendableSelectedCount})`}
+            {`${chrome.i18n.getMessage("download")} (${sendableIds.length})`}
           </Button>
           <Tooltip content={chrome.i18n.getMessage("exitMultiSelect")} relationship="label">
             <Button

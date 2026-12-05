@@ -1,3 +1,6 @@
+export const LIVE_DURATION = -1;
+export const MEDIA_BUTTON_STYLE_KEY = "mediaButtonStyle";
+
 export type PopupView = "tasks" | "resources" | "images" | "advanced" | "settings";
 export type TaskAction = "toggle_pause" | "redownload" | "open_file" | "open_folder" | "cancel" | "remove" | "open_when_done";
 export type MediaAction =
@@ -12,7 +15,14 @@ export type MediaAction =
   | "fullscreen";
 export type ThemePreference = "system" | "light" | "dark";
 export type MediaButtonStyle = "standard" | "compact";
-export const MEDIA_BUTTON_STYLE_KEY = "mediaButtonStyle";
+export type SendMode = "auto" | "single" | "merge";
+export type MediaFormKind = "muxed" | "dash" | "unknown";
+
+export type Selection =
+  | { kind: "single"; url: string; formKind: MediaFormKind }
+  | { kind: "stream"; url: string }
+  | { kind: "merge"; video: string; audio: string }
+  | { kind: "external"; pageUrl: string };
 
 export type DesktopConnectionState =
   | "missing_token"
@@ -23,7 +33,6 @@ export type DesktopConnectionState =
   | "disconnected";
 
 export type ResourceKind = "video" | "audio" | "pdf" | "image" | "archive" | "document" | "spreadsheet" | "other";
-export type TrackComposition = "video_only" | "audio_only" | "muxed";
 export type ResourceSortField = "time" | "resolution" | "duration" | "size" | "name";
 export type TaskSortField = "time" | "status" | "name" | "size";
 export type SortDirection = "asc" | "desc";
@@ -76,50 +85,53 @@ export interface StreamVariant {
   label?: string;
 }
 
-export interface MediaMetaPatch {
+export interface MediaPatch {
   mime?: string;
-  trackComposition?: TrackComposition;
+  hasVideo?: boolean;
+  hasAudio?: boolean;
+  codec?: string;
+  width?: number;
+  height?: number;
   duration?: number;
-  videoWidth?: number;
-  videoHeight?: number;
-  isLive?: boolean;
+  durationRank?: 1 | 2;
   thumbnailDataUrl?: string;
+  thumbnailId?: string;
   mediaLabel?: string;
+  sessionId?: string;
+  isMaster?: boolean;
   isStreamPart?: boolean;
   variants?: StreamVariant[];
+  partUrls?: string[];
 }
 
-export interface Resource {
+export interface ResourceData {
   id: string;
   tabId: number;
   url: string;
-  pageTitle: string;
   pageUrl: string;
+  pageTitle: string;
   filename: string;
-  mime: string;
-  trackComposition?: TrackComposition;
-  size: number;
-  supportsRange: boolean;
-  requestHeaders: Record<string, string>;
-  capturedAt: number;
-  sentToDesktopAt?: number;
-  duration?: number;
-  videoWidth?: number;
-  videoHeight?: number;
-  isLive?: boolean;
-  sessionId?: string;
-  thumbnailId?: string;
   mediaLabel?: string;
-  isStreamPart?: boolean;
+  mime: string;
+  hasVideo: boolean;
+  hasAudio: boolean;
+  codec: string;
+  size: number;
+  canUseRange: boolean;
+  duration: number;
+  durationRank?: 0 | 1 | 2;
+  width: number;
+  height: number;
+  capturedAt: number;
+  thumbnailId?: string;
   variants?: StreamVariant[];
-  isProbed?: boolean;
-  probeError?: string;
-}
-
-// Popup list projection: strips raw requestHeaders/Cookie and internal sessionId.
-export type PopupResource = Omit<Resource, "requestHeaders" | "sessionId"> & {
+  isStreamPart: boolean;
+  isProbed: boolean;
+  isSent: boolean;
+  requestHeaders?: Record<string, string>;
+  sessionId?: string;
   pairedAudioId?: string;
-};
+}
 
 export interface FeatureStateMap {
   recorder: boolean;
@@ -160,8 +172,8 @@ export interface PopupState {
   isMediaButtonEnabled: boolean;
   tasks: TaskSummary[];
   resourceState: ResourceCollectionState;
-  currentResources: PopupResource[];
-  otherResources: PopupResource[];
+  currentResources: ResourceData[];
+  otherResources: ResourceData[];
   tabId: number | null;
   activePageDomain: string;
   featureStates: FeatureStateMap;
@@ -179,6 +191,7 @@ export interface ScannedImage {
 
 export interface CommandResult {
   ok: boolean;
+  isPartial?: boolean;
   message?: string;
   taskId?: string;
   playbackState?: MediaPlaybackState;

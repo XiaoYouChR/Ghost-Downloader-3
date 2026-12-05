@@ -32,52 +32,35 @@ import {
   SpeakerMuteRegular,
   VideoClipRegular,
 } from "@fluentui/react-icons";
-import type {MouseEvent} from "react";
-import {memo, useEffect, useRef, useState} from "react";
+import {memo, useEffect, useRef, useState, type JSX} from "react";
 
-import type {PopupResource, StreamVariant} from "../../shared/types";
-import {
-  canPreviewResource,
-  canProbeResource,
-  codecLabelOf,
-  formatBytes,
-  formatDuration,
-  hasMuxedCodecs,
-  isDashSegment,
-  isManifestResource,
-  kindOf,
-  resolutionLabel,
-  resourceVisualKindOf,
-} from "../../shared/utils";
-import {visualIcon} from "../fluent";
-import {attachPreviewMedia, type PreviewMediaHandle} from "../resource-probe";
-import {displayTitleOf} from "../resource-view";
+import type {Resource} from "../../models/resource";
+import {parseMediaMime} from "../../shared/media-head";
+import type {SendMode, StreamVariant} from "../../shared/types";
+import {resourceIcon} from "../fluent";
+import {toReadableBitrate, toReadableDuration, toReadableSize, toResolutionLabel} from "../format";
+import {mountMediaPreview, type MediaPreviewHandle} from "../resource-probe";
 
 export type CardSelection = "none" | "self" | "audio" | "both";
 
 export interface ResourceCardProps {
-  resource: PopupResource;
+  resource: Resource;
   thumbnailUrl?: string;
-  pairedAudio?: PopupResource;
   subtitleHint?: string;
-  connected: boolean;
-  busy?: boolean;
+  isConnected: boolean;
+  isBusy?: boolean;
   isProbing?: boolean;
   isAbsorbedAudio?: boolean;
   isExpanded?: boolean;
   selection?: CardSelection;
   onToggleExpand: (resourceId: string) => void;
-  onSend: (resourceId: string, variantUrl?: string) => void;
-  onMerge: (resourceIds: string[]) => void;
+  onSend: (ids: string[], options?: { mode?: SendMode; variantUrl?: string }) => void;
   onRemove: (resourceId: string) => void;
   onCopyUrl: (url: string) => void;
   onSelectedChange: (ids: string[], checked: boolean) => void;
 }
 
 type PreviewStatus = "loading" | "ready" | { error: string };
-
-const MENU_ESTIMATED_WIDTH = 176;
-const MENU_ESTIMATED_HEIGHT = 240;
 
 const useStyles = makeStyles({
   card: {
@@ -474,52 +457,26 @@ const useStyles = makeStyles({
     whiteSpace: "nowrap",
     textOverflow: "ellipsis",
   },
-  contextOverlay: {
-    position: "fixed",
-    inset: 0,
-    zIndex: 1000,
-  },
-  contextMenu: {
-    position: "fixed",
-    zIndex: 1001,
-    minWidth: "160px",
-    backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow16,
-    borderRadius: tokens.borderRadiusMedium,
-    border: `1px solid ${tokens.colorNeutralStroke1}`,
-    padding: "4px",
-  },
 });
 
-function formatBitrate(bandwidth?: number): string {
-  if (!bandwidth || bandwidth <= 0) {
-    return "";
-  }
-  if (bandwidth >= 1_000_000) {
-    return `${(bandwidth / 1_000_000).toFixed(1)} Mbps`;
-  }
-  return `${Math.round(bandwidth / 1000)} kbps`;
-}
-
-function variantPartsOf(variant: StreamVariant): { primary: string; secondary: string } {
-  const codec = codecLabelOf(variant.mime ?? "");
-  const bitrate = formatBitrate(variant.bandwidth);
+function toVariantParts(variant: StreamVariant): { primary: string; secondary: string } {
+  const codec = parseMediaMime(variant.mime).codec;
+  const bitrate = toReadableBitrate(variant.bandwidth);
   if (variant.role === "audio") {
     return {
       primary: variant.label || chrome.i18n.getMessage("audioStream"),
       secondary: [chrome.i18n.getMessage("audioStream"), codec, bitrate].filter(Boolean).join("  "),
     };
   }
-  const primary = resolutionLabel(variant.videoWidth, variant.videoHeight)
-    || variant.label
-    || chrome.i18n.getMessage("videoStream");
   return {
-    primary,
+    primary: toResolutionLabel(variant.videoWidth, variant.videoHeight)
+      || variant.label
+      || chrome.i18n.getMessage("videoStream"),
     secondary: [codec, bitrate].filter(Boolean).join("  "),
   };
 }
 
-function variantCountOf(variants: StreamVariant[]): number {
+function toVariantCount(variants: readonly StreamVariant[]): number {
   if (variants.length === 0) {
     return 0;
   }
@@ -527,8 +484,8 @@ function variantCountOf(variants: StreamVariant[]): number {
   return videoCount > 0 ? videoCount : variants.length;
 }
 
-function parentCheckboxState(selection: CardSelection, isMergedDash: boolean): boolean | "mixed" {
-  if (!isMergedDash) {
+function toParentChecked(selection: CardSelection, hasPairedAudio: boolean): boolean | "mixed" {
+  if (!hasPairedAudio) {
     return selection === "self" || selection === "both";
   }
   if (selection === "both") {
@@ -540,53 +497,35 @@ function parentCheckboxState(selection: CardSelection, isMergedDash: boolean): b
   return false;
 }
 
-function primaryTooltipOf({
-  isMergedDash,
-  isBlob,
-  isSent,
-  connected,
-}: {
-  isMergedDash: boolean;
-  isBlob: boolean;
-  isSent: boolean;
-  connected: boolean;
-}): string {
-  if (isMergedDash) {
-    if (!connected) {
+function toPrimaryTooltip(resource: Resource, isConnected: boolean): string {
+  if (resource.pairedAudio) {
+    if (!isConnected) {
       return chrome.i18n.getMessage("offlineCannotMerge");
     }
-    if (isSent) {
-      return chrome.i18n.getMessage("resendToDesktop");
-    }
-    return chrome.i18n.getMessage("downloadFullVideoTooltip");
+    return chrome.i18n.getMessage(resource.isSent ? "resendToDesktop" : "downloadFullVideoTooltip");
   }
-  if (!isBlob && !connected) {
-    return chrome.i18n.getMessage("offlineCannotSend");
-  }
-  if (isBlob) {
+  if (resource.url.startsWith("blob:")) {
     return chrome.i18n.getMessage("browserDownload");
   }
-  if (isSent) {
-    return chrome.i18n.getMessage("resendToDesktop");
+  if (!isConnected) {
+    return chrome.i18n.getMessage("offlineCannotSend");
   }
-  return chrome.i18n.getMessage("download");
+  return chrome.i18n.getMessage(resource.isSent ? "resendToDesktop" : "download");
 }
 
 function InlineMediaPreview({
   resource,
-  pairedAudio,
   isAudio,
   onCollapse,
 }: {
-  resource: PopupResource;
-  pairedAudio?: PopupResource;
+  resource: Resource;
   isAudio: boolean;
   onCollapse: () => void;
-}) {
+}): JSX.Element {
   const styles = useStyles();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const handleRef = useRef<PreviewMediaHandle | null>(null);
+  const handleRef = useRef<MediaPreviewHandle | null>(null);
   const [status, setStatus] = useState<PreviewStatus>("loading");
   const [isMuted, setIsMuted] = useState(!isAudio);
 
@@ -597,8 +536,7 @@ function InlineMediaPreview({
     }
     setStatus("loading");
     setIsMuted(!isAudio);
-    const handle = attachPreviewMedia(element, resource, {
-      pairedAudio: isAudio ? undefined : pairedAudio,
+    const handle = mountMediaPreview(element, resource, {
       initialMuted: !isAudio,
       onReady: () => setStatus("ready"),
       onError: (reason) => setStatus({ error: reason }),
@@ -606,14 +544,14 @@ function InlineMediaPreview({
     });
     handleRef.current = handle;
     return () => {
-      handle.dispose();
+      handle.unmount();
       handleRef.current = null;
     };
     // Depend on stable media URLs/IDs so metadata updates do not interrupt active playback.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resource.id, resource.url, pairedAudio?.id, pairedAudio?.url, isAudio]);
+  }, [resource.id, resource.url, resource.pairedAudio?.id, resource.pairedAudio?.url, isAudio]);
 
-  function toggleMuted() {
+  function toggleMuted(): void {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
     handleRef.current?.setMuted(nextMuted);
@@ -622,7 +560,11 @@ function InlineMediaPreview({
   const muteLabel = chrome.i18n.getMessage(isMuted ? "unmutePreview" : "mutePreview");
 
   return (
-    <div className={styles.inlineDrawer} onClick={(event) => event.stopPropagation()}>
+    <div
+      className={styles.inlineDrawer}
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => event.stopPropagation()}
+    >
       <div className={styles.inlinePlayerBody}>
         {isAudio ? (
           <>
@@ -683,25 +625,22 @@ function InlineMediaPreview({
 export const ResourceCard = memo(function ResourceCard({
   resource,
   thumbnailUrl,
-  pairedAudio,
   subtitleHint,
-  connected,
-  busy,
+  isConnected,
+  isBusy,
   isProbing,
   isAbsorbedAudio,
   isExpanded,
   selection,
   onToggleExpand,
   onSend,
-  onMerge,
   onRemove,
   onCopyUrl,
   onSelectedChange,
-}: ResourceCardProps) {
+}: ResourceCardProps): JSX.Element {
   const styles = useStyles();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [isActionHot, setIsActionHot] = useState(false);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (isExpanded) {
@@ -709,58 +648,32 @@ export const ResourceCard = memo(function ResourceCard({
     }
   }, [isExpanded]);
 
-  useEffect(() => {
-    if (!contextMenu) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setContextMenu(null);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [contextMenu]);
-
-  const kind = kindOf(resource);
-  const isVideo = kind === "video";
-  const isAudio = kind === "audio";
-  const isManifest = isManifestResource(resource);
-  const isMergedDash = Boolean(pairedAudio);
-  const isBlob = resource.url.startsWith("blob:");
-  const isSent = Boolean(resource.sentToDesktopAt);
+  const pairedAudio = resource.pairedAudio;
+  const isVideo = resource.kind === "video";
   const isMultiSelect = selection !== undefined;
-  const canPreview = canPreviewResource(resource);
-  const variants = resource.variants ?? [];
-  const variantCount = variantCountOf(variants);
-  const canExpand = canPreview || variantCount > 0;
+  const variantCount = toVariantCount(resource.variants);
+  const canExpand = resource.canPreview || variantCount > 0;
   const isUnpairedVideoOnly = isVideo
     && !pairedAudio
-    && !isManifest
-    && resource.trackComposition !== "muxed"
-    && !hasMuxedCodecs(resource.mime)
-    && (resource.trackComposition === "video_only" || isDashSegment(resource));
+    && !resource.isManifest
+    && !resource.isMuxed
+    && (resource.hasVideo || resource.isDashTrack);
 
-  const title = displayTitleOf(resource);
-  const ResourceIcon = visualIcon(resourceVisualKindOf(resource));
-  const isPortrait = Boolean(
-    resource.videoWidth && resource.videoHeight && resource.videoHeight > resource.videoWidth,
-  );
-  const resText = isVideo ? resolutionLabel(resource.videoWidth, resource.videoHeight) : "";
+  const title = resource.displayTitle;
+  const ResourceIcon = resourceIcon(resource.kind, resource.isManifest);
+  const isPortrait = resource.width > 0 && resource.height > resource.width;
+  const resText = isVideo ? toResolutionLabel(resource.width, resource.height) : "";
   const topLeftBadge = resource.isLive ? chrome.i18n.getMessage("liveStream") : resText;
-  const durationText = !resource.isLive && resource.duration && resource.duration > 0
-    ? formatDuration(resource.duration)
-    : "";
-  const totalSize = isManifest ? 0 : resource.size + (pairedAudio?.size ?? 0);
-  const codec = isManifest ? "" : codecLabelOf(resource.mime);
+  const durationText = resource.effectiveDuration > 0 ? toReadableDuration(resource.effectiveDuration) : "";
+  const totalSize = resource.isManifest ? 0 : resource.size + (pairedAudio?.size ?? 0);
+  const codec = resource.isManifest ? "" : resource.codec;
 
-  const canSend = !busy && (isBlob || connected);
-  const canPrimaryAction = isMergedDash ? (!busy && connected) : canSend;
-  const primaryTooltip = primaryTooltipOf({ isMergedDash, isBlob, isSent, connected });
+  const canSend = !isBusy && (resource.url.startsWith("blob:") || isConnected);
+  const canPrimaryAction = pairedAudio ? (!isBusy && isConnected) : canSend;
+  const primaryTooltip = toPrimaryTooltip(resource, isConnected);
 
-  let primaryIcon = isMergedDash ? <MergeRegular /> : <ArrowDownloadRegular />;
-  if (isSent) {
+  let primaryIcon = pairedAudio ? <MergeRegular /> : <ArrowDownloadRegular />;
+  if (resource.isSent) {
     primaryIcon = canPrimaryAction && isActionHot
       ? <ArrowClockwiseRegular />
       : <CheckmarkRegular className={styles.sentIcon} />;
@@ -769,37 +682,28 @@ export const ResourceCard = memo(function ResourceCard({
   const groupIds = pairedAudio ? [resource.id, pairedAudio.id] : [resource.id];
   const isSelfSelected = selection === "self" || selection === "both";
   const isAudioSelected = selection === "audio" || selection === "both";
-  const parentChecked = selection ? parentCheckboxState(selection, isMergedDash) : false;
+  const parentChecked = selection ? toParentChecked(selection, Boolean(pairedAudio)) : false;
 
-  function triggerPrimaryAction() {
+  function triggerPrimaryAction(): void {
     if (!canPrimaryAction) {
       return;
     }
     if (pairedAudio) {
-      onMerge([resource.id, pairedAudio.id]);
+      onSend([resource.id, pairedAudio.id], { mode: "merge" });
     } else {
-      onSend(resource.id);
+      onSend([resource.id], { mode: "single" });
     }
   }
 
-  function onCardClick() {
+  function onCardClick(): void {
     if (isMultiSelect) {
       onSelectedChange(groupIds, parentChecked !== true);
-      return;
-    }
-    if (canExpand) {
+    } else if (canExpand) {
       onToggleExpand(resource.id);
     }
   }
 
-  function openContextMenu(event: MouseEvent) {
-    event.preventDefault();
-    const x = Math.min(event.clientX, Math.max(8, window.innerWidth - MENU_ESTIMATED_WIDTH));
-    const y = Math.min(event.clientY, Math.max(8, window.innerHeight - MENU_ESTIMATED_HEIGHT));
-    setContextMenu({ x, y });
-  }
-
-  function renderThumbMedia() {
+  function renderThumbMedia(): JSX.Element {
     if (isProbing && !thumbnailUrl) {
       return <SkeletonItem className={styles.skeletonFill} shape="rectangle" />;
     }
@@ -822,24 +726,20 @@ export const ResourceCard = memo(function ResourceCard({
     );
   }
 
-  function renderMenuItems(close?: () => void) {
-    const run = (fn: () => void) => () => {
-      close?.();
-      fn();
-    };
+  function renderMenuItems(): JSX.Element {
     return (
       <>
-        {canPreview && (
-          <MenuItem icon={<PlayRegular />} onClick={run(() => onToggleExpand(resource.id))}>
+        {resource.canPreview && (
+          <MenuItem icon={<PlayRegular />} onClick={() => onToggleExpand(resource.id)}>
             {chrome.i18n.getMessage("preview")}
           </MenuItem>
         )}
-        {!canPreview && variantCount > 0 && (
-          <MenuItem icon={<ChevronDownRegular />} onClick={run(() => onToggleExpand(resource.id))}>
+        {!resource.canPreview && variantCount > 0 && (
+          <MenuItem icon={<ChevronDownRegular />} onClick={() => onToggleExpand(resource.id)}>
             {chrome.i18n.getMessage("chooseQuality")}
           </MenuItem>
         )}
-        <MenuItem icon={<CopyRegular />} onClick={run(() => onCopyUrl(resource.url))}>
+        <MenuItem icon={<CopyRegular />} onClick={() => onCopyUrl(resource.url)}>
           {chrome.i18n.getMessage("copyLink")}
         </MenuItem>
         {pairedAudio && (
@@ -847,14 +747,14 @@ export const ResourceCard = memo(function ResourceCard({
             <MenuItem
               disabled={!canSend}
               icon={<VideoClipRegular />}
-              onClick={run(() => onSend(resource.id))}
+              onClick={() => onSend([resource.id], { mode: "single" })}
             >
               {chrome.i18n.getMessage("downloadVideoTrackOnly")}
             </MenuItem>
             <MenuItem
               disabled={!canSend}
               icon={<Speaker2Regular />}
-              onClick={run(() => onSend(pairedAudio.id))}
+              onClick={() => onSend([pairedAudio.id], { mode: "single" })}
             >
               {chrome.i18n.getMessage("downloadAudioTrackOnly")}
             </MenuItem>
@@ -863,289 +763,267 @@ export const ResourceCard = memo(function ResourceCard({
         <MenuDivider />
         <MenuItem
           icon={<MultiselectLtrRegular />}
-          onClick={run(() => onSelectedChange(groupIds, true))}
+          onClick={() => onSelectedChange(groupIds, true)}
         >
           {chrome.i18n.getMessage("multiSelect")}
         </MenuItem>
-        <MenuItem icon={<DeleteRegular />} onClick={run(() => onRemove(resource.id))}>
+        <MenuItem icon={<DeleteRegular />} onClick={() => onRemove(resource.id)}>
           {chrome.i18n.getMessage("remove")}
         </MenuItem>
       </>
     );
   }
 
-  let videoTrackMeta = "";
-  let audioTrackMeta = "";
-  if (isMultiSelect && pairedAudio) {
-    videoTrackMeta = [resText, codec, resource.size > 0 ? formatBytes(resource.size) : ""]
-      .filter(Boolean)
-      .join("  ");
-    audioTrackMeta = [codecLabelOf(pairedAudio.mime), pairedAudio.size > 0 ? formatBytes(pairedAudio.size) : ""]
-      .filter(Boolean)
-      .join("  ");
-  }
+  const downloadVariantLabel = chrome.i18n.getMessage(isConnected ? "downloadQuality" : "offlineCannotSend");
 
   return (
-    <>
-      <div
-        ref={cardRef}
-        className={mergeClasses(
-          styles.card,
-          isVideo ? styles.videoCard : styles.compactCard,
-          isMultiSelect && selection !== "none" && styles.cardSelected,
-        )}
-        data-probe-id={canProbeResource(resource) ? resource.id : undefined}
-        onContextMenu={openContextMenu}
-      >
+    <Menu openOnContext>
+      <MenuTrigger disableButtonEnhancement>
         <div
+          ref={cardRef}
           className={mergeClasses(
-            styles.row,
-            (isMultiSelect || canExpand) && styles.rowInteractive,
-            !isVideo && styles.compactRow,
-            isMultiSelect && !isMergedDash && isSelfSelected && styles.rowSelected,
+            styles.card,
+            isVideo ? styles.videoCard : styles.compactCard,
+            isMultiSelect && selection !== "none" && styles.cardSelected,
           )}
-          onClick={onCardClick}
+          data-probe-id={resource.canProbe ? resource.id : undefined}
         >
-          {isMultiSelect && (
-            <div className={styles.checkboxWrap} onClick={(event) => event.stopPropagation()}>
-              <Checkbox
-                aria-label={chrome.i18n.getMessage("selectResourceLabel", [title])}
-                checked={parentChecked}
-                indicator={{ className: styles.checkboxIndicator }}
-                onChange={(_event, data) => onSelectedChange(groupIds, data.checked === true)}
+          <div
+            className={mergeClasses(
+              styles.row,
+              (isMultiSelect || canExpand) && styles.rowInteractive,
+              !isVideo && styles.compactRow,
+              isMultiSelect && !pairedAudio && isSelfSelected && styles.rowSelected,
+            )}
+            onClick={onCardClick}
+          >
+            {isMultiSelect && (
+              <div className={styles.checkboxWrap} onClick={(event) => event.stopPropagation()}>
+                <Checkbox
+                  aria-label={chrome.i18n.getMessage("selectResourceLabel", [title])}
+                  checked={parentChecked}
+                  indicator={{ className: styles.checkboxIndicator }}
+                  onChange={(_, data) => onSelectedChange(groupIds, data.checked === true)}
+                />
+              </div>
+            )}
+
+            {isVideo ? (
+              <div className={mergeClasses(styles.thumbBox, isPortrait && thumbnailUrl && styles.thumbBoxPortrait)}>
+                {renderThumbMedia()}
+                {topLeftBadge && (
+                  <span className={mergeClasses(styles.qualityPill, resource.isLive && styles.livePill)}>
+                    {topLeftBadge}
+                  </span>
+                )}
+                {durationText && <span className={styles.durationPill}>{durationText}</span>}
+                {!isMultiSelect && resource.canPreview && (
+                  <button
+                    aria-label={chrome.i18n.getMessage("preview")}
+                    className={mergeClasses(
+                      styles.playOverlay,
+                      "gdCardHoverReveal",
+                      isExpanded && styles.playOverlayVisible,
+                    )}
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onToggleExpand(resource.id);
+                    }}
+                  >
+                    <span className={styles.playCircle}>
+                      <PlayFilled fontSize={14} />
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <Avatar
+                color="colorful"
+                icon={<ResourceIcon />}
+                idForColor={resource.id}
+                shape="square"
+                size={32}
               />
+            )}
+
+            <div className={styles.body}>
+              <Tooltip content={title} relationship="description" showDelay={400}>
+                <div className={mergeClasses(styles.title, !isVideo && styles.titleSingle)}>{title}</div>
+              </Tooltip>
+              <div className={styles.metaRow}>
+                {totalSize > 0 && <span>{toReadableSize(totalSize)}</span>}
+                {!isVideo && durationText && <span>{durationText}</span>}
+                {variantCount > 0 && (
+                  <button
+                    className={styles.qualityTrigger}
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onToggleExpand(resource.id);
+                    }}
+                  >
+                    <span>{chrome.i18n.getMessage("qualityCount", [String(variantCount)])}</span>
+                    {isExpanded ? <ChevronUpRegular fontSize={10} /> : <ChevronDownRegular fontSize={10} />}
+                  </button>
+                )}
+                {isUnpairedVideoOnly && (
+                  <span className={mergeClasses(styles.metaTag, styles.metaTagWarn)}>
+                    {chrome.i18n.getMessage("videoOnlyTag")}
+                  </span>
+                )}
+                {isAbsorbedAudio && (
+                  <span className={styles.metaTag}>
+                    {chrome.i18n.getMessage("pairedTag")}
+                  </span>
+                )}
+                {codec && <span>{codec}</span>}
+                {subtitleHint && <span className={styles.hintText}>{subtitleHint}</span>}
+              </div>
+            </div>
+
+            <div
+              className={styles.rightCol}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <Tooltip content={primaryTooltip} relationship="label">
+                <Button
+                  appearance={resource.isSent ? "subtle" : "primary"}
+                  aria-label={primaryTooltip}
+                  disabledFocusable={!canPrimaryAction}
+                  icon={primaryIcon}
+                  size="small"
+                  onBlur={() => setIsActionHot(false)}
+                  onClick={triggerPrimaryAction}
+                  onFocus={() => setIsActionHot(true)}
+                  onMouseEnter={() => setIsActionHot(true)}
+                  onMouseLeave={() => setIsActionHot(false)}
+                />
+              </Tooltip>
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <Tooltip content={chrome.i18n.getMessage("moreOptions")} relationship="label">
+                    <Button
+                      appearance="subtle"
+                      aria-label={chrome.i18n.getMessage("moreOptions")}
+                      className={mergeClasses(styles.moreBtn, "gdCardMoreBtn")}
+                      icon={<MoreHorizontalRegular />}
+                      size="small"
+                    />
+                  </Tooltip>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>{renderMenuItems()}</MenuList>
+                </MenuPopover>
+              </Menu>
+            </div>
+          </div>
+
+          {isMultiSelect && pairedAudio && (
+            <div
+              className={styles.subTrackList}
+              onClick={(event) => event.stopPropagation()}
+            >
+              {[
+                {
+                  id: resource.id,
+                  isSelected: isSelfSelected,
+                  label: chrome.i18n.getMessage("videoTrack"),
+                  icon: <VideoClipRegular fontSize={14} />,
+                  meta: [resText, codec, resource.size > 0 ? toReadableSize(resource.size) : ""].filter(Boolean).join("  "),
+                },
+                {
+                  id: pairedAudio.id,
+                  isSelected: isAudioSelected,
+                  label: chrome.i18n.getMessage("audioTrack"),
+                  icon: <Speaker2Regular fontSize={14} />,
+                  meta: [pairedAudio.codec, pairedAudio.size > 0 ? toReadableSize(pairedAudio.size) : ""].filter(Boolean).join("  "),
+                },
+              ].map((track, index) => (
+                <div
+                  key={track.id}
+                  className={mergeClasses(
+                    styles.subTrackRow,
+                    index > 0 && styles.subTrackDivider,
+                    track.isSelected && styles.subTrackSelected,
+                  )}
+                  onClick={() => onSelectedChange([track.id], !track.isSelected)}
+                >
+                  <Checkbox
+                    aria-label={track.label}
+                    checked={track.isSelected}
+                    indicator={{ className: styles.checkboxIndicator }}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={(_, data) => onSelectedChange([track.id], data.checked === true)}
+                  />
+                  <span className={styles.subTrackIcon}>{track.icon}</span>
+                  <span className={styles.subTrackLabel}>{track.label}</span>
+                  {track.meta && <span className={styles.subTrackMeta}>{track.meta}</span>}
+                </div>
+              ))}
             </div>
           )}
 
-          {isVideo ? (
-            <div className={mergeClasses(styles.thumbBox, isPortrait && thumbnailUrl && styles.thumbBoxPortrait)}>
-              {renderThumbMedia()}
-              {topLeftBadge && (
-                <span className={mergeClasses(styles.qualityPill, resource.isLive && styles.livePill)}>
-                  {topLeftBadge}
-                </span>
-              )}
-              {durationText && <span className={styles.durationPill}>{durationText}</span>}
-              {!isMultiSelect && canPreview && (
-                <button
-                  aria-label={chrome.i18n.getMessage("preview")}
-                  className={mergeClasses(
-                    styles.playOverlay,
-                    "gdCardHoverReveal",
-                    isExpanded && styles.playOverlayVisible,
-                  )}
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onToggleExpand(resource.id);
-                  }}
-                >
-                  <span className={styles.playCircle}>
-                    <PlayFilled fontSize={14} />
-                  </span>
-                </button>
-              )}
-            </div>
-          ) : (
-            <Avatar
-              color="colorful"
-              icon={<ResourceIcon />}
-              idForColor={resource.id}
-              shape="square"
-              size={32}
+          {isExpanded && resource.canPreview && (
+            <InlineMediaPreview
+              isAudio={resource.kind === "audio"}
+              resource={resource}
+              onCollapse={() => onToggleExpand(resource.id)}
             />
           )}
 
-          <div className={styles.body}>
-            <Tooltip content={title} relationship="description" showDelay={400}>
-              <div className={mergeClasses(styles.title, !isVideo && styles.titleSingle)}>{title}</div>
-            </Tooltip>
-            <div className={styles.metaRow}>
-              {totalSize > 0 && <span>{formatBytes(totalSize)}</span>}
-              {!isVideo && durationText && <span>{durationText}</span>}
-              {variantCount > 0 && (
-                <button
-                  className={styles.qualityTrigger}
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onToggleExpand(resource.id);
-                  }}
-                >
-                  <span>{chrome.i18n.getMessage("qualityCount", [String(variantCount)])}</span>
-                  {isExpanded
-                    ? <ChevronUpRegular fontSize={10} />
-                    : <ChevronDownRegular fontSize={10} />}
-                </button>
-              )}
-              {isUnpairedVideoOnly && (
-                <span className={mergeClasses(styles.metaTag, styles.metaTagWarn)}>
-                  {chrome.i18n.getMessage("videoOnlyTag")}
-                </span>
-              )}
-              {isAbsorbedAudio && (
-                <span className={styles.metaTag}>
-                  {chrome.i18n.getMessage("pairedTag")}
-                </span>
-              )}
-              {codec && <span>{codec}</span>}
-              {subtitleHint && <span className={styles.hintText}>{subtitleHint}</span>}
-            </div>
-          </div>
-
-          <div className={styles.rightCol} onClick={(event) => event.stopPropagation()}>
-            <Tooltip content={primaryTooltip} relationship="label">
-              <Button
-                appearance={isSent ? "subtle" : "primary"}
-                aria-label={primaryTooltip}
-                disabledFocusable={!canPrimaryAction}
-                icon={primaryIcon}
-                size="small"
-                onBlur={() => setIsActionHot(false)}
-                onClick={triggerPrimaryAction}
-                onFocus={() => setIsActionHot(true)}
-                onMouseEnter={() => setIsActionHot(true)}
-                onMouseLeave={() => setIsActionHot(false)}
-              />
-            </Tooltip>
-            <Menu>
-              <MenuTrigger disableButtonEnhancement>
-                <Tooltip content={chrome.i18n.getMessage("moreOptions")} relationship="label">
-                  <Button
-                    appearance="subtle"
-                    aria-label={chrome.i18n.getMessage("moreOptions")}
-                    className={mergeClasses(styles.moreBtn, "gdCardMoreBtn")}
-                    icon={<MoreHorizontalRegular />}
-                    size="small"
-                  />
-                </Tooltip>
-              </MenuTrigger>
-              <MenuPopover>
-                <MenuList>{renderMenuItems()}</MenuList>
-              </MenuPopover>
-            </Menu>
-          </div>
-        </div>
-
-        {isMultiSelect && pairedAudio && (
-          <div className={styles.subTrackList} onClick={(event) => event.stopPropagation()}>
+          {isExpanded && !resource.canPreview && variantCount > 0 && (
             <div
-              className={mergeClasses(styles.subTrackRow, isSelfSelected && styles.subTrackSelected)}
-              onClick={() => onSelectedChange([resource.id], !isSelfSelected)}
+              className={styles.inlineDrawer}
+              onClick={(event) => event.stopPropagation()}
             >
-              <Checkbox
-                aria-label={chrome.i18n.getMessage("videoTrack")}
-                checked={isSelfSelected}
-                indicator={{ className: styles.checkboxIndicator }}
-                onClick={(event) => event.stopPropagation()}
-                onChange={(_event, data) => onSelectedChange([resource.id], data.checked === true)}
-              />
-              <span className={styles.subTrackIcon}>
-                <VideoClipRegular fontSize={14} />
-              </span>
-              <span className={styles.subTrackLabel}>{chrome.i18n.getMessage("videoTrack")}</span>
-              {videoTrackMeta && <span className={styles.subTrackMeta}>{videoTrackMeta}</span>}
-            </div>
-            <div
-              className={mergeClasses(
-                styles.subTrackRow,
-                styles.subTrackDivider,
-                isAudioSelected && styles.subTrackSelected,
-              )}
-              onClick={() => onSelectedChange([pairedAudio.id], !isAudioSelected)}
-            >
-              <Checkbox
-                aria-label={chrome.i18n.getMessage("audioTrack")}
-                checked={isAudioSelected}
-                indicator={{ className: styles.checkboxIndicator }}
-                onClick={(event) => event.stopPropagation()}
-                onChange={(_event, data) => onSelectedChange([pairedAudio.id], data.checked === true)}
-              />
-              <span className={styles.subTrackIcon}>
-                <Speaker2Regular fontSize={14} />
-              </span>
-              <span className={styles.subTrackLabel}>{chrome.i18n.getMessage("audioTrack")}</span>
-              {audioTrackMeta && <span className={styles.subTrackMeta}>{audioTrackMeta}</span>}
-            </div>
-          </div>
-        )}
-
-        {isExpanded && canPreview && (
-          <InlineMediaPreview
-            isAudio={isAudio}
-            pairedAudio={pairedAudio}
-            resource={resource}
-            onCollapse={() => onToggleExpand(resource.id)}
-          />
-        )}
-
-        {isExpanded && !canPreview && variantCount > 0 && (
-          <div className={styles.inlineDrawer} onClick={(event) => event.stopPropagation()}>
-            <div className={styles.inlineSectionHead}>
-              <span>{chrome.i18n.getMessage("qualitiesTitle")}</span>
-              <Button appearance="subtle" size="small" onClick={() => onToggleExpand(resource.id)}>
-                {chrome.i18n.getMessage("collapse")}
-              </Button>
-            </div>
-            {variants.map((variant) => {
-              const parts = variantPartsOf(variant);
-              const downloadVariantLabel = connected
-                ? chrome.i18n.getMessage("downloadQuality")
-                : chrome.i18n.getMessage("offlineCannotSend");
-              return (
-                <div key={variant.url} className={styles.variantRow}>
-                  <div className={styles.variantMain}>
-                    <span className={styles.variantPrimary}>{parts.primary}</span>
-                    {parts.secondary && <span className={styles.variantSecondary}>{parts.secondary}</span>}
+              <div className={styles.inlineSectionHead}>
+                <span>{chrome.i18n.getMessage("qualitiesTitle")}</span>
+                <Button appearance="subtle" size="small" onClick={() => onToggleExpand(resource.id)}>
+                  {chrome.i18n.getMessage("collapse")}
+                </Button>
+              </div>
+              {resource.variants.map((variant) => {
+                const parts = toVariantParts(variant);
+                return (
+                  <div key={variant.url} className={styles.variantRow}>
+                    <div className={styles.variantMain}>
+                      <span className={styles.variantPrimary}>{parts.primary}</span>
+                      {parts.secondary && <span className={styles.variantSecondary}>{parts.secondary}</span>}
+                    </div>
+                    <Tooltip content={chrome.i18n.getMessage("copyLink")} relationship="label">
+                      <Button
+                        appearance="subtle"
+                        aria-label={chrome.i18n.getMessage("copyLink")}
+                        icon={<CopyRegular />}
+                        size="small"
+                        onClick={() => onCopyUrl(variant.url)}
+                      />
+                    </Tooltip>
+                    <Tooltip content={downloadVariantLabel} relationship="label">
+                      <Button
+                        appearance="subtle"
+                        aria-label={downloadVariantLabel}
+                        disabledFocusable={!canSend}
+                        icon={<ArrowDownloadRegular />}
+                        size="small"
+                        onClick={() => {
+                          if (canSend) {
+                            onSend([resource.id], { mode: "single", variantUrl: variant.url });
+                          }
+                        }}
+                      />
+                    </Tooltip>
                   </div>
-                  <Tooltip content={chrome.i18n.getMessage("copyLink")} relationship="label">
-                    <Button
-                      appearance="subtle"
-                      aria-label={chrome.i18n.getMessage("copyLink")}
-                      icon={<CopyRegular />}
-                      size="small"
-                      onClick={() => onCopyUrl(variant.url)}
-                    />
-                  </Tooltip>
-                  <Tooltip content={downloadVariantLabel} relationship="label">
-                    <Button
-                      appearance="subtle"
-                      aria-label={downloadVariantLabel}
-                      disabledFocusable={!canSend}
-                      icon={<ArrowDownloadRegular />}
-                      size="small"
-                      onClick={() => {
-                        if (canSend) {
-                          onSend(resource.id, variant.url);
-                        }
-                      }}
-                    />
-                  </Tooltip>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {contextMenu && (
-        <>
-          <div
-            className={styles.contextOverlay}
-            onClick={() => setContextMenu(null)}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              setContextMenu(null);
-            }}
-          />
-          <MenuList
-            className={styles.contextMenu}
-            style={{ left: contextMenu.x, top: contextMenu.y }}
-          >
-            {renderMenuItems(() => setContextMenu(null))}
-          </MenuList>
-        </>
-      )}
-    </>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </MenuTrigger>
+      <MenuPopover>
+        <MenuList>{renderMenuItems()}</MenuList>
+      </MenuPopover>
+    </Menu>
   );
 });

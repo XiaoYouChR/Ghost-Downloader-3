@@ -11,8 +11,9 @@ import {
 } from "@fluentui/react-icons";
 
 import type {TaskAction, TaskSummary} from "../../shared/types";
-import {formatBytes, formatTaskMetric, taskVisual} from "../../shared/utils";
-import {visualIcon} from "../fluent";
+import {resourceIcon} from "../fluent";
+import {toReadableSize} from "../format";
+import {toTaskIcon} from "../task-view";
 
 const useStyles = makeStyles({
   root: {
@@ -94,9 +95,9 @@ const useStyles = makeStyles({
 
 function metaText(task: TaskSummary): string {
   const sizePart = task.fileSize > 0
-    ? `${formatBytes(task.receivedBytes)} / ${formatBytes(task.fileSize)}`
+    ? `${toReadableSize(task.receivedBytes)} / ${toReadableSize(task.fileSize)}`
     : task.receivedBytes > 0
-      ? formatBytes(task.receivedBytes)
+      ? toReadableSize(task.receivedBytes)
       : "";
 
   if (task.shouldOpenWhenDone && task.status !== "completed") {
@@ -105,7 +106,7 @@ function metaText(task: TaskSummary): string {
 
   switch (task.status) {
     case "running":
-      return [formatTaskMetric(task), sizePart].filter(Boolean).join(" · ");
+      return [task.speed > 0 ? `${toReadableSize(task.speed)}/s` : chrome.i18n.getMessage("downloading"), sizePart].filter(Boolean).join(" · ");
     case "waiting":
       return [chrome.i18n.getMessage("waiting"), sizePart].filter(Boolean).join(" · ");
     case "paused":
@@ -113,7 +114,7 @@ function metaText(task: TaskSummary): string {
     case "failed":
       return [chrome.i18n.getMessage("failed"), sizePart].filter(Boolean).join(" · ");
     case "completed":
-      return [chrome.i18n.getMessage(task.canOpenFile ? "completed" : "fileMissing"), task.fileSize > 0 ? formatBytes(task.fileSize) : ""].filter(Boolean).join(" · ");
+      return [chrome.i18n.getMessage(task.canOpenFile ? "completed" : "fileMissing"), task.fileSize > 0 ? toReadableSize(task.fileSize) : ""].filter(Boolean).join(" · ");
     default:
       return task.status;
   }
@@ -141,8 +142,8 @@ export const TaskCard = memo(function TaskCard({
 }) {
   const styles = useStyles();
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
-  const visual = taskVisual(task);
-  const TaskIcon = visualIcon(visual.kind);
+  const icon = toTaskIcon(task);
+  const TaskIcon = resourceIcon(icon.kind, icon.isManifest);
   const isCompleted = task.status === "completed";
   const isRunning = task.status === "running";
   const isActive = isRunning || task.status === "waiting";

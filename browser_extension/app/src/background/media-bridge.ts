@@ -1,7 +1,7 @@
-import {filenameFromUrl, truncate} from "../shared/utils";
 import type {MediaAction, MediaItemOption, MediaPlaybackState} from "../shared/types";
+import {toUrlFilename} from "../shared/url";
 import {MAIN_FRAME_ID} from "./constants";
-import {sendMessageToTab, type TabMessageResult,} from "./chrome-helpers";
+import {sendMessageToTab, type TabMessageResult} from "./chrome-helpers";
 
 export type RawMediaState = {
   count: number;
@@ -16,28 +16,23 @@ export type RawMediaState = {
   muted?: boolean;
 };
 
-export type BuiltMediaPanelState = {
+export type MediaPanelState = {
   mediaItems: MediaItemOption[];
-  playbackState: MediaPlaybackState;
+  mediaPlaybackState: MediaPlaybackState;
 };
 
-// Single source of truth for "which media are we controlling". Built by buildPanelState
-// (popup-driven poll) and refreshed by runAction (re-probe before commanding). Merging
-// tabId/index/playbackState into one snapshot eliminates the split where index came from
-// mediaControlTarget but isPaused came from lastPlaybackState — they could disagree about
-// which video they described, sending toggle_play in the wrong direction.
+// Merging tabId, index, and playbackState into one snapshot prevents toggle_play from
+// pairing a newly selected index with isPaused from a previously polled video.
 type MediaSnapshot = {
   tabId: number;
   index: number;
   playbackState: MediaPlaybackState;
 };
 
-export function createMediaBridge() {
-  let mediaSnapshot: MediaSnapshot | null = null;
-  let subscribedTabId: number | null = null;
-
-  function createEmptyPlaybackState(message = chrome.i18n.getMessage("noControllableMediaDetected")): MediaPlaybackState {
-    return {
+function buildEmptyPanelState(message: string): MediaPanelState {
+  return {
+    mediaItems: [],
+    mediaPlaybackState: {
       isAvailable: false,
       message,
       tabId: null,
@@ -50,160 +45,149 @@ export function createMediaBridge() {
       shouldLoop: false,
       isMuted: false,
       speed: 1,
-    };
-  }
+    },
+  };
+}
 
-  function createEmptyMediaPanelState(message: string): BuiltMediaPanelState {
-    return {
-      mediaItems: [],
-      playbackState: createEmptyPlaybackState(message),
-    };
-  }
-
-  function createMediaItems(srcList: string[], count: number): MediaItemOption[] {
-    return Array.from({ length: count }, (_unused, index) => {
-      const src = srcList[index] ?? `media-${index + 1}`;
-      return {
-        index,
-        label: truncate(filenameFromUrl(src) || src.split("/").pop() || src, 48),
-      };
+function buildMediaItems(srcList: string[], count: number): MediaItemOption[] {
+  const items: MediaItemOption[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const src = srcList[index] ?? `media-${index + 1}`;
+    const text = toUrlFilename(src) || src.split("/").pop() || src;
+    items.push({
+      index,
+      label: text.length <= 48 ? text : `${text.slice(0, 45)}...`,
     });
   }
+  return items;
+}
 
-  function mediaFailureMessage(result: TabMessageResult<unknown>): string {
-    switch (result.status) {
-      case "no_receiver":
-        return chrome.i18n.getMessage("mediaBridgeNotReady");
-      case "runtime_error":
-        return result.message || chrome.i18n.getMessage("errorReadMediaStateFailed");
-      case "no_response":
-        return chrome.i18n.getMessage("noMediaStateResponse");
-      default:
-        return chrome.i18n.getMessage("pageNoControllableMedia");
+function toFailureMessage(result: TabMessageResult<unknown>): string {
+  switch (result.status) {
+    case "no_receiver":
+      return chrome.i18n.getMessage("mediaBridgeNotReady");
+    case "runtime_error":
+      return result.message || chrome.i18n.getMessage("errorReadMediaStateFailed");
+    case "no_response":
+      return chrome.i18n.getMessage("noMediaStateResponse");
+    default:
+      return chrome.i18n.getMessage("pageNoControllableMedia");
+  }
+}
+
+function buildPlaybackState(tabId: number, index: number, state: RawMediaState): MediaPlaybackState {
+  return {
+    isAvailable: true,
+    message: "",
+    tabId,
+    mediaIndex: index,
+    currentTime: Number(state.currentTime ?? 0),
+    duration: Number(state.duration ?? 0),
+    progress: Number(state.time ?? 0),
+    volume: Number(state.volume ?? 1),
+    isPaused: Boolean(state.paused ?? true),
+    shouldLoop: Boolean(state.loop ?? false),
+    isMuted: Boolean(state.muted ?? false),
+    speed: Number(state.speed ?? 1),
+  };
+}
+
+function requestMediaState(tabId: number, index: number): Promise<TabMessageResult<RawMediaState>> {
+  return sendMessageToTab<RawMediaState>(tabId, { Message: "getVideoState", index }, { frameId: MAIN_FRAME_ID });
+}
+
+// Upstream cat-catch executes commands synchronously without calling sendResponse, so only
+// no_receiver (content script absent) indicates a real failure.
+async function sendMediaCommand(tabId: number, message: Record<string, unknown>): Promise<void> {
+  const result = await sendMessageToTab<void>(tabId, message, { frameId: MAIN_FRAME_ID });
+  if (result.status === "no_receiver") {
+    throw new Error(chrome.i18n.getMessage("mediaBridgeNotReady"));
+  }
+}
+
+function buildMediaMessage(
+  action: MediaAction,
+  value: number | boolean | undefined,
+  snapshot: MediaSnapshot,
+): Record<string, unknown> | null {
+  const { index, playbackState } = snapshot;
+  switch (action) {
+    case "toggle_play":
+      return { Message: playbackState.isPaused ? "play" : "pause", index };
+    case "set_speed":
+      return { Message: "speed", speed: Number(value ?? 1), index };
+    case "pip":
+      return { Message: "pip", index };
+    case "screenshot":
+      return { Message: "screenshot", index };
+    case "toggle_loop":
+      return { Message: "loop", action: Boolean(value), index };
+    case "toggle_muted":
+      return { Message: "muted", action: Boolean(value), index };
+    case "set_volume":
+      return { Message: "setVolume", volume: Number(value ?? 1), index };
+    case "set_time":
+      return { Message: "setTime", time: Number(value ?? 0), index };
+    case "fullscreen":
+      // Owned by the popup (needs window.close); the SW never receives this action.
+      return null;
+    default: {
+      const exhaustive: never = action;
+      void exhaustive;
+      return null;
     }
   }
+}
 
-  // Pure builder — the deep module that turns a raw getVideoState response into the
-  // canonical playback state. Shared by buildPanelState (popup poll) and runAction
-  // (pre-command re-probe) so both see the same shape.
-  function buildPlaybackState(tabId: number, index: number, state: RawMediaState): MediaPlaybackState {
-    return {
-      isAvailable: true,
-      message: "",
-      tabId,
-      mediaIndex: index,
-      currentTime: Number(state.currentTime ?? 0),
-      duration: Number(state.duration ?? 0),
-      progress: Number(state.time ?? 0),
-      volume: Number(state.volume ?? 1),
-      isPaused: Boolean(state.paused ?? true),
-      shouldLoop: Boolean(state.loop ?? false),
-      isMuted: Boolean(state.muted ?? false),
-      speed: Number(state.speed ?? 1),
-    };
-  }
+export interface MediaBridge {
+  clear: (tabId: number) => void;
+  onPlaybackEvent: (tabId: number, raw: RawMediaState & { index?: number }) => MediaPanelState | null;
+  probe: (tabId: number | null) => Promise<MediaPanelState>;
+  run: (action: MediaAction, value?: number | boolean) => Promise<MediaPlaybackState>;
+  setIndex: (tabId: number, index: number) => void;
+  setSubscription: (tabId: number | null, isEnabled: boolean) => void;
+}
 
-  async function requestMediaState(tabId: number, index: number): Promise<TabMessageResult<RawMediaState>> {
-    return sendMessageToTab<RawMediaState>(
-      tabId,
-      { Message: "getVideoState", index },
-      { frameId: MAIN_FRAME_ID },
-    );
-  }
+export function createMediaBridge(): MediaBridge {
+  let mediaSnapshot: MediaSnapshot | null = null;
+  let subscribedTabId: number | null = null;
 
-  // Fire-and-forget a cat-catch command to the content script. The content script executes
-  // synchronously and never calls sendResponse, so no_response and runtime_error (port closed
-  // before a response) are expected successes. Only no_receiver is a real failure — it means
-  // the content script isn't loaded on this tab.
-  async function sendMediaCommand(tabId: number, message: Record<string, unknown>): Promise<void> {
-    const result = await sendMessageToTab<void>(tabId, message, { frameId: MAIN_FRAME_ID });
-    if (result.status === "no_receiver") {
-      throw new Error(chrome.i18n.getMessage("mediaBridgeNotReady"));
-    }
-  }
-
-  function buildMediaMessage(
-    action: MediaAction,
-    value: number | boolean | undefined,
-    snapshot: MediaSnapshot,
-  ): Record<string, unknown> | null {
-    const {index, playbackState} = snapshot;
-    switch (action) {
-      case "toggle_play":
-        return { Message: playbackState.isPaused ? "play" : "pause", index };
-      case "set_speed":
-        return { Message: "speed", speed: Number(value ?? 1), index };
-      case "pip":
-        return { Message: "pip", index };
-      case "screenshot":
-        return { Message: "screenshot", index };
-      case "toggle_loop":
-        return { Message: "loop", action: Boolean(value), index };
-      case "toggle_muted":
-        return { Message: "muted", action: Boolean(value), index };
-      case "set_volume":
-        return { Message: "setVolume", volume: Number(value ?? 1), index };
-      case "set_time":
-        return { Message: "setTime", time: Number(value ?? 0), index };
-      case "fullscreen":
-        // Owned by the popup (needs window.close); the SW never receives this action.
-        return null;
-      default: {
-        const exhaustive: never = action;
-        void exhaustive;
-        return null;
-      }
-    }
-  }
-
-  async function buildPanelState(activeTabId: number | null): Promise<BuiltMediaPanelState> {
-    const tabId = activeTabId;
-    // When the popup isn't on the advanced view, activeTabId is null. Don't touch the
-    // snapshot — the user may switch back and expect their video selection to persist.
+  async function probe(tabId: number | null): Promise<MediaPanelState> {
+    // Keep snapshot intact when popup is on another view so video selection persists on return.
     if (!tabId) {
-      return createEmptyMediaPanelState(chrome.i18n.getMessage("noActiveTabForMedia"));
+      return buildEmptyPanelState(chrome.i18n.getMessage("noActiveTabForMedia"));
     }
 
-    let mediaIndex = mediaSnapshot?.tabId === tabId ? mediaSnapshot.index : 0;
-    const result = await requestMediaState(tabId, mediaIndex >= 0 ? mediaIndex : 0);
-
+    const preferredIndex = mediaSnapshot?.tabId === tabId ? Math.max(0, mediaSnapshot.index) : 0;
+    const result = await requestMediaState(tabId, preferredIndex);
     const state = result.response;
     if (result.status !== "ok" || !state?.count) {
       mediaSnapshot = null;
-      return createEmptyMediaPanelState(mediaFailureMessage(result));
+      return buildEmptyPanelState(toFailureMessage(result));
     }
 
     const count = Number(state.count ?? 0);
-    mediaIndex = mediaIndex >= 0 && mediaIndex < count ? mediaIndex : 0;
-    const srcList = Array.isArray(state.src) ? state.src : [];
-
+    const mediaIndex = preferredIndex < count ? preferredIndex : 0;
     const playbackState = buildPlaybackState(tabId, mediaIndex, state);
     mediaSnapshot = { tabId, index: mediaIndex, playbackState };
 
     return {
-      mediaItems: createMediaItems(srcList, count),
-      playbackState,
+      mediaItems: buildMediaItems(Array.isArray(state.src) ? state.src : [], count),
+      mediaPlaybackState: playbackState,
     };
   }
 
-  // Re-probe before commanding. The snapshot from buildPanelState (or setMediaIndex) may be
-  // stale: the video list could have shrunk, leaving index pointing past the end — which
-  // makes upstream content-script.js throw on videoObj[index].currentTime. Refreshing here
-  // also gives toggle_play a fresh isPaused, so play/pause direction matches the live state
-  // rather than what the popup last polled.
-  async function runAction(action: MediaAction, value?: number | boolean): Promise<MediaPlaybackState> {
+  // Re-probe before commanding: the page's video list may have shrunk (making upstream
+  // videoObj[index] throw) and toggle_play needs live isPaused rather than the last poll.
+  async function run(action: MediaAction, value?: number | boolean): Promise<MediaPlaybackState> {
     if (!mediaSnapshot) {
       throw new Error(chrome.i18n.getMessage("noControllableMedia"));
     }
 
-    const tabId = mediaSnapshot.tabId;
-    const index = mediaSnapshot.index;
-    const current = mediaSnapshot.playbackState;
-
-    const probe = await requestMediaState(tabId, index);
-    if (probe.status === "ok" && probe.response?.count) {
-      const fresh = buildPlaybackState(tabId, index, probe.response);
-      mediaSnapshot = { tabId, index, playbackState: fresh };
+    const { tabId, index, playbackState: current } = mediaSnapshot;
+    const latest = await requestMediaState(tabId, index);
+    if (latest.status === "ok" && latest.response?.count) {
+      mediaSnapshot = { tabId, index, playbackState: buildPlaybackState(tabId, index, latest.response) };
     }
 
     const message = buildMediaMessage(action, value, mediaSnapshot);
@@ -211,18 +195,11 @@ export function createMediaBridge() {
       return current;
     }
 
-    if (
-      action === "set_volume"
-      && typeof value === "number"
-      && value > 0
-      && mediaSnapshot.playbackState.isMuted
-    ) {
+    if (action === "set_volume" && typeof value === "number" && value > 0 && mediaSnapshot.playbackState.isMuted) {
       await sendMediaCommand(tabId, { Message: "muted", action: false, index });
     }
-
     await sendMediaCommand(tabId, message);
 
-    // Optimistic update — predict the new state from the action.
     const optimistic = { ...mediaSnapshot.playbackState };
     switch (action) {
       case "toggle_play": optimistic.isPaused = !mediaSnapshot.playbackState.isPaused; break;
@@ -236,8 +213,8 @@ export function createMediaBridge() {
     return optimistic;
   }
 
-  function setSubscription(tabId: number | null, enabled: boolean): void {
-    const nextTabId = enabled ? tabId : null;
+  function setSubscription(tabId: number | null, isEnabled: boolean): void {
+    const nextTabId = isEnabled ? tabId : null;
     if (subscribedTabId === nextTabId) {
       return;
     }
@@ -245,17 +222,16 @@ export function createMediaBridge() {
       void sendMessageToTab(subscribedTabId, { type: "media_subscribe", enabled: false }, { frameId: MAIN_FRAME_ID });
     }
     subscribedTabId = nextTabId;
-    if (subscribedTabId !== null) {
-      const targetTabId = subscribedTabId;
-      void sendMessageToTab(targetTabId, { type: "media_subscribe", enabled: true }, { frameId: MAIN_FRAME_ID }).then((result) => {
-        if (result.status !== "ok" && subscribedTabId === targetTabId) {
+    if (nextTabId !== null) {
+      void sendMessageToTab(nextTabId, { type: "media_subscribe", enabled: true }, { frameId: MAIN_FRAME_ID }).then((result) => {
+        if (result.status !== "ok" && subscribedTabId === nextTabId) {
           subscribedTabId = null;
         }
       });
     }
   }
 
-  function onPlaybackEvent(tabId: number, raw: RawMediaState & { index?: number }): BuiltMediaPanelState | null {
+  function onPlaybackEvent(tabId: number, raw: RawMediaState & { index?: number }): MediaPanelState | null {
     if (subscribedTabId !== tabId) {
       return null;
     }
@@ -264,58 +240,51 @@ export function createMediaBridge() {
       if (mediaSnapshot?.tabId === tabId) {
         mediaSnapshot = null;
       }
-      return createEmptyMediaPanelState(chrome.i18n.getMessage("pageNoControllableMedia"));
+      return buildEmptyPanelState(chrome.i18n.getMessage("pageNoControllableMedia"));
     }
 
-    const preferredIndex = mediaSnapshot?.tabId === tabId ? mediaSnapshot.index : 0;
-    const rawIndex = typeof raw.index === "number" && raw.index >= 0 && raw.index < count ? raw.index : preferredIndex;
-    const mediaIndex = rawIndex >= 0 && rawIndex < count ? rawIndex : 0;
-    if (mediaSnapshot?.tabId === tabId && mediaSnapshot.index >= 0 && mediaSnapshot.index < count && mediaIndex !== mediaSnapshot.index) {
+    const hasSelected = mediaSnapshot?.tabId === tabId && mediaSnapshot.index >= 0 && mediaSnapshot.index < count;
+    const rawIndex = typeof raw.index === "number" && raw.index >= 0 && raw.index < count ? raw.index : null;
+    if (hasSelected && rawIndex !== null && rawIndex !== mediaSnapshot!.index) {
       return null;
     }
+    let mediaIndex = 0;
+    if (rawIndex !== null) {
+      mediaIndex = rawIndex;
+    } else if (hasSelected && mediaSnapshot) {
+      mediaIndex = mediaSnapshot.index;
+    }
 
-    const srcList = Array.isArray(raw.src) ? raw.src : [];
     const playbackState = buildPlaybackState(tabId, mediaIndex, raw);
     mediaSnapshot = { tabId, index: mediaIndex, playbackState };
     return {
-      mediaItems: createMediaItems(srcList, count),
-      playbackState,
+      mediaItems: buildMediaItems(Array.isArray(raw.src) ? raw.src : [], count),
+      mediaPlaybackState: playbackState,
     };
   }
 
-  function setMediaIndex(tabId: number, index: number) {
-    if (!mediaSnapshot || mediaSnapshot.tabId !== tabId) {
-      return;
+  function setIndex(tabId: number, index: number): void {
+    if (mediaSnapshot?.tabId === tabId) {
+      mediaSnapshot.index = index;
+      mediaSnapshot.playbackState.mediaIndex = index;
     }
-    mediaSnapshot.index = index;
-    mediaSnapshot.playbackState.mediaIndex = index;
   }
 
-  function onNavigationCommitted(tabId: number) {
+  function clear(tabId: number): void {
     if (subscribedTabId === tabId) {
       subscribedTabId = null;
     }
     if (mediaSnapshot?.tabId === tabId) {
       mediaSnapshot = null;
-    }
-  }
-
-  function onTabRemoved(tabId: number) {
-    if (mediaSnapshot?.tabId === tabId) {
-      mediaSnapshot = null;
-    }
-    if (subscribedTabId === tabId) {
-      subscribedTabId = null;
     }
   }
 
   return {
-    buildPanelState,
-    onNavigationCommitted,
+    clear,
     onPlaybackEvent,
-    runAction,
-    onTabRemoved,
-    setMediaIndex,
+    probe,
+    run,
+    setIndex,
     setSubscription,
   };
 }

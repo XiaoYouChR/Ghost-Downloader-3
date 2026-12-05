@@ -24,13 +24,18 @@ import {
   FilterRegular,
   ImageRegular,
 } from "@fluentui/react-icons";
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState, type JSX} from "react";
 
 import type {ScannedImage, SortDirection} from "../../shared/types";
-import {fileExtension, filenameFromUrl} from "../../shared/utils";
+import {toFileExtension, toUrlFilename} from "../../shared/url";
 import {EmptyState} from "../components/EmptyState";
 import {ImageCard} from "../components/ImageCard";
 import {scanActiveTabImages} from "../scan-images";
+
+export interface ImagesPageProps {
+  isConnected: boolean;
+  onSendImages: (images: ScannedImage[]) => Promise<boolean>;
+}
 
 type SortField = "area" | "width" | "height";
 type ImageSort = { field: SortField; direction: SortDirection };
@@ -171,15 +176,15 @@ const useStyles = makeStyles({
   },
 });
 
-function enrichImages(images: ScannedImage[]): EnrichedImage[] {
+function toEnrichedImages(images: ScannedImage[]): EnrichedImage[] {
   return images.map((img) => ({
     ...img,
-    ext: fileExtension(filenameFromUrl(img.src)).toUpperCase() || "OTHER",
+    ext: toFileExtension(toUrlFilename(img.src)).toUpperCase() || "OTHER",
     area: img.naturalWidth * img.naturalHeight,
   }));
 }
 
-function collectFormats(images: EnrichedImage[]): FormatCount[] {
+function buildFormatCounts(images: EnrichedImage[]): FormatCount[] {
   const counts = new Map<string, number>();
   for (const img of images) {
     counts.set(img.ext, (counts.get(img.ext) ?? 0) + 1);
@@ -189,7 +194,7 @@ function collectFormats(images: EnrichedImage[]): FormatCount[] {
     .map(([format, count]) => ({ format, count }));
 }
 
-function sortKey(img: EnrichedImage, field: SortField): number {
+function toSortValue(img: EnrichedImage, field: SortField): number {
   switch (field) {
     case "area": return img.area;
     case "width": return img.naturalWidth;
@@ -198,12 +203,9 @@ function sortKey(img: EnrichedImage, field: SortField): number {
 }
 
 export function ImagesPage({
-  connected,
+  isConnected,
   onSendImages,
-}: {
-  connected: boolean;
-  onSendImages: (images: ScannedImage[]) => Promise<boolean>;
-}) {
+}: ImagesPageProps): JSX.Element {
   const styles = useStyles();
   const [images, setImages] = useState<ScannedImage[] | null>(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -214,7 +216,7 @@ export function ImagesPage({
   const [enabledFormats, setEnabledFormats] = useState<ReadonlySet<string> | null>(null);
   const [selectedSrcs, setSelectedSrcs] = useState<ReadonlySet<string>>(() => new Set());
 
-  const scan = useCallback(async () => {
+  const refreshImages = useCallback(async (): Promise<void> => {
     setIsScanning(true);
     try {
       const result = await scanActiveTabImages();
@@ -229,43 +231,36 @@ export function ImagesPage({
   }, []);
 
   useEffect(() => {
-    void scan();
-  }, [scan]);
+    void refreshImages();
+  }, [refreshImages]);
 
-  const enriched = useMemo(() => enrichImages(images ?? []), [images]);
-  const maxWidth = useMemo(() => Math.max(1, ...enriched.map((img) => img.naturalWidth)), [enriched]);
-  const maxHeight = useMemo(() => Math.max(1, ...enriched.map((img) => img.naturalHeight)), [enriched]);
-  const formats = useMemo(() => collectFormats(enriched), [enriched]);
+  const enriched = useMemo(() => toEnrichedImages(images ?? []), [images]);
+  const formats = useMemo(() => buildFormatCounts(enriched), [enriched]);
+  const maxWidth = enriched.reduce((max, img) => Math.max(max, img.naturalWidth), 1);
+  const maxHeight = enriched.reduce((max, img) => Math.max(max, img.naturalHeight), 1);
 
   const filteredImages = useMemo(() => {
     const sign = sort.direction === "desc" ? -1 : 1;
     return enriched
-      .filter((img) => {
-        if (img.naturalWidth < minWidth || img.naturalHeight < minHeight) {
-          return false;
-        }
-        if (enabledFormats && !enabledFormats.has(img.ext)) {
-          return false;
-        }
-        return true;
-      })
-      .sort((a, b) => sign * (sortKey(a, sort.field) - sortKey(b, sort.field)));
+      .filter((img) =>
+        img.naturalWidth >= minWidth
+        && img.naturalHeight >= minHeight
+        && (!enabledFormats || enabledFormats.has(img.ext)),
+      )
+      .sort((a, b) => sign * (toSortValue(a, sort.field) - toSortValue(b, sort.field)));
   }, [enriched, minWidth, minHeight, enabledFormats, sort]);
 
-  const selectedImages = useMemo(
-    () => filteredImages.filter((img) => selectedSrcs.has(img.src)),
-    [filteredImages, selectedSrcs],
-  );
+  const selectedImages = filteredImages.filter((img) => selectedSrcs.has(img.src));
   const hasSelection = selectedImages.length > 0;
   const hasActiveFilter = minWidth > 0 || minHeight > 0 || enabledFormats !== null;
 
-  function updateDimensions(src: string, w: number, h: number) {
+  function updateDimensions(src: string, width: number, height: number): void {
     setImages((prev) => (prev ?? []).map((img) =>
-      img.src === src ? { ...img, naturalWidth: w, naturalHeight: h } : img,
+      img.src === src ? { ...img, naturalWidth: width, naturalHeight: height } : img,
     ));
   }
 
-  function toggleImage(src: string) {
+  function toggleImage(src: string): void {
     const visible = new Set(filteredImages.map((img) => img.src));
     setSelectedSrcs((current) => {
       const next = new Set([...current].filter((item) => visible.has(item)));
@@ -278,15 +273,7 @@ export function ImagesPage({
     });
   }
 
-  function selectAll() {
-    setSelectedSrcs(new Set(filteredImages.map((img) => img.src)));
-  }
-
-  function invertSelection() {
-    setSelectedSrcs(new Set(filteredImages.filter((img) => !selectedSrcs.has(img.src)).map((img) => img.src)));
-  }
-
-  function toggleFormat(format: string) {
+  function toggleFormat(format: string): void {
     setEnabledFormats((current) => {
       const allFormats = new Set(formats.map((item) => item.format));
       const next = new Set(current ?? allFormats);
@@ -299,19 +286,16 @@ export function ImagesPage({
     });
   }
 
-  async function sendSelected() {
-    if (!selectedImages.length) {
+  async function sendSelected(): Promise<void> {
+    if (!hasSelection) {
       return;
     }
-    const ok = await onSendImages(selectedImages);
-    if (ok) {
+    if (await onSendImages(selectedImages)) {
       setSelectedSrcs(new Set());
     }
   }
 
-  const directionTooltip = sort.direction === "asc"
-    ? chrome.i18n.getMessage("sortAscending")
-    : chrome.i18n.getMessage("sortDescending");
+  const directionTooltip = chrome.i18n.getMessage(sort.direction === "asc" ? "sortAscending" : "sortDescending");
 
   return (
     <div className={styles.root}>
@@ -322,9 +306,9 @@ export function ImagesPage({
             disabled={isScanning}
             icon={<ArrowSyncRegular />}
             size="small"
-            onClick={() => void scan()}
+            onClick={() => void refreshImages()}
           >
-            {isScanning ? chrome.i18n.getMessage("scanning") : chrome.i18n.getMessage("rescan")}
+            {chrome.i18n.getMessage(isScanning ? "scanning" : "rescan")}
           </Button>
           <span className={styles.countText}>
             {chrome.i18n.getMessage("itemCount", [String(filteredImages.length)])}
@@ -334,7 +318,7 @@ export function ImagesPage({
 
           <Menu
             checkedValues={{ field: [sort.field] }}
-            onCheckedValueChange={(_event, data) =>
+            onCheckedValueChange={(_, data) =>
               setSort((prev) => ({ ...prev, field: data.checkedItems[0] as SortField }))
             }
           >
@@ -386,9 +370,11 @@ export function ImagesPage({
                 size="small"
                 step={Math.max(1, Math.round(maxWidth / 50))}
                 value={minWidth}
-                onChange={(_event, data) => setMinWidth(data.value)}
+                onChange={(_, data) => setMinWidth(data.value)}
               />
-              <Caption1 className={styles.sliderValue}>{minWidth > 0 ? `>= ${minWidth}px` : chrome.i18n.getMessage("filterAll")}</Caption1>
+              <Caption1 className={styles.sliderValue}>
+                {minWidth > 0 ? `>= ${minWidth}px` : chrome.i18n.getMessage("filterAll")}
+              </Caption1>
             </div>
             <div className={styles.sliderRow}>
               <Caption1 className={styles.sliderLabel}>{chrome.i18n.getMessage("filterHeightLabel")}</Caption1>
@@ -399,9 +385,11 @@ export function ImagesPage({
                 size="small"
                 step={Math.max(1, Math.round(maxHeight / 50))}
                 value={minHeight}
-                onChange={(_event, data) => setMinHeight(data.value)}
+                onChange={(_, data) => setMinHeight(data.value)}
               />
-              <Caption1 className={styles.sliderValue}>{minHeight > 0 ? `>= ${minHeight}px` : chrome.i18n.getMessage("filterAll")}</Caption1>
+              <Caption1 className={styles.sliderValue}>
+                {minHeight > 0 ? `>= ${minHeight}px` : chrome.i18n.getMessage("filterAll")}
+              </Caption1>
             </div>
             {formats.length > 0 && (
               <div className={styles.formatChips}>
@@ -456,7 +444,7 @@ export function ImagesPage({
               aria-label={chrome.i18n.getMessage("selectAll")}
               icon={<CheckboxCheckedRegular />}
               size="small"
-              onClick={selectAll}
+              onClick={() => setSelectedSrcs(new Set(filteredImages.map((img) => img.src)))}
             />
           </Tooltip>
           <Tooltip content={chrome.i18n.getMessage("invertSelection")} relationship="label">
@@ -465,7 +453,7 @@ export function ImagesPage({
               aria-label={chrome.i18n.getMessage("invertSelection")}
               icon={<CheckboxIndeterminateRegular />}
               size="small"
-              onClick={invertSelection}
+              onClick={() => setSelectedSrcs(new Set(filteredImages.filter((img) => !selectedSrcs.has(img.src)).map((img) => img.src)))}
             />
           </Tooltip>
           {hasSelection && (
@@ -482,7 +470,7 @@ export function ImagesPage({
           <div className={styles.spacer} />
           <Button
             appearance="primary"
-            disabled={!connected || !hasSelection}
+            disabled={!isConnected || !hasSelection}
             icon={<ArrowDownloadRegular />}
             size="small"
             onClick={() => void sendSelected()}

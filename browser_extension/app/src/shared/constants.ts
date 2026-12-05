@@ -1,9 +1,15 @@
-import type {AdvancedFeatureKey} from "./types";
-import {CANDIDATE_PORTS, DEFAULT_SERVER_URL} from "../background/constants";
 import {CAT_CATCH_SCRIPT_FEATURES} from "./cat-catch";
+import type {AdvancedFeatureKey} from "./types";
 
-export {CANDIDATE_PORTS, DEFAULT_SERVER_URL};
-export const EXTENSION_VERSION = chrome.runtime.getManifest().version;
+export const CANDIDATE_PORTS = [14370, 24370, 34370, 44370, 38370];
+export const DEFAULT_SERVER_URL = "ws://127.0.0.1:14370";
+export const BYPASS_SHORTCUT_KEY = "bypassShortcut";
+
+function msg(key: string): string {
+  return globalThis.chrome?.i18n?.getMessage?.(key) ?? key;
+}
+
+export const EXTENSION_VERSION = globalThis.chrome?.runtime?.getManifest?.().version ?? "";
 
 export const ADVANCED_FEATURES: Array<{
   key: AdvancedFeatureKey;
@@ -13,36 +19,36 @@ export const ADVANCED_FEATURES: Array<{
 }> = [
   {
     key: "recorder",
-    title: chrome.i18n.getMessage("videoRecording"),
-    description: chrome.i18n.getMessage("videoRecordingDescription"),
+    title: msg("videoRecording"),
+    description: msg("videoRecordingDescription"),
   },
   {
     key: "webrtc",
-    title: chrome.i18n.getMessage("recordWebRTC"),
-    description: chrome.i18n.getMessage("recordWebRTCDescription"),
+    title: msg("recordWebRTC"),
+    description: msg("recordWebRTCDescription"),
     reloadRequired: CAT_CATCH_SCRIPT_FEATURES.webrtc.reloadRequired,
   },
   {
     key: "recorder2",
-    title: chrome.i18n.getMessage("screenCapture"),
-    description: chrome.i18n.getMessage("screenCaptureDescription"),
+    title: msg("screenCapture"),
+    description: msg("screenCaptureDescription"),
   },
   {
     key: "mobileUserAgent",
-    title: chrome.i18n.getMessage("mobileUserAgent"),
-    description: chrome.i18n.getMessage("mobileUserAgentDescription"),
+    title: msg("mobileUserAgent"),
+    description: msg("mobileUserAgentDescription"),
     reloadRequired: true,
   },
   {
     key: "search",
-    title: chrome.i18n.getMessage("deepSearch"),
-    description: chrome.i18n.getMessage("deepSearchDescription"),
+    title: msg("deepSearch"),
+    description: msg("deepSearchDescription"),
     reloadRequired: CAT_CATCH_SCRIPT_FEATURES.search.reloadRequired,
   },
   {
     key: "catch",
-    title: chrome.i18n.getMessage("cacheCapture"),
-    description: chrome.i18n.getMessage("cacheCaptureDescription"),
+    title: msg("cacheCapture"),
+    description: msg("cacheCaptureDescription"),
     reloadRequired: CAT_CATCH_SCRIPT_FEATURES.catch.reloadRequired,
   },
 ];

@@ -1,8 +1,8 @@
 import type {AdvancedFeatureKey} from "../shared/types";
 
+export {BYPASS_SHORTCUT_KEY, CANDIDATE_PORTS, DEFAULT_SERVER_URL} from "../shared/constants";
+
 export const PROTOCOL_VERSION = 2;
-export const CANDIDATE_PORTS = [14370, 24370, 34370, 44370, 38370];
-export const DEFAULT_SERVER_URL = "ws://127.0.0.1:14370";
 export const RECONNECT_ALARM = "gd-reconnect";
 export const RESOURCE_LIMIT = 120;
 export const HEADER_SNAPSHOT_LIMIT = 80;
@@ -21,7 +21,6 @@ export const SHOULD_TAKE_DOWNLOADS_KEY = "shouldTakeDownloads";
 export const IS_MEDIA_BUTTON_ENABLED_KEY = "isMediaButtonEnabled";
 export const MIN_TAKE_SIZE_KB_KEY = "minTakeSizeKB";
 export const SHOULD_TAKE_UNKNOWN_SIZE_KEY = "shouldTakeUnknownSize";
-export const BYPASS_SHORTCUT_KEY = "bypassShortcut";
 export const SKIP_EXTENSIONS_KEY = "skipExtensions";
 export const SKIP_DOMAINS_KEY = "skipDomains";
 export const SHOULD_OPEN_POPUP_ON_SENT_KEY = "shouldOpenPopupOnSent";
@@ -34,10 +33,5 @@ export const BRIDGE_THUMBNAILS_KEY = "bridgeThumbnails";
 export const BRIDGE_LAST_ACTIVE_TAB_KEY = "bridgeLastActiveTabId";
 
 export const FEATURE_KEYS: AdvancedFeatureKey[] = [
-  "recorder",
-  "webrtc",
-  "recorder2",
-  "mobileUserAgent",
-  "search",
-  "catch",
+  "recorder", "webrtc", "recorder2", "mobileUserAgent", "search", "catch",
 ];

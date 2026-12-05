@@ -1,35 +1,20 @@
 import {isCatCatchMedia} from "../../shared/cat-catch";
-import type {MediaMetaPatch} from "../../shared/types";
-import {fileExtension, filenameFromUrl, hasMuxedCodecs, mimeFromUrl, normalizeMediaMime} from "../../shared/utils";
-import {fbCdnDuration, instagramAssetId, isInstagramCdnUrl, isStreamUrl, matchClickedVideoById, urlIdHints} from "../resolution/url-classify";
-import type {ClickedVideoMatch} from "../resolution/url-classify";
-
+import {parseMediaMime} from "../../shared/media-head";
+import {LIVE_DURATION, type MediaPatch} from "../../shared/types";
+import {toFileExtension, toMimeFromUrl, toUrlFilename} from "../../shared/url";
+import {fbCdnDuration, isInstagramCdnUrl, isStreamUrl, matchClickedVideoById, parseUrlIdHints, type ClickedVideoMatch} from "../resolution/url-classify";
+import {selectMediaForPage, type AttributedUrlView, type FindUrlsByIdHint, type ResolveContext, type ResolveHints, type SessionSnapshot} from "../resolution/strategy";
+import type {AttributedUrlMeta, AttributionTier, MseAttributionSignal, Resolution, VideoSession, VideoSessionFormKind, VideoSessionState} from "../types";
 import {AttributionLedger} from "./attribution-ledger";
-import {selectMediaForPage} from "../resolution/strategy";
 import {isMediaSignal} from "./attribution-signal";
-import type {AttributedUrlView, FindUrlsByIdHint, SessionSnapshot, ResolveContext, ResolveHints} from "../resolution/strategy";
-import type {
-  AttributionTier,
-  MseAttributionSignal,
-  Resolution,
-  VideoSession,
-  VideoSessionFormKind,
-  AttributedUrlMeta,
-  VideoSessionState,
-} from "../types";
 
 const LOG_PREFIX = "[GD Media]";
-// Budget from the FIRST Pending — not per re-eval.
 const WAIT_FOR_TIMEOUT_MS = 8000;
-// Matches the Media Button status toast — auto-reset and toast fade on the same clock.
 const TERMINAL_RESET_MS = 1600;
-
-type ResolveStateListener = (state: VideoSessionState, reason: string) => void;
-
-// mse_buffer_appended usually follows fetch_completed within tens of ms; slow CPUs stretch.
 const FETCH_BUFFER_CORRELATION_MS = 2500;
 const RECENT_FETCHES_CAP = 16;
 const ORPHAN_STREAMS_CAP = 8;
+const FEEDS_CAP = 32;
 // One AAC frame: a DASH audio track ends up to a frame short of the element's (video) duration.
 const SAME_DURATION_TOLERANCE_S = 0.025;
 // The element lasts as long as its longest track, so only a file outlasting it by more than any rounding is another video.
@@ -39,119 +24,119 @@ const THUMBNAIL_MAX_WIDTH = 320;
 const MEDIA_LABEL_MAX_LEN = 120;
 const GENERIC_MEDIA_LABELS = new Set(["video", "audio", "video player", "audio player", "embedded video", "media player"]);
 const SKIPPED_LABEL_ANCESTORS = "button, nav, footer, time, svg, script, style, video, audio, noscript, input, textarea, select, [aria-hidden='true']";
-const SKIPPED_INITIATOR_TYPES = new Set([
-  "fetch", "xmlhttprequest", "img", "script", "css", "link", "beacon", "icon",
-]);
+const SKIPPED_INITIATOR_TYPES = new Set(["fetch", "xmlhttprequest", "img", "script", "css", "link", "beacon", "icon"]);
+const MEDIA_DOM_EVENTS = ["loadstart", "loadedmetadata", "loadeddata", "canplay", "playing", "durationchange", "resize"] as const;
+const VIDEO_TOKEN_BY_CODEC: Record<string, string> = { AV1: "av01", DV: "dvh1", HEVC: "hev1", AVC: "avc1", VP9: "vp09", VP8: "vp08" };
+const AUDIO_TOKEN_BY_CODEC: Record<string, string> = { Opus: "opus", AAC: "mp4a", "E-AC-3": "ec-3", "AC-3": "ac-3", FLAC: "flac", Vorbis: "vorbis", MP3: "mp3" };
 
-function mimeMajorType(mime?: string): "video" | "audio" | "" {
-  if (!mime) { return ""; }
-  const normalized = normalizeMediaMime(mime);
-  if (normalized.startsWith("video/")) { return "video"; }
-  if (normalized.startsWith("audio/")) { return "audio"; }
+type ResolveStateListener = (state: VideoSessionState, reason: string) => void;
+type MatchClickedVideo = (url: string) => ClickedVideoMatch;
+type CapturedFrame = { kind: "ok"; dataUrl: string } | { kind: "black" | "tainted" | "skip" };
+type MediaSourceFeed = {
+  id: string;
+  objectUrl: string;
+  mimeTypes: Set<string>;
+  sourceUrlsByMime: Map<string, string[]>;
+  session: VideoSession | null;
+};
+
+function isHttpUrl(url: string): boolean {
+  return /^https?:/i.test(url);
+}
+
+function toMimeMajorType(mime?: string): "video" | "audio" | "" {
+  const base = parseMediaMime(mime).mime;
+  if (base.startsWith("video/")) { return "video"; }
+  if (base.startsWith("audio/")) { return "audio"; }
   return "";
 }
 
-function extractMediaLabel(element: HTMLMediaElement): string | undefined {
-  const finish = (raw: string): string | undefined => {
-    const clean = raw.replace(/\s+/g, " ").trim();
-    if (!clean || GENERIC_MEDIA_LABELS.has(clean.toLowerCase())) { return undefined; }
-    const chars = Array.from(clean);
-    return chars.length > MEDIA_LABEL_MAX_LEN ? `${chars.slice(0, MEDIA_LABEL_MAX_LEN - 3).join("").trimEnd()}...` : clean;
-  };
-
-  const attrLabel = finish(element.getAttribute("title") || "") || finish(element.getAttribute("aria-label") || "");
-  if (attrLabel) { return attrLabel; }
-
-  const figcaption = element.closest("figure")?.querySelector("figcaption");
-  if (figcaption?.textContent) {
-    const figLabel = finish(figcaption.textContent);
-    if (figLabel) { return figLabel; }
+function toHeadContentType(patch: MediaPatch): string {
+  const base = patch.mime?.split(";", 1)[0]?.trim().toLowerCase() ?? "";
+  const vToken = (patch.codec && VIDEO_TOKEN_BY_CODEC[patch.codec]) || "encv";
+  const aToken = (patch.codec && AUDIO_TOKEN_BY_CODEC[patch.codec]) || "enca";
+  if (patch.hasVideo && patch.hasAudio) { return `${base || "video/mp4"}; codecs="${vToken},enca"`; }
+  if (patch.hasVideo && patch.hasAudio === false) { return `${base || "video/mp4"}; codecs="${vToken}"`; }
+  if (patch.hasAudio && !patch.hasVideo) {
+    const container = base.includes("/") ? base.split("/")[1] : "mp4";
+    return `audio/${container}; codecs="${aToken}"`;
   }
-
-  // Only read <article> in multi-post feeds (e.g. X/Mastodon); a single <article> is typically a full document (README/blog).
-  const article = element.closest('article, [role="article"]');
-  if (article && document.querySelectorAll('article, [role="article"]').length >= 2) {
-    const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
-    const parts: string[] = [];
-    let totalLen = 0;
-    for (let node = walker.nextNode(); node && totalLen <= MEDIA_LABEL_MAX_LEN; node = walker.nextNode()) {
-      let skipped = false;
-      for (let cur = node.parentElement; cur && cur !== article; cur = cur.parentElement) {
-        if (cur.matches(SKIPPED_LABEL_ANCESTORS)) { skipped = true; break; }
-      }
-      if (skipped) { continue; }
-      const chunk = node.nodeValue?.replace(/\s+/g, " ").trim();
-      if (!chunk) { continue; }
-      parts.push(chunk);
-      totalLen += (parts.length > 1 ? 1 : 0) + chunk.length;
-    }
-    return finish(parts.join(" "));
-  }
-
-  return undefined;
+  return patch.mime ?? "";
 }
 
-async function captureVideoFrame(
-  video: HTMLVideoElement,
-): Promise<{ kind: "ok"; dataUrl: string } | { kind: "black" } | { kind: "tainted" } | { kind: "skip" }> {
+function toCleanLabel(raw?: string | null): string | undefined {
+  const clean = (raw ?? "").replace(/\s+/g, " ").trim();
+  if (!clean || GENERIC_MEDIA_LABELS.has(clean.toLowerCase())) { return undefined; }
+  const chars = Array.from(clean);
+  return chars.length > MEDIA_LABEL_MAX_LEN ? `${chars.slice(0, MEDIA_LABEL_MAX_LEN - 3).join("").trimEnd()}...` : clean;
+}
+
+function parseMediaLabel(element: HTMLMediaElement): string | undefined {
+  const directLabel = toCleanLabel(element.getAttribute("title"))
+    ?? toCleanLabel(element.getAttribute("aria-label"))
+    ?? toCleanLabel(element.closest("figure")?.querySelector("figcaption")?.textContent);
+  if (directLabel) { return directLabel; }
+
+  // Only read <article> in multi-post feeds (X/Mastodon); a single <article> is usually a full document.
+  const article = element.closest('article, [role="article"]');
+  if (!article || document.querySelectorAll('article, [role="article"]').length < 2) {
+    return undefined;
+  }
+  const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  let totalLen = 0;
+  for (let node = walker.nextNode(); node && totalLen <= MEDIA_LABEL_MAX_LEN; node = walker.nextNode()) {
+    let isSkipped = false;
+    for (let cur = node.parentElement; cur && cur !== article; cur = cur.parentElement) {
+      if (cur.matches(SKIPPED_LABEL_ANCESTORS)) { isSkipped = true; break; }
+    }
+    if (isSkipped) { continue; }
+    const chunk = node.nodeValue?.replace(/\s+/g, " ").trim();
+    if (!chunk) { continue; }
+    parts.push(chunk);
+    totalLen += (parts.length > 1 ? 1 : 0) + chunk.length;
+  }
+  return toCleanLabel(parts.join(" "));
+}
+
+function captureVideoFrame(video: HTMLVideoElement): CapturedFrame {
   if (video.readyState < 2 || video.videoWidth <= 0 || video.videoHeight <= 0) { return { kind: "skip" }; }
   const scale = Math.min(1, THUMBNAIL_MAX_WIDTH / Math.max(video.videoWidth, video.videoHeight));
   const width = Math.max(1, Math.round(video.videoWidth * scale));
   const height = Math.max(1, Math.round(video.videoHeight * scale));
-  const canvas = typeof OffscreenCanvas !== "undefined"
-    ? new OffscreenCanvas(width, height)
-    : Object.assign(document.createElement("canvas"), { width, height });
-  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as
-    | OffscreenCanvasRenderingContext2D
-    | CanvasRenderingContext2D
-    | null;
-  if (!ctx) { return { kind: "skip" }; }
   try {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) { return { kind: "skip" }; }
     ctx.drawImage(video, 0, 0, width, height);
     const { data } = ctx.getImageData(0, 0, width, height);
     let maxChannel = 0;
     for (const fy of [0.25, 0.5, 0.75]) {
-      const y = Math.min(height - 1, Math.floor(height * fy));
+      const y = Math.floor(height * fy);
       for (const fx of [0.25, 0.5, 0.75]) {
-        const i = (y * width + Math.min(width - 1, Math.floor(width * fx))) * 4;
+        const i = (y * width + Math.floor(width * fx)) * 4;
         maxChannel = Math.max(maxChannel, data[i], data[i + 1], data[i + 2]);
       }
     }
     if (maxChannel < 12) { return { kind: "black" }; }
-    if (typeof OffscreenCanvas !== "undefined" && canvas instanceof OffscreenCanvas) {
-      let blob = await canvas.convertToBlob({ type: "image/webp", quality: 0.72 });
-      if (blob.type !== "image/webp") { blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.72 }); }
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result ?? ""));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(blob);
-      });
-      return dataUrl ? { kind: "ok", dataUrl } : { kind: "skip" };
-    }
-    let dataUrl = (canvas as HTMLCanvasElement).toDataURL("image/webp", 0.72);
-    if (!dataUrl.startsWith("data:image/webp")) { dataUrl = (canvas as HTMLCanvasElement).toDataURL("image/jpeg", 0.72); }
-    return { kind: "ok", dataUrl };
+    let dataUrl = canvas.toDataURL("image/webp", 0.72);
+    if (!dataUrl.startsWith("data:image/webp")) { dataUrl = canvas.toDataURL("image/jpeg", 0.72); }
+    return dataUrl ? { kind: "ok", dataUrl } : { kind: "skip" };
   } catch (error) {
     return error instanceof DOMException && error.name === "SecurityError" ? { kind: "tainted" } : { kind: "skip" };
   }
 }
 
-type MatchClickedVideo = (url: string) => ClickedVideoMatch;
-
-const isHttpUrl = (url: string) => /^https?:/i.test(url);
-
 function toFormKind(mimeTypes: Set<string>): VideoSessionFormKind {
   if (mimeTypes.size === 0) { return "unknown"; }
-
   if (mimeTypes.size === 1) {
     const [mime] = mimeTypes;
     const codecsMatch = /codecs\s*=\s*"([^"]*)"|codecs\s*=\s*([^;]*)/i.exec(mime);
-    const codecsText = codecsMatch?.[1] ?? codecsMatch?.[2] ?? "";
-    const codecs = codecsText.split(",").map((part) => part.trim()).filter(Boolean);
+    const codecs = (codecsMatch?.[1] ?? codecsMatch?.[2] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
     return codecs.length >= 2 ? "muxed" : "unknown";
   }
-
   let hasVideo = false;
   let hasAudio = false;
   for (const mime of mimeTypes) {
@@ -161,8 +146,7 @@ function toFormKind(mimeTypes: Set<string>): VideoSessionFormKind {
   return hasVideo && hasAudio ? "dash" : "unknown";
 }
 
-// A per-site strategy bubbling its exception to the download button would crash the click pipeline.
-function trySelect(ctx: ResolveContext, findUrlsByIdHint: FindUrlsByIdHint): Resolution {
+function selectMedia(ctx: ResolveContext, findUrlsByIdHint: FindUrlsByIdHint): Resolution {
   try {
     return selectMediaForPage(ctx, findUrlsByIdHint);
   } catch (error) {
@@ -172,165 +156,170 @@ function trySelect(ctx: ResolveContext, findUrlsByIdHint: FindUrlsByIdHint): Res
   }
 }
 
-function toView(url: string, meta: AttributedUrlMeta, matchClickedVideo: MatchClickedVideo): AttributedUrlView {
+function toAttributedUrlView(url: string, meta: AttributedUrlMeta, matchClickedVideo: MatchClickedVideo): AttributedUrlView {
   return Object.freeze({
     url,
     contentType: meta.contentType,
     capturedAt: meta.capturedAt,
     isMaster: meta.isMaster,
-    isLockedByMse: meta.lockedByMse,
+    isLockedByMse: meta.isLockedByMse,
     clickedVideo: matchClickedVideo(url),
   });
 }
 
-function toSessionSnapshot(
-  session: VideoSession,
-  matchClickedVideo: MatchClickedVideo,
-  directSrc: string,
-): SessionSnapshot {
-  const attributedUrls: SessionSnapshot["attributedUrls"] = Object.freeze(
-    [...session.attributedUrls.entries()].map(([url, meta]) => toView(url, meta, matchClickedVideo)),
-  );
+function toSessionSnapshot(session: VideoSession, matchClickedVideo: MatchClickedVideo, directSrc: string): SessionSnapshot {
   return Object.freeze({
     directSrc,
     formKind: session.formKind,
     lastBoundAt: session.lastBoundAt,
-    attributedUrls,
+    attributedUrls: Object.freeze([...session.attributedUrls].map(([url, meta]) => toAttributedUrlView(url, meta, matchClickedVideo))),
     tracks: Object.freeze([...session.mimeTypes].map((mimeType) => ({ mimeType, sourceUrls: session.sourceUrlsByMime.get(mimeType) ?? [] }))),
   });
 }
 
+function parseFbCdnUrlsFromPage(): string[] {
+  const results: string[] = [];
+  for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="application/json"]')) {
+    const text = script.textContent;
+    if (!text || !text.includes("fbcdn")) { continue; }
+    const regex = /https?:(?:\\\/){2}[^"]*\.fbcdn\.net[^"]*\.mp4\?(?:[^"\\<>]|\\u(?!003[cCeE])[0-9a-fA-F]{4}|\\[/\\])*/g;
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(text)) !== null) {
+      const url = match[0]
+        .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+        .replace(/\\\//g, "/")
+        .replace(/&amp;/g, "&");
+      if (isInstagramCdnUrl(url)) { results.push(url); }
+    }
+  }
+  return results;
+}
 
 class MediaAttribution {
-  private readonly sessionsByElement = new WeakMap<HTMLMediaElement, VideoSession>();
-  private readonly sessionsById = new Map<string, VideoSession>();
-  private readonly sessionByMediaSourceId = new Map<string, VideoSession>();
-  private readonly mediaSourceIdByObjectUrl = new Map<string, string>();
-  private readonly mimeTypesByMediaSourceId = new Map<string, Set<string>>();
-  private readonly sourceUrlsByMediaSourceId = new Map<string, Map<string, string[]>>();
-  private readonly selectionListenerByElement = new WeakMap<HTMLMediaElement, ResolveStateListener>();
+  private readonly sessionByElement = new WeakMap<HTMLMediaElement, VideoSession>();
+  private readonly sessionById = new Map<string, VideoSession>();
+  private readonly feedById = new Map<string, MediaSourceFeed>();
+  private readonly feedByObjectUrl = new Map<string, MediaSourceFeed>();
   private readonly ledger = new AttributionLedger();
-  private performanceObserver: PerformanceObserver | null = null;
+  private readonly sessionRegistry = typeof FinalizationRegistry === "function"
+    ? new FinalizationRegistry<string>((sessionId) => this.releaseSessionById(sessionId))
+    : null;
   private lastBoundSession: VideoSession | null = null;
   private sessionCounter = 0;
-  // The only way to definitively bind a URL to a specific <video>: lock the most recent
-  // unlocked fetch to whichever session consumed it via appendBuffer.
   private readonly recentFetches: Array<{ url: string; capturedAt: number; idHints: ReadonlySet<string>; mime?: string }> = [];
-  // Players like Vimeo's fetch the manifest before any <video> opens a session; it waits here
-  // until a session's own URLs prove by id that the manifest is theirs.
   private readonly orphanStreams: Array<{ url: string; isMaster: boolean }> = [];
-  // Read off the moov of files the player itself fetched, so no extra request.
   private readonly durationByUrl = new Map<string, number>();
 
   start(): void {
-    document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((element) => {
-      this.bootstrapSession(element);
-    });
-
-    const onMedia = (handler: (el: HTMLMediaElement) => void) => (event: Event) => {
-      if (event.target instanceof HTMLMediaElement) { handler(event.target); }
-    };
-    const emitIfTracked = (el: HTMLMediaElement) => {
-      const session = this.sessionsByElement.get(el);
-      if (session) { this.emitMediaMetadata(el, session); }
-    };
-    document.addEventListener("loadstart", onMedia((el) => this.ensureSession(el)), true);
-    document.addEventListener("loadedmetadata", onMedia((el) => this.onMediaLoadedMetadata(el)), true);
-    document.addEventListener("loadeddata", onMedia((el) => this.onMediaLoadedData(el)), true);
-    document.addEventListener("canplay", onMedia((el) => this.bootstrapSession(el)), true);
-    document.addEventListener("playing", onMedia((el) => {
-      const session = this.bootstrapSession(el);
-      if (!session) { return; }
-      const label = extractMediaLabel(el);
-      if (label && label !== session.mediaLabel) {
-        session.mediaLabel = label;
-        this.emitMediaMetadata(el, session);
-      }
-    }), true);
-    document.addEventListener("durationchange", onMedia(emitIfTracked), true);
-    document.addEventListener("resize", onMedia(emitIfTracked), true);
-
-    try {
-      this.performanceObserver = new PerformanceObserver(this.onResourceTimingEntries);
-      this.performanceObserver.observe({ type: "resource", buffered: true });
-    } catch {
-      // mse-probe.ts covers attribution if PerformanceObserver throws.
+    for (const el of document.querySelectorAll<HTMLMediaElement>("video, audio")) {
+      this.updateSession(el);
     }
-
+    for (const type of MEDIA_DOM_EVENTS) {
+      document.addEventListener(type, this.onMediaEvent, true);
+    }
+    try {
+      const observer = new PerformanceObserver(this.onResourceTimingEntries);
+      observer.observe({ type: "resource", buffered: true });
+    } catch { /* mse-probe.ts covers attribution if PerformanceObserver throws. */ }
     window.addEventListener("message", this.onMessage);
-    console.log(`${LOG_PREFIX} attribution started in frame ${location.href}`);
   }
 
-  private ensureSession(element: HTMLMediaElement): VideoSession | null {
+  private readonly onMediaEvent = (event: Event): void => {
+    const el = event.target;
+    if (!(el instanceof HTMLMediaElement)) { return; }
+    if (event.type === "durationchange" || event.type === "resize") {
+      const session = this.sessionByElement.get(el);
+      if (session) { this.sendSessionMetadata(session); }
+      return;
+    }
+    const session = this.updateSession(el, event.type === "loadedmetadata");
+    if (event.type === "playing" && session) {
+      this.refreshMediaLabel(el, session);
+    }
+  };
+
+  private refreshMediaLabel(element: HTMLMediaElement, session: VideoSession): void {
+    const label = parseMediaLabel(element);
+    if (label && label !== session.mediaLabel) {
+      session.mediaLabel = label;
+      this.sendSessionMetadata(session);
+    }
+  }
+
+  private feedFor(id: string): MediaSourceFeed {
+    let feed = this.feedById.get(id);
+    if (!feed) {
+      feed = { id, objectUrl: "", mimeTypes: new Set(), sourceUrlsByMime: new Map(), session: null };
+      this.feedById.set(id, feed);
+      while (this.feedById.size > FEEDS_CAP) {
+        const evicted = [...this.feedById.values()].find((item) => !item.session) ?? this.feedById.values().next().value;
+        if (!evicted) { break; }
+        this.feedById.delete(evicted.id);
+        if (evicted.objectUrl) { this.feedByObjectUrl.delete(evicted.objectUrl); }
+      }
+    }
+    return feed;
+  }
+
+  // Hydrates both live DOM media and detached <video> elements inserted after loadstart/loadedmetadata.
+  private updateSession(element: HTMLMediaElement, isMetadataEvent = false): VideoSession | null {
     const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
     if (!src && !element.srcObject) { return null; }
-    const existing = this.sessionsByElement.get(element);
-    if (existing) {
-      if (existing.src === src) { return existing; }
-      console.log(`${LOG_PREFIX} ${existing.id} src changed → new session`, { from: existing.src, to: src });
-      this.onMediaEmptied(element);
-    }
-    return this.openSessionFor(element);
-  }
 
-  // Players that load a detached <video> before appending it (e.g. Bilibili Live's Hls7Player)
-  // fire loadstart/loadedmetadata/loadeddata off-document, so later events or click must hydrate it.
-  private bootstrapSession(element: HTMLMediaElement): VideoSession | null {
-    const previous = this.sessionsByElement.get(element);
-    const session = this.ensureSession(element);
-    if (!session || session === previous) { return session; }
-    if (element.readyState >= 1) { this.onMediaLoadedMetadata(element); }
-    if (element.readyState >= 2 && element instanceof HTMLVideoElement) {
+    let session = this.sessionByElement.get(element) ?? null;
+    if (session && session.src !== src) {
+      this.onMediaEmptied(element);
+      session = null;
+    }
+    session ??= this.createSession(element, src);
+
+    if (src.startsWith("blob:")) {
+      const feed = this.feedByObjectUrl.get(src);
+      if (feed) { this.bindFeed(session, feed); }
+    }
+
+    if (isMetadataEvent || element.readyState >= 1) {
+      if (session.state === "inert") {
+        this.transition(session, "armed", "loadedmetadata");
+      } else if (isMetadataEvent) {
+        this.notifyResolveListener(session, session.state, "loadedmetadata");
+      }
+      if (isMetadataEvent || !session.hasMetadata) {
+        if (this.sendSessionMetadata(session)) {
+          session.hasMetadata = true;
+        }
+      }
+    }
+
+    if (element instanceof HTMLVideoElement && element.readyState >= 2 && session.frameCaptureState === "idle") {
       this.scheduleFrameCapture(element, session, false);
     }
     return session;
   }
 
-  private onMediaLoadedMetadata(element: HTMLMediaElement): void {
-    const session = this.ensureSession(element);
-    if (!session) { return; }
-    this.transition(session, "armed", "loadedmetadata");
-    const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
-    console.log(`${LOG_PREFIX} ${session.id} loadedmetadata`, { state: session.state, src });
-    this.bindBlobToMediaSource(session, src);
-    this.emitMediaMetadata(element, session);
-  }
-
-  private onMediaLoadedData(element: HTMLMediaElement): void {
-    if (!(element instanceof HTMLVideoElement)) { return; }
-    const session = this.ensureSession(element);
-    if (!session || session.frameCaptureState !== "idle") { return; }
-    this.scheduleFrameCapture(element, session, false);
-  }
-
   private scheduleFrameCapture(video: HTMLVideoElement, session: VideoSession, isRetry: boolean): void {
-    const run = () => {
-      if (this.sessionsByElement.get(video) !== session) { return; }
-      if (isRetry ? session.frameCaptureState !== "black" : session.frameCaptureState !== "idle") { return; }
-      void captureVideoFrame(video).then((result) => {
-        if (this.sessionsByElement.get(video) !== session) { return; }
-        if (result.kind === "tainted") {
-          session.frameCaptureState = "done";
-          return;
-        }
-        if (result.kind === "ok") {
-          session.frameCaptureState = "done";
-          this.emitMediaMetadata(video, session, result.dataUrl);
-          return;
-        }
-        if (result.kind === "black") {
-          if (isRetry) {
-            session.frameCaptureState = "done";
-            return;
+    if (!isRetry) { session.frameCaptureState = "queued"; }
+    const run = (): void => {
+      if (this.sessionByElement.get(video) !== session) { return; }
+      const expectedState = isRetry ? "black" : "queued";
+      if (session.frameCaptureState !== expectedState) { return; }
+      const result = captureVideoFrame(video);
+      if (result.kind === "tainted") {
+        session.frameCaptureState = "done";
+      } else if (result.kind === "ok") {
+        session.frameCaptureState = "done";
+        this.sendSessionMetadata(session, result.dataUrl);
+      } else if (result.kind === "black") {
+        if (isRetry) { session.frameCaptureState = "done"; return; }
+        session.frameCaptureState = "black";
+        video.addEventListener("playing", () => {
+          if (this.sessionByElement.get(video) === session && session.frameCaptureState === "black") {
+            this.scheduleFrameCapture(video, session, true);
           }
-          session.frameCaptureState = "black";
-          video.addEventListener("playing", () => {
-            if (this.sessionsByElement.get(video) === session && session.frameCaptureState === "black") {
-              this.scheduleFrameCapture(video, session, true);
-            }
-          }, { once: true });
-        }
-      });
+        }, { once: true });
+      } else {
+        session.frameCaptureState = isRetry ? "done" : "idle";
+      }
     };
     if (typeof requestIdleCallback === "function") {
       requestIdleCallback(run);
@@ -339,75 +328,81 @@ class MediaAttribution {
     }
   }
 
-  private sendMediaMetadata(
-    payload: MediaMetaPatch & {
-      tracks: Array<{ url: string; mime?: string }>;
-      sessionId?: string;
-      partUrls?: string[];
-    },
-  ): void {
+  private sendMediaMetadata(tracks: Array<{ url: string; mime?: string }>, patch: MediaPatch): void {
     try {
-      chrome.runtime.sendMessage({ type: "media_metadata", ...payload });
+      void chrome.runtime.sendMessage({ type: "media_metadata", tracks, patch })?.catch?.(() => {});
     } catch { /* Extension context invalidated. */ }
   }
 
-  private emitMediaMetadata(element: HTMLMediaElement, session: VideoSession, thumbnailDataUrl?: string): void {
+  private sendSessionMetadata(session: VideoSession, thumbnailDataUrl?: string): boolean {
+    const element = session.elementRef.deref();
+    if (!element) { return false; }
     const isMsePlayer = session.src.startsWith("blob:") || Boolean(element.srcObject);
-    const isSingleSrcObjectTrack = !session.src.startsWith("blob:")
-      && Boolean(element.srcObject)
-      && session.attributedUrls.size === 1;
+    const isSingleSrcObjectTrack = !session.src.startsWith("blob:") && Boolean(element.srcObject) && session.attributedUrls.size === 1;
     const tracks = [...session.attributedUrls]
       .filter(([url, meta]) =>
-        meta.lockedByMse
+        meta.isLockedByMse
         || meta.tier === 1
         || meta.tier === "mse"
         || (isMsePlayer && isStreamUrl(url, meta.contentType))
         || (isSingleSrcObjectTrack && meta.tier !== 0),
       )
       .map(([url, meta]) => ({ url, mime: meta.contentType || undefined }));
-    if (
-      !element.srcObject
-      && element.currentSrc
-      && !element.currentSrc.startsWith("blob:")
-      && !tracks.some((track) => track.url === element.currentSrc)
-    ) {
-      const existingMeta = session.attributedUrls.get(element.currentSrc);
-      tracks.push({ url: element.currentSrc, mime: existingMeta?.contentType || undefined });
+    if (!element.srcObject && element.currentSrc && !element.currentSrc.startsWith("blob:") && !tracks.some((t) => t.url === element.currentSrc)) {
+      tracks.push({ url: element.currentSrc, mime: session.attributedUrls.get(element.currentSrc)?.contentType || undefined });
     }
-    if (tracks.length === 0) { return; }
-    session.mediaLabel ??= extractMediaLabel(element);
-    const finiteDuration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : undefined;
-    this.sendMediaMetadata({
-      tracks,
+    if (tracks.length === 0) {
+      if (thumbnailDataUrl) { session.pendingThumbnail = thumbnailDataUrl; }
+      return false;
+    }
+
+    const thumbnail = thumbnailDataUrl ?? session.pendingThumbnail;
+    session.pendingThumbnail = undefined;
+    session.hasMetadata = true;
+    session.mediaLabel ??= parseMediaLabel(element);
+    let duration: number | undefined;
+    if (element.duration === Infinity) { duration = LIVE_DURATION; }
+    else if (Number.isFinite(element.duration) && element.duration > 0) { duration = element.duration; }
+    const isVideo = element instanceof HTMLVideoElement;
+    this.sendMediaMetadata(tracks, {
       sessionId: session.id,
-      duration: finiteDuration,
-      isLive: element.duration === Infinity ? true : undefined,
-      videoWidth: element instanceof HTMLVideoElement && element.videoWidth > 0 ? element.videoWidth : undefined,
-      videoHeight: element instanceof HTMLVideoElement && element.videoHeight > 0 ? element.videoHeight : undefined,
-      thumbnailDataUrl,
+      duration,
+      durationRank: 1,
+      width: isVideo && element.videoWidth > 0 ? element.videoWidth : undefined,
+      height: isVideo && element.videoHeight > 0 ? element.videoHeight : undefined,
+      thumbnailDataUrl: thumbnail,
       mediaLabel: session.mediaLabel,
     });
+    return true;
   }
 
-  private onMediaEmptied(element: HTMLMediaElement): void {
-    const previous = this.sessionsByElement.get(element);
+  private releaseSessionById(sessionId: string): void {
+    const previous = this.sessionById.get(sessionId);
     if (!previous) { return; }
-    console.log(`${LOG_PREFIX} ${previous.id} emptied — releasing`);
-
-    // Unblock any inflight click before teardown, otherwise it sits orphaned for 8s.
     this.notifyResolveListener(previous, "refused", chrome.i18n.getMessage("mediaReleased"));
-
-    // Without release, Douyin/X feeds accumulate one session per swipe forever.
     this.ledger.release(previous.id);
-    this.sessionsByElement.delete(element);
-    this.sessionsById.delete(previous.id);
-    for (const mediaSourceId of previous.mediaSourceIds) {
-      this.sessionByMediaSourceId.delete(mediaSourceId);
-      this.mimeTypesByMediaSourceId.delete(mediaSourceId);
-      this.sourceUrlsByMediaSourceId.delete(mediaSourceId);
+    this.sessionById.delete(previous.id);
+    this.sessionRegistry?.unregister(previous);
+    const element = previous.elementRef.deref();
+    if (element) {
+      this.sessionByElement.delete(element);
+      element.removeEventListener?.("emptied", this.onElementEmptied);
+    }
+    for (const feed of this.feedById.values()) {
+      if (feed.session !== previous) { continue; }
+      feed.session = null;
+      feed.mimeTypes.clear();
+      feed.sourceUrlsByMime.clear();
     }
     if (this.lastBoundSession?.id === previous.id) {
       this.lastBoundSession = null;
+    }
+  }
+
+  private onMediaEmptied(element: HTMLMediaElement): void {
+    const previous = this.sessionByElement.get(element);
+    if (previous) {
+      this.releaseSessionById(previous.id);
     }
   }
 
@@ -417,210 +412,140 @@ class MediaAttribution {
     }
   };
 
-  private openSessionFor(element: HTMLMediaElement): VideoSession {
-    this.sessionCounter += 1;
-    const src = element.srcObject ? "" : (element.currentSrc || element.src || "");
+  private createSession(element: HTMLMediaElement, src: string): VideoSession {
     const session: VideoSession = {
-      id: `v-${this.sessionCounter}`,
+      id: `v-${++this.sessionCounter}`,
       elementRef: new WeakRef(element),
       src,
       state: "inert",
-      startedAt: performance.now(),
       lastBoundAt: 0,
+      hasMetadata: false,
       attributedUrls: new Map(),
       mimeTypes: new Set(),
       sourceUrlsByMime: new Map(),
-      mediaSourceIds: new Set(),
       idHints: new Set(),
       formKind: "unknown",
       frameCaptureState: "idle",
-      mediaLabel: extractMediaLabel(element),
+      mediaLabel: parseMediaLabel(element),
     };
-    this.sessionsByElement.set(element, session);
+    this.sessionByElement.set(element, session);
     element.addEventListener("emptied", this.onElementEmptied);
-    this.sessionsById.set(session.id, session);
-    console.log(`${LOG_PREFIX} ${session.id} opened`, { tag: element.tagName.toLowerCase(), src });
+    this.sessionById.set(session.id, session);
+    this.sessionRegistry?.register(element, session.id, session);
 
     if (element instanceof HTMLVideoElement && element.poster) {
       this.addIdHints(session, element.poster);
     }
-
-    if (src) {
-      this.bindBlobToMediaSource(session, src);
-      if (isHttpUrl(src)) {
-        this.attribute(session, src, mimeFromUrl(src), 2, false);
-      }
+    if (isHttpUrl(src)) {
+      this.attribute(session, src, toMimeFromUrl(src), 2, false);
     }
     return session;
   }
 
-  private bindBlobToMediaSource(session: VideoSession, src: string): void {
-    if (!src.startsWith("blob:")) { return; }
-    const mediaSourceId = this.mediaSourceIdByObjectUrl.get(src);
-    if (!mediaSourceId) { return; }
-    if (session.mediaSourceIds.has(mediaSourceId)) { return; }
-    session.mediaSourceIds.add(mediaSourceId);
-    this.sessionByMediaSourceId.set(mediaSourceId, session);
+  private bindFeed(session: VideoSession, feed: MediaSourceFeed): void {
+    if (feed.session === session) { return; }
+    feed.session = session;
     this.lastBoundSession = session;
     session.lastBoundAt = performance.now();
-    console.log(`${LOG_PREFIX} ${session.id} bound to ${mediaSourceId}`);
 
-    // Reclaim URLs the prior session provisionally grabbed during prefetch (Douyin v-2).
-    const reclaimed = this.ledger.reclaimUrls(
-      session.id,
-      session.idHints,
-      (url) => urlIdHints(url),
-      performance.now(),
-    );
-    if (reclaimed.urls.length > 0) {
-      for (const url of reclaimed.urls) {
-        this.handoffUrl(url, session);
-      }
-      console.log(`${LOG_PREFIX} ${session.id} reclaimed ${reclaimed.urls.length} url(s)`);
-    }
-    // Pins re-fetches (rebuffering) to this session even after lastBoundSession changes.
+    // Reclaim URLs a prior session provisionally grabbed during prefetch (Douyin v-2).
+    const reclaimed = this.ledger.reclaimUrls(session.id, session.idHints, parseUrlIdHints, performance.now());
+    for (const url of reclaimed.urls) { this.handoffUrl(url, session); }
     this.ledger.lockAllFor(session.id);
-    for (const meta of session.attributedUrls.values()) {
-      meta.lockedByMse = true;
-    }
-
-    const cachedMimes = this.mimeTypesByMediaSourceId.get(mediaSourceId);
-    if (cachedMimes) {
-      for (const mimeType of cachedMimes) { this.addTrackMime(session, mimeType); }
-    }
-    const cachedSources = this.sourceUrlsByMediaSourceId.get(mediaSourceId);
-    if (cachedSources) {
-      for (const [mimeType, urls] of cachedSources) { this.setTrackSourceUrls(session, mimeType, urls); }
-    }
+    for (const meta of session.attributedUrls.values()) { meta.isLockedByMse = true; }
+    for (const mimeType of feed.mimeTypes) { this.addTrackMime(session, mimeType); }
+    for (const [mimeType, urls] of feed.sourceUrlsByMime) { this.setTrackSourceUrls(session, mimeType, urls); }
   }
 
-  // capturedAt is reset so newSession's post-bind filter sees the URL as fresh.
-  // trackMime, when present, beats the inherited container mime — Instagram's URLs have
-  // no audio/video marker, so the SourceBuffer's `codecs=...` is the only way to know.
-  private handoffUrl(url: string, newSession: VideoSession, trackMime: string = ""): void {
-    let oldSession: VideoSession | null = null;
+  private handoffUrl(url: string, newSession: VideoSession, trackMime = ""): void {
     let inheritedContentType = "";
     let inheritedIsMaster: boolean | undefined;
-    for (const session of this.sessionsById.values()) {
+    for (const session of this.sessionById.values()) {
       if (session.id === newSession.id) { continue; }
       const meta = session.attributedUrls.get(url);
-      if (meta) { oldSession = session; inheritedContentType = meta.contentType; inheritedIsMaster = meta.isMaster; break; }
+      if (!meta) { continue; }
+      inheritedContentType = meta.contentType;
+      inheritedIsMaster = meta.isMaster;
+      session.attributedUrls.delete(url);
+      session.idHints = new Set(
+        [...session.attributedUrls]
+          .filter(([, m]) => m.isLockedByMse)
+          .flatMap(([u]) => [...parseUrlIdHints(u)]),
+      );
+      break;
     }
 
-    const meta: AttributedUrlMeta = {
+    newSession.attributedUrls.set(url, {
       contentType: trackMime || inheritedContentType,
       capturedAt: performance.now(),
       tier: "mse",
-      lockedByMse: true,
+      isLockedByMse: true,
       isMaster: inheritedIsMaster,
-    };
-
-    if (oldSession) {
-      oldSession.attributedUrls.delete(url);
-      // Only locked attributed URLs contribute to idHints (see recordAttribution).
-      const recomputed = new Set<string>();
-      for (const [remainingUrl, remainingMeta] of oldSession.attributedUrls) {
-        if (!remainingMeta.lockedByMse) { continue; }
-        for (const d of urlIdHints(remainingUrl)) { recomputed.add(d); }
-      }
-      oldSession.idHints = recomputed;
-    }
-
-    newSession.attributedUrls.set(url, meta);
+    });
     this.addIdHints(newSession, url);
     this.notifyResolveListener(newSession, newSession.state, "url-handoff");
-
     if (newSession.state === "inert" || newSession.state === "armed" || newSession.state === "waiting") {
       this.transition(newSession, "ready", `attributed ${url}`);
     }
   }
 
-  // Only a fetch that can feed a SourceBuffer can become a track.
-  private recordFetch(url: string, contentType: string): void {
-    if (!this.isMediaUrl(url, contentType) || isStreamUrl(url, contentType)) { return; }
-    this.recentFetches.push({ url, capturedAt: performance.now(), idHints: urlIdHints(url) });
-    if (this.recentFetches.length > RECENT_FETCHES_CAP) {
-      this.recentFetches.shift();
-    }
+  private upgradeMseMeta(session: VideoSession, meta: AttributedUrlMeta, trackMime: string, shouldRefreshTime: boolean): void {
+    if (shouldRefreshTime) { meta.capturedAt = performance.now(); }
+    const isNewlyLocked = !meta.isLockedByMse;
+    meta.isLockedByMse = true;
+    const isUpgraded = Boolean(trackMime && !meta.contentType.includes("codecs"));
+    if (isUpgraded) { meta.contentType = trackMime; }
+    if (isUpgraded || isNewlyLocked) { this.sendSessionMetadata(session); }
   }
 
-  // Whichever session's MSE consumed the bytes is the URL's true owner — the network
-  // mime alone can't distinguish DASH audio from DASH video when they share a container.
-  private attributeBufferAppend(mediaSourceId: string, sourceBufferMime: string): void {
-    const session = this.sessionByMediaSourceId.get(mediaSourceId);
-    if (!session) { return; }
+  private claimMseUrl(session: VideoSession, url: string, trackMime: string, shouldRefreshTime: boolean): void {
+    const claim = this.ledger.claim(url, session.id, "mse", performance.now(), true);
+    if (!claim.moved && claim.ownerId !== session.id) { return; }
+    const meta = session.attributedUrls.get(url);
+    if (!meta) {
+      this.handoffUrl(url, session, trackMime);
+      this.sendSessionMetadata(session);
+      return;
+    }
+    this.upgradeMseMeta(session, meta, trackMime, shouldRefreshTime);
+    this.addIdHints(session, url);
+  }
+
+  private attributeBufferAppend(session: VideoSession, sourceBufferMime: string): void {
     const now = performance.now();
-    const bufferMajor = mimeMajorType(sourceBufferMime);
+    const bufferMajor = toMimeMajorType(sourceBufferMime);
     for (let i = this.recentFetches.length - 1; i >= 0; i -= 1) {
       const entry = this.recentFetches[i];
       if (now - entry.capturedAt > FETCH_BUFFER_CORRELATION_MS) { break; }
-      const entryMajor = mimeMajorType(entry.mime);
+      const entryMajor = toMimeMajorType(entry.mime);
       const ledgerEntry = this.ledger.lookup(entry.url);
       if (ledgerEntry?.lockedByMse) {
-        if (ledgerEntry.sessionId !== session.id) { continue; }
-        if (entryMajor && bufferMajor && entryMajor !== bufferMajor) { continue; }
+        if (ledgerEntry.sessionId !== session.id || (entryMajor && bufferMajor && entryMajor !== bufferMajor)) { continue; }
         const meta = session.attributedUrls.get(entry.url);
-        if (meta) {
-          const newlyLocked = !meta.lockedByMse;
-          meta.lockedByMse = true;
-          if (this.upgradeTrackMime(meta, sourceBufferMime) || newlyLocked) {
-            this.emitSessionMetadata(session);
-          }
-        }
-        if (!meta?.contentType.includes("codecs") || meta.contentType === sourceBufferMime) {
+        if (meta) { this.upgradeMseMeta(session, meta, sourceBufferMime, false); }
+        const metaMajor = toMimeMajorType(meta?.contentType);
+        if (!meta?.contentType.includes("codecs") || meta.contentType === sourceBufferMime || (metaMajor && metaMajor === bufferMajor)) {
           this.recentFetches.splice(i, 1);
           return;
         }
         continue;
       }
-      if (entry.idHints.size > 0 && session.idHints.size > 0) {
-        let overlaps = false;
-        for (const h of entry.idHints) {
-          if (session.idHints.has(h)) { overlaps = true; break; }
-        }
-        if (!overlaps) { continue; }
+      if (entry.idHints.size > 0 && session.idHints.size > 0 && ![...entry.idHints].some((h) => session.idHints.has(h))) {
+        continue;
       }
       if (entryMajor && bufferMajor && entryMajor !== bufferMajor) { continue; }
-      const claim = this.ledger.claim(entry.url, session.id, "mse", now, true);
-      if (claim.moved || claim.ownerId === session.id) {
-        if (!session.attributedUrls.has(entry.url)) {
-          this.handoffUrl(entry.url, session, sourceBufferMime);
-          this.emitSessionMetadata(session);
-        } else {
-          const meta = session.attributedUrls.get(entry.url);
-          if (meta) {
-            const newlyLocked = !meta.lockedByMse;
-            meta.lockedByMse = true;
-            if (this.upgradeTrackMime(meta, sourceBufferMime) || newlyLocked) {
-              this.emitSessionMetadata(session);
-            }
-          }
-          this.addIdHints(session, entry.url);
-        }
-        console.log(`${LOG_PREFIX} ${session.id} attributed buffer-append → ${entry.url} via ${sourceBufferMime}`);
-      }
-      // Consume the entry so repeated appendBuffer events don't lock it to multiple sessions.
+      this.claimMseUrl(session, entry.url, sourceBufferMime, false);
       this.recentFetches.splice(i, 1);
       return;
     }
   }
 
-  // SourceBuffer mime (with `codecs=...`) is always more specific than the container mime
-  // it would overwrite, so once it's in place we leave it.
-  private upgradeTrackMime(meta: AttributedUrlMeta, sourceBufferMime: string): boolean {
-    if (!sourceBufferMime || meta.contentType.includes("codecs")) { return false; }
-    meta.contentType = sourceBufferMime;
-    return true;
-  }
-
   private addTrackMime(session: VideoSession, mimeType: string): void {
     if (session.mimeTypes.has(mimeType)) { return; }
     session.mimeTypes.add(mimeType);
-    console.log(`${LOG_PREFIX} ${session.id} mime +=`, mimeType);
     const formKind = toFormKind(session.mimeTypes);
     if (formKind !== session.formKind) {
       session.formKind = formKind;
-      console.log(`${LOG_PREFIX} ${session.id} formKind = ${formKind}`);
       this.notifyResolveListener(session, session.state, "formKind-changed");
     }
   }
@@ -628,150 +553,99 @@ class MediaAttribution {
   private setTrackSourceUrls(session: VideoSession, mimeType: string, urls: string[]): void {
     session.sourceUrlsByMime.set(mimeType, urls);
     if (urls.length === 1) {
-      const url = urls[0];
-      const now = performance.now();
-      const claim = this.ledger.claim(url, session.id, "mse", now, true);
-      if (claim.moved || claim.ownerId === session.id) {
-        if (!session.attributedUrls.has(url)) {
-          this.handoffUrl(url, session, mimeType);
-          this.emitSessionMetadata(session);
-        } else {
-          const meta = session.attributedUrls.get(url);
-          if (meta) {
-            meta.capturedAt = now;
-            const newlyLocked = !meta.lockedByMse;
-            meta.lockedByMse = true;
-            if (this.upgradeTrackMime(meta, mimeType) || newlyLocked) {
-              this.emitSessionMetadata(session);
-            }
-          }
-          this.addIdHints(session, url);
-        }
-      }
+      this.claimMseUrl(session, urls[0], mimeType, true);
     }
-    console.log(`${LOG_PREFIX} ${session.id} samples come from`, mimeType, urls);
     this.notifyResolveListener(session, session.state, "source-matched");
   }
 
-  // Track mimes can land after loadedmetadata; resend so Resources learn each URL's track role.
-  private emitSessionMetadata(session: VideoSession): void {
-    const element = session.elementRef.deref();
-    if (element) { this.emitMediaMetadata(element, session); }
+  private setUrlDuration(url: string, duration: number): void {
+    this.durationByUrl.set(url, duration);
+    if (this.durationByUrl.size > DURATIONS_CAP) {
+      this.durationByUrl.delete(this.durationByUrl.keys().next().value!);
+    }
   }
 
-  private onMessage = (event: MessageEvent): void => {
-    if (isMediaSignal(event.data)) {
-      this.onSignal(event.data);
-    }
+  private readonly onMessage = (event: MessageEvent): void => {
+    if (isMediaSignal(event.data)) { this.onSignal(event.data); }
   };
 
   private onSignal(signal: MseAttributionSignal): void {
     switch (signal.kind) {
       case "mse_objecturl": {
-        this.mediaSourceIdByObjectUrl.set(signal.objectUrl, signal.mediaSourceId);
-        for (const session of this.sessionsById.values()) {
-          if (session.src === signal.objectUrl) {
-            this.bindBlobToMediaSource(session, signal.objectUrl);
-          }
+        const feed = this.feedFor(signal.mediaSourceId);
+        if (feed.objectUrl && feed.objectUrl !== signal.objectUrl) {
+          this.feedByObjectUrl.delete(feed.objectUrl);
+        }
+        feed.objectUrl = signal.objectUrl;
+        this.feedByObjectUrl.set(signal.objectUrl, feed);
+        for (const session of this.sessionById.values()) {
+          if (session.src === signal.objectUrl) { this.bindFeed(session, feed); }
         }
         return;
       }
-
       case "mse_source_buffer_added": {
-        let mimes = this.mimeTypesByMediaSourceId.get(signal.mediaSourceId);
-        if (!mimes) { mimes = new Set(); this.mimeTypesByMediaSourceId.set(signal.mediaSourceId, mimes); }
-        mimes.add(signal.mimeType);
-        const session = this.sessionByMediaSourceId.get(signal.mediaSourceId);
-        if (session) { this.addTrackMime(session, signal.mimeType); }
+        const feed = this.feedFor(signal.mediaSourceId);
+        feed.mimeTypes.add(signal.mimeType);
+        if (feed.session) { this.addTrackMime(feed.session, signal.mimeType); }
         return;
       }
-
-      case "mse_buffer_appended":
-        this.attributeBufferAppend(signal.mediaSourceId, signal.mimeType);
+      case "mse_buffer_appended": {
+        const feed = this.feedById.get(signal.mediaSourceId);
+        if (feed?.session) { this.attributeBufferAppend(feed.session, signal.mimeType); }
         return;
-
+      }
       case "mse_buffer_matched": {
-        let sources = this.sourceUrlsByMediaSourceId.get(signal.mediaSourceId);
-        if (!sources) { sources = new Map(); this.sourceUrlsByMediaSourceId.set(signal.mediaSourceId, sources); }
-        sources.set(signal.mimeType, signal.urls);
-        const session = this.sessionByMediaSourceId.get(signal.mediaSourceId);
-        if (session) { this.setTrackSourceUrls(session, signal.mimeType, signal.urls); }
+        const feed = this.feedFor(signal.mediaSourceId);
+        feed.sourceUrlsByMime.set(signal.mimeType, signal.urls);
+        if (feed.session) { this.setTrackSourceUrls(feed.session, signal.mimeType, signal.urls); }
         return;
       }
-
       case "request_completed":
-        this.recordFetch(signal.url, signal.contentType);
+        if (this.isMediaUrl(signal.url, signal.contentType) && !isStreamUrl(signal.url, signal.contentType)) {
+          this.recentFetches.push({ url: signal.url, capturedAt: performance.now(), idHints: parseUrlIdHints(signal.url) });
+          if (this.recentFetches.length > RECENT_FETCHES_CAP) { this.recentFetches.shift(); }
+        }
         this.attributeFetch(signal.url, signal.contentType);
         return;
-
-      case "media_head_parsed": {
-        if (!isHttpUrl(signal.url)) { return; }
-        const { url, meta } = signal;
-        if (meta.mime) {
-          for (const entry of this.recentFetches) {
-            if (entry.url === url) { entry.mime = meta.mime; }
-          }
-          const headMajor = mimeMajorType(meta.mime);
-          const isIncomingMuxed = hasMuxedCodecs(meta.mime);
-          for (const session of this.sessionsById.values()) {
-            const existing = session.attributedUrls.get(url);
-            if (!existing) { continue; }
-            if (hasMuxedCodecs(existing.contentType) && !isIncomingMuxed) { continue; }
-            const existingMajor = mimeMajorType(existing.contentType);
-            if (isIncomingMuxed || !existing.contentType.includes("codecs") || (headMajor && existingMajor && headMajor !== existingMajor)) {
-              existing.contentType = meta.mime;
-            }
-          }
-        }
-        if (meta.duration !== undefined) {
-          this.durationByUrl.set(url, meta.duration);
-          if (this.durationByUrl.size > DURATIONS_CAP) {
-            this.durationByUrl.delete(this.durationByUrl.keys().next().value!);
-          }
-        }
-        if (meta.isMaster !== undefined) {
-          this.detectStream(url, meta.isMaster);
-        }
-        if (
-          meta.mime
-          || meta.trackComposition
-          || meta.duration !== undefined
-          || meta.videoWidth
-          || meta.videoHeight
-          || meta.isLive
-          || meta.isStreamPart
-          || meta.variants?.length
-          || meta.partUrls?.length
-        ) {
-          this.sendMediaMetadata({
-            tracks: [{ url, mime: meta.mime }],
-            trackComposition: meta.trackComposition,
-            duration: meta.duration,
-            videoWidth: meta.videoWidth,
-            videoHeight: meta.videoHeight,
-            isLive: meta.isLive,
-            isStreamPart: meta.isStreamPart,
-            variants: meta.variants,
-            partUrls: meta.partUrls,
-          });
-        }
-        if (meta.variants) {
-          for (const variant of meta.variants) {
-            const mime = variant.role === "audio" ? (variant.mime || "audio/mpegurl") : variant.mime;
-            if (!variant.videoWidth && !variant.videoHeight && !mime) { continue; }
-            this.sendMediaMetadata({
-              tracks: [{ url: variant.url, mime }],
-              videoWidth: variant.videoWidth,
-              videoHeight: variant.videoHeight,
-            });
-          }
-        }
+      case "media_head_parsed":
+        this.onMediaHeadParsed(signal.url, signal.patch);
         return;
-      }
     }
   }
 
-  private detectStream(url: string, isMaster: boolean): void {
+  private onMediaHeadParsed(url: string, patch: MediaPatch): void {
+    if (!isHttpUrl(url)) { return; }
+    const headContentType = toHeadContentType(patch);
+    if (headContentType) {
+      for (const entry of this.recentFetches) {
+        if (entry.url === url) { entry.mime = headContentType; }
+      }
+      const headMajor = toMimeMajorType(headContentType);
+      const headParsed = parseMediaMime(headContentType);
+      const isIncomingMuxed = headParsed.hasVideo && headParsed.hasAudio;
+      for (const session of this.sessionById.values()) {
+        const existing = session.attributedUrls.get(url);
+        if (!existing) { continue; }
+        const curParsed = parseMediaMime(existing.contentType);
+        if (curParsed.hasVideo && curParsed.hasAudio && !isIncomingMuxed) { continue; }
+        const existingMajor = toMimeMajorType(existing.contentType);
+        if (isIncomingMuxed || !existing.contentType.includes("codecs") || (headMajor && existingMajor && headMajor !== existingMajor)) {
+          existing.contentType = headContentType;
+        }
+      }
+    }
+    if (patch.duration && patch.duration > 0) {
+      this.setUrlDuration(url, patch.duration);
+    }
+    if (patch.isMaster !== undefined) {
+      this.attributeStream(url, patch.isMaster);
+    }
+    if (Object.keys(patch).some((key) => key !== "isMaster")) {
+      this.sendMediaMetadata([{ url, mime: patch.mime || headContentType || undefined }], patch);
+    }
+  }
+
+  private attributeStream(url: string, isMaster: boolean): void {
     const { session, tier } = this.pickSessionAndTier(url);
     if (!session) {
       if (this.orphanStreams.some((orphan) => orphan.url === url)) { return; }
@@ -783,103 +657,84 @@ class MediaAttribution {
       this.attribute(session, url, "application/vnd.apple.mpegurl", tier, false);
     }
     const ledgerEntry = this.ledger.lookup(url);
-    const owner = ledgerEntry
-      ? (this.sessionsById.get(ledgerEntry.sessionId) ?? session)
-      : session;
+    const owner = (ledgerEntry && this.sessionById.get(ledgerEntry.sessionId)) ?? session;
     const meta = owner.attributedUrls.get(url);
     if (meta) {
       meta.isMaster = isMaster;
-      if (!isStreamUrl(url, meta.contentType)) {
-        meta.contentType = "application/vnd.apple.mpegurl";
-      }
+      if (!isStreamUrl(url, meta.contentType)) { meta.contentType = "application/vnd.apple.mpegurl"; }
       this.notifyResolveListener(owner, owner.state, "stream-detected");
-      this.emitSessionMetadata(owner);
+      this.sendSessionMetadata(owner);
     }
   }
 
-  // Every idHint enters here, so an orphan manifest is claimed the moment a session proves it owns it.
   private addIdHints(session: VideoSession, url: string): void {
-    for (const d of urlIdHints(url)) { session.idHints.add(d); }
-    const claimed = this.orphanStreams.filter((orphan) => [...urlIdHints(orphan.url)].some((d) => session.idHints.has(d)));
-    for (const orphan of claimed) { this.orphanStreams.splice(this.orphanStreams.indexOf(orphan), 1); }
-    for (const orphan of claimed) { this.detectStream(orphan.url, orphan.isMaster); }
+    for (const hint of parseUrlIdHints(url)) { session.idHints.add(hint); }
+    if (this.orphanStreams.length === 0) { return; }
+    const claimed: Array<{ url: string; isMaster: boolean }> = [];
+    for (let i = this.orphanStreams.length - 1; i >= 0; i -= 1) {
+      const orphan = this.orphanStreams[i];
+      if ([...parseUrlIdHints(orphan.url)].some((hint) => session.idHints.has(hint))) {
+        claimed.unshift(orphan);
+        this.orphanStreams.splice(i, 1);
+      }
+    }
+    for (const orphan of claimed) { this.attributeStream(orphan.url, orphan.isMaster); }
   }
 
-  private onResourceTimingEntries = (list: PerformanceObserverEntryList): void => {
+  private readonly onResourceTimingEntries = (list: PerformanceObserverEntryList): void => {
     for (const entry of list.getEntries() as PerformanceResourceTiming[]) {
-      // Main-thread fetch and XHR are already observed with true HTTP status by mse-probe.ts;
-      // skipping them here keeps cross-origin 403s (whose responseStatus is 0 without CORS) out.
-      if (SKIPPED_INITIATOR_TYPES.has(entry.initiatorType)) { continue; }
-      if (entry.responseStatus >= 400) { continue; }
+      if (SKIPPED_INITIATOR_TYPES.has(entry.initiatorType) || entry.responseStatus >= 400) { continue; }
       this.attributeFetch(entry.name, "");
     }
   };
 
   private attributeFetch(url: string, contentType: string): void {
     if (!this.isMediaUrl(url, contentType)) { return; }
-
     const existingEntry = this.ledger.lookup(url);
     if (existingEntry) {
-      const owner = this.sessionsById.get(existingEntry.sessionId);
+      const owner = this.sessionById.get(existingEntry.sessionId);
       if (owner?.attributedUrls.has(url)) { return; }
       if (existingEntry.lockedByMse) {
         if (owner) { this.recordAttribution(owner, url, contentType, "mse", true); }
         return;
       }
     }
-
     const { session, tier } = this.pickSessionAndTier(url);
-    if (!session) {
-      console.log(`${LOG_PREFIX} orphan resource`, { url, contentType });
-      return;
-    }
-    if (session.attributedUrls.has(url)) { return; }
+    if (!session || session.attributedUrls.has(url)) { return; }
     this.attribute(session, url, contentType, tier, false);
   }
 
   private pickSessionAndTier(url: string): { session: VideoSession | null; tier: AttributionTier } {
-    const incoming = urlIdHints(url);
+    const incoming = parseUrlIdHints(url);
     const indirect: VideoSession[] = [];
-    for (const session of this.sessionsById.values()) {
+    for (const session of [...this.sessionById.values()]) {
+      if (!session.elementRef.deref()) {
+        this.releaseSessionById(session.id);
+        continue;
+      }
       if (isHttpUrl(session.src)) { continue; }
       indirect.push(session);
-      for (const d of incoming) {
-        if (session.idHints.has(d)) {
-          return { session, tier: 1 };
-        }
+      for (const hint of incoming) {
+        if (session.idHints.has(hint)) { return { session, tier: 1 }; }
       }
     }
-
-    if (this.lastBoundSession && this.sessionsById.has(this.lastBoundSession.id)) {
+    if (this.lastBoundSession && this.sessionById.has(this.lastBoundSession.id)) {
       return { session: this.lastBoundSession, tier: 2 };
     }
-
-    if (indirect.length === 1) {
-      return { session: indirect[0], tier: 3 };
-    }
-
-    return { session: null, tier: 3 };
+    return { session: indirect.length === 1 ? indirect[0] : null, tier: 3 };
   }
 
-  private attribute(session: VideoSession, url: string, contentType: string, tier: AttributionTier, locked: boolean): void {
-    const claim = this.ledger.claim(url, session.id, tier, performance.now(), locked);
-    const ownerSession = claim.ownerId === session.id ? session : this.sessionsById.get(claim.ownerId);
-    if (!ownerSession) { return; }
-    if (ownerSession.attributedUrls.has(url)) { return; }
-    this.recordAttribution(ownerSession, url, contentType, tier, locked || claim.ownerId !== session.id);
+  private attribute(session: VideoSession, url: string, contentType: string, tier: AttributionTier, isLocked: boolean): void {
+    const claim = this.ledger.claim(url, session.id, tier, performance.now(), isLocked);
+    const ownerSession = claim.ownerId === session.id ? session : this.sessionById.get(claim.ownerId);
+    if (!ownerSession || ownerSession.attributedUrls.has(url)) { return; }
+    this.recordAttribution(ownerSession, url, contentType, tier, isLocked || claim.ownerId !== session.id);
   }
 
-  private recordAttribution(session: VideoSession, url: string, contentType: string, tier: AttributionTier, locked: boolean): void {
-    session.attributedUrls.set(url, {
-      contentType,
-      capturedAt: performance.now(),
-      tier,
-      lockedByMse: locked,
-    });
-    // Provisional claims do NOT update idHints — a v-2 prefetch URL provisionally
-    // attributed to lastBoundSession=v-1 would otherwise add v-2's __vid to v-1's set,
-    // and v-2's own later URLs would forever tier-1 match v-1.
-    if (locked || tier === 0 || tier === 1 || tier === "mse") {
+  private recordAttribution(session: VideoSession, url: string, contentType: string, tier: AttributionTier, isLocked: boolean): void {
+    session.attributedUrls.set(url, { contentType, capturedAt: performance.now(), tier, isLockedByMse: isLocked });
+    // Provisional claims must NOT update idHints — a prefetched v-2 URL would otherwise poison v-1's hints.
+    if (isLocked || tier === 0 || tier === 1 || tier === "mse") {
       this.addIdHints(session, url);
     }
     if (session.state === "inert" || session.state === "armed" || session.state === "waiting") {
@@ -890,37 +745,26 @@ class MediaAttribution {
     if (url.includes("efg=")) {
       const duration = fbCdnDuration(url);
       if (duration > 0) {
-        this.durationByUrl.set(url, duration);
-        if (this.durationByUrl.size > DURATIONS_CAP) {
-          this.durationByUrl.delete(this.durationByUrl.keys().next().value!);
-        }
-        this.sendMediaMetadata({
-          tracks: [{ url, mime: contentType || undefined }],
-          sessionId: session.id,
-          duration,
-        });
+        this.setUrlDuration(url, duration);
+        this.sendMediaMetadata([{ url, mime: contentType || undefined }], { sessionId: session.id, duration, durationRank: 2 });
       }
     }
-    console.log(`${LOG_PREFIX} ${session.id} +=`, url, { hint: contentType, count: session.attributedUrls.size, tier, locked, state: session.state });
+    if (!session.hasMetadata || session.pendingThumbnail) {
+      this.sendSessionMetadata(session);
+    }
   }
 
   private isMediaUrl(url: string, contentType: string): boolean {
     if (!isHttpUrl(url)) { return false; }
-    const extension = fileExtension(filenameFromUrl(url));
     const mime = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
-    return isCatCatchMedia(extension, mime);
+    return isCatCatchMedia(toFileExtension(toUrlFilename(url)), mime);
   }
 
   private transition(session: VideoSession, next: VideoSessionState, reason: string): void {
-    const changed = session.state !== next;
-    if (changed) {
-      const previous = session.state;
-      session.state = next;
-      console.log(`${LOG_PREFIX} ${session.id} state ${previous} → ${next}`, { reason });
-    }
+    const hasChanged = session.state !== next;
+    if (hasChanged) { session.state = next; }
     this.notifyResolveListener(session, next, reason);
-    if (changed && (next === "dispatched" || next === "failed" || next === "refused")) {
-      // Re-arm so the user can click again without reloading.
+    if (hasChanged && (next === "dispatched" || next === "failed" || next === "refused")) {
       setTimeout(() => {
         if (session.state === next) {
           this.transition(session, session.attributedUrls.size > 0 ? "ready" : "armed", "terminal-reset");
@@ -930,17 +774,31 @@ class MediaAttribution {
   }
 
   private notifyResolveListener(session: VideoSession, state: VideoSessionState, reason: string): void {
-    const element = session.elementRef.deref();
-    if (!element) { return; }
-    const listener = this.selectionListenerByElement.get(element);
+    const listener = session.onResolveState;
     if (!listener) { return; }
     try { listener(state, reason); } catch { /* swallow */ }
   }
 
   attributedUrlsFor(element: HTMLMediaElement | null): string[] {
     if (!element) { return []; }
-    const session = this.sessionsByElement.get(element);
+    const session = this.sessionByElement.get(element);
     return session ? [...session.attributedUrls.keys()] : [];
+  }
+
+  private resolveSession(element: HTMLMediaElement, session: VideoSession, pageUrl: URL, hints: ResolveHints): Resolution {
+    const matchClickedVideo = this.buildClickedVideoMatcher(pageUrl, element);
+    const rawSrc = element.srcObject ? "" : (element.currentSrc || element.src || session.src);
+    const directSrc = isHttpUrl(rawSrc) ? rawSrc : "";
+    const allViews = [...this.sessionById.values()].flatMap((s) =>
+      [...s.attributedUrls].map(([url, meta]) => toAttributedUrlView(url, meta, matchClickedVideo)),
+    );
+    const ctx: ResolveContext = {
+      clicked: toSessionSnapshot(session, matchClickedVideo, directSrc),
+      pageUrl,
+      hints,
+      clickedVideoUrls: allViews.filter((view) => view.clickedVideo === "same"),
+    };
+    return selectMedia(ctx, (idHint) => allViews.filter((view) => parseUrlIdHints(view.url).has(idHint)));
   }
 
   async selectMediaForElement(
@@ -951,41 +809,24 @@ class MediaAttribution {
     if (!element) {
       return { kind: "refused", message: chrome.i18n.getMessage("errorMediaSourceUnrecognized") };
     }
-    const session = this.bootstrapSession(element);
+    const session = this.updateSession(element);
     if (!session) {
       return { kind: "refused", message: chrome.i18n.getMessage("errorMediaSourceUnrecognized") };
     }
 
-    const directSrc = () => {
-      const src = element.srcObject ? "" : (element.currentSrc || element.src || session.src);
-      return isHttpUrl(src) ? src : "";
-    };
-    const hasStream = [...session.attributedUrls.entries()].some(
-      ([url, meta]) => isStreamUrl(url, meta.contentType),
-    );
-    const skippedNonStreams = !directSrc() && session.attributedUrls.size > 0 && !hasStream;
-    if (!directSrc() && (session.attributedUrls.size === 0 || !hasStream)) {
+    const rawSrc = element.srcObject ? "" : (element.currentSrc || element.src || session.src);
+    const hasDirectSrc = isHttpUrl(rawSrc);
+    const hasStream = [...session.attributedUrls].some(([url, meta]) => isStreamUrl(url, meta.contentType));
+    const shouldRetryAll = !hasDirectSrc && session.attributedUrls.size > 0 && !hasStream;
+    if (!hasDirectSrc && !hasStream) {
       await this.fetchUrlsFromBackground(session, session.attributedUrls.size > 0);
     }
 
     const pageUrl = new URL(location.href);
-    const findUrlsByIdHint: FindUrlsByIdHint = (idHint) =>
-      this.viewsOfAllSessions(this.buildClickedVideoMatcher(pageUrl, element)).filter((view) => urlIdHints(view.url).has(idHint));
-
-    const buildCtx = (): ResolveContext => {
-      const matchClickedVideo = this.buildClickedVideoMatcher(pageUrl, element);
-      return {
-        clicked: toSessionSnapshot(session, matchClickedVideo, directSrc()),
-        pageUrl,
-        hints,
-        clickedVideoUrls: this.viewsOfAllSessions(matchClickedVideo).filter((view) => view.clickedVideo === "same"),
-      };
-    };
-
-    let initial = trySelect(buildCtx(), findUrlsByIdHint);
-    if (initial.kind === "pending" && skippedNonStreams) {
+    let initial = this.resolveSession(element, session, pageUrl, hints);
+    if (initial.kind === "pending" && shouldRetryAll) {
       await this.fetchUrlsFromBackground(session, false);
-      initial = trySelect(buildCtx(), findUrlsByIdHint);
+      initial = this.resolveSession(element, session, pageUrl, hints);
     }
     if (initial.kind !== "pending") {
       return this.finishResolution(element, session, initial);
@@ -995,30 +836,29 @@ class MediaAttribution {
     let lastPendingReason = initial.reason;
 
     return new Promise<Resolution>((resolve) => {
-      let settled = false;
-      const finish = (result: Resolution) => {
-        if (settled) { return; }
-        settled = true;
-        this.selectionListenerByElement.delete(element);
-        clearTimeout(timer);
-        resolve(this.finishResolution(element, session, result));
-      };
-
-      this.selectionListenerByElement.set(element, (state, reason) => {
+      let isSettled = false;
+      const listener: ResolveStateListener = (state, reason) => {
         onStateChange?.(state, reason);
-        // onMediaEmptied fires "refused" through this channel; don't run strategy on a torn-down snapshot.
         if (state === "refused" || state === "failed") {
           finish({ kind: "refused", message: reason });
           return;
         }
-        const next = trySelect(buildCtx(), findUrlsByIdHint);
+        const next = this.resolveSession(element, session, pageUrl, hints);
         if (next.kind === "pending") {
           lastPendingReason = next.reason;
           return;
         }
         finish(next);
-      });
+      };
+      const finish = (result: Resolution): void => {
+        if (isSettled) { return; }
+        isSettled = true;
+        if (session.onResolveState === listener) { session.onResolveState = undefined; }
+        clearTimeout(timer);
+        resolve(this.finishResolution(element, session, result));
+      };
 
+      session.onResolveState = listener;
       const timer = setTimeout(() => {
         const isUnrecognizedMse = session.mimeTypes.size > 0
           && lastPendingReason === chrome.i18n.getMessage("waitingForVideoResource");
@@ -1030,16 +870,9 @@ class MediaAttribution {
     });
   }
 
-  // Reaches across sessions for a prefetched URL claimed by a sibling before the new <video> existed.
-  private viewsOfAllSessions(matchClickedVideo: MatchClickedVideo): AttributedUrlView[] {
-    return [...this.sessionsById.values()].flatMap((session) =>
-      [...session.attributedUrls].map(([url, meta]) => toView(url, meta, matchClickedVideo)));
-  }
-
-  // When no known file has the element's length, this site's MSE duration isn't the file's, so durations stay silent.
   private buildClickedVideoMatcher(pageUrl: URL, element: HTMLMediaElement): MatchClickedVideo {
     const target = element.duration;
-    const isSameLength = (duration: number) => Math.abs(duration - target) <= SAME_DURATION_TOLERANCE_S;
+    const isSameLength = (duration: number): boolean => Math.abs(duration - target) <= SAME_DURATION_TOLERANCE_S;
     const canCompare = Number.isFinite(target) && target > 0 && [...this.durationByUrl.values()].some(isSameLength);
     return (url) => {
       const byPage = matchClickedVideoById(url, pageUrl);
@@ -1051,76 +884,42 @@ class MediaAttribution {
     };
   }
 
-  // Worker-based MediaSourceHandle bypasses the MSE probe — the probe only patches
-  // main-thread MediaSource/fetch/XHR. Combine two fallback sources:
-  // 1. Background's webRequest captures (URLs the player already fetched; restricted to
-  //    stream manifests when the session already attributed its own URL so unrelated probe
-  //    videos in the same tab cannot turn a single stream into "multiple media found")
-  // 2. Page's embedded JSON data (all quality levels from the DASH manifest)
-  private async fetchUrlsFromBackground(session: VideoSession, streamsOnly: boolean): Promise<void> {
+  // Worker-based MediaSourceHandle bypasses the main-thread MSE probe; fall back to background captures and page JSON.
+  private async fetchUrlsFromBackground(session: VideoSession, isStreamsOnly: boolean): Promise<void> {
     const element = session.elementRef.deref();
     const videoDuration = element instanceof HTMLVideoElement && Number.isFinite(element.duration) ? element.duration : 0;
     const now = performance.now();
     const wallOffset = Date.now() - now;
 
-    const addUrl = (url: string, mime: string, capturedAt: number): void => {
+    function addUrl(url: string, mime: string, capturedAt: number): void {
       if (session.attributedUrls.has(url)) { return; }
       const urlDuration = fbCdnDuration(url);
       if (videoDuration > 0 && urlDuration > 0 && Math.abs(videoDuration - urlDuration) > 2) { return; }
-      session.attributedUrls.set(url, { contentType: mime, capturedAt, tier: 0, lockedByMse: false });
-    };
+      session.attributedUrls.set(url, { contentType: mime, capturedAt, tier: 0, isLockedByMse: false });
+    }
 
     try {
       const response = await chrome.runtime.sendMessage({ type: "request_tab_video_resources" });
       if (Array.isArray(response?.urls)) {
         for (const entry of response.urls) {
           const mime = entry.mime || "";
-          if (streamsOnly && !isStreamUrl(entry.url, mime)) { continue; }
+          if (isStreamsOnly && !isStreamUrl(entry.url, mime)) { continue; }
           const rawCapturedAt = typeof entry.capturedAt === "number" && entry.capturedAt > 0
             ? Math.min(now, Math.max(0, entry.capturedAt - wallOffset))
             : now;
-          const capturedAt = Math.max(session.lastBoundAt, rawCapturedAt);
-          addUrl(entry.url, mime, capturedAt);
+          addUrl(entry.url, mime, Math.max(session.lastBoundAt, rawCapturedAt));
         }
       }
     } catch { /* Extension context invalidated. */ }
 
-    // Page's embedded JSON often contains higher-quality DASH representation URLs that
-    // the adaptive player hasn't fetched yet.
-    if (!streamsOnly || [...session.attributedUrls.keys()].some(isInstagramCdnUrl)) {
-      for (const url of this.parseFbCdnUrlsFromPage()) { addUrl(url, "", now); }
+    if (!isStreamsOnly || [...session.attributedUrls.keys()].some(isInstagramCdnUrl)) {
+      for (const url of parseFbCdnUrlsFromPage()) { addUrl(url, "", now); }
     }
-
-    if (session.attributedUrls.size > 0) {
-      console.log(`${LOG_PREFIX} ${session.id} populated ${session.attributedUrls.size} url(s) from background`);
-    }
-  }
-
-  private parseFbCdnUrlsFromPage(): string[] {
-    const results: string[] = [];
-    for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="application/json"]')) {
-      const text = script.textContent;
-      if (!text || !text.includes("fbcdn")) { continue; }
-      const regex = /https?:(?:\\\/){2}[^"]*\.fbcdn\.net[^"]*\.mp4\?(?:[^"\\<>]|\\u(?!003[cCeE])[0-9a-fA-F]{4}|\\[/\\])*/g;
-      let m;
-      while ((m = regex.exec(text)) !== null) {
-        const url = m[0]
-          .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-          .replace(/\\\//g, "/")
-          .replace(/&amp;/g, "&");
-        if (isInstagramCdnUrl(url)) { results.push(url); }
-      }
-    }
-    return results;
   }
 
   private finishResolution(element: HTMLMediaElement, session: VideoSession, resolution: Resolution): Resolution {
     if (resolution.kind === "selection") {
-      const label = extractMediaLabel(element);
-      if (label && label !== session.mediaLabel) {
-        session.mediaLabel = label;
-        this.emitMediaMetadata(element, session);
-      }
+      this.refreshMediaLabel(element, session);
       this.transition(session, "resolving", "selection-dispatch");
       return { ...resolution, mediaLabel: session.mediaLabel };
     }
@@ -1130,11 +929,11 @@ class MediaAttribution {
     return resolution;
   }
 
-  markDispatchResult(element: HTMLMediaElement | null, ok: boolean, message: string): void {
+  setDispatchResult(element: HTMLMediaElement | null, isOk: boolean, message: string): void {
     if (!element) { return; }
-    const session = this.sessionsByElement.get(element);
+    const session = this.sessionByElement.get(element);
     if (!session) { return; }
-    this.transition(session, ok ? "dispatched" : "failed", message);
+    this.transition(session, isOk ? "dispatched" : "failed", message);
   }
 }
 
@@ -1152,17 +951,16 @@ declare global {
   }
 }
 
-let attributionInstance: MediaAttribution | null = null;
-
 export function startMediaAttribution(): void {
-  if (attributionInstance) { return; }
-  attributionInstance = new MediaAttribution();
-  attributionInstance.start();
+  if (window.__gdPageMedia) { return; }
+  const attribution = new MediaAttribution();
+  attribution.start();
   window.__gdPageMedia = {
-    attributedUrlsForElement: (element) => attributionInstance?.attributedUrlsFor(element) ?? [],
+    attributedUrlsForElement: (element) => attribution.attributedUrlsFor(element),
     selectMediaForElement: (element, hints, onStateChange) =>
-     attributionInstance?.selectMediaForElement(element, hints, onStateChange) ?? Promise.resolve({ kind: "refused" as const, message: "attribution not ready" }),
-    markDispatchResult: (element, ok, message) =>
-      attributionInstance?.markDispatchResult(element, ok, message),
+      attribution.selectMediaForElement(element, hints, onStateChange),
+    markDispatchResult: (element, isOk, message) => {
+      attribution.setDispatchResult(element, isOk, message);
+    },
   };
 }

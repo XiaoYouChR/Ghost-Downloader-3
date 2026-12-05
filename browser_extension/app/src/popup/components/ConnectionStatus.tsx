@@ -1,22 +1,83 @@
+import type {JSX} from "react";
 import {Button, makeStyles, Spinner, tokens, Tooltip, typographyStyles} from "@fluentui/react-components";
 import {
-    CheckmarkCircleRegular,
-    Open16Regular,
-    PlugDisconnectedRegular,
-    WarningRegular,
+  CheckmarkCircleRegular,
+  Open16Regular,
+  PlugDisconnectedRegular,
+  WarningRegular,
 } from "@fluentui/react-icons";
 
 import type {DesktopConnectionState} from "../../shared/types";
-import type {AccentTone} from "../../shared/utils";
-import {connectionLabel, connectionTone} from "../../shared/utils";
 
-const TONE_COLORS: Record<AccentTone, string> = {
-  neutral: tokens.colorNeutralForeground3,
-  info: tokens.colorNeutralForeground3,
-  success: tokens.colorStatusSuccessForeground1,
-  warning: tokens.colorStatusWarningForeground1,
-  danger: tokens.colorStatusDangerForeground1,
-};
+export interface ConnectionStatusProps {
+  state: DesktopConnectionState;
+  message: string;
+  pendingCount: number;
+  onLaunchDesktop: () => void;
+  onRequestPairing: () => void;
+  onRefreshConnection: () => void;
+}
+
+interface ConnectionView {
+  label: string;
+  color: string;
+  icon: JSX.Element;
+  action: { onClick: () => void; hint: string } | null;
+}
+
+function buildConnectionView(
+  state: DesktopConnectionState,
+  message: string,
+  onRequestPairing: () => void,
+  onRefreshConnection: () => void,
+): ConnectionView {
+  const customLabel = message.trim();
+  switch (state) {
+    case "connected":
+      return {
+        label: chrome.i18n.getMessage("connected"),
+        color: tokens.colorStatusSuccessForeground1,
+        icon: <CheckmarkCircleRegular />,
+        action: null,
+      };
+    case "connecting":
+    case "authenticating":
+      return {
+        label: customLabel || chrome.i18n.getMessage(state),
+        color: tokens.colorNeutralForeground3,
+        icon: <Spinner size="extra-tiny" />,
+        action: null,
+      };
+    case "missing_token":
+      return {
+        label: customLabel || chrome.i18n.getMessage("awaitingPairing"),
+        color: tokens.colorStatusWarningForeground1,
+        icon: <WarningRegular />,
+        action: { onClick: onRequestPairing, hint: chrome.i18n.getMessage("autoPair") },
+      };
+    case "unauthorized":
+      return {
+        label: customLabel || chrome.i18n.getMessage("tokenInvalid"),
+        color: tokens.colorStatusDangerForeground1,
+        icon: <WarningRegular />,
+        action: { onClick: onRequestPairing, hint: chrome.i18n.getMessage("autoPair") },
+      };
+    case "disconnected":
+      return {
+        label: customLabel || chrome.i18n.getMessage("disconnected"),
+        color: tokens.colorStatusDangerForeground1,
+        icon: <WarningRegular />,
+        action: { onClick: onRefreshConnection, hint: chrome.i18n.getMessage("reconnect") },
+      };
+    default:
+      return {
+        label: customLabel || chrome.i18n.getMessage("disconnected"),
+        color: tokens.colorNeutralForeground3,
+        icon: <PlugDisconnectedRegular />,
+        action: null,
+      };
+  }
+}
 
 const useStyles = makeStyles({
   root: {
@@ -61,36 +122,18 @@ export function ConnectionStatus({
   onLaunchDesktop,
   onRequestPairing,
   onRefreshConnection,
-}: {
-  state: DesktopConnectionState;
-  message: string;
-  pendingCount: number;
-  onLaunchDesktop: () => void;
-  onRequestPairing: () => void;
-  onRefreshConnection: () => void;
-}) {
+}: ConnectionStatusProps): JSX.Element {
   const styles = useStyles();
-  const tone = connectionTone(state);
-
-  const label = state === "connected" ? chrome.i18n.getMessage("connected") : connectionLabel(state, message);
-  const text = pendingCount > 0 ? chrome.i18n.getMessage("pendingQueueBadge", [label, String(pendingCount)]) : label;
-  const action =
-    state === "missing_token" || state === "unauthorized"
-      ? { onClick: onRequestPairing, hint: chrome.i18n.getMessage("autoPair") }
-      : state === "disconnected"
-        ? { onClick: onRefreshConnection, hint: chrome.i18n.getMessage("reconnect") }
-        : null;
+  const { label, color, icon, action } = buildConnectionView(
+    state,
+    message,
+    onRequestPairing,
+    onRefreshConnection,
+  );
+  const text = pendingCount > 0
+    ? chrome.i18n.getMessage("pendingQueueBadge", [label, String(pendingCount)])
+    : label;
   const tooltipText = action ? `${text} (${action.hint})` : text;
-  const icon =
-    tone === "info" ? (
-      <Spinner size="extra-tiny" />
-    ) : tone === "success" ? (
-      <CheckmarkCircleRegular />
-    ) : tone === "warning" || tone === "danger" ? (
-      <WarningRegular />
-    ) : (
-      <PlugDisconnectedRegular />
-    );
 
   return (
     <div className={styles.root}>
@@ -100,18 +143,14 @@ export function ConnectionStatus({
           role={action ? "button" : undefined}
           tabIndex={action ? 0 : undefined}
           onClick={action?.onClick}
-          onKeyDown={
-            action
-              ? (event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    action.onClick();
-                  }
-                }
-              : undefined
-          }
+          onKeyDown={action ? (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              action.onClick();
+            }
+          } : undefined}
         >
-          <span className={styles.icon} style={{ color: TONE_COLORS[tone] }}>
+          <span className={styles.icon} style={{ color }}>
             {icon}
           </span>
           <span className={styles.label}>{text}</span>
