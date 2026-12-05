@@ -16,6 +16,9 @@ const FRAME_INTERVAL_MS = 180;
 const ANGLE_STEP = Math.PI / 12;
 
 export async function loadBaseIcons(): Promise<void> {
+  if (!chrome.action?.setIcon) {
+    return;
+  }
   try {
     const response = await fetch(chrome.runtime.getURL("icon48.png"));
     const blob = await response.blob();
@@ -61,7 +64,7 @@ function drawIcon(size: 16 | 32, icon: ImageBitmap, arc: { start: number; end: n
 }
 
 function pushIcon(arc: { start: number; end: number }): void {
-  if (!baseIcon16 || !baseIcon32) {
+  if (!baseIcon16 || !baseIcon32 || !chrome.action?.setIcon) {
     return;
   }
   chrome.action.setIcon({
@@ -79,7 +82,7 @@ function resetIcon(): void {
   stopIndeterminate();
   isShowingProgress = false;
   lastProgressBucket = -1;
-  chrome.action.setIcon({
+  chrome.action?.setIcon?.({
     path: { 16: "icon16.png", 32: "icon32.png", 48: "icon48.png", 128: "icon128.png" },
   });
 }

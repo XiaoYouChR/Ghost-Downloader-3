@@ -23,6 +23,7 @@ import {
   RESOURCE_PERSIST_DEBOUNCE_MS,
 } from "./constants";
 import {findTab, loadSessionState, queryTabs, saveSessionState} from "./chrome-helpers";
+import type {CreateTaskRequest} from "./desktop-bridge";
 import {resourceNameFromCapture, taskNameForResource, taskTitleForResources} from "./download-spec";
 import {
   isAllowedHeader,
@@ -65,7 +66,7 @@ type NetworkResponseMeta = {
 };
 
 export interface ResourceBridgeOptions {
-  sendDesktopRequest: (payload: Record<string, unknown>) => Promise<CommandResult>;
+  sendDesktopRequest: (request: CreateTaskRequest) => Promise<CommandResult>;
   onResourcesChanged?: () => void;
   onThumbnailAdded?: (id: string, dataUrl: string) => void;
 }

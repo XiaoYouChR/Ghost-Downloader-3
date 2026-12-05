@@ -162,10 +162,6 @@ export function usePopupBridge(activeView: PopupView) {
   const toastTimerRef = useRef<number | null>(null);
   const portRef = useRef<chrome.runtime.Port | null>(null);
   const activeViewRef = useRef(activeView);
-  const connectionStateRef = useRef(payload.connectionState);
-  const hasCheckedInitialWakeRef = useRef(false);
-
-  connectionStateRef.current = payload.connectionState;
 
   const showToast = useCallback((message: string, intent: ToastIntent = "info") => {
     if (!mountedRef.current) {
@@ -194,6 +190,10 @@ export function usePopupBridge(activeView: PopupView) {
       if (!mountedRef.current) {
         return;
       }
+      if (event.type === "wake") {
+        wakeDesktop();
+        return;
+      }
       if (event.type === "thumbnail") {
         setThumbnails((prev) => ({ ...prev, [event.id]: event.dataUrl }));
         return;
@@ -202,12 +202,6 @@ export function usePopupBridge(activeView: PopupView) {
         setPayload((prev) => ({ ...prev, ...event.patch }));
         if (event.thumbnails) {
           setThumbnails(event.thumbnails);
-        }
-        if (!hasCheckedInitialWakeRef.current && event.patch.connectionState !== undefined) {
-          hasCheckedInitialWakeRef.current = true;
-          if (event.patch.connectionState === "disconnected" && (event.patch.pendingTaskCount ?? 0) > 0) {
-            wakeDesktop();
-          }
         }
       }
     };
@@ -427,9 +421,6 @@ export function usePopupBridge(activeView: PopupView) {
           { type: "popup_send_resource", resourceId, variantUrl },
           chrome.i18n.getMessage("errorSendResourceFailed"),
         );
-        if (connectionStateRef.current === "disconnected") {
-          wakeDesktop();
-        }
         showToast(result.message || chrome.i18n.getMessage("resourceProcessed"), "success");
       } catch (error) {
         showToast(errorMessageOr(error, chrome.i18n.getMessage("errorSendResourceFailed")), "error");
@@ -461,9 +452,6 @@ export function usePopupBridge(activeView: PopupView) {
       }));
       const failedCount = results.filter((r) => r.status === "rejected").length;
       const okCount = ids.length - failedCount;
-      if (okCount > 0 && connectionStateRef.current === "disconnected") {
-        wakeDesktop();
-      }
       if (failedCount === 0) {
         showToast(chrome.i18n.getMessage("resourcesSentSummary", [String(okCount)]), "success");
       } else if (okCount === 0) {
@@ -485,9 +473,6 @@ export function usePopupBridge(activeView: PopupView) {
           { type: "popup_merge_resources", resourceIds: ids },
           chrome.i18n.getMessage("errorOnlineMergeFailed"),
         );
-        if (connectionStateRef.current === "disconnected") {
-          wakeDesktop();
-        }
         showToast(result.message || chrome.i18n.getMessage("resourceSentToDesktop"), "success");
         return true;
       } catch (error) {
@@ -621,9 +606,6 @@ export function usePopupBridge(activeView: PopupView) {
           { type: "popup_send_images", images, pageUrl },
           chrome.i18n.getMessage("errorSendImagesFailed"),
         );
-        if (connectionStateRef.current === "disconnected") {
-          wakeDesktop();
-        }
         showToast(result.message || chrome.i18n.getMessage("imagesSent"), "success");
         return true;
       } catch (error) {

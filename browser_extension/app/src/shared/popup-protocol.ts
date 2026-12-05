@@ -13,7 +13,8 @@ export type PopupPortMessage = { type: "set_view"; view: PopupView };
 
 export type PopupEvent =
   | { type: "state"; patch: Partial<PopupState>; thumbnails?: Record<string, string> }
-  | { type: "thumbnail"; id: string; dataUrl: string };
+  | { type: "thumbnail"; id: string; dataUrl: string }
+  | { type: "wake" };
 
 // One-shot commands over chrome.runtime.sendMessage; state updates arrive via PopupEvent.
 export type PopupCommand =

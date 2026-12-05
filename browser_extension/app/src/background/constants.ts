@@ -1,6 +1,8 @@
 import type {AdvancedFeatureKey} from "../shared/types";
 
 export const PROTOCOL_VERSION = 2;
+export const CANDIDATE_PORTS = [14370, 24370, 34370, 44370, 38370];
+export const DEFAULT_SERVER_URL = "ws://127.0.0.1:14370";
 export const RECONNECT_ALARM = "gd-reconnect";
 export const RESOURCE_LIMIT = 120;
 export const HEADER_SNAPSHOT_LIMIT = 80;

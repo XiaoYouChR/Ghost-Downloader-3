@@ -10,7 +10,9 @@ export type TabMessageResult<T> = {
 
 // Bridges store transient state here. Prefer session (cleared at browser close); Firefox
 // has no chrome.storage.session, so fall back to local.
-const bridgeStorage = chrome.storage.session ?? chrome.storage.local;
+function bridgeStorage(): chrome.storage.StorageArea {
+  return chrome.storage.session ?? chrome.storage.local;
+}
 
 export async function loadLocalState<T extends Record<string, unknown>>(defaults: T): Promise<T> {
   const items = await chrome.storage.local.get(defaults);
@@ -22,12 +24,12 @@ export async function saveLocalState(values: Record<string, unknown>): Promise<v
 }
 
 export async function loadSessionState<T extends Record<string, unknown>>(defaults: T): Promise<T> {
-  const items = await bridgeStorage.get(defaults);
+  const items = await bridgeStorage().get(defaults);
   return items as T;
 }
 
 export async function saveSessionState(values: Record<string, unknown>): Promise<void> {
-  await bridgeStorage.set(values);
+  await bridgeStorage().set(values);
 }
 
 export async function queryTabs(queryInfo: chrome.tabs.QueryInfo): Promise<chrome.tabs.Tab[]> {

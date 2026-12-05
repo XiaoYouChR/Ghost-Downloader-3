@@ -2,7 +2,6 @@ import type {
   CommandResult,
   PopupState,
   PopupView,
-  TaskSummary,
   TrackComposition,
 } from "./shared/types";
 import type {PopupCommand, PopupEvent, PopupPortMessage} from "./shared/popup-protocol";
@@ -13,6 +12,7 @@ import {createResourceBridge} from "./background/resource-bridge";
 import {
   IS_MEDIA_BUTTON_ENABLED_KEY,
   MIN_TAKE_SIZE_KB_KEY,
+  SHOULD_AUTO_SELECT_PORT_KEY,
   SHOULD_TAKE_DOWNLOADS_KEY,
   SHOULD_TAKE_UNKNOWN_SIZE_KEY,
   SKIP_DOMAINS_KEY,
@@ -29,7 +29,6 @@ import {
 import {onResponseStartedExtraInfoSpec, onSendHeadersExtraInfoSpec} from "./shared/browser";
 import {domainFromUrl} from "./shared/utils";
 import {loadBaseIcons, updateIconForTasks} from "./background/icon-progress";
-import {enqueue, flush, pendingCount} from "./background/task-queue";
 
 const CAPTURED_REQUEST_TYPES: NonNullable<chrome.webRequest.RequestFilter["types"]> = [
   "main_frame",
@@ -81,29 +80,6 @@ function pushToPorts(event: PopupEvent, filter?: (view: PopupView) => boolean): 
     }
     postToPort(port, event);
   }
-}
-
-function withOpenWhenDone(tasks: TaskSummary[]): TaskSummary[] {
-  return tasks.map((task) => ({ ...task, shouldOpenWhenDone: openWhenDoneIds.has(task.taskId) }));
-}
-
-async function pushDesktopPatch(): Promise<void> {
-  if (popupPorts.size === 0) {
-    return;
-  }
-  const desktop = desktopBridge.buildSnapshot();
-  pushToPorts({
-    type: "state",
-    patch: {
-      connectionState: desktop.connectionState,
-      connectionMessage: desktop.connectionMessage,
-      desktopVersion: desktop.desktopVersion,
-      token: desktop.token,
-      serverUrl: desktop.serverUrl,
-      tasks: withOpenWhenDone(desktop.tasks),
-      pendingTaskCount: await pendingCount(),
-    },
-  });
 }
 
 function scheduleResourcesPush(): void {
@@ -174,93 +150,30 @@ async function pushActiveTabUpdate(preferredTabId?: number | null): Promise<void
   }
 }
 
-async function syncPendingBadge(count?: number): Promise<void> {
-  const total = count ?? await pendingCount();
-  void chrome.action.setBadgeText({ text: total > 0 ? String(total) : "" });
-}
-
-async function flushQueue(): Promise<void> {
-  const results = await flush(async (payload) => {
-    const result = await desktopBridge.sendRequest(payload);
-    if (result.ok && result.isDrafted && result.taskId) {
-      pendingDraftedTaskIds.add(result.taskId);
-    }
-    return result;
-  });
-  const remaining = await pendingCount();
-  await syncPendingBadge(remaining);
-  pushToPorts({ type: "state", patch: { pendingTaskCount: remaining } });
-  if (!results.some((result) => result.ok && result.isDrafted) && results.some((result) => result.ok)) {
-    void openActionPopup();
-  }
-}
-
-async function sendTaskOrEnqueue(payload: Record<string, unknown>): Promise<CommandResult> {
-  if (!desktopBridge.isReady() && (await pendingCount()) === 0) {
-    await desktopBridge.connect();
-  }
-  if (desktopBridge.isReady()) {
-    try {
-      return await desktopBridge.sendRequest(payload);
-    } catch (error) {
-      if (desktopBridge.isReady()) {
-        throw error;
-      }
-    }
-  }
-  const count = await enqueue(payload);
-  void syncPendingBadge(count);
-  pushToPorts({ type: "state", patch: { pendingTaskCount: count } });
-  desktopBridge.scheduleReconnect();
-  return { ok: true, message: chrome.i18n.getMessage("taskQueued") };
-}
-
-const openWhenDoneIds = new Set<string>();
-const pendingDraftedTaskIds = new Set<string>();
-
-function onTaskSent(result: CommandResult): void {
-  if (!result.ok) {
-    return;
-  }
-  // Drafted tasks bring up the desktop confirmation window; wait for them to appear in task_snapshot.
-  if (result.isDrafted) {
-    if (result.taskId) {
-      pendingDraftedTaskIds.add(result.taskId);
-    }
-    return;
-  }
-  void openActionPopup();
-}
-
-function onTaskSnapshotChanged(tasks: TaskSummary[]): void {
-  updateIconForTasks(tasks);
-  let hasConfirmedDraft = false;
-  for (const task of tasks) {
-    if (pendingDraftedTaskIds.delete(task.taskId)) {
-      hasConfirmedDraft = true;
-    }
-    if (task.status === "completed" && openWhenDoneIds.delete(task.taskId)) {
-      void desktopBridge.sendRequest({
-        type: "task_action",
-        taskId: task.taskId,
-        action: "open_file",
-      });
-    }
-  }
-  pushToPorts({ type: "state", patch: { tasks: withOpenWhenDone(tasks) } });
-  if (hasConfirmedDraft) {
-    void openActionPopup();
-  }
-}
-
 const desktopBridge = createDesktopBridge({
-  onTaskSnapshotChanged,
-  onStateChanged: () => void pushDesktopPatch(),
-  onConnected: () => void flushQueue(),
-  hasPendingTasks: async () => (await pendingCount()) > 0,
+  onStateChanged: (snapshot) => {
+    updateIconForTasks(snapshot.tasks);
+    void chrome.action?.setBadgeText?.({
+      text: snapshot.pendingTaskCount > 0 ? String(snapshot.pendingTaskCount) : "",
+    });
+    pushToPorts({ type: "state", patch: snapshot });
+  },
+  onWakeRequested: () => {
+    const firstPort = popupPorts.keys().next().value;
+    if (!firstPort) {
+      return false;
+    }
+    postToPort(firstPort, { type: "wake" });
+    return true;
+  },
+  onPopupRequested: () => {
+    if (popupPorts.size === 0) {
+      void openActionPopup();
+    }
+  },
 });
 const resourceBridge = createResourceBridge({
-  sendDesktopRequest: sendTaskOrEnqueue,
+  sendDesktopRequest: desktopBridge.request,
   onResourcesChanged: scheduleResourcesPush,
   onThumbnailAdded: (id, dataUrl) => {
     pushToPorts({ type: "thumbnail", id, dataUrl }, (view) => view === "resources");
@@ -343,19 +256,13 @@ async function buildPopupState(options: {
   );
 
   return {
-    connectionState: desktopState.connectionState,
-    connectionMessage: desktopState.connectionMessage,
-    desktopVersion: desktopState.desktopVersion,
-    token: desktopState.token,
-    serverUrl: desktopState.serverUrl,
+    ...desktopState,
     shouldTakeDownloads,
     isMediaButtonEnabled,
-    tasks: withOpenWhenDone(desktopState.tasks),
     tabId: activeTabId,
     featureStates: featureBridge.createFeatureStateMap(activeTabId),
     mediaItems: mediaPanelState.mediaItems,
     mediaPlaybackState: mediaPanelState.playbackState,
-    pendingTaskCount: await pendingCount(),
     ...resourceState,
   };
 }
@@ -416,21 +323,11 @@ async function setupBackground() {
   skipExtensions = parseExtensions(String(localState[SKIP_EXTENSIONS_KEY] ?? ""));
   skipDomains = new Set(localState[SKIP_DOMAINS_KEY] ?? []);
 
-  try {
-    const selfInfo = await chrome.management.getSelf();
-    desktopBridge.setInstallType(selfInfo.installType);
-  } catch {
-    desktopBridge.setInstallType("normal");
-  }
-
   await loadBaseIcons();
-  await desktopBridge.loadPersistentState();
+  await desktopBridge.load();
   await resourceBridge.loadPersistentState();
   await featureBridge.loadPersistentState();
-
-  const pending = await pendingCount();
-  void syncPendingBadge(pending);
-  void desktopBridge.connect(false, pending > 0);
+  void desktopBridge.open();
 }
 
 if (chrome.contextMenus) {
@@ -452,22 +349,21 @@ if (chrome.contextMenus) {
       await ready;
       const url = info.linkUrl || info.srcUrl;
       if (!url) { return; }
-      const draft = info.menuItemId === "gd-save-as";
+      const isDraft = info.menuItemId === "gd-save-as";
       const headers = resourceBridge.headersForUrl(url, info.pageUrl ?? "");
-      const result = await sendTaskOrEnqueue({
+      await desktopBridge.request({
         type: "create_task",
         source: "download",
-        draft,
+        draft: isDraft,
         title: "",
         payload: { url, headers, filename: "", size: 0, supportsRange: false },
       });
-      onTaskSent(result);
     })().catch(() => {});
   });
 }
 
-chrome.alarms.onAlarm.addListener((alarm) => {
-  void ready.then(() => desktopBridge.onReconnectAlarm(alarm));
+chrome.alarms?.onAlarm?.addListener((alarm) => {
+  void ready.then(() => desktopBridge.onAlarm(alarm));
 });
 
 chrome.runtime.onConnect.addListener((port) => {
@@ -508,7 +404,6 @@ chrome.runtime.onConnect.addListener((port) => {
     if (!popupPorts.has(port)) {
       return;
     }
-    void desktopBridge.connect();
     const initialView = popupPorts.get(port) ?? "tasks";
     const state = await buildPopupState({ currentView: initialView });
     postToPort(port, {
@@ -516,6 +411,7 @@ chrome.runtime.onConnect.addListener((port) => {
       patch: state,
       thumbnails: resourceBridge.thumbnailSnapshot(),
     });
+    void desktopBridge.open();
   })();
 });
 
@@ -523,7 +419,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") {
     return;
   }
-  desktopBridge.onLocalStorageChanged(changes);
+  if (changes[SHOULD_AUTO_SELECT_PORT_KEY]) {
+    const shouldAutoSelect = Boolean(changes[SHOULD_AUTO_SELECT_PORT_KEY].newValue ?? true);
+    void ready.then(() => desktopBridge.setAutoSelectPort(shouldAutoSelect));
+  }
 
   const settingsPatch: Partial<PopupState> = {};
   if (changes[SHOULD_TAKE_DOWNLOADS_KEY]) {
@@ -725,14 +624,13 @@ async function takeBrowserDownload(
     }
   }
 
-  const result = await resourceBridge.routeBrowserDownload(downloadItem);
-  if (result) {
-    onTaskSent(result);
-  }
+  await resourceBridge.routeBrowserDownload(downloadItem);
 }
 
 function sendReply(sendResponse: (response?: unknown) => void, response: Promise<unknown>) {
-  void response.then(sendResponse);
+  void response.then(sendResponse, (error) => {
+    sendResponse({ ok: false, message: error instanceof Error ? error.message : String(error) });
+  });
   return true;
 }
 
@@ -752,31 +650,12 @@ if (chrome.downloads?.onDeterminingFilename?.addListener) {
 async function runPopupCommand(command: PopupCommand): Promise<CommandResult> {
   await ready;
   switch (command.type) {
-    case "popup_set_token": {
-      await desktopBridge.setToken(command.token.trim());
-      const snapshot = desktopBridge.buildSnapshot();
-      return {
-        ok: true,
-        message: snapshot.connectionState === "connected"
-          ? chrome.i18n.getMessage("pairingTokenSaved")
-          : snapshot.connectionMessage,
-      };
-    }
-    case "popup_set_server_url": {
-      await desktopBridge.setServerUrl(command.serverUrl);
-      const snapshot = desktopBridge.buildSnapshot();
-      return {
-        ok: true,
-        message: snapshot.connectionState === "connected"
-          ? chrome.i18n.getMessage("serverUrlSaved")
-          : snapshot.connectionMessage,
-      };
-    }
-    case "popup_refresh_connection": {
-      await desktopBridge.connect(true);
-      const snapshot = desktopBridge.buildSnapshot();
-      return { ok: true, message: snapshot.connectionMessage };
-    }
+    case "popup_set_token":
+      return desktopBridge.setToken(command.token);
+    case "popup_set_server_url":
+      return desktopBridge.setServerUrl(command.serverUrl);
+    case "popup_refresh_connection":
+      return desktopBridge.refresh();
     case "popup_set_take_downloads":
       shouldTakeDownloads = command.enabled;
       await chrome.storage.local.set({ [SHOULD_TAKE_DOWNLOADS_KEY]: shouldTakeDownloads });
@@ -802,30 +681,18 @@ async function runPopupCommand(command: PopupCommand): Promise<CommandResult> {
       return { ok: true, playbackState: mediaPanelState.playbackState };
     }
     case "popup_request_pairing":
-      void desktopBridge.requestPairing();
+      void desktopBridge.requestPair();
       return { ok: true, message: chrome.i18n.getMessage("confirmPairing") };
     case "popup_task_action":
       if (command.action === "open_when_done") {
-        if (openWhenDoneIds.has(command.taskId)) {
-          openWhenDoneIds.delete(command.taskId);
-        } else {
-          openWhenDoneIds.add(command.taskId);
-        }
-        pushToPorts({
-          type: "state",
-          patch: { tasks: withOpenWhenDone(desktopBridge.buildSnapshot().tasks) },
-        });
+        desktopBridge.toggleOpenWhenDone(command.taskId);
         return { ok: true };
       }
-      try {
-        return await desktopBridge.sendRequest({
-          type: "task_action",
-          taskId: command.taskId,
-          action: command.action,
-        });
-      } catch (error) {
-        return { ok: false, message: error instanceof Error ? error.message : chrome.i18n.getMessage("errorTaskActionFailed") };
-      }
+      return desktopBridge.request({
+        type: "task_action",
+        taskId: command.taskId,
+        action: command.action,
+      });
     case "popup_send_resource":
       return resourceBridge.sendResource(command.resourceId, command.variantUrl);
     case "popup_merge_resources":
@@ -864,10 +731,9 @@ async function runPopupCommand(command: PopupCommand): Promise<CommandResult> {
         return { ok: false, message: error instanceof Error ? error.message : chrome.i18n.getMessage("errorMediaActionFailed") };
       }
     case "popup_send_images": {
-      let count = 0;
       for (const image of command.images) {
         const filename = toImageFilename(image.src);
-        await sendTaskOrEnqueue({
+        await desktopBridge.request({
           type: "create_task",
           source: "download",
           title: filename || image.alt.trim(),
@@ -879,9 +745,8 @@ async function runPopupCommand(command: PopupCommand): Promise<CommandResult> {
             supportsRange: false,
           },
         });
-        count += 1;
       }
-      return { ok: true, message: chrome.i18n.getMessage("imagesProcessed", [String(count)]) };
+      return { ok: true, message: chrome.i18n.getMessage("imagesProcessed", [String(command.images.length)]) };
     }
     default:
       return unknownPopupCommand(command);
@@ -963,16 +828,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "page_download_media") {
-    return sendReply(sendResponse, ready.then(async () => {
-      const result = await resourceBridge.downloadPageMedia(sender, {
-        selection: message.selection,
-        href: String(message.href ?? ""),
-        title: String(message.title ?? ""),
-        mediaLabel: typeof message.mediaLabel === "string" ? message.mediaLabel : undefined,
-      });
-      onTaskSent(result);
-      return result;
-    }));
+    return sendReply(sendResponse, ready.then(() => resourceBridge.downloadPageMedia(sender, {
+      selection: message.selection,
+      href: String(message.href ?? ""),
+      title: String(message.title ?? ""),
+      mediaLabel: typeof message.mediaLabel === "string" ? message.mediaLabel : undefined,
+    })));
   }
 
   if (message.type === "media_metadata" && (Array.isArray(message.tracks) || Array.isArray(message.partUrls))) {
