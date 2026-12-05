@@ -288,3 +288,19 @@ def test_decode_gbk_recovers_console_text():
 def test_decode_invalid_bytes_keeps_readable_text():
     decoded = decodeText(b"\xff\xfehello", fallbackEncoding="utf-8")
     assert "hello" in decoded
+
+
+def test_parse_502_proxy_network_reasons():
+    for reason, expected in (
+        ("No such host is known", "无法解析域名"),
+        ("Connection refused", "连接被拒绝"),
+        ("Proxy connection failed", "代理连接失败"),
+        ("Upstream timeout", "连接超时"),
+        ("The SSL connection could not be established", "SSL 连接失败"),
+    ):
+        output = (
+            f"22:18:00.000 WARN : Response status code does not indicate success: "
+            f"502 ({reason}). (10/10)\n"
+        )
+        error = parseError(output, 1)
+        assert expected in error.message

@@ -20,6 +20,7 @@ from app.platform.filesystem import deletePath, splitStemExt, toPosixPath, toSaf
 from ffmpeg_pack.container import buildTimeSuffix
 from .config import m3u8Config, m3u8Runtime
 from .manifest import DrmInfo, MediaTrack, eqSelector
+from .proxy import openProxy
 from .vimeo import buildVimeoFiles, matchVimeoPlaylist
 
 VOD_PROGRESS_PATTERN = re.compile(
@@ -51,20 +52,26 @@ ERROR_HINTS = (
      "服务器拒绝了请求（403），链接可能已失效（{detail}）"),
     ("response status code does not indicate success: 404",
      "资源不存在（404），链接可能已失效（{detail}）"),
+    ("no such host is known",
+     "无法解析域名，请检查网络连接（{detail}）"),
+    ("connection refused",
+     "连接被拒绝，请检查网络连接（{detail}）"),
+    ("proxy connection failed",
+     "代理连接失败，请检查代理设置（{detail}）"),
+    ("the request was canceled due to the configured httpclient.timeout",
+     "连接超时，请检查网络连接（{detail}）"),
+    ("upstream timeout",
+     "连接超时，请检查网络连接（{detail}）"),
+    ("the ssl connection could not be established",
+     "SSL 连接失败，请检查网络连接（{detail}）"),
+    ("upstream connection failed",
+     "连接失败，请检查网络连接（{detail}）"),
     ("response status code does not indicate success:",
      "服务器返回了错误（{detail}）"),
     ("notsupportedexception",
      "获取到的内容不是有效的播放列表，链接可能已失效（{detail}）"),
     ("filenotfoundexception",
      "缺少依赖程序（{detail}）"),
-    ("no such host is known",
-     "无法解析域名，请检查网络连接（{detail}）"),
-    ("connection refused",
-     "连接被拒绝，请检查网络连接（{detail}）"),
-    ("the request was canceled due to the configured httpclient.timeout",
-     "连接超时，请检查网络连接（{detail}）"),
-    ("the ssl connection could not be established",
-     "SSL 连接失败，请检查网络连接（{detail}）"),
 )
 
 LOG_PATTERN = re.compile(r"\d{2}:\d{2}:\d{2}\.\d{3}\s+(INFO|WARN|ERROR)\s*:\s*")
@@ -524,8 +531,8 @@ class M3U8TaskStep(TaskStep):
             (folder / name).write_bytes(data)
         return toPosixPath(folder / "master.m3u8")
 
-    def buildCommand(self, source: str) -> list[str]:
-        args = [source, *self._buildTransferArgs()]
+    def buildCommand(self, source: str, proxyUrl: str = "") -> list[str]:
+        args = [source, *self._buildTransferArgs(proxyUrl)]
 
         if self.selectVideo == "none":
             args.append("--drop-video=for=all")
@@ -567,7 +574,7 @@ class M3U8TaskStep(TaskStep):
                 args.append(f"--mux-import={text}")
         return args
 
-    def _buildTransferArgs(self) -> list[str]:
+    def _buildTransferArgs(self, proxyUrl: str = "") -> list[str]:
         args = [
             f"--save-dir={toPosixPath(self._saveFolder)}",
             f"--save-name={OUTPUT_STEM}",
@@ -586,8 +593,6 @@ class M3U8TaskStep(TaskStep):
             "--disable-update-check=true",
         ]
 
-        if cfg.isSpeedLimitEnabled.value:
-            args.append(f"--max-speed={int(cfg.speedLimitation.value) // 1024}K")
         if m3u8Config.adKeyword.value:
             args.append(f"--ad-keyword={m3u8Config.adKeyword.value}")
         if m3u8Config.shouldOmitDateInfo.value:
@@ -595,10 +600,6 @@ class M3U8TaskStep(TaskStep):
         if m3u8Config.shouldAllowHlsMultiExtMap.value:
             args.append("--allow-hls-multi-ext-map=true")
 
-        from app.config.cfg import proxy
-        proxyUrl = proxy()
-        if proxyUrl and proxyUrl.startswith("socks5h://"):
-            proxyUrl = "socks5://" + proxyUrl[len("socks5h://"):]
         args.append("--use-system-proxy=false")
         if proxyUrl:
             args.append(f"--custom-proxy={proxyUrl}")
@@ -621,11 +622,6 @@ class M3U8TaskStep(TaskStep):
         keyFile = self.decryptionKeyFile.strip()
         if keyFile:
             args.append(f"--key-text-file={toPosixPath(Path(keyFile))}")
-
-        for name, value in self.headers.items():
-            text = value.strip()
-            if text:
-                args.extend(["-H", f"{name}: {text}"])
 
         return args
 
@@ -727,54 +723,60 @@ class M3U8TaskStep(TaskStep):
         env = self.buildProcessEnv()
 
         outputTask = None
-        try:
-            source = await self._writeVimeoFiles() if matchVimeoPlaylist(self.task.url) else self.task.url
-            command = self.buildCommand(source)
-            self._process = await asyncio.create_subprocess_exec(
-                execPath, *command,
-                cwd=Path(execPath).parent,
-                env=env,
-                stdin=asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.STDOUT,
-            )
-            outputTask = asyncio.create_task(self._readOutput(self._process.stdout))
-
-            await self._process.wait()
-            output = await outputTask
-
-            error = parseError(output, self._process.returncode, hasDecryptionKey=self.task.hasDecryptionKey)
-            if error is not None and not self._stopping:
-                if output:
-                    logger.warning("N_m3u8DL-RE output:\n{}", output[-8192:])
-                raise error
-
-            if not self.moveOutput():
-                raise TaskError(
-                    "未找到输出文件：{detail}",
-                    detail=parseDiagnostic(output) or "N_m3u8DL-RE",
+        async with openProxy(
+            reportSpeed,
+            waitForSpeedLimit,
+            headers=self.headers,
+            readTimeout=m3u8Config.requestTimeout.value,
+        ) as proxyUrl:
+            try:
+                source = await self._writeVimeoFiles() if matchVimeoPlaylist(self.task.url) else self.task.url
+                command = self.buildCommand(source, proxyUrl)
+                self._process = await asyncio.create_subprocess_exec(
+                    execPath, *command,
+                    cwd=Path(execPath).parent,
+                    env=env,
+                    stdin=asyncio.subprocess.DEVNULL,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.STDOUT,
                 )
-        except asyncio.CancelledError:
-            if self._process is not None and self._process.returncode is None:
-                self._process.terminate()
-                try:
-                    await asyncio.wait_for(self._process.wait(), timeout=3)
-                except asyncio.TimeoutError:
-                    self._process.kill()
-                    await self._process.wait()
-            if outputTask is not None and not outputTask.done():
-                outputTask.cancel()
-                with suppress(asyncio.CancelledError):
-                    await outputTask
-            if self.task.isLive:
-                try:
-                    await asyncio.to_thread(self.moveOutput)
-                except PermissionError:
-                    logger.warning("直播录制停止后移动输出文件失败（文件被占用）: {}", self.outputPath)
-                self.setStatus(TaskStatus.COMPLETED)
-            else:
-                self.setStatus(TaskStatus.PAUSED)
-            raise
+                outputTask = asyncio.create_task(self._readOutput(self._process.stdout))
+
+                await self._process.wait()
+                output = await outputTask
+
+                error = parseError(output, self._process.returncode, hasDecryptionKey=self.task.hasDecryptionKey)
+                if error is not None and not self._stopping:
+                    if output:
+                        logger.warning("N_m3u8DL-RE output:\n{}", output[-8192:])
+                    raise error
+
+                if not self.moveOutput():
+                    raise TaskError(
+                        "未找到输出文件：{detail}",
+                        detail=parseDiagnostic(output) or "N_m3u8DL-RE",
+                    )
+            except asyncio.CancelledError:
+                if self._process is not None and self._process.returncode is None:
+                    self._process.terminate()
+                    try:
+                        await asyncio.wait_for(self._process.wait(), timeout=3)
+                    except asyncio.TimeoutError:
+                        self._process.kill()
+                        await self._process.wait()
+                if outputTask is not None and not outputTask.done():
+                    outputTask.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await outputTask
+                if self.task.isLive:
+                    try:
+                        await asyncio.to_thread(self.moveOutput)
+                    except PermissionError:
+                        logger.warning("直播录制停止后移动输出文件失败（文件被占用）: {}", self.outputPath)
+                    self.setStatus(TaskStatus.COMPLETED)
+                else:
+                    self.setStatus(TaskStatus.PAUSED)
+                raise
 
 
 @dataclass(kw_only=True)
@@ -799,12 +801,12 @@ class M3U8SubtitleStep(M3U8TaskStep):
     def _saveFolder(self) -> Path:
         return self.task.partPath / f"subtitle{self.stepIndex}"
 
-    def buildCommand(self, source: str) -> list[str]:
+    def buildCommand(self, source: str, proxyUrl: str = "") -> list[str]:
         selector = self.selector or (
             eqSelector("lang", self.language) if self.language else eqSelector("name", self.name)
         )
         # 不传 --sub-only（会覆盖 --select-subtitle）与 --custom-range（单分片字幕会 0 片失败）
-        return [source, *self._buildTransferArgs(), f"--select-subtitle={selector}:for=best"]
+        return [source, *self._buildTransferArgs(proxyUrl), f"--select-subtitle={selector}:for=best"]
 
     def moveOutput(self) -> bool:
         target = Path(self.outputPath)

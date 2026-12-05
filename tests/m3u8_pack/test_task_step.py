@@ -151,11 +151,17 @@ def test_parse_live_record_progress_without_speed():
     assert step.speed == 0
 
 
-def test_build_command_converts_global_speed_limit(monkeypatch):
+def test_build_command_passes_proxy_without_static_speed_limit_or_headers(monkeypatch):
     monkeypatch.setattr(cfg.isSpeedLimitEnabled, "value", True)
     monkeypatch.setattr(cfg.speedLimitation, "value", 1150976)
-    args = buildStep().buildCommand("http://test")
-    assert "--max-speed=1124K" in args
+    step = buildStep()
+    step.headers = {"Referer": "https://example.com/watch", "Cookie": "sid=secret"}
+
+    args = step.buildCommand("http://test", "http://gd:token@127.0.0.1:9999")
+    assert "--use-system-proxy=false" in args
+    assert "--custom-proxy=http://gd:token@127.0.0.1:9999" in args
+    assert not any(a.startswith("--max-speed=") for a in args)
+    assert "-H" not in args
 
 
 @pytest.mark.parametrize("name", [

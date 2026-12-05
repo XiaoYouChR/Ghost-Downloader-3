@@ -2,5 +2,5 @@
 entry = "pack.py"
 class = "M3U8Pack"
 dependencies = ["ffmpeg_pack"]
-version = "1.4.0"
+version = "1.5.0"
 gdMinVersion = "4.5.0"
