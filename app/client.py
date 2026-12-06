@@ -8,9 +8,10 @@ from typing import TYPE_CHECKING
 
 import certifi
 from loguru import logger
-from wreq import Client, Emulation, Proxy
+from wreq import Client, Emulation, Http2Options, Proxy
 from wreq.dns import DnsOptions
 from wreq.emulation import Platform, Profile
+from wreq.http2 import PseudoId, PseudoOrder, SettingId, SettingsOrder, StreamDependency, StreamId
 from wreq.redirect import Policy
 
 from app.config.cfg import cfg, proxy
@@ -51,8 +52,31 @@ def buildRegistry() -> dict[str, list[tuple[str, tuple[int, ...], Profile]]]:
 PROFILES_BY_FAMILY = buildRegistry()
 FALLBACK_PROFILE = PROFILES_BY_FAMILY["firefox"][0][2]
 
+# ADR 0041
+FIREFOX_H2_OPTIONS = {
+    family: Http2Options(
+        header_table_size=tableSize,
+        enable_push=False,
+        initial_window_size=6 * 1024 * 1024,
+        max_frame_size=16384,
+        initial_connection_window_size=12517377 + 65535,
+        initial_stream_id=3,
+        headers_pseudo_order=PseudoOrder(
+            PseudoId.METHOD, PseudoId.PATH, PseudoId.AUTHORITY, PseudoId.SCHEME,
+        ),
+        headers_stream_dependency=StreamDependency(StreamId.ZERO, 41, False),
+        settings_order=SettingsOrder(
+            SettingId.HEADER_TABLE_SIZE,
+            SettingId.ENABLE_PUSH,
+            SettingId.INITIAL_WINDOW_SIZE,
+            SettingId.MAX_FRAME_SIZE,
+        ),
+    )
+    for family, tableSize in (("firefox", 65536), ("firefox-android", 4096))
+}
 
-def toEmulation(profile: str, sourceUa: str = "") -> Emulation | None:
+
+def toEmulation(profile: str, sourceUa: str = "") -> tuple[Emulation, Http2Options | None] | None:
     profile = profile or cfg.clientProfile.value
     host = {"win32": Platform.Windows, "darwin": Platform.MacOS}.get(sys.platform, Platform.Linux)
 
@@ -60,12 +84,18 @@ def toEmulation(profile: str, sourceUa: str = "") -> Emulation | None:
         return None
 
     if profile == "auto":
-        return matchEmulation(sourceUa, host) or Emulation(profile=FALLBACK_PROFILE, platform=host)
+        return matchEmulation(sourceUa, host) or (
+            Emulation(profile=FALLBACK_PROFILE, platform=host),
+            FIREFOX_H2_OPTIONS["firefox"],
+        )
 
     if profile in PROFILES_BY_FAMILY:
-        return Emulation(
-            profile=PROFILES_BY_FAMILY[profile][0][2],
-            platform=PLATFORM_BY_FAMILY.get(profile, host),
+        return (
+            Emulation(
+                profile=PROFILES_BY_FAMILY[profile][0][2],
+                platform=PLATFORM_BY_FAMILY.get(profile, host),
+            ),
+            FIREFOX_H2_OPTIONS.get(profile),
         )
 
     for entries in PROFILES_BY_FAMILY.values():
@@ -73,10 +103,13 @@ def toEmulation(profile: str, sourceUa: str = "") -> Emulation | None:
             if name == profile:
                 m = re.match(r"^([A-Za-z]+?)\d", profile)
                 fam = FAMILY_BY_PREFIX.get(m.group(1)) if m else None
-                return Emulation(profile=pinned, platform=PLATFORM_BY_FAMILY.get(fam, host))
+                return (
+                    Emulation(profile=pinned, platform=PLATFORM_BY_FAMILY.get(fam, host)),
+                    FIREFOX_H2_OPTIONS.get(fam),
+                )
 
     logger.warning("未知的模拟身份 {}, 退回默认", profile)
-    return Emulation(profile=FALLBACK_PROFILE, platform=host)
+    return Emulation(profile=FALLBACK_PROFILE, platform=host), FIREFOX_H2_OPTIONS["firefox"]
 
 
 def matchIdentityPreset(host: str) -> dict | None:
@@ -95,7 +128,7 @@ def matchIdentityPreset(host: str) -> dict | None:
 
 def buildClient(
     *,
-    emulation: Emulation | None = ...,
+    emulation: tuple[Emulation, Http2Options | None] | None = ...,
     headers: dict | None = None,
     userAgent: str | None = None,
     sourceUserAgent: str = "",
@@ -103,7 +136,8 @@ def buildClient(
     readTimeout: int | None = None,
     shouldVerifySsl: bool | None = None,
 ) -> Client:
-    resolved = toEmulation("") if emulation is ... else emulation
+    if emulation is ...:
+        emulation = toEmulation("")
     if shouldVerifySsl is None:
         shouldVerifySsl = cfg.shouldVerifySsl.value
     # wreq 内置的根证书跟着 wreq 发版才更新，eMudhra 私钥泄露（2026-10）时还信任被吊销的中间证书
@@ -121,25 +155,23 @@ def buildClient(
         # wreq 未配置代理时会自动读取环境变量中的代理，"不使用"须显式关闭
         config["no_proxy"] = True
 
-    if resolved is not None:
-        config["emulation"] = resolved
+    if emulation is not None:
+        emulation, http2Options = emulation
+        config["emulation"] = emulation
+        if http2Options is not None:
+            config["http2_options"] = http2Options
 
     if headers:
-        if resolved is not None:
-            if sourceUserAgent and not userAgent:
-                config["headers"] = dict(headers)
-            else:
-                filtered = {
-                    k: v for k, v in headers.items()
-                    if k.lower() != "user-agent" and not k.lower().startswith("sec-ch-ua")
-                }
-                if userAgent:
-                    filtered["user-agent"] = userAgent
-                config["headers"] = filtered
+        if not userAgent and (emulation is None or sourceUserAgent):
+            config["headers"] = dict(headers)
         else:
+            filtered = {
+                k: v for k, v in headers.items()
+                if k.lower() != "user-agent" and not k.lower().startswith("sec-ch-ua")
+            }
             if userAgent:
-                headers = {**headers, "user-agent": userAgent}
-            config["headers"] = headers
+                filtered["user-agent"] = userAgent
+            config["headers"] = filtered
     elif userAgent:
         config["headers"] = {"user-agent": userAgent}
 
@@ -188,7 +220,7 @@ async def fetchFile(
         client.close()
 
 
-def matchEmulation(userAgent: str, host: Platform) -> Emulation | None:
+def matchEmulation(userAgent: str, host: Platform) -> tuple[Emulation, Http2Options | None] | None:
     if not userAgent:
         return None
 
@@ -233,7 +265,7 @@ def matchEmulation(userAgent: str, host: Platform) -> Emulation | None:
             return None
         major = int(match.group(1))
         profile = next((p for _n, v, p in entries if v[0] <= major), entries[-1][2])
-        return Emulation(profile=profile, platform=platform)
+        return Emulation(profile=profile, platform=platform), FIREFOX_H2_OPTIONS.get(resolved)
 
     return None
 
