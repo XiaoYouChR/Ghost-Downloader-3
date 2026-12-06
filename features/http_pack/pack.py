@@ -40,14 +40,21 @@ DOWNLOADABLE_EXTENSIONS = frozenset({
 
 async def probe(options: TaskOptions) -> RemoteFile:
     url = options.url
-    headers = dict(options.headers)
     userAgent = options.userAgent
     name = ""
-    emulation = toEmulation(
-        options.clientProfile or cfg.clientProfile.value,
-        options.sourceUserAgent,
+    profile = options.clientProfile or cfg.clientProfile.value
+    sourceUa = (
+        options.sourceUserAgent
+        or next((v for k, v in options.headers.items() if k.lower() == "user-agent"), "")
+    ) if profile == "auto" and not userAgent else ""
+    emulation = toEmulation(profile, sourceUa)
+    client = buildClient(
+        emulation=emulation,
+        headers=options.headers or None,
+        userAgent=userAgent or None,
+        sourceUserAgent=sourceUa,
+        timeout=30,
     )
-    client = buildClient(emulation=emulation, userAgent=userAgent or None, timeout=30)
 
     def rangeTotal(h: dict) -> int:
         cr = h.get("content-range", "")
@@ -73,8 +80,7 @@ async def probe(options: TaskOptions) -> RemoteFile:
         return length if length > 0 else SpecialFileSize.UNKNOWN
 
     async def request(rangeValue: str = "") -> tuple[int, dict[str, str], str]:
-        probeHeaders = dict(headers)
-        probeHeaders["accept-encoding"] = "identity"
+        probeHeaders = {"accept-encoding": "identity"}
         if rangeValue:
             probeHeaders["range"] = rangeValue
         response = await client.get(url, headers=probeHeaders)

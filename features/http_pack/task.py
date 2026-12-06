@@ -306,10 +306,16 @@ class HttpTaskStep(TaskStep):
         if self.canUseRangeRequests and self.fileSize == SpecialFileSize.UNKNOWN:
             badRangeCount = 0
             while True:
-                client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
+                client = buildClient(
+                    emulation=self._emulation,
+                    headers=self.headers or None,
+                    userAgent=self.userAgent or None,
+                    sourceUserAgent=self._sourceUa,
+                    readTimeout=STREAM_READ_TIMEOUT,
+                )
                 try:
                     httpPos = self.httpByteOffset + subworker.position
-                    headers = {**self._effectiveHeaders, "range": f"bytes={httpPos}-", "accept-encoding": "identity"}
+                    headers = {"range": f"bytes={httpPos}-", "accept-encoding": "identity"}
                     response = await client.get(self._effectiveUrl, headers=headers)
                     try:
                         status = response.status.as_int()
@@ -350,9 +356,15 @@ class HttpTaskStep(TaskStep):
 
         elif not self.canUseRangeRequests:
             while True:
-                client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
+                client = buildClient(
+                    emulation=self._emulation,
+                    headers=self.headers or None,
+                    userAgent=self.userAgent or None,
+                    sourceUserAgent=self._sourceUa,
+                    readTimeout=STREAM_READ_TIMEOUT,
+                )
                 try:
-                    response = await client.get(self._effectiveUrl, headers=dict(self._effectiveHeaders))
+                    response = await client.get(self._effectiveUrl)
                     try:
                         status = response.status.as_int()
                         if status in PERMANENT_STATUS or response.headers.contains_key("cf-mitigated"):
@@ -403,14 +415,20 @@ class HttpTaskStep(TaskStep):
                     self.subworkers.remove(right)
                 if subworker.position > subworker.end:
                     break
-                client = buildClient(emulation=self._emulation, userAgent=self.userAgent or None, readTimeout=STREAM_READ_TIMEOUT)
+                client = buildClient(
+                    emulation=self._emulation,
+                    headers=self.headers or None,
+                    userAgent=self.userAgent or None,
+                    sourceUserAgent=self._sourceUa,
+                    readTimeout=STREAM_READ_TIMEOUT,
+                )
                 try:
                     # https://github.com/XiaoYouChR/Ghost-Downloader-3/issues/888
                     shouldConfirmFileSize = isinstance(self.task, HttpTask) and self.subworkers == [subworker] and subworker.position == 0
                     httpPos = self.httpByteOffset + subworker.position
                     # 请求至 Step 末尾，以便直接并入右侧分片
                     httpEnd = self.httpByteOffset + self.fileSize - 1
-                    headers = {**self._effectiveHeaders, "accept-encoding": "identity"}
+                    headers = {"accept-encoding": "identity"}
                     if not shouldConfirmFileSize:
                         headers["range"] = f"bytes={httpPos}-{httpEnd}"
                     response = await client.get(self._effectiveUrl, headers=headers)
@@ -526,11 +544,12 @@ class HttpTaskStep(TaskStep):
         self._accelCheckTime = 0
         shouldDeleteRecord = False
 
-        self._effectiveHeaders = {**self.headers}
-        if self.userAgent and not any(k.lower() == "user-agent" for k in self.headers):
-            self._effectiveHeaders["user-agent"] = self.userAgent
-
-        self._emulation = toEmulation(self.clientProfile or cfg.clientProfile.value, "")
+        profile = self.clientProfile or cfg.clientProfile.value
+        self._sourceUa = (
+            next((v for k, v in self.headers.items() if k.lower() == "user-agent"), "")
+            if profile == "auto" and not self.userAgent else ""
+        )
+        self._emulation = toEmulation(profile, self._sourceUa)
         self._effectiveUrl = self.url
         self.isFinishing = False
 

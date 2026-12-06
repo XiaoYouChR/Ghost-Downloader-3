@@ -121,9 +121,9 @@
       "gdMinVersion": "4.5.0"
     },
     "http_pack": {
-      "version": "1.2.5",
+      "version": "1.2.6",
       "file": "http_pack.zip",
-      "sha256": "e56d6737d9e2f096d1e5c690db6579bd5440cc092fe12e865a2fe19ede5dc581",
+      "sha256": "b13d0bc3921e0cf068c4d5b75278e7d4a83ee76ea43def76c40b2369cdb70c43",
       "gdMinVersion": "4.6.2"
     },
     "huggingface_pack": {

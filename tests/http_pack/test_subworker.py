@@ -762,3 +762,94 @@ async def test_run_single_byte_range_step_reads_only_one_byte(startServer, tmp_p
     await runStep(step)
 
     assert (tmp_path / "test.bin").read_bytes() == content[500:501]
+
+
+async def test_run_matches_emulation_from_header_user_agent(config, startServer, tmp_path):
+    content = buildFileContent(500)
+    seen: dict[str, str] = {}
+
+    async def recording(request: web.Request) -> web.StreamResponse:
+        seen.update({k.lower(): v for k, v in request.headers.items()})
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(recording)
+    chromeUa = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    )
+    step = HttpTaskStep(
+        stepIndex=0, url=url, fileSize=500, subworkerCount=1,
+        canUseRangeRequests=True, headers={"user-agent": chromeUa},
+    )
+    task = HttpTask(name="test.bin", url=url, outputFolder=tmp_path, fileSize=500, steps=[step])
+    task.setStatus(TaskStatus.RUNNING)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert seen["user-agent"] == chromeUa
+    assert '"Google Chrome";v="140"' in seen.get("sec-ch-ua", "")
+
+
+@pytest.mark.parametrize("clientProfile", ["raw", ""])
+async def test_run_overrides_browser_headers_when_user_agent_is_set(config, startServer, tmp_path, clientProfile):
+    content = buildFileContent(500)
+    seen: dict[str, str] = {}
+
+    async def recording(request: web.Request) -> web.StreamResponse:
+        seen.update({k.lower(): v for k, v in request.headers.items()})
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(recording)
+    step = HttpTaskStep(
+        stepIndex=0, url=url, fileSize=500, subworkerCount=1, canUseRangeRequests=True,
+        clientProfile=clientProfile, userAgent="pan.baidu.com",
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36",
+            "sec-ch-ua": '"Google Chrome";v="140"',
+            "sec-ch-ua-mobile": "?0",
+            "cookie": "sid=abc",
+            "referer": "https://pan.baidu.com/",
+        },
+    )
+    task = HttpTask(name="test.bin", url=url, outputFolder=tmp_path, fileSize=500, steps=[step])
+    task.setStatus(TaskStatus.RUNNING)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert seen["user-agent"] == "pan.baidu.com"
+    assert not any(k.startswith("sec-ch-ua") for k in seen)
+    assert seen["cookie"] == "sid=abc"
+    assert seen["referer"] == "https://pan.baidu.com/"
+
+
+async def test_run_strips_browser_ua_and_client_hints_when_profile_is_explicit(config, startServer, tmp_path):
+    content = buildFileContent(500)
+    seen: dict[str, str] = {}
+
+    async def recording(request: web.Request) -> web.StreamResponse:
+        seen.update({k.lower(): v for k, v in request.headers.items()})
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(recording)
+    step = HttpTaskStep(
+        stepIndex=0, url=url, fileSize=500, subworkerCount=1, canUseRangeRequests=True,
+        clientProfile="firefox",
+        headers={
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0 Safari/537.36",
+            "sec-ch-ua": '"Google Chrome";v="140"',
+            "cookie": "sid=abc",
+            "referer": "https://origin.example/",
+        },
+    )
+    task = HttpTask(name="test.bin", url=url, outputFolder=tmp_path, fileSize=500, steps=[step])
+    task.setStatus(TaskStatus.RUNNING)
+
+    await runStep(step)
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert "Firefox/" in seen["user-agent"]
+    assert not any(k.startswith("sec-ch-ua") for k in seen)
+    assert seen["cookie"] == "sid=abc"
+    assert seen["referer"] == "https://origin.example/"
