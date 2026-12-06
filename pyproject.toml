@@ -1,6 +1,6 @@
 [project]
 name = "ghost-downloader-3"
-version = "4.6.2"
+version = "4.6.5"
 description = "The only downloader you need."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -9,7 +9,7 @@ dependencies = [
     "desktop-notifier>=6.2.0",
     "libtorrent>=2.1.1",
     "loguru>=0.7.3",
-    "nuitka>=4.3.5",
+    "nuitka>=4.4.1",
     "pyside6~=6.10.3",
     "pyside6-fluent-widgets>=1.11.3.6",
     "qrcode>=8.2",
@@ -20,7 +20,7 @@ dependencies = [
     "uvloop>=0.22.1; sys_platform != 'win32'",
     "pyobjc-framework-Cocoa>=10.0; sys_platform == 'darwin'",
     "pyobjc-framework-Quartz>=10.0; sys_platform == 'darwin'",
-    "certifi>=2026.10.19",
+    "certifi>=2026.11.20",
     "winrt-runtime < 4; sys_platform == 'win32'",
 ]
 
