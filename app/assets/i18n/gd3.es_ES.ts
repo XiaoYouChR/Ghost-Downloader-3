@@ -2372,7 +2372,7 @@ configura sin simular para enviar tal cual</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="270"/>
+      <location filename="../../../features/http_pack/pack.py" line="262"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Enlaces directos a archivos (vídeo, audio, comprimidos, instaladores, imágenes de disco, documentos)</translation>
     </message>

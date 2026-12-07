@@ -1,1 +1,54 @@
-{}
+{
+  "about": {
+    "message": "Info programma"
+  },
+  "advancedFeatures": {
+    "message": "Funzionalità avanzate"
+  },
+  "advancedFeaturesHint": {
+    "message": "Abilita su richiesta, alcune funzioni richiedono l'inserimento di pagine o autorizzazioni speciali"
+  },
+  "audioTrack": {
+    "message": "traccia audio"
+  },
+  "authenticating": {
+    "message": "Autenticazione"
+  },
+  "autoPair": {
+    "message": "Associazione automatica"
+  },
+  "autoSelectPort": {
+    "message": "Selezione automatica porta"
+  },
+  "awaitingPairing": {
+    "message": "In attesa di accoppiamento"
+  },
+  "browserDownload": {
+    "message": "Download browser"
+  },
+  "bypassShortcutKey": {
+    "message": "Tasto scelta rapida bypass browser"
+  },
+  "bypassShortcutKeyHint": {
+    "message": "Tieni premuto questo tasto per fare clic sul collegamento di download per evitare di assumere il controllo del download da parte del browser"
+  },
+  "pressShortcutKey": {
+    "message": "Premi la combinazione di tasti..."
+  },
+  "cacheCapture": {
+    "message": "Cattura cache"
+  },
+  "cacheCaptureDescription": {
+    "message": "Cattura le risorse memorizzate nella cache del browser"
+  },
+  "cancel": {
+    "message": "Annulla"
+  },
+  "clearSelection": {
+    "message": "Cancella selezione",
+    "description": "Clears multi-select, not a task cancellation"
+  },
+  "completed": {
+    "message": "Completato"
+  }
+}

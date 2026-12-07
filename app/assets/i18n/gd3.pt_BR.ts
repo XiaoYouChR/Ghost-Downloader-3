@@ -2372,7 +2372,7 @@ Defina como não simular para enviar como original.</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="270"/>
+      <location filename="../../../features/http_pack/pack.py" line="262"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Links diretos de arquivos (vídeo, áudio, compactados, instaladores, imagens de disco, documentos)</translation>
     </message>

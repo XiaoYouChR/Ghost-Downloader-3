@@ -224,7 +224,7 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>(Havokdan)</b></sub></a>
         <br />
-        <sub><b>5634 words</b></sub>
+        <sub><b>6023 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/i0ntempest"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17636930/medium/f6bf4e67c7b87221f2e7e04345f8c6b2.jpeg" />
@@ -234,11 +234,13 @@ Thanks to all contributors who have participated in this project!
         <sub><b>2351 words</b></sub>
       </td>
       <td align="center" valign="top">
-        <a href="https://crowdin.com/profile/ReM2812"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17626502/medium/8d12a395a224c0f9d5546a8e5621186c.jpg" />
+        <a href="https://crowdin.com/profile/bovirus"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/11607/medium/51d26f62d2e3824f7bbc08277fd1a885_default.png" />
           <br />
-          <sub><b>ReM2812</b></sub></a>
+          <sub><b>ROBERTO BORIOTTI</b></sub>
+          <br />
+          <sub><b>(bovirus)</b></sub></a>
         <br />
-        <sub><b>1010 words</b></sub>
+        <sub><b>1439 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/hoanghuy309"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/16083826/medium/409c731780c82e349d5e2570c5c7191f.png" />
@@ -247,10 +249,17 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>(hoanghuy309)</b></sub></a>
         <br />
-        <sub><b>995 words</b></sub>
+        <sub><b>1384 words</b></sub>
       </td>
     </tr>
     <tr>
+      <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/ReM2812"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17626502/medium/8d12a395a224c0f9d5546a8e5621186c.jpg" />
+          <br />
+          <sub><b>ReM2812</b></sub></a>
+        <br />
+        <sub><b>1010 words</b></sub>
+      </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/ryuuDre"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/18000817/medium/27dc57e2949e8cebf51ef86794abc1f3.png" />
           <br />

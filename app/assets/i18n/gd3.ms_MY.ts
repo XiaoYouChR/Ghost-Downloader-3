@@ -2373,7 +2373,7 @@ pilih "Tiada Emulasi" untuk menghantar seperti asal</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="270"/>
+      <location filename="../../../features/http_pack/pack.py" line="262"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Pautan terus fail (video, audio, arkib, pemasang, imej cakera, dokumen)</translation>
     </message>

@@ -2372,7 +2372,7 @@ chọn "Không mô phỏng" để gửi nguyên bản</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="270"/>
+      <location filename="../../../features/http_pack/pack.py" line="262"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Liên kết tệp trực tiếp (video, âm thanh, tệp nén, bộ cài đặt, ảnh đĩa, tài liệu)</translation>
     </message>

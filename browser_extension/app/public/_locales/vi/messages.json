@@ -587,6 +587,12 @@
   "resolving": {
     "message": "Đang phân giải"
   },
+  "resourceBridgeUnavailableDescription": {
+    "message": "Các trang nội bộ hoặc bị hạn chế của trình duyệt không cho phép đọc các tài nguyên đa phương tiện."
+  },
+  "resourceBridgeUnavailableTitle": {
+    "message": "Không thể đọc tài nguyên trên trang này"
+  },
   "resourceProcessed": {
     "message": "Xử lý tài nguyên thành công"
   },
@@ -765,6 +771,9 @@
   "sortByName": {
     "message": "Tên"
   },
+  "searchResourcesPlaceholder": {
+    "message": "Tìm kiếm tiêu đề hoặc trang"
+  },
   "noMatchingResourcesTitle": {
     "message": "Không có tài nguyên phù hợp"
   },
@@ -821,5 +830,240 @@
   },
   "mediaButtonStyleHint": {
     "message": "Kiểu thu gọn chỉ hiển thị biểu tượng"
+  },
+  "sortByResolution": {
+    "message": "Độ phân giải"
+  },
+  "sortByDuration": {
+    "message": "Thời lượng"
+  },
+  "liveStream": {
+    "message": "Trực Tiếp"
+  },
+  "probeFailed": {
+    "message": "Dò tìm thất bại"
+  },
+  "resendToDesktop": {
+    "message": "Gửi lại"
+  },
+  "offlineCannotSend": {
+    "message": "Ứng dụng máy tính chưa kết nối, không thể gửi"
+  },
+  "offlineCannotMerge": {
+    "message": "Ứng dụng máy tính chưa kết nối, không thể hợp nhất"
+  },
+  "mergeBlockCount": {
+    "message": "Chọn 2 tài nguyên để hợp nhất"
+  },
+  "mergeBlockUnsupported": {
+    "message": "Các tài nguyên đã chọn không thể hợp nhất"
+  },
+  "mergeBlockSameRole": {
+    "message": "Vui lòng chọn 1 luồng video và 1 luồng âm thanh"
+  },
+  "mergeSelectedTooltip": {
+    "message": "Gộp luồng video và âm thanh đã chọn"
+  },
+  "copyLink": {
+    "message": "Sao chép liên kết"
+  },
+  "linkCopied": {
+    "message": "Đã sao chép liên kết"
+  },
+  "errorCopyFailed": {
+    "message": "Sao chép liên kết thất bại"
+  },
+  "clearSentResources": {
+    "message": "Xóa mục đã gửi"
+  },
+  "dashSectionTitle": {
+    "message": "Luồng âm thanh & video DASH ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "dashSectionHint": {
+    "message": "Luồng tách rời, có thể ghép cặp"
+  },
+  "hlsSectionTitle": {
+    "message": "Mảnh HLS ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "hlsSectionHint": {
+    "message": "Ưu tiên tải tệp kê khai M3U8"
+  },
+  "resourcesSentSummary": {
+    "message": "Đã gửi $1 tài nguyên",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "resourcesSentPartial": {
+    "message": "Đã gửi $1, $2 thất bại",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      },
+      "2": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "errorSendResourcesFailed": {
+    "message": "Gửi $1 tài nguyên thất bại",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "errorRemoveResourcesFailed": {
+    "message": "Xóa tài nguyên thất bại"
+  },
+  "resourcesRemoved": {
+    "message": "Đã xóa $1 tài nguyên",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "probeErrorTimeout": {
+    "message": "Hết thời gian chờ tải"
+  },
+  "probeErrorNetwork": {
+    "message": "Yêu cầu mạng thất bại"
+  },
+  "probeErrorDecode": {
+    "message": "Lỗi giải mã"
+  },
+  "probeErrorUnsupported": {
+    "message": "Định dạng phương tiện không được hỗ trợ hoặc liên kết bị hỏng"
+  },
+  "probeErrorMediaAccess": {
+    "message": "Không thể cấu hình tiêu đề yêu cầu truy cập phương tiện"
+  },
+  "audioStream": {
+    "message": "Âm thanh"
+  },
+  "videoStream": {
+    "message": "Video"
+  },
+  "download": {
+    "message": "Tải xuống"
+  },
+  "downloadFullVideoTooltip": {
+    "message": "Tải xuống video đầy đủ (âm thanh và hình ảnh được tự động ghép nối)"
+  },
+  "unmutePreview": {
+    "message": "Bật tiếng"
+  },
+  "mutePreview": {
+    "message": "Tắt tiếng"
+  },
+  "collapse": {
+    "message": "Thu gọn"
+  },
+  "preview": {
+    "message": "Xem thử"
+  },
+  "chooseQuality": {
+    "message": "Chọn chất lượng"
+  },
+  "downloadVideoTrackOnly": {
+    "message": "Chỉ tải luồng video"
+  },
+  "downloadAudioTrackOnly": {
+    "message": "Chỉ tải luồng âm thanh"
+  },
+  "multiSelect": {
+    "message": "Lựa chọn"
+  },
+  "exitMultiSelect": {
+    "message": "Xong"
+  },
+  "remove": {
+    "message": "Xóa"
+  },
+  "qualityCount": {
+    "message": "$1 chất lượng",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "videoOnlyTag": {
+    "message": "Không có luồng âm thanh"
+  },
+  "pairedTag": {
+    "message": "Đã ghép cặp"
+  },
+  "qualitiesTitle": {
+    "message": "Chất lượng có sẵn"
+  },
+  "downloadQuality": {
+    "message": "Tải xuống chất lượng này"
+  },
+  "sortByCapturedAt": {
+    "message": "Phát hiện"
+  },
+  "currentPage": {
+    "message": "Trang hiện tại"
+  },
+  "otherPages": {
+    "message": "Trang khác"
+  },
+  "clearCurrentScope": {
+    "message": "Xóa danh sách này"
+  },
+  "streamPartsTitle": {
+    "message": "Các mảnh phương tiện ($1)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "streamPartsHint": {
+    "message": "Thường chỉ cần tải video hoàn chỉnh phía trên"
+  },
+  "selectedSummary": {
+    "message": "Đã chọn $1 mục",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "hiddenSelectedCount": {
+    "message": "(gồm $1 mục ẩn)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "filterImagesTooltip": {
+    "message": "Lọc hình ảnh"
   }
 }

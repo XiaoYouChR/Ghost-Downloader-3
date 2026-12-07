@@ -2372,7 +2372,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="270"/>
+      <location filename="../../../features/http_pack/pack.py" line="262"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>檔案直連（影片、音訊、壓縮檔、安裝程式、映像檔、文件）</translation>
     </message>

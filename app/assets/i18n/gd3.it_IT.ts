@@ -669,12 +669,12 @@ http://example.com/{mp4,mkv}/video</translation>
     <message>
       <location filename="../../../features/bittorrent_pack/config.py" line="109"/>
       <source>解析在线种子链接</source>
-      <translation type="unfinished"/>
+      <translation>Analisi collegamenti torrent online</translation>
     </message>
     <message>
       <location filename="../../../features/bittorrent_pack/config.py" line="110"/>
       <source>HTTP 链接指向 .torrent 文件时解析为 BT 任务，关闭时仅下载 .torrent 文件</source>
-      <translation type="unfinished"/>
+      <translation>Risolvi l'attività BT quando il collegamento HTTP punta al file .torrent, scarica il file .torrent solo quando è chiuso</translation>
     </message>
     <message>
       <location filename="../../../features/bittorrent_pack/config.py" line="112"/>
@@ -1410,7 +1410,7 @@ Puoi modificare tutte le opzioni nelle impostazioni in qualsiasi momento.</trans
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="445"/>
       <source>填入 KID</source>
-      <translation type="unfinished"/>
+      <translation>Compila KID</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="448"/>
@@ -1421,12 +1421,12 @@ Puoi modificare tutte le opzioni nelle impostazioni in qualsiasi momento.</trans
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="451"/>
       <source>清除 KEY 文本文件</source>
-      <translation type="unfinished"/>
+      <translation>Cancella file testo CHIAVE</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="460"/>
       <source>检测到 {0} 加密，请填写 KID:KEY</source>
-      <translation type="unfinished"/>
+      <translation>Rilevata crittografia {0}, inserisci KID:CHIAVE</translation>
     </message>
   </context>
   <context>
@@ -2179,22 +2179,22 @@ Puoi modificare tutte le opzioni nelle impostazioni in qualsiasi momento.</trans
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="193"/>
       <source>速度 {0}/s，已下载 {1} / {2}，剩余 {3}</source>
-      <translation type="unfinished"/>
+      <translation>Velocità {0}/s, {1}/{2} scaricati, {3} rimanenti</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="196"/>
       <source>正在计算速度，已下载 {0} / {1}</source>
-      <translation type="unfinished"/>
+      <translation>Calcolo velocità, scaricati {0}/{1}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="199"/>
       <source>速度 {0}/s，已下载 {1}</source>
-      <translation type="unfinished"/>
+      <translation>Velocità {0}/s, scaricato {1}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="200"/>
       <source>正在计算速度，已下载 {0}</source>
-      <translation type="unfinished"/>
+      <translation>Calcolo velocità, scaricato {0}</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="202"/>
@@ -2373,7 +2373,7 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
   <context>
     <name>HttpPack</name>
     <message>
-      <location filename="../../../features/http_pack/pack.py" line="270"/>
+      <location filename="../../../features/http_pack/pack.py" line="262"/>
       <source>文件直链（视频、音频、压缩包、安装包、镜像、文档）</source>
       <translation>Link diretti ai file (video, audio, archivi, installer, immagini disco, documenti)</translation>
     </message>
@@ -2585,7 +2585,7 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="77"/>
       <source>MP4Decrypt / Shaka Packager 可执行文件路径，留空则从 PATH 查找</source>
-      <translation type="unfinished"/>
+      <translation>Percorso file eseguibile MP4Decrypt/Shaka Packager, lascialo vuoto per cercare da PATH</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="85"/>
@@ -2600,42 +2600,42 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="89"/>
       <source>默认音轨</source>
-      <translation type="unfinished"/>
+      <translation>Traccia audio predefinita</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="90"/>
       <source>存在独立音轨时的默认选择策略</source>
-      <translation type="unfinished"/>
+      <translation>Strategia selezione predefinita quando esistono tracce audio indipendenti</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="90"/>
       <source>全部音轨</source>
-      <translation type="unfinished"/>
+      <translation>Tutte le tracce</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="90"/>
       <source>最佳音轨</source>
-      <translation type="unfinished"/>
+      <translation>migliore colonna sonora</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="91"/>
       <source>默认字幕语言</source>
-      <translation type="unfinished"/>
+      <translation>Lingua sottotitoli predefinita</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="92"/>
       <source>逗号分隔的语言代码前缀，留空则默认不勾选字幕</source>
-      <translation type="unfinished"/>
+      <translation>Prefissi codice della lingua separati da virgole. Se lasciati vuoti, i sottotitoli saranno deselezionati per impostazione predefinita</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="98"/>
       <source>允许 HLS 多初始化分片</source>
-      <translation type="unfinished"/>
+      <translation>Consenti più shard inizializzazione HLS</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="99"/>
       <source>允许 HLS 包含多个 EXT-X-MAP，存在风险</source>
-      <translation type="unfinished"/>
+      <translation>È rischioso consentire a HLS di contenere più EXT-X-MAP</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="100"/>
@@ -2670,22 +2670,22 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="115"/>
       <source>默认密钥文件</source>
-      <translation type="unfinished"/>
+      <translation>File chiave predefinito</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="116"/>
       <source>每行一条 KID:KEY 的文本文件，留空则不默认加载</source>
-      <translation type="unfinished"/>
+      <translation>Un file testo con un KID:CHIAVE per riga. Se lasciato vuoto, non verrà caricato per impostazione predefinita</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="122"/>
       <source>直播开录首次取片数</source>
-      <translation type="unfinished"/>
+      <translation>Il numero di rittentativi per la prima volta delle trasmissioni live</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="123"/>
       <source>首次开始录制时从直播窗口取走的分片数量，0 为自动</source>
-      <translation type="unfinished"/>
+      <translation>Il numero di porzioni prelevate dalla finestra di trasmissione live al primo avvio della registrazione, 0 significa automatico</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/config.py" line="68"/>
@@ -2799,40 +2799,40 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
       <location filename="../../../features/m3u8_pack/android.py" line="43"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="57"/>
       <source>最佳画质</source>
-      <translation type="unfinished"/>
+      <translation>migliore qualità immagine</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/android.py" line="54"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="59"/>
       <source>全部音轨</source>
-      <translation type="unfinished"/>
+      <translation>Tutte le tracce</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/android.py" line="55"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="60"/>
       <source>最佳音轨</source>
-      <translation type="unfinished"/>
+      <translation>migliore colonna sonora</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/android.py" line="69"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="207"/>
       <source>直播</source>
-      <translation type="unfinished"/>
+      <translation>streaming live</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="90"/>
       <source>截取片段</source>
-      <translation type="unfinished"/>
+      <translation>Prendi una clip</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="195"/>
       <source>已附带解密密钥，点击查看或修改</source>
-      <translation type="unfinished"/>
+      <translation>La chiave di decrittazione è stata allegata, fai clic per visualizzare o modificare</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/cards.py" line="200"/>
       <source>检测到 {0} 加密，点击填写解密密钥</source>
-      <translation type="unfinished"/>
+      <translation>Rilevata crittografia {0}, fai clic per inserire la chiave decrittografia</translation>
     </message>
   </context>
   <context>
@@ -2863,33 +2863,33 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="249"/>
       <source>最佳画质</source>
-      <translation type="unfinished"/>
+      <translation>migliore qualità immagine</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="253"/>
       <location filename="../../../features/m3u8_pack/pack.py" line="266"/>
       <source>不下载</source>
-      <translation type="unfinished"/>
+      <translation>Non scaricare</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="256"/>
       <source>视频轨</source>
-      <translation type="unfinished"/>
+      <translation>traccia video</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="263"/>
       <source>全部音轨</source>
-      <translation type="unfinished"/>
+      <translation>Tutte le tracce</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="264"/>
       <source>最佳音轨</source>
-      <translation type="unfinished"/>
+      <translation>migliore colonna sonora</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="270"/>
       <source>音轨</source>
-      <translation type="unfinished"/>
+      <translation>traccia audio</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="295"/>
@@ -2904,7 +2904,7 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../../features/m3u8_pack/pack.py" line="307"/>
       <source>Smooth Streaming 清单</source>
-      <translation type="unfinished"/>
+      <translation>Elenco controllo per streaming fluido</translation>
     </message>
   </context>
   <context>
@@ -2912,12 +2912,12 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../view/windows/main_window.py" line="372"/>
       <source>功能包更新</source>
-      <translation type="unfinished"/>
+      <translation>Aggiornamento pacchetto funzionalità</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="373"/>
       <source>{0} 将在下次启动时生效</source>
-      <translation type="unfinished"/>
+      <translation>{0} avrà effetto al prossimo avvio</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="439"/>
@@ -2958,7 +2958,13 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
 扩展版本: {2}
 
 仅在你刚刚点击扩展里的&quot;自动配对&quot;时允许。</source>
-      <translation type="unfinished"/>
+      <translation>L'estensione del browser richiede una connessione a Ghost Downloader.
+
+Sorgente: {0}
+Client: {1}
+Versione estesa: {2}
+
+Consentito solo se nell'estensione hai appena selezionato "&quot;Accoppiamento automatico"&quot;.</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="308"/>
@@ -3000,7 +3006,9 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
       <source>点击&quot;确定&quot;后将复制错误信息并打开反馈页面。
 
 {0}</source>
-      <translation type="unfinished"/>
+      <translation>Facendo clic su &quot;OK&quot; verrà copiato il messaggio di errore e si aprirà la pagina di feedback.
+
+{0}</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="444"/>
@@ -3055,7 +3063,7 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../../Ghost-Downloader-3.py" line="158"/>
       <source>浏览器扩展已更新</source>
-      <translation type="unfinished"/>
+      <translation>Estensione browser aggiornata</translation>
     </message>
   </context>
   <context>
@@ -3112,7 +3120,7 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../view/cards/task_cards.py" line="574"/>
       <source>选择文件</source>
-      <translation type="unfinished"/>
+      <translation>Seleziona file</translation>
     </message>
     <message>
       <location filename="../../view/cards/task_cards.py" line="597"/>
@@ -3273,7 +3281,7 @@ seleziona "Nessuna emulazione" per inviarli così come sono</translation>
     <message>
       <location filename="../../platform/desktop_notification.py" line="166"/>
       <source>仅在你刚刚点击扩展里的&quot;自动配对&quot;时允许</source>
-      <translation type="unfinished"/>
+      <translation>Consentito solo se nell'estensione hai appena selezionato &quot;Accoppiamento automatico&quot;</translation>
     </message>
     <message>
       <location filename="../../platform/desktop_notification.py" line="169"/>
@@ -3451,7 +3459,7 @@ Flag {2}  Progresso {3}</translation>
     <message>
       <location filename="../../view/dialogs/plan_task.py" line="23"/>
       <source>退出程序</source>
-      <translation type="unfinished"/>
+      <translation>Esci dal programma</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/plan_task.py" line="24"/>
@@ -3653,7 +3661,7 @@ Carattere jolly: *.pcs.baidu.com (corrisponde a tutti i sottodomini)</translatio
     <message>
       <location filename="../../view/components/setting_cards.py" line="209"/>
       <source>编辑代理服务器: </source>
-      <translation type="unfinished"/>
+      <translation>Modifica server proxy: </translation>
     </message>
     <message>
       <location filename="../../view/components/setting_cards.py" line="266"/>
@@ -3683,7 +3691,7 @@ Carattere jolly: *.pcs.baidu.com (corrisponde a tutti i sottodomini)</translatio
     <message>
       <location filename="../../view/components/setting_cards.py" line="218"/>
       <source>认证信息: </source>
-      <translation type="unfinished"/>
+      <translation>Informazioni certificazione: </translation>
     </message>
     <message>
       <location filename="../../view/components/setting_cards.py" line="171"/>
@@ -3883,7 +3891,7 @@ Carattere jolly: *.pcs.baidu.com (corrisponde a tutti i sottodomini)</translatio
     <message>
       <location filename="../../../features/bili_pack/setting_cards.py" line="64"/>
       <source>二维码有效期约 180 秒，失效后可点击&quot;刷新二维码&quot;重新生成</source>
-      <translation type="unfinished"/>
+      <translation>Il codice QR è valido per circa 180 secondi. Dopo la scadenza, per rigenerarlo seleziona &quot;Aggiorna codice QR&quot;</translation>
     </message>
     <message>
       <location filename="../../../features/bili_pack/setting_cards.py" line="68"/>
@@ -3913,7 +3921,7 @@ Carattere jolly: *.pcs.baidu.com (corrisponde a tutti i sottodomini)</translatio
     <message>
       <location filename="../../../features/bili_pack/setting_cards.py" line="128"/>
       <source>二维码已失效，请点击&quot;刷新二维码&quot;重新生成</source>
-      <translation type="unfinished"/>
+      <translation>Il codice QR è scaduto, per rigenerarlo fai clic su &quot;Aggiorna codice QR&quot;</translation>
     </message>
     <message>
       <location filename="../../../features/bili_pack/setting_cards.py" line="115"/>
@@ -4313,12 +4321,12 @@ quando un thread termina o si soddisfano le condizioni dell'Aumento automatico</
     <message>
       <location filename="../../view/pages/setting_page.py" line="203"/>
       <source>记住上次使用的下载路径</source>
-      <translation type="unfinished"/>
+      <translation>Ricorda l'ultimo percorso download usato</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="204"/>
       <source>新建任务默认使用上次下载的文件夹，无记录时使用默认下载路径</source>
-      <translation type="unfinished"/>
+      <translation>Le nuove attività mantengono l'ultima cartella usata per impostazione predefinita e usano il percorso download predefinito quando non è presente alcun record</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="207"/>
@@ -4369,22 +4377,22 @@ causato da operazioni sui file o possibili disconnessioni del disco</translation
     <message>
       <location filename="../../view/pages/setting_page.py" line="299"/>
       <source>收到外部任务时</source>
-      <translation type="unfinished"/>
+      <translation>Quando si riceve un'attività esterna</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="300"/>
       <source>浏览器扩展或 Aria2 RPC 发来任务时，按默认设置直接开始，或先弹窗修改保存位置、文件名等选项</source>
-      <translation type="unfinished"/>
+      <translation>Quando l'estensione del browser o Aria2 RPC invia un'attività, inizia direttamente con le impostazioni predefinite oppure visualizza prima una finestra per modificare il percorso di salvataggio, il nome del file e altre opzioni</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="301"/>
       <source>直接开始下载</source>
-      <translation type="unfinished"/>
+      <translation>Inizia a scaricare direttamente</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="301"/>
       <source>弹窗确认后再下载</source>
-      <translation type="unfinished"/>
+      <translation>La finestra popup di conferma prima del download</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="321"/>
@@ -4507,12 +4515,12 @@ causato da operazioni sui file o possibili disconnessioni del disco</translation
     <message>
       <location filename="../../view/pages/setting_page.py" line="442"/>
       <source>下载完成提示音</source>
-      <translation type="unfinished"/>
+      <translation>Riproduci un suono al completamento del download</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="443"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
-      <translation type="unfinished"/>
+      <translation>Al termine del download verrà riprodotto un suono che avrà effetto anche quando il metodo di notifica viene disattivato</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="485"/>
@@ -4828,7 +4836,7 @@ I dati saranno copiati nella nuova posizione e l'app verrà chiusa. Riapri manua
     <message>
       <location filename="../../../Ghost-Downloader-3.py" line="304"/>
       <source>正在保存任务进度</source>
-      <translation type="unfinished"/>
+      <translation>Salvataggio avanzamento attività</translation>
     </message>
   </context>
   <context>
@@ -5235,13 +5243,13 @@ I dati saranno copiati nella nuova posizione e l'app verrà chiusa. Riapri manua
     <message>
       <location filename="../../../features/http_pack/i18n.py" line="8"/>
       <source>服务器返回了异常的范围响应</source>
-      <translation type="unfinished"/>
+      <translation>Il server ha restituito una risposta di intervallo non prevista</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="4"/>
       <location filename="../../../features/http_pack/i18n.py" line="7"/>
       <source>连接已中断，已下载的内容已保留（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>La connessione è stata interrotta e il contenuto scaricato è stato conservato ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/ed2k_pack/i18n.py" line="7"/>
@@ -5447,12 +5455,12 @@ I dati saranno copiati nella nuova posizione e l'app verrà chiusa. Riapri manua
     <message>
       <location filename="../../../features/ffmpeg_pack/i18n.py" line="5"/>
       <source>无权限写入成品文件，请更换下载目录或以管理员身份运行后重试</source>
-      <translation type="unfinished"/>
+      <translation>Nessuna autorizzazione per scrivere il file completato, cambia la cartella download o esegui come amministratore e riprova</translation>
     </message>
     <message>
       <location filename="../../../features/ffmpeg_pack/i18n.py" line="6"/>
       <source>无权限写入成品文件，请检查目录权限或更换下载目录</source>
-      <translation type="unfinished"/>
+      <translation>Nessuna autorizzazione per scrivere il file completato, controlla le autorizzazioni della cartella o modifica la cartellla download</translation>
     </message>
     <message>
       <location filename="../../../features/ffmpeg_pack/i18n.py" line="7"/>
@@ -5492,32 +5500,32 @@ I dati saranno copiati nella nuova posizione e l'app verrà chiusa. Riapri manua
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="9"/>
       <source>QuickJS 运行环境异常，请在设置中重新安装 yt-dlp（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>L'ambiente di esecuzione di QuickJS è anomalo, reinstalla yt-dlp nelle impostazioni ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="10"/>
       <source>YouTube 解密组件缺失或不可用，请在设置中更新或重新安装 yt-dlp（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>Il componente di decrittazione di YouTube manca o non è disponibile, aggiorna o reinstalla yt-dlp nelle impostazioni ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="11"/>
       <source>YouTube Cookie 已失效或受限，请在设置中清除或重新导入 Cookie（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>I cookie di YouTube sono scaduti o sono stati limitati, cancella o reimporta i cookie nelle impostazioni ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="12"/>
       <source>请求的格式不可用，请在设置中更新 yt-dlp 后重试（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>Il formato richiesto non è disponibile, aggiorna yt-dlp nelle impostazioni e riprova ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="16"/>
       <source>未找到 yt-dlp nightly</source>
-      <translation type="unfinished"/>
+      <translation>yt-dlp nightly non trovato</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="17"/>
       <source>未找到 yt-dlp-ejs {version}</source>
-      <translation type="unfinished"/>
+      <translation>yt-dlp-ejs {version} non trovata</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/i18n.py" line="13"/>
@@ -5607,12 +5615,12 @@ I dati saranno copiati nella nuova posizione e l'app verrà chiusa. Riapri manua
     <message>
       <location filename="../../../features/m3u8_pack/i18n.py" line="17"/>
       <source>下载失败（{detail}）</source>
-      <translation type="unfinished"/>
+      <translation>Download non riuscito ({detail})</translation>
     </message>
     <message>
       <location filename="../../../features/m3u8_pack/i18n.py" line="18"/>
       <source>流受加密保护，请在编辑任务参数中填写解密密钥后重试</source>
-      <translation type="unfinished"/>
+      <translation>Lo stream è protetto dalla crittografia. Inserisci nei parametri dell'attività di modifica la chiave di decrittazione e riprova.</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="76"/>
@@ -6354,17 +6362,17 @@ I prossimi passaggi ti aiuteranno a completare la configurazione di base.</trans
       <location filename="../../../features/yt_dlp_pack/config.py" line="29"/>
       <location filename="../../../features/yt_dlp_pack/config.py" line="33"/>
       <source>最高</source>
-      <translation type="unfinished"/>
+      <translation>Più alto</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="31"/>
       <source>自动</source>
-      <translation type="unfinished"/>
+      <translation>automatico</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="31"/>
       <source>H.264（兼容优先）</source>
-      <translation type="unfinished"/>
+      <translation>H.264 (più compatibile)</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="51"/>
@@ -6379,32 +6387,32 @@ I prossimi passaggi ti aiuteranno a completare la configurazione di base.</trans
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="72"/>
       <source>默认画质</source>
-      <translation type="unfinished"/>
+      <translation>Qualità predefinita</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="73"/>
       <source>选择偏好的最高视频画质</source>
-      <translation type="unfinished"/>
+      <translation>Seleziona la qualità video più alta che preferisci</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="80"/>
       <source>首选视频编码</source>
-      <translation type="unfinished"/>
+      <translation>Codifica video preferita</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="81"/>
       <source>选择同画质下优先使用的视频编码</source>
-      <translation type="unfinished"/>
+      <translation>Seleziona la codifica video preferita per la stessa qualità dell'immagine</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="88"/>
       <source>默认音质</source>
-      <translation type="unfinished"/>
+      <translation>Qualità audio predefinita</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="89"/>
       <source>选择偏好的最高音质</source>
-      <translation type="unfinished"/>
+      <translation>Scegli la qualità audio preferita</translation>
     </message>
     <message>
       <location filename="../../../features/yt_dlp_pack/config.py" line="96"/>
