@@ -1,0 +1,21 @@
+from app.i18n import N
+
+N("DouyinPack", "抖音视频")
+N("DouyinConfig", "抖音下载")
+N("DouyinConfig", "抖音 Cookie")
+N("DouyinConfig", "已导入")
+N("DouyinConfig", "抖音不登录也需要 Cookie，否则无法解析视频地址")
+N("DouyinConfig", "导入")
+N("DouyinConfig", "清除 Cookie")
+N("DouyinConfig", "导入抖音 Cookie")
+N("DouyinConfig", "打开 douyin.com（无需登录），按 F12 打开开发者工具，在 Network 标签中"
+                 "找到任意请求，复制其 Cookie 请求头的值并粘贴到下方。")
+N("DouyinConfig", "默认画质")
+N("DouyinConfig", "选择偏好的最高视频画质")
+N("DouyinConfig", "最高")
+N("TaskErrors", "抖音解析需要 Cookie：请在设置 -> 抖音下载 中导入浏览器 Cookie")
+N("TaskErrors", "抖音没有返回视频数据：Cookie 可能已失效，请在设置 -> 抖音下载 中重新导入")
+N("TaskErrors", "暂不支持抖音图文作品，请分享视频链接")
+N("TaskErrors", "不是有效的抖音视频链接")
+N("TaskErrors", "未找到可用的视频地址")
+N("TaskErrors", "抖音视频地址不可用，请稍后重试")
