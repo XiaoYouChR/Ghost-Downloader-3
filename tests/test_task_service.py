@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import re
+import asyncio
+import threading
 
 import pytest
 
@@ -12,6 +14,25 @@ from tests.helpers import waitUntil
 
 def buildTask(outcome: str = "hang", name: str = "a.zip") -> Task:
     return Task(name=name, url=f"http://test/{name}", packId="test", steps=[FakeStep(stepIndex=0, outcome=outcome)])
+
+
+async def test_persistence_does_not_block_event_loop(engine):
+    entered = threading.Event()
+    release = threading.Event()
+
+    def blockingFlush() -> None:
+        entered.set()
+        assert release.wait(1)
+
+    engine.taskService._store.flush = blockingFlush
+
+    engine.taskService.add(buildTask("complete"), autoStart=False)
+    assert await asyncio.to_thread(entered.wait, 1)
+
+    loopProgressed = asyncio.Event()
+    asyncio.get_running_loop().call_soon(loopProgressed.set)
+    await asyncio.wait_for(loopProgressed.wait(), 0.1)
+    release.set()
 
 
 

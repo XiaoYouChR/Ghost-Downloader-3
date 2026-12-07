@@ -313,6 +313,7 @@ class TaskService:
         self._watchedPaths: dict[str, str] = {}
         self._fileWatcher.fileChanged.connect(self._onWatchedFileChanged)
         self._flushWorkId: str | None = None
+        self._flushGeneration = 0
 
         cfg.maxTaskNum.valueChanged.connect(self._rebalance)
         cfg.shouldRemoveMissingTasks.valueChanged.connect(self._onShouldRemoveMissingTasksChanged)
@@ -562,20 +563,27 @@ class TaskService:
             self.queueChanged.emit()
 
     def flush(self) -> None:
+        self._flushGeneration += 1
         if self._flushWorkId is not None:
             self._coroutineRunner.cancel(self._flushWorkId)
             self._flushWorkId = None
         self._store.flush()
 
     def _flushSoon(self) -> None:
-        if self._flushWorkId is not None:
-            self._coroutineRunner.cancel(self._flushWorkId)
-        self._flushWorkId = self._coroutineRunner.submit(
-            self._debouncedFlush(), failed=self._onFlushFailed)
+        self._flushGeneration += 1
+        if self._flushWorkId is None:
+            self._flushWorkId = self._coroutineRunner.submit(
+                self._debouncedFlush(), failed=self._onFlushFailed)
 
     async def _debouncedFlush(self) -> None:
-        await asyncio.sleep(0.2)
-        self._coroutineRunner.post(self.flush)
+        generation = self._flushGeneration
+        while True:
+            await asyncio.sleep(0.2)
+            if generation == self._flushGeneration:
+                break
+            generation = self._flushGeneration
+        await asyncio.to_thread(self._store.flush)
+        self._flushWorkId = None
 
     def _onFlushFailed(self, error) -> None:
         self._flushWorkId = None
