@@ -184,6 +184,25 @@ test("on_request_headers_caps_snapshots_merges_freshest_same_host_cookies_and_up
   assert.equal((fakeChrome.session.get(BRIDGE_HEADER_SNAPSHOTS_KEY) as unknown[]).length, HEADER_SNAPSHOT_LIMIT);
 });
 
+test("browser download preserves the original request cookie including duplicate names", async (t) => {
+  const { bridge, desktopRequests } = createTestBridge(t);
+  const url = "https://example.com/files/admission.pdf";
+  const item = { id: 1, url, finalUrl: url, filename: "admission.pdf" } as chrome.downloads.DownloadItem;
+
+  bridge.onRequestHeaders(buildSendHeaders(url, { Cookie: "session=folder; session=root; theme=dark" }));
+  await bridge.onResponseStarted(buildResponseDetails(url, { "Set-Cookie": "token=updated; Path=/" }));
+  bridge.onRequestHeaders(buildSendHeaders("https://example.com/other", { Cookie: "session=other" }));
+  await bridge.routeBrowserDownload(item);
+  assert.equal(
+    (desktopRequests.at(-1)?.payload.headers as Record<string, string>).cookie,
+    "session=folder; session=root; theme=dark",
+  );
+
+  bridge.onRequestHeaders(buildSendHeaders(url, { Referer: "https://example.com/" }));
+  await bridge.routeBrowserDownload(item);
+  assert.equal((desktopRequests.at(-1)?.payload.headers as Record<string, string>).cookie, undefined);
+});
+
 test("on_redirected_and_on_response_started_migrate_pending_metadata_and_capture_media_and_pdf", async (t) => {
   const { bridge } = createTestBridge(t);
   const [shortUrl, finalUrl] = ["https://cdn.example.com/short-video", "https://cdn.example.com/final-video.mp4"];
