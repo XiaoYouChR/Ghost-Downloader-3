@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from app.view.components.option_cards import OptionCard
     from app.view.components.setting_card_group import CollapsibleSettingCardGroup
     from app.view.components.setting_cards import RuntimeCard
-    from app.view.dialogs.task_drawer import DetailCard
+    from app.view.dialogs.task_drawer import DetailCard, DetailTab
 
 
 @dataclass(frozen=True)
@@ -300,6 +300,9 @@ class FeaturePack:
         return self.optionCards(task, parent)
 
     def detailCards(self, task: Task, parent: QWidget | None = None) -> list[DetailCard]:
+        return []
+
+    def detailTabs(self, task: Task, parent: QWidget | None = None) -> list[DetailTab]:
         return []
 
     def runtimes(self) -> list[BinaryRuntime]:

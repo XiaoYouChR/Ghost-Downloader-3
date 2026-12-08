@@ -424,8 +424,7 @@ class TaskCard(CardWidget):
         self.refresh()
 
     def _openDrawer(self) -> None:
-        from app.view.dialogs.task_drawer import TaskDrawer
-        TaskDrawer(self._task, self._taskService, self._featureService, self._categoryService, self.window()).show()
+        self._featureService.createTaskDrawer(self._task, self.window()).show()
 
     def setSelectionMode(self, enter: bool) -> None:
         self._isSelectionMode = enter

@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from app.view.components.option_cards import OptionCard
     from app.view.components.setting_card_group import CollapsibleSettingCardGroup
     from app.view.dialogs.edit_task import LiveEditDialog
-    from app.view.dialogs.task_drawer import DetailCard
+    from app.view.dialogs.task_drawer import TaskDrawer
 
 PARSE_LIMIT_PER_HOST = 5
 
@@ -164,9 +164,12 @@ class FeatureService:
         pack = self._packByPackId.get(task.packId)
         return pack.editCards(task, parent) if pack else []
 
-    def detailCards(self, task: Task, parent: QWidget | None = None) -> list[DetailCard]:
+    def createTaskDrawer(self, task: Task, parent: QWidget | None = None) -> TaskDrawer:
+        from app.view.dialogs.task_drawer import TaskDrawer
         pack = self._packByPackId.get(task.packId)
-        return pack.detailCards(task, parent) if pack else []
+        detailCards = pack.detailCards(task) if pack else []
+        detailTabs = pack.detailTabs(task) if pack else []
+        return TaskDrawer(task, self._taskService, self._categoryService, detailCards, detailTabs, parent)
 
     # ── RuntimeCard factory ──
 

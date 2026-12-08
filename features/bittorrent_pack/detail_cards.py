@@ -2,21 +2,21 @@ from __future__ import annotations
 
 from base64 import b64decode
 from datetime import datetime
+from operator import attrgetter
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
-from qfluentwidgets import CaptionLabel
 
 from app.format import toDockSpeed, toReadableSize, toReadableTime
-from app.view.dialogs.task_drawer import DetailCard, DetailTable, InfoRow
+from app.view.components.table_view import TableColumn
+from app.view.dialogs.task_drawer import DetailCard, InfoRow, TableTab
 
 from .session import btSession
-from .swarm import SwarmInfo, TrackerStatus, toEndpointText, toTorrentMeta
+from .swarm import PeerInfo, SwarmInfo, TrackerInfo, TrackerStatus, toEndpointText, toTorrentMeta
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
     from app.services.coroutine_runner import CoroutineRunner
-    from .swarm import PeerInfo, TrackerInfo
     from .task import BTTask
 
 
@@ -95,17 +95,24 @@ class TorrentCard(DetailCard):
         self.announceRow.setValue(toReadableTime(max(swarm.nextAnnounceSeconds, 0)))
 
 
-class TrackerCard(DetailCard):
+class TrackerTab(TableTab[TrackerInfo]):
     def __init__(self, task: BTTask, coroutineRunner: CoroutineRunner, parent: QWidget | None = None) -> None:
-        super().__init__(self.tr("Tracker"), parent)
+        super().__init__(
+            self.tr("Tracker"),
+            [
+                TableColumn(self.tr("地址"), attrgetter("url"), stretch=True),
+                TableColumn(self.tr("状态"), self._toStatusText, stretch=True),
+                TableColumn(self.tr("做种"), lambda t: toCountText(t.seeds), sortKey=attrgetter("seeds"), width=72),
+                TableColumn(self.tr("下载"), lambda t: toCountText(t.leeches), sortKey=attrgetter("leeches"), width=72),
+                TableColumn(self.tr("Peer"), lambda t: toCountText(t.peers), sortKey=attrgetter("peers"), width=72),
+            ],
+            rowKey=attrgetter("url"),
+            elideMode=Qt.TextElideMode.ElideMiddle,
+            idleText=self.tr("任务运行时显示"),
+            parent=parent,
+        )
         self._task = task
         self._coroutineRunner = coroutineRunner
-        self.table = DetailTable(
-            [self.tr("地址"), self.tr("状态"), self.tr("做种"), self.tr("下载"), self.tr("Peer")],
-            stretchColumns=(0, 1), elideMode=Qt.TextElideMode.ElideMiddle, parent=self.card)
-        self.idleLabel = CaptionLabel(self.tr("任务运行时显示"), self.card)
-        self.bodyLayout.addWidget(self.table)
-        self.bodyLayout.addWidget(self.idleLabel)
 
     def refresh(self) -> None:
         taskId = self._task.taskId
@@ -113,16 +120,7 @@ class TrackerCard(DetailCard):
         async def trackers():
             return btSession.trackers(taskId)
 
-        self._coroutineRunner.submit(trackers(), self._setTrackers, owner=self)
-
-    def _setTrackers(self, trackers: tuple[TrackerInfo, ...]) -> None:
-        self.table.setVisible(bool(trackers))
-        self.idleLabel.setVisible(not trackers)
-        self.table.setRows([
-            (tracker.url, self._toStatusText(tracker), toCountText(tracker.seeds),
-             toCountText(tracker.leeches), toCountText(tracker.peers))
-            for tracker in trackers
-        ])
+        self._coroutineRunner.submit(trackers(), self.setItems, owner=self)
 
     def _toStatusText(self, tracker: TrackerInfo) -> str:
         text = {
@@ -135,17 +133,31 @@ class TrackerCard(DetailCard):
         return self.tr("{0}：{1}").format(text, tracker.message) if tracker.message else text
 
 
-class PeerCard(DetailCard):
+class PeerTab(TableTab[PeerInfo]):
     def __init__(self, task: BTTask, coroutineRunner: CoroutineRunner, parent: QWidget | None = None) -> None:
-        super().__init__(self.tr("Peer"), parent)
+        super().__init__(
+            self.tr("Peer"),
+            [
+                TableColumn(self.tr("地址"), attrgetter("host"), sortKey=attrgetter("host", "port"), stretch=True),
+                TableColumn(self.tr("客户端"), attrgetter("client"), stretch=True),
+                TableColumn(
+                    self.tr("下载"), lambda p: toRateText(p.downloadRate),
+                    sortKey=attrgetter("downloadRate", "uploadRate"), width=96,
+                ),
+                TableColumn(
+                    self.tr("上传"), lambda p: toRateText(p.uploadRate),
+                    sortKey=attrgetter("uploadRate", "downloadRate"), width=96,
+                ),
+            ],
+            rowKey=attrgetter("host", "port"),
+            toolTip=self._toPeerToolTip,
+            elideMode=Qt.TextElideMode.ElideMiddle,
+            defaultSort=(2, Qt.SortOrder.DescendingOrder),
+            idleText=self.tr("任务运行时显示"),
+            parent=parent,
+        )
         self._task = task
         self._coroutineRunner = coroutineRunner
-        self.table = DetailTable(
-            [self.tr("地址"), self.tr("客户端"), self.tr("下载"), self.tr("上传")],
-            stretchColumns=(0, 1), elideMode=Qt.TextElideMode.ElideMiddle, parent=self.card)
-        self.idleLabel = CaptionLabel(self.tr("任务运行时显示"), self.card)
-        self.bodyLayout.addWidget(self.table)
-        self.bodyLayout.addWidget(self.idleLabel)
 
     def refresh(self) -> None:
         taskId = self._task.taskId
@@ -153,15 +165,9 @@ class PeerCard(DetailCard):
         async def peers():
             return btSession.peers(taskId)
 
-        self._coroutineRunner.submit(peers(), self._setPeers, owner=self)
+        self._coroutineRunner.submit(peers(), self.setItems, owner=self)
 
-    def _setPeers(self, peers: tuple[PeerInfo, ...]) -> None:
-        self.table.setVisible(bool(peers))
-        self.idleLabel.setVisible(not peers)
-        ordered = sorted(peers, key=lambda peer: (peer.downloadRate, peer.uploadRate), reverse=True)
-        self.table.setRows(
-            [(peer.host, peer.client, toRateText(peer.downloadRate), toRateText(peer.uploadRate)) for peer in ordered],
-            [self.tr("{0}\n{1}\n标志 {2}  进度 {3}").format(
-                toEndpointText((peer.host, peer.port)), peer.client, peer.flags or "-", f"{peer.progress * 100:.1f}%")
-             for peer in ordered],
+    def _toPeerToolTip(self, peer: PeerInfo) -> str:
+        return self.tr("{0}\n{1}\n标志 {2}  进度 {3}").format(
+            toEndpointText((peer.host, peer.port)), peer.client, peer.flags or "-", f"{peer.progress * 100:.1f}%",
         )

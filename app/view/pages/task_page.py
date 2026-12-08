@@ -783,8 +783,7 @@ class TaskPage(QWidget):
     def _onChecksumCompleted(self, task: Task, _algorithm: str) -> None:
         self._onTickingStopped(task)
         if self.isVisible() and QApplication.activeModalWidget() is None:
-            from app.view.dialogs.task_drawer import TaskDrawer
-            TaskDrawer(task, self._taskService, self._featureService, self._categoryService, self.window()).show()
+            self._featureService.createTaskDrawer(task, self.window()).show()
 
     def _onChecksumStopped(self, task: Task, error) -> None:
         self._onTickingStopped(task)

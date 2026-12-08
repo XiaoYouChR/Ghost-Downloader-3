@@ -19,7 +19,7 @@ from .task import ED2kTask, ED2kTaskStep
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
     from app.view.cards.task_cards import TaskCard
-    from app.view.dialogs.task_drawer import DetailCard
+    from app.view.dialogs.task_drawer import DetailCard, DetailTab
     from app.models.pack import BinaryRuntime, PackServices
 
 
@@ -68,8 +68,12 @@ class ED2kPack(FeaturePack):
         return ED2kTaskCard
 
     def detailCards(self, task: Task, parent: QWidget | None = None) -> list[DetailCard]:
-        from .detail_cards import ED2kCard, ED2kSourceCard
-        return [ED2kCard(task, parent), ED2kSourceCard(task, parent)]
+        from .detail_cards import ED2kCard
+        return [ED2kCard(task, parent)]
+
+    def detailTabs(self, task: Task, parent: QWidget | None = None) -> list[DetailTab]:
+        from .detail_cards import ED2kSourceTab
+        return [ED2kSourceTab(task, parent)]
 
     def uriSchemes(self) -> list[UriScheme]:
         return [UriScheme("ed2k", "eD2k")]

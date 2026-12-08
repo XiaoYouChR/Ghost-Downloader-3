@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from app.view.cards.draft_cards import DraftCard
     from app.view.cards.task_cards import TaskCard
     from app.view.components.option_cards import OptionCard
-    from app.view.dialogs.task_drawer import DetailCard
+    from app.view.dialogs.task_drawer import DetailCard, DetailTab
 
 INFO_HASH_PATTERN = re.compile(r"[0-9a-f]{40}|[a-z2-7]{32}", re.IGNORECASE)
 
@@ -159,9 +159,13 @@ class BitTorrentPack(FeaturePack):
         return [OutputFolderCard(parent, initial=task.outputFolder)]
 
     def detailCards(self, task: Task, parent: QWidget | None = None) -> list[DetailCard]:
-        from .detail_cards import PeerCard, TorrentCard, TrackerCard
+        from .detail_cards import TorrentCard
+        return [TorrentCard(task, self._services.coroutineRunner, parent)]
+
+    def detailTabs(self, task: Task, parent: QWidget | None = None) -> list[DetailTab]:
+        from .detail_cards import PeerTab, TrackerTab
         runner = self._services.coroutineRunner
-        return [TorrentCard(task, runner, parent), TrackerCard(task, runner, parent), PeerCard(task, runner, parent)]
+        return [TrackerTab(task, runner, parent), PeerTab(task, runner, parent)]
 
     def fileTypes(self) -> list[FileType]:
         return [

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import time
+from operator import attrgetter
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QCoreApplication
-from qfluentwidgets import CaptionLabel
 
 from app.format import toDockSpeed, toReadableSize, toReadableTime
-from app.view.dialogs.task_drawer import DetailCard, DetailTable, InfoRow
+from app.view.components.table_view import TableColumn
+from app.view.dialogs.task_drawer import DetailCard, InfoRow, TableTab
 from .cards import toHeldText
 from .kelpie import Link, Source
 from .session import ed2kSession
@@ -33,15 +34,15 @@ def toAichHash(url: str) -> str:
 def toSourceStatusText(source: Source) -> str:
     match source.status:
         case "transferring":
-            return QCoreApplication.translate("ED2kSourceCard", "传输中")
+            return QCoreApplication.translate("ED2kSourceTab", "传输中")
         case "queued" if source.rank > 0:
-            return QCoreApplication.translate("ED2kSourceCard", "排队 #{0}").format(source.rank)
+            return QCoreApplication.translate("ED2kSourceTab", "排队 #{0}").format(source.rank)
         case "queued":
-            return QCoreApplication.translate("ED2kSourceCard", "排队")
+            return QCoreApplication.translate("ED2kSourceTab", "排队")
         case "connecting":
-            return QCoreApplication.translate("ED2kSourceCard", "连接中")
+            return QCoreApplication.translate("ED2kSourceTab", "连接中")
         case "held":
-            return QCoreApplication.translate("ED2kSourceCard", "暂缓")
+            return QCoreApplication.translate("ED2kSourceTab", "暂缓")
         case _:
             return source.status
 
@@ -49,15 +50,15 @@ def toSourceStatusText(source: Source) -> str:
 def toChannelText(channel: str) -> str:
     match channel:
         case "link":
-            return QCoreApplication.translate("ED2kSourceCard", "链接")
+            return QCoreApplication.translate("ED2kSourceTab", "链接")
         case "server":
-            return QCoreApplication.translate("ED2kSourceCard", "服务器")
+            return QCoreApplication.translate("ED2kSourceTab", "服务器")
         case "kad":
             return "KAD"
         case "exchange":
-            return QCoreApplication.translate("ED2kSourceCard", "来源交换")
+            return QCoreApplication.translate("ED2kSourceTab", "来源交换")
         case "incoming":
-            return QCoreApplication.translate("ED2kSourceCard", "对方连入")
+            return QCoreApplication.translate("ED2kSourceTab", "对方连入")
         case _:
             return channel
 
@@ -108,24 +109,28 @@ class ED2kCard(DetailCard):
             f"{task.shareRatioPercent / 100:.2f}", toReadableTime(task.seedingTimeSeconds)))
 
 
-class ED2kSourceCard(DetailCard):
+class ED2kSourceTab(TableTab[Source]):
     def __init__(self, task: ED2kTask, parent: QWidget | None = None) -> None:
-        super().__init__(self.tr("来源"), parent)
         self._task = task
-        self.table = DetailTable(
-            [self.tr("地址"), self.tr("客户端"), self.tr("状态"), self.tr("下载"), self.tr("渠道")],
-            stretchColumns=(1,), parent=self.card)
-        self.idleLabel = CaptionLabel(self.tr("任务运行时显示"), self.card)
-        self.bodyLayout.addWidget(self.table)
-        self.bodyLayout.addWidget(self.idleLabel)
+        super().__init__(
+            self.tr("来源"),
+            [
+                TableColumn(self.tr("地址"), attrgetter("address"), width=140),
+                TableColumn(self.tr("客户端"), attrgetter("software"), stretch=True),
+                TableColumn(self.tr("状态"), toSourceStatusText, sortKey=attrgetter("status", "rank"), width=92),
+                TableColumn(
+                    self.tr("下载"),
+                    lambda s: toDockSpeed(s.downloadRate) if s.downloadRate > 0 else "",
+                    sortKey=attrgetter("downloadRate"),
+                    width=84,
+                ),
+                TableColumn(self.tr("渠道"), lambda s: toChannelText(s.channel), width=76),
+            ],
+            rowKey=attrgetter("address"),
+            idleText=self.tr("任务运行时显示"),
+            parent=parent,
+        )
 
     def refresh(self) -> None:
         progress = ed2kSession.progressOf(self._task)
-        sources = progress.sources if progress is not None else ()
-        self.table.setVisible(bool(sources))
-        self.idleLabel.setVisible(not sources)
-        self.table.setRows([
-            (source.address, source.software, toSourceStatusText(source),
-             toDockSpeed(source.downloadRate) if source.downloadRate > 0 else "", toChannelText(source.channel))
-            for source in sources
-        ])
+        self.setItems(progress.sources if progress is not None else ())
