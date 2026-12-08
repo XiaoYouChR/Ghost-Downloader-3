@@ -23,7 +23,7 @@
 - [ ] AI 工具辅助了本 PR 的部分开发（如代码补全、查阅用法等）
 - [ ] AI 工具主要生成了本 PR 中的代码（请注明工具与模型，如 `Cursor + Claude Sonnet 4`）
 
-详见 [AI 工具使用政策](CONTRIBUTING.md#ai-工具使用政策)。
+详见 [AI 工具使用政策](https://github.com/XiaoYouChR/Ghost-Downloader-3/blob/main/CONTRIBUTING.md#ai-工具使用政策)。
 
 ## PR 检查清单
 
