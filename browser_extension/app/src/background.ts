@@ -561,11 +561,20 @@ function sendReply(sendResponse: (response?: unknown) => void, response: Promise
 
 if (chrome.downloads?.onDeterminingFilename?.addListener) {
   chrome.downloads.onDeterminingFilename.addListener((downloadItem, suggest) => {
+    if (downloadItem.byExtensionId) {
+      // Work around Chromium crbug 40706258: plain suggest() sends ("", kNone) and
+      // overwrites creator_suggested_filename_ because kNone != kUniquify. An invalid
+      // relative path with "uniquify" clears filename while skipping the overwrite.
+      // See docs/adr/0042-keep-determining-filename-with-invalid-uniquify-bypass.md.
+      suggest({ filename: "..", conflictAction: "uniquify" });
+      return;
+    }
     void takeBrowserDownload(downloadItem, suggest);
     return true;
   });
 } else if (chrome.downloads?.onCreated?.addListener) {
   chrome.downloads.onCreated.addListener((downloadItem) => {
+    if (downloadItem.byExtensionId) { return; }
     void takeBrowserDownload(downloadItem);
   });
 }
