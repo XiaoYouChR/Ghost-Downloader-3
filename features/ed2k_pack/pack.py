@@ -72,8 +72,8 @@ class ED2kPack(FeaturePack):
         return [ED2kCard(task, parent)]
 
     def detailTabs(self, task: Task, parent: QWidget | None = None) -> list[DetailTab]:
-        from .detail_cards import ED2kSourceTab
-        return [ED2kSourceTab(task, parent)]
+        from .detail_cards import ED2kSourceCard
+        return [ED2kSourceCard(task, parent)]
 
     def uriSchemes(self) -> list[UriScheme]:
         return [UriScheme("ed2k", "eD2k")]

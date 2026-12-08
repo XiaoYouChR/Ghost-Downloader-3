@@ -34,15 +34,15 @@ def toAichHash(url: str) -> str:
 def toSourceStatusText(source: Source) -> str:
     match source.status:
         case "transferring":
-            return QCoreApplication.translate("ED2kSourceTab", "传输中")
+            return QCoreApplication.translate("ED2kSourceCard", "传输中")
         case "queued" if source.rank > 0:
-            return QCoreApplication.translate("ED2kSourceTab", "排队 #{0}").format(source.rank)
+            return QCoreApplication.translate("ED2kSourceCard", "排队 #{0}").format(source.rank)
         case "queued":
-            return QCoreApplication.translate("ED2kSourceTab", "排队")
+            return QCoreApplication.translate("ED2kSourceCard", "排队")
         case "connecting":
-            return QCoreApplication.translate("ED2kSourceTab", "连接中")
+            return QCoreApplication.translate("ED2kSourceCard", "连接中")
         case "held":
-            return QCoreApplication.translate("ED2kSourceTab", "暂缓")
+            return QCoreApplication.translate("ED2kSourceCard", "暂缓")
         case _:
             return source.status
 
@@ -50,15 +50,15 @@ def toSourceStatusText(source: Source) -> str:
 def toChannelText(channel: str) -> str:
     match channel:
         case "link":
-            return QCoreApplication.translate("ED2kSourceTab", "链接")
+            return QCoreApplication.translate("ED2kSourceCard", "链接")
         case "server":
-            return QCoreApplication.translate("ED2kSourceTab", "服务器")
+            return QCoreApplication.translate("ED2kSourceCard", "服务器")
         case "kad":
             return "KAD"
         case "exchange":
-            return QCoreApplication.translate("ED2kSourceTab", "来源交换")
+            return QCoreApplication.translate("ED2kSourceCard", "来源交换")
         case "incoming":
-            return QCoreApplication.translate("ED2kSourceTab", "对方连入")
+            return QCoreApplication.translate("ED2kSourceCard", "对方连入")
         case _:
             return channel
 
@@ -109,7 +109,7 @@ class ED2kCard(DetailCard):
             f"{task.shareRatioPercent / 100:.2f}", toReadableTime(task.seedingTimeSeconds)))
 
 
-class ED2kSourceTab(TableTab[Source]):
+class ED2kSourceCard(TableTab[Source]):
     def __init__(self, task: ED2kTask, parent: QWidget | None = None) -> None:
         self._task = task
         super().__init__(

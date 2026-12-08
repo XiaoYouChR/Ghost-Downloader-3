@@ -429,7 +429,7 @@ class TableTab(DetailTab, Generic[T]):
         self.model.setItems(items)
 
 
-class FileListTab(TableTab):
+class FileListCard(TableTab):
     STATUS_COLUMN = 2
 
     def __init__(self, task: Task, parent=None):
@@ -491,7 +491,7 @@ class TaskDrawer(MaskDialogBase):
         self.checksumCard = ChecksumCard(task, self.scrollWidget)
         self.detailCards = detailCards
         self.detailTabs: list[DetailTab] = [
-            *([] if len(task.files or []) <= 1 else [FileListTab(task, self.stackedWidget)]),
+            *([] if len(task.files or []) <= 1 else [FileListCard(task, self.stackedWidget)]),
             *detailTabs,
         ]
         self.refreshTimer = QTimer(self)

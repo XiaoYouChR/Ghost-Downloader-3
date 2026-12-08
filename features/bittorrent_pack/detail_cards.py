@@ -95,7 +95,7 @@ class TorrentCard(DetailCard):
         self.announceRow.setValue(toReadableTime(max(swarm.nextAnnounceSeconds, 0)))
 
 
-class TrackerTab(TableTab[TrackerInfo]):
+class TrackerCard(TableTab[TrackerInfo]):
     def __init__(self, task: BTTask, coroutineRunner: CoroutineRunner, parent: QWidget | None = None) -> None:
         super().__init__(
             self.tr("Tracker"),
@@ -133,7 +133,7 @@ class TrackerTab(TableTab[TrackerInfo]):
         return self.tr("{0}：{1}").format(text, tracker.message) if tracker.message else text
 
 
-class PeerTab(TableTab[PeerInfo]):
+class PeerCard(TableTab[PeerInfo]):
     def __init__(self, task: BTTask, coroutineRunner: CoroutineRunner, parent: QWidget | None = None) -> None:
         super().__init__(
             self.tr("Peer"),

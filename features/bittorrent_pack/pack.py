@@ -163,9 +163,9 @@ class BitTorrentPack(FeaturePack):
         return [TorrentCard(task, self._services.coroutineRunner, parent)]
 
     def detailTabs(self, task: Task, parent: QWidget | None = None) -> list[DetailTab]:
-        from .detail_cards import PeerTab, TrackerTab
+        from .detail_cards import PeerCard, TrackerCard
         runner = self._services.coroutineRunner
-        return [TrackerTab(task, runner, parent), PeerTab(task, runner, parent)]
+        return [TrackerCard(task, runner, parent), PeerCard(task, runner, parent)]
 
     def fileTypes(self) -> list[FileType]:
         return [
