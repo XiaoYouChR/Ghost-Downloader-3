@@ -77,7 +77,7 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
 
     sys.excepthook = exceptionHook
 
-    from PySide6.QtCore import QLocale
+    from PySide6.QtCore import QLocale, Qt
     from app.platform.desktop import buildFontFamilies
     localeName = cfg.language.value
     locale = QLocale() if localeName == "Auto" else QLocale(localeName)
@@ -222,7 +222,10 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
 
     if sys.platform != "darwin":
         signalBus.activationRequested.connect(show)
-    signalBus.exceptionCaught.connect(lambda msg: show().onExceptionCaught(msg))
+    signalBus.exceptionCaught.connect(
+        lambda msg: show().onExceptionCaught(msg),
+        Qt.ConnectionType.QueuedConnection,
+    )
     engine.browserListener.stateChanged.connect(
         lambda state: state.status == ListenStatus.FAILED and show().onBrowserListenFailed(state.error))
     engine.aria2RpcListener.stateChanged.connect(

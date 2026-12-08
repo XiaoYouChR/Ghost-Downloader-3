@@ -440,6 +440,9 @@ class MainWindow(MSFluentWindow):
             self.tr("点击\"确定\"后将复制错误信息并打开反馈页面。\n\n{0}").format(message),
             self,
         )
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
+
         logButton = TransparentToolButton(FluentIcon.DOCUMENT, dialog)
         logButton.setToolTip(self.tr("查看日志"))
         logButton.installEventFilter(ToolTipFilter(logButton))
@@ -454,10 +457,12 @@ class MainWindow(MSFluentWindow):
         titleRow.addWidget(logButton)
         titleLayout.insertLayout(0, titleRow)
 
-        if dialog.exec():
+        def onAccepted() -> None:
             QApplication.clipboard().setText(message)
             QDesktopServices.openUrl(QUrl(FEEDBACK_URL))
-        dialog.deleteLater()
+
+        dialog.accepted.connect(onAccepted)
+        dialog.show()
 
     def _openLogFolder(self) -> None:
         revealInFolder(f"{APP_DATA_DIR}/GhostDownloader.log")

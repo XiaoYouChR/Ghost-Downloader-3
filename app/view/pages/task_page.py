@@ -682,6 +682,10 @@ class TaskPage(QWidget):
             self.emptyStatusWidget.show()
 
     def _unmountCard(self, card: TaskCard) -> None:
+        # 隐藏持有焦点的卡片会触发 QScrollArea::focusNextPrevChild 回滚并同步重入 _refreshViewport
+        focused = QApplication.focusWidget()
+        if focused is not None and (focused is card or card.isAncestorOf(focused)):
+            focused.clearFocus()
         card.hide()
         # 嵌套事件循环（对话框 exec 等）可能正挂在卡片的栈帧上，
         # 此刻销毁会让栈回退进已删控件；推迟到回到主循环后的下次刷新
