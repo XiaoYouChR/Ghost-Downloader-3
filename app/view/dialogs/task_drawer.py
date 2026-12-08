@@ -501,7 +501,6 @@ class TaskDrawer(MaskDialogBase):
         self._refreshVisible()
 
     def _initWidget(self) -> None:
-        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
         self.setClosableOnMaskClicked(True)
         self.setMaskColor(QColor(0, 0, 0, 128) if isDarkTheme() else QColor(0, 0, 0, 102))
@@ -561,6 +560,7 @@ class TaskDrawer(MaskDialogBase):
         layout.addWidget(self.stackedWidget, 1)
 
     def _bind(self) -> None:
+        self.finished.connect(self.deleteLater)
         self.closeButton.clicked.connect(self.reject)
         self.tabBar.currentItemChanged.connect(self._onTabChanged)
         self.refreshTimer.timeout.connect(self._onTick)
