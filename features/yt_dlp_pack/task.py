@@ -19,6 +19,8 @@ from app.platform.filesystem import splitStemExt, toSafeFilename
 from ffmpeg_pack.task import FFmpegResourceStep, FFmpegStep
 from http_pack.task import HttpTaskStep
 
+PROXY_SCHEMES = frozenset({"http", "socks4", "socks4a", "socks5", "socks5h"})
+
 ERROR_HINTS = (
     ("is not available in your country", "该视频在您所在地区不可用，请尝试配置代理（{detail}）"),
     ("video unavailable", "视频不可用，可能已被删除或设为私密（{detail}）"),
@@ -120,9 +122,8 @@ def buildYtDlpOptions(
     qjsPath = youTubeRuntime.qjsPath()
     if qjsPath:
         opts["js_runtimes"] = {"quickjs": {"path": qjsPath}}
-    proxyUrl = proxy()
-    if proxyUrl:
-        opts["proxy"] = proxyUrl
+    # yt-dlp 的 proxy 为 None 时会自行回退读系统代理，传空字符串才能显式直连
+    opts["proxy"] = proxy(PROXY_SCHEMES) or ""
     if useCookies and ytDlpConfig.userCookie.value:
         cleaned = " ".join(ytDlpConfig.userCookie.value.replace("\t", " ").splitlines())
         lines = ["# Netscape HTTP Cookie File"]

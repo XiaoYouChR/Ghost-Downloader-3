@@ -10,7 +10,7 @@ from app.platform.filesystem import toSafeFilename
 from loguru import logger
 
 from .config import ytDlpConfig, youTubeRuntime
-from .task import YouTubeTask
+from .task import PROXY_SCHEMES, YouTubeTask
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
@@ -84,6 +84,7 @@ class YouTubeParser(TaskParser):
 
 class YouTubePack(FeaturePack):
     packId = "ytdlp"
+    proxySchemes = PROXY_SCHEMES
     capturedLinks = N("YouTubePack", "YouTube 视频")
     parsers = [YouTubeParser]
 

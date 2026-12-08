@@ -27,7 +27,22 @@ FTP_PATH_TIMEOUT = 30
 FTP_RETRY_DELAY = 5
 FTP_DEFAULT_PORT = 21
 FTPS_DEFAULT_PORT = 990
-PROXY_SCHEMES = frozenset({"socks4", "socks5", "socks5h"})
+PROXY_SCHEMES = frozenset({"socks4", "socks4a", "socks5", "socks5h"})
+
+
+def toTaskError(error: Exception) -> TaskError:
+    if isinstance(error, TaskError):
+        return error
+    if isinstance(error, TimeoutError):
+        return TaskError("FTP 连接超时")
+    if isinstance(error, aioftp.StatusCodeError):
+        code = str(error.received_codes[-1])
+        if code == "530":
+            return TaskError("FTP 登录认证失败")
+        if code == "550":
+            return TaskError("FTP 路径不存在或无权访问")
+        return TaskError("FTP 服务器返回了错误（{code}）", code=code)
+    return TaskError("FTP 错误：{detail}", detail=str(error) or type(error).__name__)
 
 
 @dataclass
@@ -39,6 +54,7 @@ class FtpConnectionInfo:
     password: str
     sourcePath: str
     hasPort: bool = False
+    encoding: str = "utf-8"
 
     async def connect(self) -> aioftp.Client:
         from app.config.cfg import proxy
@@ -53,35 +69,39 @@ class FtpConnectionInfo:
         else:
             attempts = [(self.port, "explicit"), (self.port, "implicit")]
 
+        # 非 UTF-8 欢迎语会让 aioftp 握手时解码失败；纯 ASCII 凭据先用 latin-1 过登录
+        handshakeEncoding = (
+            "latin-1" if self.username.isascii() and self.password.isascii() else self.encoding
+        )
         kwargs = {
             "connection_timeout": FTP_CONNECTION_TIMEOUT,
             "socket_timeout": FTP_SOCKET_TIMEOUT,
             "path_timeout": FTP_PATH_TIMEOUT,
+            "encoding": handshakeEncoding,
         }
 
         url = proxy(PROXY_SCHEMES)
         if url:
             parsed = urlparse(url)
             if parsed.hostname and parsed.port:
+                socksVersion = 4 if parsed.scheme in {"socks4", "socks4a"} else 5
                 kwargs.update({
                     "socks_host": parsed.hostname,
                     "socks_port": parsed.port,
-                    "socks_version": 4 if parsed.scheme == "socks4" else 5,
+                    "socks_version": socksVersion,
                 })
-                if parsed.username:
-                    kwargs["username"] = unquote(parsed.username)
-                if parsed.password:
-                    kwargs["password"] = unquote(parsed.password)
+                # siosocks 禁止 SOCKS4 传认证，SOCKS5 传了 username 但 password 为 None 会崩溃
+                if socksVersion == 5 and (parsed.username is not None or parsed.password is not None):
+                    kwargs["username"] = unquote(parsed.username or "")
+                    kwargs["password"] = unquote(parsed.password or "")
 
-        lastError: Exception | None = None
         for index, (port, mode) in enumerate(attempts):
+            sslCtx = None
             if mode != "plain":
                 sslCtx = ssl.create_default_context(cafile=certifi.where())
                 if not cfg.shouldVerifySsl.value:
                     sslCtx.check_hostname = False
                     sslCtx.verify_mode = ssl.CERT_NONE
-            else:
-                sslCtx = None
             client = aioftp.Client(
                 **kwargs,
                 ssl=sslCtx if mode == "implicit" else None,
@@ -90,18 +110,27 @@ class FtpConnectionInfo:
                 await client.connect(self.host, port)
                 if mode == "explicit":
                     await client.upgrade_to_tls(sslCtx)
-                await client.login(self.username, self.password)
-                return client
+                break
             except Exception as e:
                 client.close()
-                lastError = e
-                if index < len(attempts) - 1:
-                    logger.info(
-                        "{}://{}:{} 使用 {} TLS 连接失败，尝试下一种模式: {}",
-                        scheme, self.host, port, mode, repr(e),
-                    )
+                if isinstance(e, ssl.SSLCertVerificationError) or index == len(attempts) - 1:
+                    raise toTaskError(e) from e
+                logger.info(
+                    "{}://{}:{} 使用 {} TLS 连接失败，尝试下一种模式: {}",
+                    scheme, self.host, port, mode, repr(e),
+                )
 
-        raise TaskError("无法建立 FTP 连接") from lastError
+        try:
+            await client.login(self.username, self.password)
+            if self.encoding == "utf-8":
+                # IIS / Serv-U 默认按本地代码页工作，需每条连接显式开启 UTF-8
+                with suppress(aioftp.StatusCodeError):
+                    await client.command("OPTS UTF8 ON", "2xx")
+            client.encoding = self.encoding
+            return client
+        except Exception as e:
+            client.close()
+            raise toTaskError(e) from e
 
 
 @dataclass

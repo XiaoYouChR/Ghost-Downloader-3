@@ -19,9 +19,10 @@ from qfluentwidgets import (
 
 from app.view.components.setting_card_group import CollapsibleSettingCard
 
-from app.config.cfg import cfg, proxy, currentHeaders, currentHeadersPresetIndex
+from app.config.cfg import cfg, currentHeaders, currentHeadersPresetIndex
 from app.i18n import toLocalizedError
 from app.models.task import toTaskError
+from app.platform.proxy import loadSystemProxies
 from app.view.components.banners import WarningBanner
 from app.view.components.install_button import InstallButton
 
@@ -250,6 +251,11 @@ class ProxySettingCard(CollapsibleSettingCard):
                 cfg.set(self._configItem, url)
         self._refreshChoice()
 
+    def showEvent(self, e) -> None:
+        super().showEvent(e)
+        if self.autoRadio.isChecked():
+            self._refreshChoice()
+
     def _refreshChoice(self) -> None:
         isCustom = self.customRadio.isChecked()
         self.customWidget.setEnabled(isCustom)
@@ -258,19 +264,36 @@ class ProxySettingCard(CollapsibleSettingCard):
         url = self._buildProxyUrl()
         isValid = cfg.recentCustomProxy.validator.validate(url)
         if self.autoRadio.isChecked():
-            detected = proxy() or self.tr("未检测到代理")
-            self.choiceLabel.setText(f"{self.autoRadio.text()}: {detected}")
+            detected = loadSystemProxies()
+            self.choiceLabel.setText(
+                f"{self.autoRadio.text()}: {', '.join(detected) or self.tr('未检测到代理')}"
+            )
+            activeSchemes = {urlsplit(u).scheme for u in detected}
         elif self.offRadio.isChecked():
             self.choiceLabel.setText(self.offRadio.text())
+            activeSchemes = set()
         else:
             self.choiceLabel.setText(url if isValid else self.tr("请填写代理地址"))
+            activeSchemes = {self.protocolCombo.currentText().lower()}
 
         shouldMarkError = isCustom and not isValid
         ip = self.ipEdit.text().strip()
         port = self.portEdit.text().strip()
         self.ipEdit.setError(shouldMarkError and bool(ip) and not HOST_PATTERN.match(ip))
         self.portEdit.setError(shouldMarkError and bool(port) and not PORT_PATTERN.match(port))
-        self._refreshCompatBanner()
+
+        incompatible = [
+            p.packId.upper() for p in self._featureService.packs
+            if p.proxySchemes is not None and not (activeSchemes & p.proxySchemes)
+        ] if activeSchemes else []
+        if incompatible:
+            names = self.tr("、").join(incompatible)
+            self._compatLabel.setText(
+                self.tr("{0} 不支持当前代理协议，将直连；使用 SOCKS5 可兼容全部下载方式").format(names)
+            )
+            self.compatBanner.show()
+        else:
+            self.compatBanner.hide()
 
     def _setProxyUrl(self, url: str) -> None:
         if not url:
@@ -281,31 +304,6 @@ class ProxySettingCard(CollapsibleSettingCard):
         self.portEdit.setText(str(parsed.port or ""))
         self.userEdit.setText(parsed.username or "")
         self.passEdit.setText(parsed.password or "")
-
-    def _refreshCompatBanner(self) -> None:
-        if self.offRadio.isChecked():
-            scheme = ""
-        elif self.autoRadio.isChecked():
-            url = proxy()
-            scheme = urlsplit(url).scheme.lower() if url else ""
-        else:
-            scheme = self.protocolCombo.currentText().lower()
-
-        if scheme:
-            incompatible = [
-                p.packId.upper() for p in self._featureService.packs
-                if p.proxySchemes is not None and scheme not in p.proxySchemes
-            ]
-            if incompatible:
-                names = self.tr("、").join(incompatible)
-                self._compatLabel.setText(
-                    self.tr("{0} 不支持当前代理协议，将直连；使用 SOCKS5 可兼容全部下载方式").format(names)
-                )
-                self.compatBanner.show()
-            else:
-                self.compatBanner.hide()
-        else:
-            self.compatBanner.hide()
 
     def _buildProxyUrl(self) -> str:
         protocol = self.protocolCombo.currentText()

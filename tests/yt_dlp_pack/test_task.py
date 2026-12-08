@@ -398,4 +398,22 @@ async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(startEn
     assert ytDlpConfig.userCookie.value == "SAPISID=fresh_token; PREF=tz=UTC"
 
 
+@pytest.mark.parametrize(
+    ("setting", "expected"),
+    [
+        ("Off", ""),
+        ("https://127.0.0.1:8443", ""),
+        ("http://127.0.0.1:7890", "http://127.0.0.1:7890"),
+        ("socks5h://127.0.0.1:7890", "socks5h://127.0.0.1:7890"),
+    ],
+)
+def test_build_options_respects_proxy_setting(config, setting, expected):
+    from app.config.cfg import cfg
+    from yt_dlp_pack.task import buildYtDlpOptions
+
+    cfg.set(cfg.proxyServer, setting)
+    assert buildYtDlpOptions()["proxy"] == expected
+
+
+
 

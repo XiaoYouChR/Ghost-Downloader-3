@@ -7,7 +7,6 @@ from enum import Enum
 from pathlib import Path
 from re import compile
 from urllib.parse import urlsplit
-from urllib.request import getproxies
 
 from app.config.serializers import PathSerializer
 from app.config.paths import APP_DATA_DIR, DOWNLOAD_DIR
@@ -27,6 +26,7 @@ from qfluentwidgets import (
 )
 
 from app.platform.android import IS_ANDROID
+from app.platform.proxy import loadSystemProxies
 
 BASE_HEADERS = {
     "accept-encoding": "deflate, br, gzip",
@@ -384,23 +384,11 @@ def currentHeaders() -> dict:
     return dict(cfg.headersPresets.value[currentHeadersPresetIndex()]["headers"])
 
 
-def toProxyUrl(url: str) -> str:
-    if "://" not in url:
-        return "http://" + url
-    if url.startswith("socks://"):
-        return "socks5://" + url[len("socks://"):]
-    return url
-
-
 def proxy(schemes: frozenset[str] | None = None) -> str | None:
-    if cfg.proxyServer.value == "Off":
+    value = cfg.proxyServer.value
+    if value == "Off":
         return None
-    if cfg.proxyServer.value == "Auto":
-        system = getproxies()
-        url = next((toProxyUrl(system[key]) for key in ("http", "https", "socks") if system.get(key)), None)
-    else:
-        server = str(cfg.proxyServer.value).strip()
-        url = toProxyUrl(server) if server else None
-    if url and schemes is not None and urlsplit(url).scheme not in schemes:
-        return None
-    return url
+    candidates = loadSystemProxies() if value == "Auto" else ((value,) if value else ())
+    if schemes is None:
+        return candidates[0] if candidates else None
+    return next((url for url in candidates if urlsplit(url).scheme in schemes), None)
