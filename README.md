@@ -32,8 +32,12 @@
         <a href="https://ipstar.io/?referrer=ghost"><img width="320" alt="IPStar AD" src=".github/assets/ad/IPStar.webp" /></a>
       </td>
       <td valign="middle">
-        <a href="https://ipstar.io/?referrer=ghost">IPStar</a> – Global Residential IP Proxy Solutions<br />
-        IPStar provides 90M+ legally sourced, genuine residential IPs across 190+ countries, with a 99.9%+ success rate, ultra-high concurrency, and HTTP(S)/SOCKS5 support. Offering affordable pricing and never-expiring traffic, it is ideal for data scraping, cross-region downloads, e-commerce, and automation. Recharge now for up to an 8% bonus.
+        <a href="https://ipstar.io/?referrer=ghost">IPStar</a> – Global residential proxies for seamless downloads, web scraping, and automation. Access 90M+ genuine residential IPs across 190+ countries with 99.9%+ success rates and HTTP(S)/SOCKS5 support.<br />
+        ✅ Rotating Residential Proxies from $0.33/GB<br />
+        ✅ Static Residential Proxies from $0.60/IP<br />
+        ✅ Non-expiring traffic &amp; free trial<br />
+        🎁 Up to 8% recharge bonus + extra 5% on wallet top-ups<br />
+        <a href="https://ipstar.io/?referrer=ghost">Get Started with IPStar →</a>
       </td>
     </tr>
   </tbody>

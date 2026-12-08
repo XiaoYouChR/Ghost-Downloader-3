@@ -32,7 +32,12 @@
         <a href="https://ipstar.io/?referrer=ghost"><img width="320" alt="IPStar AD" src=".github/assets/ad/IPStar_zh.webp" /></a>
       </td>
       <td valign="middle">
-        <a href="https://ipstar.io/?referrer=ghost">IPStar</a> 是一家专业的全球住宅IP代理解决方案提供商，在全球190多个国家和地区拥有合法来源的纯净住宅IP资源，IP总量超过9000万，且持续动态更新。代理IP 100%为真实住宅IP，服务稳定可靠，请求成功率高达99.9%以上，并支持超高并发访问，兼容标准的SOCKS5和HTTP(S)协议。价格实惠，流量购买后永不过期，是大数据采集、跨区域海量下载、电商运营等自动化业务的理想选择。现在充值还可享受最高8%的额外返点。
+        <a href="https://ipstar.io/?referrer=ghost">IPStar</a> – 全球优质住宅代理服务商，专为跨地区下载、网页采集及自动化任务打造。覆盖全球190+国家和地区，拥有9000万+真实住宅IP，请求成功率超过99.9%，支持HTTP(S)/SOCKS5协议。<br />
+        ✅ 动态住宅代理低至 $0.33/GB<br />
+        ✅ 静态住宅代理低至 $0.60/IP<br />
+        ✅ 流量永久有效，支持免费测试<br />
+        🎁 充值最高享8%返点，钱包预充额外再送5%<br />
+        <a href="https://ipstar.io/?referrer=ghost">立即体验 IPStar →</a>
       </td>
     </tr>
   </tbody>
