@@ -463,6 +463,9 @@ class SettingPage(QWidget):
         self.addSettingGroup(self.softwareGroup)
 
     def _initAboutGroup(self) -> None:
+        from app.config.paths import hasNoAutoUpdateMarker
+
+        hasMarker = hasNoAutoUpdateMarker()
         self.aboutGroup = CollapsibleSettingCardGroup(self.tr("关于"), "about", self.container)
         self.feedbackCard = PrimaryPushSettingCard(
             self.tr("提供反馈"), FluentIcon.FEEDBACK,
@@ -480,17 +483,23 @@ class SettingPage(QWidget):
             self.tr("检查更新"), FluentIcon.INFO, self.tr("关于"),
             f"© Copyright {YEAR}, {AUTHOR}. Version {VERSION}",
         )
+        if hasMarker:
+            self.aboutCard.button.hide()
 
-        self.aboutGroup.addSettingCards([
-            SwitchSettingCard(FluentIcon.UPDATE, self.tr("在应用程序启动时检查更新"),
-                              self.tr("新版本将更稳定，并具有更多功能"),
-                              cfg.shouldCheckUpdateAtStartup),
+        aboutCards = [
             self.aboutCard,
             self.packInfoCard,
             self.feedbackCard,
             HyperlinkCard(AUTHOR_URL, self.tr("打开作者的个人空间"), FluentIcon.PROJECTOR,
                           self.tr("了解作者"), self.tr("发现更多 {} 的作品").format(AUTHOR)),
-        ])
+        ]
+        if not hasMarker:
+            aboutCards.insert(0, SwitchSettingCard(
+                FluentIcon.UPDATE, self.tr("在应用程序启动时检查更新"),
+                self.tr("新版本将更稳定，并具有更多功能"),
+                cfg.shouldCheckUpdateAtStartup,
+            ))
+        self.aboutGroup.addSettingCards(aboutCards)
         self.addSettingGroup(self.aboutGroup)
 
     def _initPackGroup(self, pack) -> None:
