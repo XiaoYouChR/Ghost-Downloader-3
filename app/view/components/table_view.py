@@ -7,9 +7,9 @@ from typing import Any, Generic, TypeVar
 
 from PySide6.QtCore import (
     QAbstractAnimation, QAbstractItemModel, QAbstractTableModel, QModelIndex,
-    QObject, QPersistentModelIndex, QPoint, QRect, Qt,
+    QObject, QPersistentModelIndex, QRect, Qt,
 )
-from PySide6.QtGui import QColor, QCursor, QMouseEvent
+from PySide6.QtGui import QColor, QMouseEvent
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QStyle, QWidget
 from qfluentwidgets import TableItemDelegate as FluentTableItemDelegate, TableView as FluentTableView, isDarkTheme
 from qfluentwidgets.common.font import getFont
@@ -338,6 +338,7 @@ class TableView(FluentTableView):
         self.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
 
         if sys.platform == "win32":
+            self._borderHeight = 1
             self.scrollDelagate.useAni = True
             smoothBar = self.scrollDelagate.vScrollBar
             nativeBar = self.verticalScrollBar()
@@ -401,6 +402,10 @@ class TableView(FluentTableView):
             self._setHoverRow(-1)
 
     if sys.platform == "win32":
+        def setBorderRadius(self, radius: int) -> None:
+            self._borderHeight = max(radius, 1)
+            super().setBorderRadius(radius)
+
         def updateGeometries(self) -> None:
             super().updateGeometries()
             margins = self.viewportMargins()
@@ -408,18 +413,14 @@ class TableView(FluentTableView):
                 self.setViewportMargins(margins.left(), margins.top(), SCROLL_BAR_WIDTH, margins.bottom())
 
         def scrollContentsBy(self, dx: int, dy: int) -> None:
-            if dx == 0 and dy != 0 and self.state() != QAbstractItemView.State.EditingState:
+            if dx == 0 and dy:
                 viewport = self.viewport()
                 viewport.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
-                viewport.scroll(0, dy)
+                super().scrollContentsBy(dx, dy)
                 viewport.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
-                pos = viewport.mapFromGlobal(QCursor.pos())
-                if viewport.rect().contains(pos):
-                    for point in (pos, QPoint(pos.x(), pos.y() + dy)):
-                        index = self.indexAt(point)
-                        if index.isValid():
-                            rect = self.visualRect(index)
-                            viewport.update(0, rect.y(), viewport.width(), rect.height())
+                # QFrame 未给圆角与非整数缩放底框留出视口边距，平移会拖出底框残影或抹掉底边圆角
+                y = viewport.height() + dy - self._borderHeight if dy < 0 else viewport.height() - self._borderHeight
+                viewport.update(0, y, viewport.width(), self._borderHeight)
                 return
             super().scrollContentsBy(dx, dy)
 
