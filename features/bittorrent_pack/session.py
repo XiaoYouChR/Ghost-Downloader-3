@@ -38,6 +38,7 @@ ALERT_MASK = (
 )
 
 DHT_STATE_FILE = "bt_dht_state.dat"
+POLL_INTERVAL = 1.0
 
 PROXY_SCHEMES = frozenset({"socks5", "socks5h"})
 
@@ -526,7 +527,7 @@ class BTSession:
                     self._updateEntry(entry)
             except Exception as e:
                 logger.opt(exception=e).error("BitTorrent poll 异常")
-            await asyncio.sleep(1)
+            await asyncio.sleep(POLL_INTERVAL)
 
     def _routeAlert(self, alert) -> None:
         if isinstance(alert, lt.session_stats_alert):

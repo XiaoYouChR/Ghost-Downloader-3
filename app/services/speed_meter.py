@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 from app.config.cfg import cfg
 from app.signal import Signal
 
+TICK_INTERVAL = 1.0
+
 if TYPE_CHECKING:
     from app.services.coroutine_runner import CoroutineRunner
 
@@ -46,7 +48,7 @@ class SpeedMeter:
 
     async def _tickLoop(self) -> None:
         while True:
-            await asyncio.sleep(1)
+            await asyncio.sleep(TICK_INTERVAL)
             self._coroutineRunner.post(self._tick)
 
     def _tick(self) -> None:
