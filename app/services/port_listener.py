@@ -4,34 +4,25 @@ import asyncio
 import errno
 import socket
 import sys
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from loguru import logger
 
-from app.config.cfg import cfg
 from app.models.task import TaskError
 from app.signal import Signal
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from app.config.cfg import ConfigItem, RangeConfigItem
     from app.services.coroutine_runner import CoroutineRunner
 
-Handle = Callable[[asyncio.StreamReader, asyncio.StreamWriter], Awaitable[None]]
-
-CONFLICT_ERRNOS = {
-    errno.EADDRINUSE,
-    errno.EACCES,
-    getattr(errno, "WSAEADDRINUSE", None),
-    getattr(errno, "WSAEACCES", None),
-}
+ADDR_IN_USE_ERRNOS = {e for e in (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", None)) if e is not None}
+PERMISSION_ERRNOS = {e for e in (errno.EACCES, getattr(errno, "WSAEACCES", None)) if e is not None}
+CONFLICT_ERRNOS = ADDR_IN_USE_ERRNOS | PERMISSION_ERRNOS
 
 
 class ListenStatus(StrEnum):
     OFF = "off"
-    STARTING = "starting"
     LISTENING = "listening"
     FAILED = "failed"
 
@@ -44,9 +35,9 @@ class ListenState:
 
 
 def toListenError(error: OSError, port: int) -> TaskError:
-    if error.errno in (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", None)):
+    if error.errno in ADDR_IN_USE_ERRNOS:
         return TaskError("端口 {port} 被占用，请更换端口", port=port)
-    if error.errno in (errno.EACCES, getattr(errno, "WSAEACCES", None)):
+    if error.errno in PERMISSION_ERRNOS:
         return TaskError("没有权限监听端口 {port}，请更换端口", port=port)
     return TaskError("无法监听端口 {port}，详情见日志", port=port)
 
@@ -71,106 +62,78 @@ def createSocket(host: str, port: int) -> socket.socket:
 
 
 class PortListener:
-    stateChanged = Signal(object)
+    listenStateChanged = Signal(object)
 
-    def __init__(
-        self,
-        coroutineRunner: CoroutineRunner,
-        handle: Handle,
-        *,
-        isEnabled: ConfigItem,
-        port: RangeConfigItem,
-        shouldAutoSelect: ConfigItem | None = None,
-        fallbackPorts: tuple[int, ...] = (),
-    ) -> None:
+    def __init__(self, coroutineRunner: CoroutineRunner) -> None:
         self._coroutineRunner = coroutineRunner
-        self._handle = handle
-        self._isEnabled = isEnabled
-        self._port = port
-        self._shouldAutoSelect = shouldAutoSelect
-        self._fallbackPorts = fallbackPorts
-        self._state = ListenState()
+        self._listenState = ListenState()
         self._servers: list[asyncio.Server] = []
         self._connections: set[asyncio.Task] = set()
         self._lock: asyncio.Lock | None = None
 
     @property
-    def state(self) -> ListenState:
-        return self._state
+    def listenState(self) -> ListenState:
+        return self._listenState
 
     def start(self) -> None:
-        self._isEnabled.valueChanged.connect(self._onConfigChanged)
-        self._port.valueChanged.connect(self._onPortChanged)
-        if self._shouldAutoSelect is not None:
-            self._shouldAutoSelect.valueChanged.connect(self._onAutoSelectChanged)
-        self._onConfigChanged()
+        raise NotImplementedError
 
     def stop(self) -> None:
-        self._isEnabled.valueChanged.disconnect(self._onConfigChanged)
-        self._port.valueChanged.disconnect(self._onPortChanged)
-        if self._shouldAutoSelect is not None:
-            self._shouldAutoSelect.valueChanged.disconnect(self._onAutoSelectChanged)
-        self._request(None)
+        self._close()
 
-    def _onPortChanged(self, port: int) -> None:
-        if self._isEnabled.value and self._state == ListenState(ListenStatus.LISTENING, port):
+    def _listen(self, ports: tuple[int, ...]) -> None:
+        self._coroutineRunner.submit(self._run(ports), done=self._setListenState)
+
+    def _close(self) -> None:
+        self._listen(())
+
+    def _onListenStateChanged(self, state: ListenState) -> None:
+        pass
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        raise NotImplementedError
+
+    def _setListenState(self, state: ListenState) -> None:
+        if state == self._listenState:
             return
-        self._onConfigChanged()
+        self._listenState = state
+        self._onListenStateChanged(state)
+        self.listenStateChanged.emit(state)
 
-    def _onAutoSelectChanged(self, isAuto: bool) -> None:
-        if not self._isEnabled.value:
-            return
-        if self._state == ListenState(ListenStatus.LISTENING, self._port.value):
-            return
-        self._onConfigChanged()
-
-    def _onConfigChanged(self, *_) -> None:
-        self._request(self._port.value if self._isEnabled.value else None)
-
-    def _request(self, port: int | None) -> None:
-        if port is not None:
-            self._setState(ListenState(ListenStatus.STARTING, port))
-        self._coroutineRunner.submit(self._run(port), done=self._setState)
-
-    def _setState(self, state: ListenState) -> None:
-        if state == self._state:
-            return
-        self._state = state
-        if (state.status == ListenStatus.LISTENING
-                and self._isEnabled.value
-                and self._shouldAutoSelect is not None
-                and self._shouldAutoSelect.value
-                and self._port.value != state.port):
-            cfg.set(self._port, state.port)
-        self.stateChanged.emit(state)
-
-    async def _run(self, port: int | None) -> ListenState:
+    async def _run(self, ports: tuple[int, ...]) -> ListenState:
         if self._lock is None:
             self._lock = asyncio.Lock()
         async with self._lock:
-            await self._close()
-            if port is None:
+            if ports and self._servers and self._servers[0].sockets[0].getsockname()[1] == ports[0]:
+                return ListenState(ListenStatus.LISTENING, ports[0])
+            servers, self._servers = self._servers, []
+            for server in servers:
+                server.close()
+            connections = list(self._connections)
+            for task in connections:
+                task.cancel()
+            if connections:
+                await asyncio.gather(*connections, return_exceptions=True)
+            for server in servers:
+                await server.wait_closed()
+            if not ports:
                 return ListenState()
-            return await self._open(port)
+            return await self._open(ports)
 
-    async def _open(self, port: int) -> ListenState:
-        if self._shouldAutoSelect is not None and self._shouldAutoSelect.value and self._fallbackPorts:
-            candidates = (port, *(p for p in self._fallbackPorts if p != port))
-        else:
-            candidates = (port,)
-        sockets: list[socket.socket] = []
-        boundPort = port
-        for index, candidate in enumerate(candidates):
+    async def _open(self, ports: tuple[int, ...]) -> ListenState:
+        for index, candidate in enumerate(ports):
             try:
-                sockets = [createSocket("127.0.0.1", candidate)]
-                boundPort = candidate
+                ipv4 = createSocket("127.0.0.1", candidate)
                 break
             except OSError as e:
-                if index + 1 < len(candidates) and e.errno in CONFLICT_ERRNOS:
-                    logger.info("Port 127.0.0.1:{} unavailable ({}), trying next fallback port", candidate, e)
+                if index + 1 < len(ports) and e.errno in CONFLICT_ERRNOS:
+                    logger.info("Port 127.0.0.1:{} unavailable ({}), trying next candidate port", candidate, e)
                     continue
-                logger.error("Port listener failed to bind 127.0.0.1:{}: {}", port, e)
-                return ListenState(ListenStatus.FAILED, port, error=toListenError(e, port))
+                logger.error("Port listener failed to bind 127.0.0.1:{}: {}", ports[0], e)
+                return ListenState(ListenStatus.FAILED, ports[0], error=toListenError(e, ports[0]))
+
+        boundPort = ipv4.getsockname()[1]
+        sockets = [ipv4]
         try:
             sockets.append(createSocket("::1", boundPort))
         except OSError as e:
@@ -180,17 +143,6 @@ class PortListener:
             self._servers.append(await asyncio.start_server(self._onConnection, sock=sock))
         return ListenState(ListenStatus.LISTENING, boundPort)
 
-    async def _close(self) -> None:
-        servers, self._servers = self._servers, []
-        for server in servers:
-            server.close()
-        connections = list(self._connections)
-        for task in connections:
-            task.cancel()
-        await asyncio.gather(*connections, return_exceptions=True)
-        for server in servers:
-            await server.wait_closed()
-
     async def _onConnection(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         if not self._servers:
             writer.close()
@@ -198,7 +150,7 @@ class PortListener:
         task = asyncio.current_task()
         self._connections.add(task)
         try:
-            await self._handle(reader, writer)
+            await self._serve(reader, writer)
         except asyncio.CancelledError:
             pass
         except Exception as e:

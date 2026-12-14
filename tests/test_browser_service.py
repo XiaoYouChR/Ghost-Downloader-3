@@ -27,18 +27,23 @@ class Browser:
         self.events = []
         self.drafted = []
         self.draftErrors = []
+        self.pairRequest: PairRequest | None = None
         self.service.taskDraftRequested.connect(self._onTaskDraftRequested)
         self.service.extensionUpdated.connect(lambda version: self.events.append(("extensionUpdated", version)))
         self.service.connectionChanged.connect(lambda: self.events.append("connectionChanged"))
         self.service.protocolMismatched.connect(lambda: self.events.append("protocolMismatched"))
-        self.service.pairRequestChanged.connect(self.events.append)
+        self.service.pairRequestChanged.connect(self._onPairRequestChanged)
+
+    def _onPairRequestChanged(self, request):
+        self.pairRequest = request
+        self.events.append(request)
 
     def _onTaskDraftRequested(self, tasks, error):
         self.drafted.extend(tasks)
         self.draftErrors.append(error)
 
     def open(self):
-        return websockets.connect(f"ws://127.0.0.1:{self.engine.browserListener.state.port}/")
+        return websockets.connect(f"ws://127.0.0.1:{self.service.listenState.port}/")
 
     async def requestHello(self, ws, token: str = TOKEN, protocolVersion: int = PROTOCOL_VERSION,
                     extensionVersion: str = "2.2.0", installType: str = "normal") -> dict:
@@ -64,7 +69,7 @@ async def browser(engine):
     cfg.set(cfg.browserExtensionPort, probeFreePort())
     await asyncio.sleep(0.05)
     cfg.set(cfg.isBrowserExtensionEnabled, True)
-    await waitUntil(lambda: engine.browserListener.state.status == ListenStatus.LISTENING)
+    await waitUntil(lambda: engine.browserService.listenState.status == ListenStatus.LISTENING)
     return Browser(engine)
 
 
@@ -76,7 +81,7 @@ async def test_open_with_right_token(browser):
     async with browser.open() as ws:
         ack = await browser.requestHello(ws)
         await waitUntil(lambda: "connectionChanged" in browser.events)
-        assert browser.service.connectionSummary == ("normal", "2.2.0")
+        assert [(s.installType, s.version) for s in browser.service.sessions] == [("normal", "2.2.0")]
 
     assert (ack["type"], ack["protocolVersion"], ack["appVersion"]) == ("hello_ack", PROTOCOL_VERSION, VERSION)
 
@@ -110,34 +115,34 @@ async def test_request_before_hello_is_refused(browser):
 async def test_close_updates_connection_state(browser):
     async with browser.open() as ws:
         await browser.requestHello(ws)
-    await waitUntil(lambda: browser.service.connectionSummary == ("", ""))
+    await waitUntil(lambda: browser.service.sessions == ())
 
 
 async def requestPair(ws, requestId: str) -> None:
     await ws.send(json.dumps({"type": "pair_request", "requestId": requestId, "protocolVersion": PROTOCOL_VERSION,
-                              "extensionVersion": "2.2.0", "clientKind": "chrome"}))
+                              "extensionVersion": "2.2.0"}))
 
 
 async def test_request_pair_approved_gets_token(browser):
     async with browser.open() as ws:
         await requestPair(ws, "p1")
-        await waitUntil(lambda: browser.service.pairRequest is not None)
-        request = browser.service.pairRequest
+        await waitUntil(lambda: browser.pairRequest is not None)
+        request = browser.pairRequest
         browser.service.approvePair("p1")
         result = await receive(ws, "pair_result")
 
     assert isinstance(request, PairRequest)
-    assert (request.requestId, request.extensionVersion, request.clientKind) == ("p1", "2.2.0", "chrome")
+    assert (request.requestId, request.extensionVersion) == ("p1", "2.2.0")
     assert request.peerAddress.startswith("127.0.0.1:")
     assert result == {"type": "pair_result", "requestId": "p1", "ok": True, "token": TOKEN, "message": "配对成功"}
-    assert browser.service.pairRequest is None
+    assert browser.pairRequest is None
     assert browser.events[-1] is None
 
 
 async def test_request_pair_rejected(browser):
     async with browser.open() as ws:
         await requestPair(ws, "p1")
-        await waitUntil(lambda: browser.service.pairRequest is not None)
+        await waitUntil(lambda: browser.pairRequest is not None)
         browser.service.rejectPair("p1")
         result = await receive(ws, "pair_result")
 
@@ -148,20 +153,20 @@ async def test_request_pair_rejected(browser):
 async def test_request_pair_refused_while_one_is_pending(browser):
     async with browser.open() as first, browser.open() as second:
         await requestPair(first, "p1")
-        await waitUntil(lambda: browser.service.pairRequest is not None)
+        await waitUntil(lambda: browser.pairRequest is not None)
         await requestPair(second, "p2")
         result = await receive(second, "pair_result")
 
         assert result == {"type": "pair_result", "requestId": "p2", "ok": False, "message": "已有配对请求待处理"}
-        assert browser.service.pairRequest.requestId == "p1"
+        assert browser.pairRequest.requestId == "p1"
 
 
 async def test_request_pair_again_replaces_request(browser):
     async with browser.open() as ws:
         await requestPair(ws, "p1")
-        await waitUntil(lambda: browser.service.pairRequest is not None)
+        await waitUntil(lambda: browser.pairRequest is not None)
         await requestPair(ws, "p2")
-        await waitUntil(lambda: browser.service.pairRequest.requestId == "p2")
+        await waitUntil(lambda: browser.pairRequest.requestId == "p2")
 
         browser.service.approvePair("p1")
         browser.service.approvePair("p2")
@@ -173,8 +178,8 @@ async def test_request_pair_again_replaces_request(browser):
 async def test_close_withdraws_pending_pair_request(browser):
     async with browser.open() as ws:
         await requestPair(ws, "p1")
-        await waitUntil(lambda: browser.service.pairRequest is not None)
-    await waitUntil(lambda: browser.service.pairRequest is None)
+        await waitUntil(lambda: browser.pairRequest is not None)
+    await waitUntil(lambda: browser.pairRequest is None)
 
     browser.service.approvePair("p1")
     assert browser.events[-1] is None
@@ -404,10 +409,10 @@ class TestDisabling:
     async def test_stop_disconnects_extension(self, browser):
         async with browser.open() as ws:
             await browser.requestHello(ws)
-            await waitUntil(lambda: browser.service.connectionSummary != ("", ""))
+            await waitUntil(lambda: bool(browser.service.sessions))
             cfg.set(cfg.isBrowserExtensionEnabled, False)
             await waitUntil(lambda: ws.state is State.CLOSED)
-        await waitUntil(lambda: browser.service.connectionSummary == ("", ""))
+        await waitUntil(lambda: browser.service.sessions == ())
 
 
 async def test_install_unpacks_extension(engine):

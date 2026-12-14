@@ -156,12 +156,11 @@ def buildClipboardRequest(urls: list[str], accept: Callable[[], None]) -> Notifi
 
 
 def buildPairRequest(request: PairRequest, approve: Callable[[], None], reject: Callable[[], None]) -> Notification:
-    client = request.clientKind or QCoreApplication.translate("Notifications", "浏览器扩展")
     version = request.extensionVersion or QCoreApplication.translate("Notifications", "未知")
     return Notification(
         title=QCoreApplication.translate("Notifications", "浏览器扩展配对请求"),
         message="\n".join((
-            QCoreApplication.translate("Notifications", "{0} {1} 请求连接").format(client, version),
+            QCoreApplication.translate("Notifications", "浏览器扩展 {0} 请求连接").format(version),
             QCoreApplication.translate("Notifications", "来源: {0}").format(request.peerAddress),
             QCoreApplication.translate("Notifications", "仅在你刚刚点击扩展里的\"自动配对\"时允许"),
         )),

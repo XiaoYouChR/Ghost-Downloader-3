@@ -36,13 +36,13 @@ class NameConflictQueue:
         self._post = post
         self._tasks: list[Task] = []
         self._conflict: NameConflict | None = None
-        self._isRefreshPosted = False
+        self._isNextScheduled = False
 
     def add(self, task: Task) -> None:
         self._tasks.append(task)
-        if self._conflict is None and not self._isRefreshPosted:
-            self._isRefreshPosted = True
-            self._post(self._refresh)
+        if self._conflict is None and not self._isNextScheduled:
+            self._isNextScheduled = True
+            self._post(self._popNext)
 
     def setChoice(self, taskId: str, choice: NameConflictChoice, isAppliedToRest: bool) -> None:
         conflict = self._conflict
@@ -57,15 +57,15 @@ class NameConflictQueue:
                 self._add(task, choice=choice)
             except TaskError as e:
                 logger.warning("无法加入 {}：{}", task.name, e)
-        self._refresh()
+        self._popNext()
 
     def cancel(self, taskId: str) -> None:
         if self._conflict is None or self._conflict.task.taskId != taskId:
             return
-        self._refresh()
+        self._popNext()
 
-    def _refresh(self) -> None:
-        self._isRefreshPosted = False
+    def _popNext(self) -> None:
+        self._isNextScheduled = False
         self._conflict = None
         while self._tasks:
             task = self._tasks.pop(0)

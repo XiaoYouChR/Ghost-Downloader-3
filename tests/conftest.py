@@ -234,8 +234,7 @@ async def startEngine(config, fileWatcher, recycleBin):
             loop=NEW_LOOP_BY_PLATFORM[platform](),
         )
         coroutineRunner.start()
-        engine = Engine(coroutineRunner, fileWatcher, CRX_PATH.read_bytes, APP_DATA_DIR / "browser_extension",
-                        recycleBin.delete)
+        engine = Engine(coroutineRunner, fileWatcher, CRX_PATH.read_bytes, recycleBin.delete)
         engine.featureService.register(FakePack(PackServices(coroutineRunner=coroutineRunner,
                                                              speedMeter=engine.speedMeter)))
         engine.start()

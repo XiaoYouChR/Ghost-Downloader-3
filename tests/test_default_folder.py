@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.config.cfg import cfg, currentOutputFolder, saveLastOutputFolder
 from app.models.task import Task, TaskOptions
-from app.services.browser_service import TaskSource, toTaskOptions
+from app.services.browser_service import toTaskOptions
 from tests.conftest import FakeStep
 
 
@@ -122,5 +122,5 @@ def test_task_options_and_browser_follow_current_output_folder(config, downloadF
     saveLastOutputFolder(work)
 
     assert TaskOptions(url="http://test/a.bin").outputFolder == work
-    assert toTaskOptions(TaskSource.DOWNLOAD, {"url": "http://test/a.bin"}).outputFolder == work
-    assert toTaskOptions(TaskSource.DOWNLOAD, {"url": "http://test/a.bin", "path": str(downloadFolder)}).outputFolder == downloadFolder
+    assert toTaskOptions("download", {"url": "http://test/a.bin"}).outputFolder == work
+    assert toTaskOptions("download", {"url": "http://test/a.bin", "path": str(downloadFolder)}).outputFolder == downloadFolder

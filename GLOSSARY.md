@@ -253,7 +253,7 @@ _Avoid_: aria2 服务（Ghost 不运行 aria2）；监听端口的是它的 Port
 _Avoid_: Loopback Server、socket server
 
 **Listen State**:
-Port Listener 是否在监听的唯一事实：关闭、启动中、监听中、失败（附原因）。
+Port Listener 是否在监听的唯一事实：关闭、监听中、失败（附原因）。
 _Avoid_: 用绑定端口或任务句柄推断是否在监听
 
 **Clipboard Listener**:

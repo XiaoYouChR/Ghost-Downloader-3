@@ -121,7 +121,6 @@ class ResourceTaskOptions(TaskOptions):
 
 @dataclass(frozen=True)
 class PageTaskOptions(TaskOptions):
-    pageUrl: str = ""
     pageTitle: str = ""
 
 

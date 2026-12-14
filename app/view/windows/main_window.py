@@ -24,7 +24,6 @@ from app.platform.desktop import raiseWindow, revealInFolder
 from app.services.task_draft import TaskDraft
 from app.i18n import toLocalizedError
 from app.models.task import TaskError, TaskOptions, TaskStatus
-from app.services.port_listener import PortListener
 from app.signal_bus import signalBus
 from app.services.update_service import UpdateState
 from app.view.components.labels import IconBodyLabel
@@ -37,6 +36,7 @@ if sys.platform == "darwin":
 if TYPE_CHECKING:
     from qfluentwidgets import FluentIconBase
     from app.models.task import Task
+    from app.services.aria2_rpc import Aria2RpcService
     from app.services.browser_service import BrowserService, PairRequest
     from app.services.category_service import CategoryService
     from app.services.coroutine_runner import CoroutineRunner
@@ -87,8 +87,7 @@ class MainWindow(MSFluentWindow):
         taskService: TaskService,
         featureService: FeatureService,
         browserService: BrowserService,
-        browserListener: PortListener,
-        aria2RpcListener: PortListener,
+        aria2RpcService: Aria2RpcService,
         categoryService: CategoryService,
         speedMeter: SpeedMeter,
         coroutineRunner: CoroutineRunner,
@@ -105,8 +104,7 @@ class MainWindow(MSFluentWindow):
         self._taskService = taskService
         self._featureService = featureService
         self._browserService = browserService
-        self._browserListener = browserListener
-        self._aria2RpcListener = aria2RpcListener
+        self._aria2RpcService = aria2RpcService
         self._categoryService = categoryService
         self._coroutineRunner = coroutineRunner
         self._speedMeter = speedMeter
@@ -178,7 +176,7 @@ class MainWindow(MSFluentWindow):
     def showSettings(self) -> None:
         from app.view.pages.setting_page import createSettingPage
         self._showPage("SettingPage", lambda: createSettingPage(
-            self._featureService, self._browserService, self._browserListener, self._aria2RpcListener,
+            self._featureService, self._browserService, self._aria2RpcService,
             self._coroutineRunner, self._categoryService, self._taskService,
             self._updateService, parent=self,
         ))
@@ -300,10 +298,9 @@ class MainWindow(MSFluentWindow):
     def onPairRequested(self, request: PairRequest) -> None:
         content = self.tr(
             "浏览器扩展正在请求连接到 Ghost Downloader。\n\n"
-            "来源: {0}\n客户端: {1}\n扩展版本: {2}\n\n"
+            "来源: {0}\n扩展版本: {1}\n\n"
             "仅在你刚刚点击扩展里的\"自动配对\"时允许。"
-        ).format(request.peerAddress, request.clientKind or self.tr("浏览器扩展"),
-                 request.extensionVersion or self.tr("未知"))
+        ).format(request.peerAddress, request.extensionVersion or self.tr("未知"))
 
         dialog = MessageBox(self.tr("浏览器扩展配对请求"), content, self)
         dialog.yesButton.setText(self.tr("允许配对"))

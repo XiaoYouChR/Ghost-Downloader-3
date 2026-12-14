@@ -59,8 +59,8 @@ async def aria2(engine):
     cfg.set(cfg.aria2RpcPort, probeFreePort())
     await asyncio.sleep(0.05)
     cfg.set(cfg.isAria2RpcEnabled, True)
-    await waitUntil(lambda: engine.aria2RpcListener.state.status == ListenStatus.LISTENING)
-    return Aria2Client(engine.aria2RpcListener.state.port)
+    await waitUntil(lambda: engine.aria2RpcService.listenState.status == ListenStatus.LISTENING)
+    return Aria2Client(engine.aria2RpcService.listenState.port)
 
 
 @pytest.fixture

@@ -135,7 +135,7 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
     def createWindow() -> MainWindow:
         nonlocal window
         from app.view.windows.main_window import MainWindow
-        window = MainWindow(taskService, featureService, browserService, engine.browserListener, engine.aria2RpcListener, engine.categoryService, speedMeter, coroutineRunner, plan, updateService)
+        window = MainWindow(taskService, featureService, browserService, engine.aria2RpcService, engine.categoryService, speedMeter, coroutineRunner, plan, updateService)
         window.destroyed.connect(onWindowDestroyed)
         return window
 
@@ -173,7 +173,7 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
         engine.start()
         deleteBackupDir()
 
-        oobe = OobeWindow(browserService, engine.browserListener, coroutineRunner, featureService, engine.runtimeStatusService)
+        oobe = OobeWindow(browserService, coroutineRunner, featureService, engine.runtimeStatusService)
         def onOobePairRequestChanged(request):
             if request is not None:
                 oobe.onPairRequested(request)
@@ -226,9 +226,9 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
         lambda msg: show().onExceptionCaught(msg),
         Qt.ConnectionType.QueuedConnection,
     )
-    engine.browserListener.stateChanged.connect(
+    browserService.listenStateChanged.connect(
         lambda state: state.status == ListenStatus.FAILED and show().onBrowserListenFailed(state.error))
-    engine.aria2RpcListener.stateChanged.connect(
+    engine.aria2RpcService.listenStateChanged.connect(
         lambda state: state.status == ListenStatus.FAILED and show().onAria2ListenFailed(state.error))
 
     if sys.platform == "darwin":

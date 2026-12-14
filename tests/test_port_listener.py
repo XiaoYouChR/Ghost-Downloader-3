@@ -21,7 +21,7 @@ def engine(request, startEngine):
 
 @pytest.fixture
 def listener(engine):
-    return engine.aria2RpcListener
+    return engine.aria2RpcService
 
 
 async def startListener(port: int) -> None:
@@ -47,24 +47,24 @@ async def requestVersion(host: str, port: int) -> int:
 
 
 def isListening(listener) -> bool:
-    return listener.state.status == ListenStatus.LISTENING
+    return listener.listenState.status == ListenStatus.LISTENING
 
 
 async def test_start_listens_on_ipv4_and_ipv6(listener):
     await startListener(probeFreePort())
     await waitUntil(lambda: isListening(listener))
 
-    assert await requestVersion("127.0.0.1", listener.state.port) == 200
-    assert await requestVersion("::1", listener.state.port) == 200
+    assert await requestVersion("127.0.0.1", listener.listenState.port) == 200
+    assert await requestVersion("::1", listener.listenState.port) == 200
 
 
 async def test_start_on_taken_port_fails_until_port_changes(listener):
     port = probeFreePort()
     occupier = createListener("127.0.0.1", port)
     await startListener(port)
-    await waitUntil(lambda: listener.state.status == ListenStatus.FAILED)
+    await waitUntil(lambda: listener.listenState.status == ListenStatus.FAILED)
 
-    assert (str(listener.state.error), listener.state.port) == (f"端口 {port} 被占用，请更换端口", port)
+    assert (str(listener.listenState.error), listener.listenState.port) == (f"端口 {port} 被占用，请更换端口", port)
     cfg.set(cfg.aria2RpcPort, probeFreePort())
     await waitUntil(lambda: isListening(listener))
     occupier.close()
@@ -82,7 +82,7 @@ async def test_start_with_taken_ipv6_listens_on_ipv4(listener):
 
 async def test_start_and_stop_quickly_ends_listening(listener):
     states: list[ListenState] = []
-    listener.stateChanged.connect(states.append)
+    listener.listenStateChanged.connect(states.append)
     await startListener(probeFreePort())
     for _ in range(50):
         cfg.set(cfg.isAria2RpcEnabled, False)
@@ -92,40 +92,32 @@ async def test_start_and_stop_quickly_ends_listening(listener):
 
     assert isListening(listener)
     assert all(state.status != ListenStatus.FAILED for state in states)
-    assert await requestVersion("127.0.0.1", listener.state.port) == 200
+    assert await requestVersion("127.0.0.1", listener.listenState.port) == 200
 
 
 async def test_stop_closes_served_connections(listener):
     await startListener(probeFreePort())
     await waitUntil(lambda: isListening(listener))
 
-    async with websockets.connect(f"ws://127.0.0.1:{listener.state.port}/jsonrpc") as ws:
+    async with websockets.connect(f"ws://127.0.0.1:{listener.listenState.port}/jsonrpc") as ws:
         cfg.set(cfg.isAria2RpcEnabled, False)
         with pytest.raises(ConnectionClosed):
             await asyncio.wait_for(ws.recv(), 1)
 
-    await waitUntil(lambda: listener.state.status == ListenStatus.OFF)
-
-
-async def test_start_is_starting_until_bound(listener):
-    port = probeFreePort()
-
-    await startListener(port)
-
-    assert (listener.state.status, listener.state.port) == (ListenStatus.STARTING, port)
+    await waitUntil(lambda: listener.listenState.status == ListenStatus.OFF)
 
 
 async def test_start_announces_each_state_once(listener):
     cfg.set(cfg.aria2RpcPort, probeFreePort())
     await asyncio.sleep(0.05)
     statuses: list[ListenStatus] = []
-    listener.stateChanged.connect(lambda state: statuses.append(state.status))
+    listener.listenStateChanged.connect(lambda state: statuses.append(state.status))
 
     cfg.set(cfg.isAria2RpcEnabled, True)
     await waitUntil(lambda: isListening(listener))
     await asyncio.sleep(0.05)
 
-    assert statuses == [ListenStatus.STARTING, ListenStatus.LISTENING]
+    assert statuses == [ListenStatus.LISTENING]
 
 
 def probeCandidatePorts() -> list[int]:
@@ -150,15 +142,15 @@ async def test_start_on_taken_candidate_port_falls_back(engine):
         cfg.set(cfg.browserExtensionPort, takenPort)
         await asyncio.sleep(0.05)
         statuses: list[ListenStatus] = []
-        engine.browserListener.stateChanged.connect(lambda state: statuses.append(state.status))
+        engine.browserService.listenStateChanged.connect(lambda state: statuses.append(state.status))
 
         cfg.set(cfg.isBrowserExtensionEnabled, True)
-        await waitUntil(lambda: isListening(engine.browserListener))
+        await waitUntil(lambda: isListening(engine.browserService))
         await asyncio.sleep(0.05)
 
-        assert engine.browserListener.state.port == expectedPort
+        assert engine.browserService.listenState.port == expectedPort
         assert cfg.browserExtensionPort.value == expectedPort
-        assert statuses == [ListenStatus.STARTING, ListenStatus.LISTENING]
+        assert statuses == [ListenStatus.LISTENING]
     finally:
         occupier.close()
 
@@ -172,9 +164,9 @@ async def test_start_with_auto_select_disabled_fails_without_fallback(engine):
         cfg.set(cfg.browserExtensionPort, port)
         await asyncio.sleep(0.05)
         cfg.set(cfg.isBrowserExtensionEnabled, True)
-        await waitUntil(lambda: engine.browserListener.state.status == ListenStatus.FAILED)
+        await waitUntil(lambda: engine.browserService.listenState.status == ListenStatus.FAILED)
 
-        assert (str(engine.browserListener.state.error), engine.browserListener.state.port) == (
+        assert (str(engine.browserService.listenState.error), engine.browserService.listenState.port) == (
             f"端口 {port} 被占用，请更换端口", port,
         )
         assert cfg.browserExtensionPort.value == port

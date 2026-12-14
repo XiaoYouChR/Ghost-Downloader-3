@@ -44,6 +44,7 @@ USER_DATA_DIR = Path(QStandardPaths.writableLocation(
 DOWNLOAD_DIR = Path(QStandardPaths.writableLocation(
     QStandardPaths.StandardLocation.DownloadLocation
 ))
+EXTENSION_DIR = APP_DATA_DIR / "browser_extension"
 
 
 def isPortable() -> bool:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path, PureWindowsPath
@@ -14,32 +15,33 @@ from app.config.cfg import cfg, currentOutputFolder
 from app.config.constants import VERSION
 from app.models.task import TaskError, TaskOptions, toTaskError
 from app.platform.filesystem import toSafeFilename
+from app.services.port_listener import PortListener
 from app.services.websocket_stream import WebSocketStream, readHead
 from app.signal import Signal
 
 if TYPE_CHECKING:
     from app.models.task import Task
+    from app.services.coroutine_runner import CoroutineRunner
 
-JSONRPC_PARSE_ERROR = -32700
 JSONRPC_INVALID_REQUEST = -32600
-JSONRPC_INVALID_PARAMS = -32602
 ARIA2_ERROR = 1
 MAX_REQUEST_SIZE = 2 * 1024 * 1024
-UNAUTHORIZED_DELAY = 1
 
 
 class RpcError(Exception):
-    pass
+    def __init__(self, message: str, code: int = ARIA2_ERROR) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass(frozen=True)
-class HttpRequest:
+class RpcRequest:
     method: str
     path: str
     headers: dict[str, str]
 
 
-def parseHead(head: bytes) -> HttpRequest | None:
+def parseRequest(head: bytes) -> RpcRequest | None:
     lines = head.decode("latin-1").split("\r\n")
     parts = lines[0].split(" ")
     if len(parts) != 3:
@@ -49,7 +51,7 @@ def parseHead(head: bytes) -> HttpRequest | None:
         name, sep, value = line.partition(":")
         if sep:
             headers[name.strip().lower()] = value.strip()
-    return HttpRequest(parts[0], parts[1].split("?")[0].split("#")[0], headers)
+    return RpcRequest(parts[0], parts[1].split("?")[0].split("#")[0], headers)
 
 
 def buildHttpResponse(status: int, body: bytes = b"", headers: dict[str, str] | None = None) -> bytes:
@@ -63,34 +65,14 @@ def buildHttpResponse(status: int, body: bytes = b"", headers: dict[str, str] | 
     return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1") + body
 
 
-def buildPreflightHeaders(request: HttpRequest) -> dict[str, str]:
-    if "origin" not in request.headers or "access-control-request-method" not in request.headers:
-        return {}
-    return {
-        "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-        "Access-Control-Allow-Headers": request.headers.get("access-control-request-headers", ""),
-        "Access-Control-Max-Age": "1728000",
-    }
-
-
-def buildError(rpcId: Any, code: int, message: str) -> dict:
-    return {"jsonrpc": "2.0", "id": rpcId, "error": {"code": code, "message": message}}
-
-
-def toHttpStatus(response: dict | list) -> int:
-    if isinstance(response, list) or "error" not in response:
-        return 200
-    return 400 if response["error"]["code"] in (ARIA2_ERROR, JSONRPC_INVALID_REQUEST) else 500
-
-
-def toText(options: dict, key: str) -> str:
-    value = options.get(key)
-    return value if isinstance(value, str) else ""
-
-
 def toHeaders(options: dict) -> dict[str, str]:
     raw = options.get("header")
-    lines = [raw] if isinstance(raw, str) else [h for h in raw if isinstance(h, str)] if isinstance(raw, list) else []
+    if isinstance(raw, str):
+        lines = [raw]
+    elif isinstance(raw, list):
+        lines = [h for h in raw if isinstance(h, str)]
+    else:
+        lines = []
     headers: dict[str, str] = {}
     for line in lines:
         name, sep, value = line.partition(":")
@@ -98,27 +80,27 @@ def toHeaders(options: dict) -> dict[str, str]:
             headers[name.strip()] = value.strip()
 
     names = {name.lower() for name in headers}
-    if (userAgent := toText(options, "user-agent")) and "user-agent" not in names:
-        headers["User-Agent"] = userAgent
-    if (referer := toText(options, "referer")) and "referer" not in names:
-        headers["Referer"] = referer
+    for optionKey, headerName in (("user-agent", "User-Agent"), ("referer", "Referer")):
+        value = options.get(optionKey)
+        if isinstance(value, str) and value and optionKey not in names:
+            headers[headerName] = value
     return headers
 
 
 def parseTarget(options: dict, defaultFolder: Path) -> tuple[Path, str]:
-    directory = toText(options, "dir")
-    if directory:
+    directory = options.get("dir")
+    if isinstance(directory, str) and directory:
         path = Path(directory)
         folder = path if path.is_absolute() else defaultFolder / path
     else:
         folder = defaultFolder
 
-    out = toText(options, "out")
-    if not out:
+    out = options.get("out")
+    if not isinstance(out, str) or not out:
         return folder, ""
 
     stripped = out.lstrip("/\\")
-    rawParts = [part for part in stripped.replace("\\", "/").split("/") if part] if stripped else []
+    rawParts = [part for part in stripped.replace("\\", "/").split("/") if part]
     if not rawParts:
         return folder, ""
     if PureWindowsPath(stripped).drive or any(part == ".." for part in rawParts):
@@ -135,7 +117,7 @@ def parseTarget(options: dict, defaultFolder: Path) -> tuple[Path, str]:
     return folder, name
 
 
-class Aria2RpcService:
+class Aria2RpcService(PortListener):
     taskDraftRequested = Signal(list, object)
     parseFailed = Signal(str, object)
 
@@ -145,139 +127,33 @@ class Aria2RpcService:
         parse: Callable[[TaskOptions], Awaitable[Task]],
         addTask: Callable[..., bool],
     ) -> None:
-        self._coroutineRunner = coroutineRunner
+        super().__init__(coroutineRunner)
         self._parse = parse
         self._addTask = addTask
         self._sessionId = token_hex(20)
 
-    async def handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-        head = await readHead(reader)
-        request = parseHead(head) if head else None
-        if request is None:
-            return
+    def start(self) -> None:
+        cfg.isAria2RpcEnabled.valueChanged.connect(self._onConfigChanged)
+        cfg.aria2RpcPort.valueChanged.connect(self._onConfigChanged)
+        self._onConfigChanged()
 
-        if request.method == "OPTIONS":
-            writer.write(buildHttpResponse(200, headers=buildPreflightHeaders(request)))
-        elif request.path != "/jsonrpc":
-            writer.write(buildHttpResponse(404))
-        elif request.method == "GET" and request.headers.get("upgrade", "").lower() == "websocket":
-            await self._runWebSocket(reader, writer, head)
-            return
-        elif request.method == "POST":
-            await self._runHttp(reader, writer, request)
+    def stop(self) -> None:
+        cfg.isAria2RpcEnabled.valueChanged.disconnect(self._onConfigChanged)
+        cfg.aria2RpcPort.valueChanged.disconnect(self._onConfigChanged)
+        super().stop()
+
+    def _onConfigChanged(self, *_) -> None:
+        if cfg.isAria2RpcEnabled.value:
+            self._listen((cfg.aria2RpcPort.value,))
         else:
-            writer.write(buildHttpResponse(404))
-        await writer.drain()
+            self._close()
 
-    async def _runHttp(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: HttpRequest) -> None:
-        try:
-            length = 0 if "transfer-encoding" in request.headers else int(request.headers.get("content-length", "0"))
-        except ValueError:
-            return
-        if length > MAX_REQUEST_SIZE:
-            return
-        try:
-            body = await reader.readexactly(length)
-        except asyncio.IncompleteReadError:
-            return
-        response = await self._run(body)
-        payload = json.dumps(response, ensure_ascii=False).encode("utf-8")
-        writer.write(buildHttpResponse(toHttpStatus(response), payload, {"Content-Type": "application/json-rpc"}))
-
-    async def _runWebSocket(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, head: bytes) -> None:
-        stream = await WebSocketStream.open(reader, writer, head, maxSize=MAX_REQUEST_SIZE)
-        if stream is None:
-            return
-        async for message in stream.messages():
-            await stream.send(json.dumps(await self._run(message), ensure_ascii=False))
-
-    async def _run(self, message: bytes) -> dict | list:
-        try:
-            data = json.loads(message)
-        except ValueError:
-            return buildError(None, JSONRPC_PARSE_ERROR, "Parse error.")
-        if isinstance(data, list):
-            return [await self._runRequest(request) for request in data if isinstance(request, dict)]
-        if not isinstance(data, dict):
-            return buildError(None, JSONRPC_INVALID_REQUEST, "Invalid Request.")
-        return await self._runRequest(data)
-
-    async def _runRequest(self, request: dict) -> dict:
-        rpcId = request.get("id")
-        method = request.get("method")
-        params = request.get("params", [])
-        if "id" not in request or not isinstance(method, str):
-            return buildError(rpcId, JSONRPC_INVALID_REQUEST, "Invalid Request.")
-        if not isinstance(params, list):
-            return buildError(rpcId, JSONRPC_INVALID_PARAMS, "Invalid params.")
-
-        try:
-            if method == "system.multicall":
-                result = await self._runMulticall(params)
-            else:
-                result = await self._runMethod(method, params)
-        except RpcError as e:
-            return buildError(rpcId, ARIA2_ERROR, str(e))
-        return {"jsonrpc": "2.0", "id": rpcId, "result": result}
-
-    async def _runMulticall(self, params: list) -> list:
-        if not params or not isinstance(params[0], list):
-            raise RpcError("The parameter at 0 has wrong type.")
-        results = []
-        for call in params[0]:
-            call = call if isinstance(call, dict) else {}
-            callParams = call.get("params")
-            try:
-                results.append([await self._runMethod(call.get("methodName"), callParams if isinstance(callParams, list) else [])])
-            except RpcError as e:
-                results.append({"code": ARIA2_ERROR, "message": str(e)})
-        return results
-
-    async def _runMethod(self, method: Any, params: list) -> Any:
-        token = ""
-        if params and isinstance(params[0], str) and params[0].startswith("token:"):
-            token, params = params[0].removeprefix("token:"), params[1:]
-        if (secret := cfg.aria2RpcToken.value) and token != secret:
-            await asyncio.sleep(UNAUTHORIZED_DELAY)
-            raise RpcError("Unauthorized")
-
-        match method:
-            case "aria2.getVersion":
-                return {"version": VERSION, "enabledFeatures": ["HTTPS"]}
-            case "aria2.getGlobalOption":
-                return {"dir": str(currentOutputFolder())}
-            case "aria2.getSessionInfo":
-                return {"sessionId": self._sessionId}
-            case "aria2.addUri":
-                return self._addUri(params)
-            case _:
-                raise RpcError(f"No such method: {method}")
-
-    def _addUri(self, params: list) -> str:
-        if not params:
-            raise RpcError("The parameter at 0 is required but missing.")
-        if not isinstance(params[0], list):
-            raise RpcError("The parameter at 0 has wrong type.")
-        uris = [uri for uri in params[0] if isinstance(uri, str)]
-        if not uris:
-            raise RpcError("URI is not provided.")
-        options = params[1] if len(params) > 1 else {}
-        if not isinstance(options, dict):
-            raise RpcError("The parameter at 1 has wrong type.")
-
-        outputFolder, name = parseTarget(options, currentOutputFolder())
-        taskOptions = TaskOptions(
-            url=uris[0],
-            headers=toHeaders(options),
-            outputFolder=outputFolder,
-            clientProfile="" if cfg.aria2RpcEmulateFingerprint.value else "raw",
-        )
+    def _submitTask(self, options: TaskOptions, name: str) -> None:
         self._coroutineRunner.submit(
-            self._parse(taskOptions),
+            self._parse(options),
             done=self._onTaskParsed, failed=self._onTaskParseFailed,
-            name=name, url=uris[0],
+            name=name, url=options.url,
         )
-        return token_hex(8)
 
     def _onTaskParsed(self, task: Task, name: str, **_) -> None:
         if name:
@@ -293,3 +169,130 @@ class Aria2RpcService:
     def _onTaskParseFailed(self, error, url: str, **_) -> None:
         logger.warning("Aria2 RPC task parse failed: {}", error)
         self.parseFailed.emit(url, toTaskError(error))
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        head = await readHead(reader)
+        request = parseRequest(head) if head else None
+        if request is None:
+            return
+
+        if request.path == "/jsonrpc" and request.method == "GET" and request.headers.get("upgrade", "").lower() == "websocket":
+            stream = await WebSocketStream.open(reader, writer, head, maxSize=MAX_REQUEST_SIZE)
+            if stream is None:
+                return
+            async for message in stream.messages():
+                await stream.send(json.dumps(await self._runMessage(message), ensure_ascii=False))
+            return
+
+        if request.method == "OPTIONS":
+            headers = {}
+            if "origin" in request.headers and "access-control-request-method" in request.headers:
+                headers = {
+                    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+                    "Access-Control-Allow-Headers": request.headers.get("access-control-request-headers", ""),
+                    "Access-Control-Max-Age": "1728000",
+                }
+            writer.write(buildHttpResponse(200, headers=headers))
+        elif request.path != "/jsonrpc" or request.method != "POST":
+            writer.write(buildHttpResponse(404))
+        else:
+            try:
+                length = 0 if "transfer-encoding" in request.headers else int(request.headers.get("content-length", "0"))
+                if not 0 <= length <= MAX_REQUEST_SIZE:
+                    return
+                body = await reader.readexactly(length)
+            except (ValueError, asyncio.IncompleteReadError):
+                return
+            response = await self._runMessage(body)
+            if isinstance(response, list) or "error" not in response:
+                status = 200
+            elif response["error"]["code"] in (ARIA2_ERROR, JSONRPC_INVALID_REQUEST):
+                status = 400
+            else:
+                status = 500
+            payload = json.dumps(response, ensure_ascii=False).encode("utf-8")
+            writer.write(buildHttpResponse(status, payload, {"Content-Type": "application/json-rpc"}))
+        await writer.drain()
+
+    async def _runMessage(self, message: bytes) -> dict | list:
+        try:
+            data = json.loads(message)
+        except ValueError:
+            return {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error."}}
+        if isinstance(data, list):
+            items = [item for item in data if isinstance(item, dict)]
+        elif isinstance(data, dict):
+            items = [data]
+        else:
+            return {"jsonrpc": "2.0", "id": None, "error": {"code": JSONRPC_INVALID_REQUEST, "message": "Invalid Request."}}
+
+        responses = []
+        for item in items:
+            rpcId = item.get("id")
+            try:
+                method = item.get("method")
+                params = item.get("params", [])
+                if "id" not in item or not isinstance(method, str):
+                    raise RpcError("Invalid Request.", JSONRPC_INVALID_REQUEST)
+                if not isinstance(params, list):
+                    raise RpcError("Invalid params.", -32602)
+                result = await self._runMethod(method, params)
+                responses.append({"jsonrpc": "2.0", "id": rpcId, "result": result})
+            except RpcError as e:
+                responses.append({"jsonrpc": "2.0", "id": rpcId, "error": {"code": e.code, "message": str(e)}})
+        return responses if isinstance(data, list) else responses[0]
+
+    async def _runMethod(self, method: Any, params: list) -> Any:
+        if method == "system.multicall":
+            if not params or not isinstance(params[0], list):
+                raise RpcError("The parameter at 0 has wrong type.")
+            results = []
+            for call in params[0]:
+                call = call if isinstance(call, dict) else {}
+                callParams = call.get("params")
+                try:
+                    value = await self._runMethod(
+                        call.get("methodName"), callParams if isinstance(callParams, list) else []
+                    )
+                    results.append([value])
+                except RpcError as e:
+                    results.append({"code": e.code, "message": str(e)})
+            return results
+
+        token = ""
+        if params and isinstance(params[0], str) and params[0].startswith("token:"):
+            token, params = params[0].removeprefix("token:"), params[1:]
+        if (secret := cfg.aria2RpcToken.value) and token != secret:
+            await asyncio.sleep(1)
+            raise RpcError("Unauthorized")
+
+        match method:
+            case "aria2.getVersion":
+                return {"version": VERSION, "enabledFeatures": ["HTTPS"]}
+            case "aria2.getGlobalOption":
+                return {"dir": str(currentOutputFolder())}
+            case "aria2.getSessionInfo":
+                return {"sessionId": self._sessionId}
+            case "aria2.addUri":
+                if not params:
+                    raise RpcError("The parameter at 0 is required but missing.")
+                if not isinstance(params[0], list):
+                    raise RpcError("The parameter at 0 has wrong type.")
+                uris = [uri for uri in params[0] if isinstance(uri, str)]
+                if not uris:
+                    raise RpcError("URI is not provided.")
+                options = params[1] if len(params) > 1 else {}
+                if not isinstance(options, dict):
+                    raise RpcError("The parameter at 1 has wrong type.")
+
+                outputFolder, name = parseTarget(options, currentOutputFolder())
+                taskOptions = TaskOptions(
+                    url=uris[0],
+                    headers=toHeaders(options),
+                    outputFolder=outputFolder,
+                    clientProfile="" if cfg.aria2RpcEmulateFingerprint.value else "raw",
+                )
+                self._coroutineRunner.post(self._submitTask, taskOptions, name)
+                return token_hex(8)
+            case _:
+                raise RpcError(f"No such method: {method}")

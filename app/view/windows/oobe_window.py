@@ -396,10 +396,9 @@ class BasicSettingsPage(QWidget):
 
 class BrowserExtensionPage(QWidget):
 
-    def __init__(self, browserService, browserListener, coroutineRunner, parent=None):
+    def __init__(self, browserService, coroutineRunner, parent=None):
         super().__init__(parent)
         self._browserService = browserService
-        self._browserListener = browserListener
         self._coroutineRunner = coroutineRunner
         self._isPaired = False
         self._banner: InfoBar | None = None
@@ -487,7 +486,7 @@ class BrowserExtensionPage(QWidget):
             card.clicked.connect(lambda u=url: QDesktopServices.openUrl(QUrl(u)))
         self._browserService.connectionChanged.connect(self._onConnectionChanged, owner=self)
         self._browserService.protocolMismatched.connect(self._onProtocolMismatched, owner=self)
-        self._browserListener.stateChanged.connect(self._onListenStateChanged, owner=self)
+        self._browserService.listenStateChanged.connect(self._onListenStateChanged, owner=self)
 
     def _setBanner(self, icon: InfoBarIcon, title: str) -> None:
         if self._banner is not None:
@@ -504,7 +503,7 @@ class BrowserExtensionPage(QWidget):
     def refreshListenState(self) -> None:
         if self._isPaired:
             return
-        state = self._browserListener.state
+        state = self._browserService.listenState
         if state.status == ListenStatus.OFF:
             self._setBanner(
                 InfoBarIcon.WARNING,
@@ -528,10 +527,10 @@ class BrowserExtensionPage(QWidget):
         self._setBanner(InfoBarIcon.SUCCESS, text)
 
     def _onConnectionChanged(self) -> None:
-        installType, version = self._browserService.connectionSummary
-        if installType or version:
+        sessions = self._browserService.sessions
+        if sessions:
             self._isPaired = True
-            self._setConnectedBanner(version)
+            self._setConnectedBanner(sessions[0].version)
         else:
             self._isPaired = False
             self.refreshListenState()
@@ -786,11 +785,10 @@ class OobeWindow(FluentWidget):
 
     PAGE_COUNT = 6
 
-    def __init__(self, browserService, browserListener, coroutineRunner, featureService,
+    def __init__(self, browserService, coroutineRunner, featureService,
                  runtimeStatusService, parent=None):
         super().__init__(parent=parent)
         self._browserService = browserService
-        self._browserListener = browserListener
         self._coroutineRunner = coroutineRunner
         self._featureService = featureService
         self._runtimeStatusService = runtimeStatusService
@@ -821,7 +819,7 @@ class OobeWindow(FluentWidget):
         self.welcomePage = WelcomePage(self.content)
         self.basicSettingsPage = BasicSettingsPage(self.content)
         self.browserExtensionPage = BrowserExtensionPage(
-            self._browserService, self._browserListener, self._coroutineRunner, self.content)
+            self._browserService, self._coroutineRunner, self.content)
         self.runtimeInstallPage = RuntimeInstallPage(self._featureService, self.content)
         self.advancedOptionsPage = AdvancedOptionsPage(self._featureService, self.content)
         self.completePage = CompletePage(self.content)

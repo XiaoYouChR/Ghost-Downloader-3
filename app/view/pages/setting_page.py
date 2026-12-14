@@ -112,12 +112,11 @@ class LoadingPage(QWidget):
 
 class SettingPage(QWidget):
 
-    def __init__(self, featureService, browserService, browserListener, aria2RpcListener, coroutineRunner, categoryService, taskService, updateService, parent=None):
+    def __init__(self, featureService, browserService, aria2RpcService, coroutineRunner, categoryService, taskService, updateService, parent=None):
         super().__init__(parent)
         self._featureService = featureService
         self._browserService = browserService
-        self._browserListener = browserListener
-        self._aria2RpcListener = aria2RpcListener
+        self._aria2RpcService = aria2RpcService
         self._coroutineRunner = coroutineRunner
         self._categoryService = categoryService
         self._taskService = taskService
@@ -515,8 +514,8 @@ class SettingPage(QWidget):
         cfg.browserExtensionPairToken.valueChanged.connect(self._refreshPairTokenCard)
         cfg.shouldAutoSelectBrowserPort.valueChanged.connect(self._onAutoSelectPortChanged)
         self._browserService.connectionChanged.connect(self._refreshBrowserStatus, owner=self)
-        self._browserListener.stateChanged.connect(self._refreshBrowserStatus, owner=self)
-        self._aria2RpcListener.stateChanged.connect(self._refreshAria2Status, owner=self)
+        self._browserService.listenStateChanged.connect(self._refreshBrowserStatus, owner=self)
+        self._aria2RpcService.listenStateChanged.connect(self._refreshAria2Status, owner=self)
         if sys.platform == "darwin":
             cfg.shouldShowDockIcon.valueChanged.connect(self.showDockSpeedCard.setEnabled)
         cfg.noticeStyle.valueChanged.connect(self._onNoticeStyleChanged)
@@ -584,22 +583,26 @@ class SettingPage(QWidget):
                       duration=3000, position=InfoBarPosition.BOTTOM_RIGHT, parent=self.window())
 
     def _refreshBrowserStatus(self, *_) -> None:
-        state = self._browserListener.state
-        installType, version = self._browserService.connectionSummary
+        state = self._browserService.listenState
+        sessions = self._browserService.sessions
         if state.status == ListenStatus.OFF:
             text = self.tr("接收来自浏览器的下载信息，请安装浏览器扩展后使用")
         elif state.status == ListenStatus.FAILED:
             text = toLocalizedError(state.error)
-        elif not installType:
+        elif not sessions:
             text = self.tr("未连接")
-        elif installType == "development":
-            text = self.tr("已连接 v{} (桌面端自管理)").format(version)
         else:
-            text = self.tr("已连接 v{} (商店安装)").format(version)
+            session = sessions[0]
+            if session.installType == "development":
+                text = self.tr("已连接 v{} (桌面端自管理)").format(session.version) if session.version else self.tr("已连接 (桌面端自管理)")
+            elif session.installType:
+                text = self.tr("已连接 v{} (商店安装)").format(session.version) if session.version else self.tr("已连接 (商店安装)")
+            else:
+                text = self.tr("已连接 v{}").format(session.version) if session.version else self.tr("已连接")
         self.browserEnableCard.setContent(text)
 
     def _refreshAria2Status(self, *_) -> None:
-        state = self._aria2RpcListener.state
+        state = self._aria2RpcService.listenState
         if state.status == ListenStatus.OFF:
             text = self.tr("兼容 Aria2 JSON-RPC 协议，可接收外部工具发送的下载链接")
         elif state.status == ListenStatus.FAILED:
@@ -748,11 +751,11 @@ class SettingPage(QWidget):
 
 
 def createSettingPage(
-    featureService, browserService, browserListener, aria2RpcListener,
+    featureService, browserService, aria2RpcService,
     coroutineRunner, categoryService, taskService, updateService, parent=None,
 ) -> QWidget:
     page = SettingPage(
-        featureService, browserService, browserListener, aria2RpcListener,
+        featureService, browserService, aria2RpcService,
         coroutineRunner, categoryService, taskService, updateService,
     )
     return LoadingPage(page, page.buildSteps(), parent=parent)
