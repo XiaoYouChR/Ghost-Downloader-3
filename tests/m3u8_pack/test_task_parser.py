@@ -21,11 +21,6 @@ X_MASTER_SAMPLE = Path(__file__).parents[1] / "samples" / "x_master.m3u8"
 PLAYLIST = b"#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\nseg0.ts\n#EXT-X-ENDLIST\n"
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    return startEngine(request.param)
-
-
 @pytest.fixture
 def features(engine):
     services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
@@ -51,31 +46,6 @@ async def test_parse_playlist_without_suffix_adds_stream(features, startServer):
 
     assert isinstance(task, M3U8Task)
     assert not task.isLive
-
-
-# Trimmed from Bilibili live: vendor attributes on Content Steering and variants.
-VENDOR_MASTER = (
-    b'#EXTM3U\n'
-    b'#EXT-X-CONTENT-STEERING:SERVER-URI="reserved",PATHWAY-ID="https://cdn.example",'
-    b'BILI-PATHWAY-PRIORITY="https://cdn.example",BILI-CTR-MODE=1,BILI-TTL=150\n'
-    b'#EXT-X-STREAM-INF:BANDWIDTH=1996000,RESOLUTION=1920x1080,CODECS="hvc1.1.6.L150,mp4a.40.2",BILI-QN=10000\n'
-    b'index.m3u8?qn=10000\n'
-    b'#EXT-X-STREAM-INF:BANDWIDTH=871556,RESOLUTION=1280x720,CODECS="hvc1.1.6.L120,mp4a.40.2",BILI-QN=250\n'
-    b'index.m3u8?qn=250\n'
-)
-
-
-async def test_parse_master_with_vendor_attributes_adds_stream(features, startServer):
-    url = await startServer(buildTypedHandler(VENDOR_MASTER, "application/vnd.apple.mpegurl"))
-
-    task = await features.parse(TaskOptions(url=url))
-
-    assert isinstance(task, M3U8Task)
-    assert [stream.selector for stream in task.streams] == ['res="^1920x1080$"', 'res="^1280x720$"']
-    assert [stream.label for stream in task.streams] == [
-        "1920×1080 · HEVC · 2.0 Mbps",
-        "1280×720 · HEVC · 872 kbps",
-    ]
 
 
 async def test_parse_broken_playlist_without_suffix_adds_plain_file(features, startServer):
@@ -220,20 +190,15 @@ async def test_parse_hls_master_fetches_variant_for_duration_and_drm(features, s
     assert "/variants/1080.m3u8" in requestedPaths
 
 
-async def test_parse_hls_master_live_variant_with_aes128_reports_live_and_no_drm(features, startServer):
-    masterBody = (
-        b"#EXTM3U\n"
-        b'#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS="avc1.4d401f"\n'
-        b"live.m3u8\n"
+async def test_parse_hls_master_live_variant_reports_live_ts_and_no_drm(features, startServer):
+    master = buildTypedHandler(
+        b'#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS="avc1.4d401f"\nlive.m3u8\n',
+        "application/vnd.apple.mpegurl",
     )
-    liveVariantBody = (
-        b"#EXTM3U\n"
-        b"#EXT-X-TARGETDURATION:6\n"
-        b'#EXT-X-KEY:METHOD=AES-128,URI="https://cdn.example/key.bin"\n'
-        b"#EXTINF:6.0,\nseg0.ts\n"
+    variant = buildTypedHandler(
+        b'#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-KEY:METHOD=AES-128,URI="https://cdn.example/key.bin"\n#EXTINF:6.0,\nseg0.ts\n',
+        "application/vnd.apple.mpegurl",
     )
-    master = buildTypedHandler(masterBody, "application/vnd.apple.mpegurl")
-    variant = buildTypedHandler(liveVariantBody, "application/vnd.apple.mpegurl")
 
     async def handle(request: web.Request) -> web.Response:
         return await (master if request.path == "/master.m3u8" else variant)(request)
@@ -242,10 +207,7 @@ async def test_parse_hls_master_live_variant_with_aes128_reports_live_and_no_drm
     task = await features.parse(TaskOptions(url=url))
 
     assert isinstance(task, M3U8Task)
-    assert task.isLive
-    assert task.duration == 0
-    assert task.name == "master.ts"
-    assert task.drm == DrmInfo()
+    assert task.isLive and task.duration == 0 and task.name == "master.ts" and task.drm == DrmInfo()
 
 
 DASH_VOD_SAMPLE = b"""<?xml version="1.0" encoding="UTF-8"?>

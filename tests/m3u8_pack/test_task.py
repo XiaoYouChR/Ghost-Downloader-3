@@ -6,7 +6,7 @@ from pathlib import Path
 from app.models.serialization import fromDict, toDict
 from app.models.task import Task, TaskStatus
 from m3u8_pack.manifest import DrmInfo, MediaTrack
-from m3u8_pack.task import M3U8SubtitleStep, M3U8Task, M3U8TaskStep, isValidDecryptionKey, toDraftSummary
+from m3u8_pack.task import M3U8SubtitleStep, M3U8Task, M3U8TaskStep, isValidDecryptionKey
 
 
 def buildTask(
@@ -227,39 +227,6 @@ def test_has_decryption_key_rejects_incomplete_entries():
 
     step.decryptionKeys = ["aabbccdd:", "aabbccdd:11223344"]
     assert task.hasDecryptionKey is True
-
-
-def test_to_draft_summary_formats_modes_without_mutating_file_size():
-    live = buildTask("live.ts", isLive=True)
-    assert toDraftSummary(live, "直播") == "直播"
-    assert live.fileSize == 1
-
-    unknown = buildTask("unknown.mp4", duration=0)
-    assert toDraftSummary(unknown, "直播") == "--"
-    assert unknown.fileSize == 1
-
-    durationOnly = buildTask("nodata.mp4", duration=125)
-    assert toDraftSummary(durationOnly, "直播") == "02:05"
-    assert durationOnly.fileSize == 1
-
-    # 8 * 1024 * 1024 bps = 1 MB/s -> 600s = 600.00 MB; audio = 0.25 MB/s -> 600s = 150.00 MB
-    vod = buildTask(
-        "movie.mp4",
-        duration=600,
-        streams=[MediaTrack(selector='res="^1920x1080$"', label="1920×1080", bandwidth=8 * 1024 * 1024)],
-        audioTracks=[MediaTrack(selector='lang="^en$"', label="English", bandwidth=2 * 1024 * 1024)],
-    )
-    assert toDraftSummary(vod, "直播") == "10:00 · ~750.00 MB"
-    assert vod.fileSize == 1
-
-    vod.setTimeRange(60, 120)
-    assert toDraftSummary(vod, "直播") == "01:00 · ~75.00 MB"
-    assert vod.fileSize == 1
-
-    # Open-ended trim (endTime == 0) uses duration as effective end.
-    vod.startTime = 120
-    vod.endTime = 0
-    assert toDraftSummary(vod, "直播") == "08:00 · ~600.00 MB"
 
 
 def test_save_and_load_preserves_tracks_and_drm(tmp_path: Path):

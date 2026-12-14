@@ -18,8 +18,6 @@ from wreq.redirect import Policy
 from app.config.cfg import cfg
 from m3u8_pack.proxy import openProxy
 
-pytestmark = pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
-
 ORIGIN_CERT_PEM = """\
 -----BEGIN CERTIFICATE-----
 MIIBHTCBxKADAgECAgh6ICX9Zwk+RDAKBggqhkjOPQQDAjAUMRIwEAYDVQQDEwls
@@ -46,9 +44,8 @@ def noopSpeed(_: int) -> None:
     pass
 
 
-@pytest.fixture
-async def startHttpsServer():
-    runners: list[web.AppRunner] = []
+@pytest.fixture(scope="module")
+def httpsSslContext():
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False, encoding="ascii") as f:
         f.write(ORIGIN_CERT_PEM)
@@ -58,22 +55,15 @@ async def startHttpsServer():
     finally:
         with suppress(OSError):
             os.unlink(certPath)
+    return ctx
 
+
+@pytest.fixture
+def startHttpsServer(startServer, httpsSslContext):
     async def start(handler):
-        app = web.Application()
-        app.router.add_route("*", "/{path:.*}", handler)
-        runner = web.AppRunner(app)
-        await runner.setup()
-        runners.append(runner)
-        site = web.TCPSite(runner, "127.0.0.1", 0, ssl_context=ctx)
-        await site.start()
-        port = runner.addresses[0][1]
-        return f"https://127.0.0.1:{port}/file"
+        return await startServer(handler, sslContext=httpsSslContext)
 
-    yield start
-
-    for runner in runners:
-        await runner.cleanup()
+    return start
 
 
 def basicAuthHeader(proxyUrl: str) -> str:
@@ -95,6 +85,7 @@ async def sendRawProxyRequest(proxyUrl: str, payload: bytes) -> bytes:
             await writer.wait_closed()
 
 
+@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 async def test_open_forwards_http_and_https_requests(config, startServer, startHttpsServer, monkeypatch):
     monkeypatch.setattr(cfg.shouldVerifySsl, "value", False)
     httpBody = b"plain-segment-bytes"
@@ -383,6 +374,7 @@ async def test_open_returns_502_with_diagnostic_reason_on_upstream_failure(confi
             client.close()
 
 
+@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 async def test_open_reports_speed_and_waits_for_speed_limit(config, startServer):
     chunkSize = 64 * 1024
     chunkCount = 8
@@ -427,6 +419,7 @@ async def test_open_reports_speed_and_waits_for_speed_limit(config, startServer)
     assert sum(reported) == totalBytes
 
 
+@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 async def test_open_closes_listener_on_exit(config):
     async with openProxy(noopSpeed, noopWait) as proxyUrl:
         parsed = urlparse(proxyUrl)
