@@ -141,27 +141,27 @@
   <context>
     <name>AssociationCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="404"/>
+      <location filename="../../view/components/setting_cards.py" line="402"/>
       <source>、</source>
       <translation>،</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="385"/>
+      <location filename="../../view/components/setting_cards.py" line="383"/>
       <source>文件与协议关联</source>
       <translation>ربط الملفات والبروتوكولات</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="386"/>
+      <location filename="../../view/components/setting_cards.py" line="384"/>
       <source>选择交给 Ghost Downloader 打开的本地文件类型与链接协议</source>
       <translation>اختر أنواع الملفات المحلية وبروتوكولات الروابط التي سيفتحها Ghost Downloader</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="406"/>
+      <location filename="../../view/components/setting_cards.py" line="404"/>
       <source>关联 {0}（{1}）</source>
       <translation>ربط {0} ({1})</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="413"/>
+      <location filename="../../view/components/setting_cards.py" line="411"/>
       <source>关联 {0} 链接（{1}）</source>
       <translation>ربط رابط {0} ({1})</translation>
     </message>
@@ -785,7 +785,7 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>روابط magnet</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/pack.py" line="170"/>
+      <location filename="../../../features/bittorrent_pack/pack.py" line="174"/>
       <source>BitTorrent 种子文件</source>
       <translation>ملفات torrent</translation>
     </message>
@@ -1313,32 +1313,32 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>ChecksumCard</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="249"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="267"/>
       <source>校验值</source>
       <translation>قيمة التحقق</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="252"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="271"/>
       <source>比对</source>
       <translation>مقارنة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="261"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="280"/>
       <source>粘贴期望值</source>
       <translation>لصق القيمة المتوقعة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="265"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="284"/>
       <source>粘贴</source>
       <translation>لصق</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="300"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="322"/>
       <source>与 {0} 一致</source>
       <translation>مطابق لـ {0}</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="303"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="325"/>
       <source>与已计算的校验值都不一致</source>
       <translation>لا يطابق أيًا من قيم التحقق المحسوبة</translation>
     </message>
@@ -1369,12 +1369,12 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>ClipboardSettingCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="331"/>
+      <location filename="../../view/components/setting_cards.py" line="329"/>
       <source>剪贴板监听</source>
       <translation>مراقبة الحافظة</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="332"/>
+      <location filename="../../view/components/setting_cards.py" line="330"/>
       <source>自动检测剪贴板中的下载链接</source>
       <translation>الكشف التلقائي عن روابط التنزيل في الحافظة</translation>
     </message>
@@ -1476,62 +1476,62 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>ED2kCard</name>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="67"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="68"/>
       <source>eD2k</source>
       <translation>eD2k</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="69"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="70"/>
       <source>文件哈希</source>
       <translation>تجزئة الملف</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="70"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="71"/>
       <source>AICH 根哈希</source>
       <translation>تجزئة جذر AICH</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="71"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="72"/>
       <source>分块</source>
       <translation>الأجزاء</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="72"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="73"/>
       <source>速度</source>
       <translation>السرعة</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="73"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="74"/>
       <source>来源</source>
       <translation>المصادر</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="74"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="75"/>
       <source>暂缓</source>
       <translation>مؤجل</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="75"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="76"/>
       <source>已上传</source>
       <translation>تم الرفع</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="76"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="77"/>
       <source>分享率</source>
       <translation>نسبة المشاركة</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="99"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="100"/>
       <source>下载 {0}，上传 {1}</source>
       <translation>تنزيل {0}، رفع {1}</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="101"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="102"/>
       <source>传输中 {0}，共 {1}</source>
       <translation>قيد النقل {0}، الإجمالي {1}</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="107"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="108"/>
       <source>{0}，已做种 {1}</source>
       <translation>{0}، تم التوزيع لمدة {1}</translation>
     </message>
@@ -1665,82 +1665,82 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>ED2kSourceCard</name>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="36"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="37"/>
       <source>传输中</source>
       <translation>قيد النقل</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="38"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="39"/>
       <source>排队 #{0}</source>
       <translation>في الطابور #{0}</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="40"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="41"/>
       <source>排队</source>
       <translation>في الطابور</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="42"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="43"/>
       <source>连接中</source>
       <translation>جارٍ الاتصال</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="44"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="45"/>
       <source>暂缓</source>
       <translation>مؤجل</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="52"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="53"/>
       <source>链接</source>
       <translation>الرابط</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="54"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="55"/>
       <source>服务器</source>
       <translation>الخادم</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="58"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="59"/>
       <source>来源交换</source>
       <translation>تبادل المصادر</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="60"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="61"/>
       <source>对方连入</source>
       <translation>اتصال الطرف الآخر</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="113"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="116"/>
       <source>来源</source>
       <translation>المصدر</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="116"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="118"/>
       <source>地址</source>
       <translation>العنوان</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="116"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="119"/>
       <source>客户端</source>
       <translation>العميل</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="116"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="120"/>
       <source>状态</source>
       <translation>الحالة</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="116"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="122"/>
       <source>下载</source>
       <translation>تنزيل</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="116"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="127"/>
       <source>渠道</source>
       <translation>القناة</translation>
     </message>
     <message>
-      <location filename="../../../features/ed2k_pack/detail_cards.py" line="118"/>
+      <location filename="../../../features/ed2k_pack/detail_cards.py" line="130"/>
       <source>任务运行时显示</source>
       <translation>يظهر أثناء تشغيل المهمة</translation>
     </message>
@@ -1843,12 +1843,12 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>ErrorBar</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="327"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="349"/>
       <source>下载失败</source>
       <translation>فشل التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="333"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="355"/>
       <source>复制</source>
       <translation>نسخ</translation>
     </message>
@@ -1963,28 +1963,28 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>FileListCard</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="383"/>
-      <location filename="../../view/dialogs/task_drawer.py" line="385"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="439"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="441"/>
       <source>文件</source>
       <translation>الملف</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="385"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="442"/>
       <source>大小</source>
       <translation>الحجم</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="385"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="443"/>
       <source>状态</source>
       <translation>الحالة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="397"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="460"/>
       <source>未选择</source>
       <translation>غير محدد</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="399"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="462"/>
       <source>已完成</source>
       <translation>مكتمل</translation>
     </message>
@@ -2103,7 +2103,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>FtpPack</name>
     <message>
-      <location filename="../../../features/ftp_pack/pack.py" line="133"/>
+      <location filename="../../../features/ftp_pack/pack.py" line="188"/>
       <source>FTP / FTPS 链接</source>
       <translation>روابط FTP / FTPS</translation>
     </message>
@@ -2176,47 +2176,47 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>HeaderCard</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="193"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="211"/>
       <source>速度 {0}/s，已下载 {1} / {2}，剩余 {3}</source>
       <translation>السرعة {0}/ث، تم تنزيل {1} من {2}، المتبقي {3}</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="196"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="214"/>
       <source>正在计算速度，已下载 {0} / {1}</source>
       <translation>جارٍ حساب السرعة، تم تنزيل {0} من {1}</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="199"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="217"/>
       <source>速度 {0}/s，已下载 {1}</source>
       <translation>السرعة {0}/ث، تم تنزيل {1}</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="200"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="218"/>
       <source>正在计算速度，已下载 {0}</source>
       <translation>جارٍ حساب السرعة، تم تنزيل {0}</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="202"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="220"/>
       <source>做种中</source>
       <translation>جارٍ التوزيع</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="202"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="220"/>
       <source>已完成</source>
       <translation>مكتمل</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="204"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="222"/>
       <source>失败</source>
       <translation>فشل</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="206"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="224"/>
       <source>已暂停</source>
       <translation>موقوف مؤقتًا</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="207"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="225"/>
       <source>等待中</source>
       <translation>في الانتظار</translation>
     </message>
@@ -2321,17 +2321,17 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>HeadersPresetRow</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="745"/>
+      <location filename="../../view/components/setting_cards.py" line="743"/>
       <source>{0} 条标头</source>
       <translation>{0} ترويسة</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="755"/>
+      <location filename="../../view/components/setting_cards.py" line="753"/>
       <source>编辑</source>
       <translation>تعديل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="757"/>
+      <location filename="../../view/components/setting_cards.py" line="755"/>
       <source>删除</source>
       <translation>حذف</translation>
     </message>
@@ -2339,32 +2339,32 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>HeadersPresetSettingCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="780"/>
+      <location filename="../../view/components/setting_cards.py" line="778"/>
       <source>请求标头预设</source>
       <translation>إعدادات ترويسات الطلب المسبقة</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="781"/>
+      <location filename="../../view/components/setting_cards.py" line="779"/>
       <source>新建任务的标头起点</source>
       <translation>نقطة بداية الترويسات للمهام الجديدة</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="788"/>
+      <location filename="../../view/components/setting_cards.py" line="786"/>
       <source>添加预设</source>
       <translation>إضافة إعداد مسبق</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="858"/>
+      <location filename="../../view/components/setting_cards.py" line="856"/>
       <source>未命名预设</source>
       <translation>إعداد مسبق بدون اسم</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="860"/>
+      <location filename="../../view/components/setting_cards.py" line="858"/>
       <source>删除预设</source>
       <translation>حذف الإعداد المسبق</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="861"/>
+      <location filename="../../view/components/setting_cards.py" line="859"/>
       <source>确定要删除 {0} 吗？</source>
       <translation>هل تريد بالتأكيد حذف {0}؟</translation>
     </message>
@@ -2456,42 +2456,42 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>IdentitySettingCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="581"/>
+      <location filename="../../view/components/setting_cards.py" line="579"/>
       <source>模拟身份</source>
       <translation>محاكاة الهوية</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="582"/>
+      <location filename="../../view/components/setting_cards.py" line="580"/>
       <source>TLS 指纹与 User-Agent 预设</source>
       <translation>بصمة TLS وإعدادات User-Agent المسبقة</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="596"/>
+      <location filename="../../view/components/setting_cards.py" line="594"/>
       <source>全局默认</source>
       <translation>الافتراضي العام</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="597"/>
+      <location filename="../../view/components/setting_cards.py" line="595"/>
       <source>未被预设匹配时使用</source>
       <translation>يُستخدم عندما لا يطابق أي إعداد مسبق</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="602"/>
+      <location filename="../../view/components/setting_cards.py" line="600"/>
       <source>添加预设</source>
       <translation>إضافة إعداد مسبق</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="711"/>
+      <location filename="../../view/components/setting_cards.py" line="709"/>
       <source>未命名预设</source>
       <translation>إعداد مسبق بدون اسم</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="713"/>
+      <location filename="../../view/components/setting_cards.py" line="711"/>
       <source>删除预设</source>
       <translation>حذف الإعداد المسبق</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="714"/>
+      <location filename="../../view/components/setting_cards.py" line="712"/>
       <source>确定要删除 {0} 吗？</source>
       <translation>هل تريد بالتأكيد حذف {0}؟</translation>
     </message>
@@ -2499,47 +2499,47 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>InfoCard</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="212"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="230"/>
       <source>信息</source>
       <translation>معلومات</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="215"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="233"/>
       <source>下载链接</source>
       <translation>رابط التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="216"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="234"/>
       <source>保存位置</source>
       <translation>مكان الحفظ</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="217"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="235"/>
       <source>大小</source>
       <translation>الحجم</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="218"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="236"/>
       <source>分类</source>
       <translation>الفئة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="219"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="237"/>
       <source>创建时间</source>
       <translation>وقت الإنشاء</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="220"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="238"/>
       <source>完成时间</source>
       <translation>وقت الاكتمال</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="228"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="246"/>
       <source>在文件夹中显示</source>
       <translation>إظهار في المجلد</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="233"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="251"/>
       <source>未分类</source>
       <translation>غير مصنف</translation>
     </message>
@@ -2547,7 +2547,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>InfoRow</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="124"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="142"/>
       <source>复制</source>
       <translation>نسخ</translation>
     </message>
@@ -3010,32 +3010,32 @@ http://example.com/{mp4,mkv}/video</translation>
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="444"/>
+      <location filename="../../view/windows/main_window.py" line="447"/>
       <source>查看日志</source>
       <translation>عرض السجلات</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="529"/>
+      <location filename="../../view/windows/main_window.py" line="534"/>
       <source>是否完全退出程序？</source>
       <translation>هل تريد الخروج من البرنامج بالكامل؟</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="530"/>
+      <location filename="../../view/windows/main_window.py" line="535"/>
       <source>后台运行时可通过系统托盘图标重新打开。</source>
       <translation>عند التشغيل في الخلفية يمكنك إعادة فتحه من أيقونة صينية النظام.</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="533"/>
+      <location filename="../../view/windows/main_window.py" line="538"/>
       <source>退出程序</source>
       <translation>الخروج من البرنامج</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="534"/>
+      <location filename="../../view/windows/main_window.py" line="539"/>
       <source>继续在后台运行</source>
       <translation>الاستمرار في الخلفية</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="535"/>
+      <location filename="../../view/windows/main_window.py" line="540"/>
       <source>记住我的选择</source>
       <translation>تذكّر اختياري</translation>
     </message>
@@ -3117,12 +3117,12 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>MultiFileTaskCard</name>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="574"/>
+      <location filename="../../view/cards/task_cards.py" line="573"/>
       <source>选择文件</source>
       <translation>اختيار الملفات</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="597"/>
+      <location filename="../../view/cards/task_cards.py" line="596"/>
       <source>{0}/{1} 个文件</source>
       <translation>{0}/{1} ملف</translation>
     </message>
@@ -3389,17 +3389,17 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>PeerCard</name>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="140"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="139"/>
       <source>Peer</source>
       <translation>القرين</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="144"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="141"/>
       <source>地址</source>
       <translation>العنوان</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="144"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="142"/>
       <source>客户端</source>
       <translation>العميل</translation>
     </message>
@@ -3409,17 +3409,17 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>تنزيل</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="144"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="148"/>
       <source>上传</source>
       <translation>رفع</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="146"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="156"/>
       <source>任务运行时显示</source>
       <translation>يظهر أثناء تشغيل المهمة</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="164"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="171"/>
       <source>{0}
 {1}
 标志 {2}  进度 {3}</source>
@@ -3579,12 +3579,12 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>PresetRowWidget</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="512"/>
+      <location filename="../../view/components/setting_cards.py" line="510"/>
       <source>编辑</source>
       <translation>تعديل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="514"/>
+      <location filename="../../view/components/setting_cards.py" line="512"/>
       <source>删除</source>
       <translation>حذف</translation>
     </message>
@@ -3633,79 +3633,74 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>ProxySettingCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="145"/>
+      <location filename="../../view/components/setting_cards.py" line="146"/>
       <source>代理</source>
       <translation>الوكيل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="146"/>
+      <location filename="../../view/components/setting_cards.py" line="147"/>
       <source>设置下载时希望使用的代理</source>
       <translation>حدّد الوكيل الذي تريد استخدامه عند التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="155"/>
+      <location filename="../../view/components/setting_cards.py" line="156"/>
       <source>不使用代理</source>
       <translation>عدم استخدام وكيل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="156"/>
+      <location filename="../../view/components/setting_cards.py" line="157"/>
       <source>自动检测系统代理</source>
       <translation>الكشف التلقائي عن وكيل النظام</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="157"/>
+      <location filename="../../view/components/setting_cards.py" line="158"/>
       <source>使用自定义代理</source>
       <translation>استخدام وكيل مخصص</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="209"/>
+      <location filename="../../view/components/setting_cards.py" line="210"/>
       <source>编辑代理服务器: </source>
       <translation>تعديل خادم الوكيل: </translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="266"/>
+      <location filename="../../view/components/setting_cards.py" line="276"/>
       <source>请填写代理地址</source>
       <translation>يرجى إدخال عنوان الوكيل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="300"/>
+      <location filename="../../view/components/setting_cards.py" line="290"/>
       <source>、</source>
       <translation>،</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="302"/>
+      <location filename="../../view/components/setting_cards.py" line="292"/>
       <source>{0} 不支持当前代理协议，将直连；使用 SOCKS5 可兼容全部下载方式</source>
       <translation>{0} لا يدعم بروتوكول الوكيل الحالي، وسيتم الاتصال المباشر؛ استخدام SOCKS5 يتوافق مع جميع طرق التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="164"/>
+      <location filename="../../view/components/setting_cards.py" line="165"/>
       <source>代理 IP 地址</source>
       <translation>عنوان IP للوكيل</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="166"/>
+      <location filename="../../view/components/setting_cards.py" line="167"/>
       <source>端口</source>
       <translation>المنفذ</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="218"/>
+      <location filename="../../view/components/setting_cards.py" line="219"/>
       <source>认证信息: </source>
       <translation>معلومات المصادقة: </translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="171"/>
+      <location filename="../../view/components/setting_cards.py" line="172"/>
       <source>用户名（可选）</source>
       <translation>اسم المستخدم (اختياري)</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="173"/>
+      <location filename="../../view/components/setting_cards.py" line="174"/>
       <source>密码（可选）</source>
       <translation>كلمة المرور (اختياري)</translation>
-    </message>
-    <message>
-      <location filename="../../view/components/setting_cards.py" line="261"/>
-      <source>未检测到代理</source>
-      <translation>لم يتم اكتشاف وكيل</translation>
     </message>
   </context>
   <context>
@@ -3754,89 +3749,89 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>RuntimeCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="928"/>
-      <location filename="../../view/components/setting_cards.py" line="998"/>
+      <location filename="../../view/components/setting_cards.py" line="926"/>
+      <location filename="../../view/components/setting_cards.py" line="996"/>
       <source>正在检测运行时...</source>
       <translation>جارٍ فحص بيئة التشغيل...</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="942"/>
-      <location filename="../../view/components/setting_cards.py" line="1026"/>
+      <location filename="../../view/components/setting_cards.py" line="940"/>
+      <location filename="../../view/components/setting_cards.py" line="1024"/>
       <source>一键安装</source>
       <translation>تثبيت بنقرة واحدة</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="983"/>
+      <location filename="../../view/components/setting_cards.py" line="981"/>
       <source>正在准备...</source>
       <translation>جارٍ التحضير...</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="985"/>
+      <location filename="../../view/components/setting_cards.py" line="983"/>
       <source>正在下载... {0}%</source>
       <translation>جارٍ التنزيل... {0}%</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="989"/>
+      <location filename="../../view/components/setting_cards.py" line="987"/>
       <source>取消安装</source>
       <translation>إلغاء التثبيت</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="945"/>
+      <location filename="../../view/components/setting_cards.py" line="943"/>
       <source>卸载</source>
       <translation>إلغاء التثبيت</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="947"/>
+      <location filename="../../view/components/setting_cards.py" line="945"/>
       <source>刷新</source>
       <translation>تحديث</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="987"/>
+      <location filename="../../view/components/setting_cards.py" line="985"/>
       <source>正在安装...</source>
       <translation>جارٍ التثبيت...</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1010"/>
+      <location filename="../../view/components/setting_cards.py" line="1008"/>
       <source>版本: {0}（最新: {1}）</source>
       <translation>الإصدار: {0} (الأحدث: {1})</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1012"/>
+      <location filename="../../view/components/setting_cards.py" line="1010"/>
       <source>版本: {0}</source>
       <translation>الإصدار: {0}</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1014"/>
+      <location filename="../../view/components/setting_cards.py" line="1012"/>
       <source>最新版本: {0}</source>
       <translation>أحدث إصدار: {0}</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1053"/>
+      <location filename="../../view/components/setting_cards.py" line="1051"/>
       <source>确认卸载</source>
       <translation>تأكيد إلغاء التثبيت</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1054"/>
+      <location filename="../../view/components/setting_cards.py" line="1052"/>
       <source>确定要卸载 {0} 吗？</source>
       <translation>هل تريد بالتأكيد إلغاء تثبيت {0}؟</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1065"/>
+      <location filename="../../view/components/setting_cards.py" line="1063"/>
       <source>卸载失败</source>
       <translation>فشل إلغاء التثبيت</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1017"/>
+      <location filename="../../view/components/setting_cards.py" line="1015"/>
       <source>路径: {0}</source>
       <translation>المسار: {0}</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1020"/>
+      <location filename="../../view/components/setting_cards.py" line="1018"/>
       <source>未检测到可用的 {0}</source>
       <translation>لم يتم العثور على {0} متاح</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="1023"/>
+      <location filename="../../view/components/setting_cards.py" line="1021"/>
       <source>更新到 {0}</source>
       <translation>التحديث إلى {0}</translation>
     </message>
@@ -4004,13 +3999,13 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>SelectFileCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="897"/>
-      <location filename="../../view/components/setting_cards.py" line="911"/>
+      <location filename="../../view/components/setting_cards.py" line="895"/>
+      <location filename="../../view/components/setting_cards.py" line="909"/>
       <source>选择文件</source>
       <translation>اختيار ملف</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="899"/>
+      <location filename="../../view/components/setting_cards.py" line="897"/>
       <source>清除路径</source>
       <translation>مسح المسار</translation>
     </message>
@@ -4018,17 +4013,17 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>SelectFolderSettingCard</name>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="460"/>
+      <location filename="../../view/components/setting_cards.py" line="458"/>
       <source>浏览文件夹</source>
       <translation>استعراض المجلدات</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="462"/>
+      <location filename="../../view/components/setting_cards.py" line="460"/>
       <source>恢复默认路径</source>
       <translation>استعادة المسار الافتراضي</translation>
     </message>
     <message>
-      <location filename="../../view/components/setting_cards.py" line="474"/>
+      <location filename="../../view/components/setting_cards.py" line="472"/>
       <source>选择文件夹</source>
       <translation>اختيار مجلد</translation>
     </message>
@@ -4826,7 +4821,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>Shutdown</name>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="304"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="307"/>
       <source>正在保存任务进度</source>
       <translation>جارٍ حفظ تقدم المهام</translation>
     </message>
@@ -4907,13 +4902,13 @@ http://example.com/{mp4,mkv}/video</translation>
     <name>SwitchSettingCard</name>
     <message>
       <location filename="../../view/components/category_settings.py" line="89"/>
-      <location filename="../../view/components/setting_cards.py" line="340"/>
+      <location filename="../../view/components/setting_cards.py" line="338"/>
       <source>On</source>
       <translation>مفعّل</translation>
     </message>
     <message>
       <location filename="../../view/components/category_settings.py" line="90"/>
-      <location filename="../../view/components/setting_cards.py" line="341"/>
+      <location filename="../../view/components/setting_cards.py" line="339"/>
       <source>Off</source>
       <translation>معطّل</translation>
     </message>
@@ -5045,42 +5040,42 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>المزيد</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="448"/>
+      <location filename="../../view/cards/task_cards.py" line="447"/>
       <source>任务详情</source>
       <translation>تفاصيل المهمة</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="452"/>
+      <location filename="../../view/cards/task_cards.py" line="451"/>
       <source>在单独弹窗中显示下载进度</source>
       <translation>عرض تقدم التنزيل في نافذة منبثقة منفصلة</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="457"/>
+      <location filename="../../view/cards/task_cards.py" line="456"/>
       <source>复制下载链接</source>
       <translation>نسخ رابط التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="462"/>
+      <location filename="../../view/cards/task_cards.py" line="461"/>
       <source>编辑任务参数...</source>
       <translation>تعديل معلمات المهمة...</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="466"/>
+      <location filename="../../view/cards/task_cards.py" line="465"/>
       <source>移到最前</source>
       <translation>النقل إلى المقدمة</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="470"/>
+      <location filename="../../view/cards/task_cards.py" line="469"/>
       <source>重新下载</source>
       <translation>إعادة التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="475"/>
+      <location filename="../../view/cards/task_cards.py" line="474"/>
       <source>移动到分类</source>
       <translation>النقل إلى فئة</translation>
     </message>
     <message>
-      <location filename="../../view/cards/task_cards.py" line="477"/>
+      <location filename="../../view/cards/task_cards.py" line="476"/>
       <source>未分类</source>
       <translation>غير مصنف</translation>
     </message>
@@ -5205,9 +5200,14 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>TaskDrawer</name>
     <message>
-      <location filename="../../view/dialogs/task_drawer.py" line="410"/>
+      <location filename="../../view/dialogs/task_drawer.py" line="482"/>
       <source>任务详情</source>
       <translation>تفاصيل المهمة</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/task_drawer.py" line="545"/>
+      <source>概览</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -5238,7 +5238,42 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>أعاد الخادم استجابة نطاق غير متوقعة</translation>
     </message>
     <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="3"/>
+      <source>FTP 连接超时</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="4"/>
+      <source>FTP 登录认证失败</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="5"/>
+      <source>FTP 路径不存在或无权访问</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="6"/>
+      <source>FTP 服务器返回了错误（{code}）</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="7"/>
+      <source>FTP 错误：{detail}</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="8"/>
+      <source>当前 FTP 路径既不是普通文件，也不是目录</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="9"/>
+      <source>该 FTP 目录中没有可下载的普通文件</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/ftp_pack/i18n.py" line="10"/>
       <location filename="../../../features/http_pack/i18n.py" line="7"/>
       <source>连接已中断，已下载的内容已保留（{detail}）</source>
       <translation>انقطع الاتصال، وتم الاحتفاظ بما نُزّل ({detail})</translation>
@@ -5248,11 +5283,6 @@ http://example.com/{mp4,mkv}/video</translation>
       <location filename="../../../features/http_pack/i18n.py" line="4"/>
       <source>磁盘空间不足</source>
       <translation>مساحة القرص غير كافية</translation>
-    </message>
-    <message>
-      <location filename="../../../features/ftp_pack/i18n.py" line="3"/>
-      <source>无法建立 FTP 连接</source>
-      <translation>تعذّر إنشاء اتصال FTP</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="57"/>
@@ -5870,37 +5900,37 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>لا توجد مهام مكتملة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="789"/>
+      <location filename="../../view/pages/task_page.py" line="792"/>
       <source>校验失败</source>
       <translation>فشل التحقق</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="886"/>
+      <location filename="../../view/pages/task_page.py" line="889"/>
       <source>无法移到回收站</source>
       <translation>تعذّر النقل إلى سلة المحذوفات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="887"/>
+      <location filename="../../view/pages/task_page.py" line="890"/>
       <source>旧文件已保留，新文件另存为 {0}</source>
       <translation>تم الاحتفاظ بالملف القديم، وحُفظ الملف الجديد باسم {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="895"/>
+      <location filename="../../view/pages/task_page.py" line="898"/>
       <source>无法修改任务</source>
       <translation>تعذّر تعديل المهمة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="906"/>
+      <location filename="../../view/pages/task_page.py" line="909"/>
       <source>文件删除受限</source>
       <translation>حذف الملفات مقيّد</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="907"/>
+      <location filename="../../view/pages/task_page.py" line="910"/>
       <source>macOS 阻止了文件删除，请在 系统设置 &gt; 隐私与安全性 &gt; 完全磁盘访问权限 中添加 Ghost Downloader</source>
       <translation>منع macOS حذف الملفات، يرجى إضافة Ghost Downloader في ‏إعدادات النظام &gt; الخصوصية والأمان &gt; الوصول الكامل إلى القرص</translation>
     </message>
     <message>
-      <location filename="../../view/pages/task_page.py" line="912"/>
+      <location filename="../../view/pages/task_page.py" line="915"/>
       <source>前往设置</source>
       <translation>الانتقال إلى الإعدادات</translation>
     </message>
@@ -6166,12 +6196,12 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>TrackerCard</name>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="100"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="101"/>
       <source>Tracker</source>
       <translation>المقتفي</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="104"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="103"/>
       <source>地址</source>
       <translation>العنوان</translation>
     </message>
@@ -6181,52 +6211,52 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>الحالة</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="104"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="105"/>
       <source>做种</source>
       <translation>التوزيع</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="104"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="106"/>
       <source>下载</source>
       <translation>تنزيل</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="104"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="107"/>
       <source>Peer</source>
       <translation>قرين</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="106"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="111"/>
       <source>任务运行时显示</source>
       <translation>يظهر أثناء تشغيل المهمة</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="129"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="127"/>
       <source>工作中</source>
       <translation>يعمل</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="130"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="128"/>
       <source>更新中</source>
       <translation>جارٍ التحديث</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="131"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="129"/>
       <source>未联系</source>
       <translation>لم يتم الاتصال</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="132"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="130"/>
       <source>出错</source>
       <translation>خطأ</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="133"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="131"/>
       <source>已禁用</source>
       <translation>معطّل</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="135"/>
+      <location filename="../../../features/bittorrent_pack/detail_cards.py" line="133"/>
       <source>{0}：{1}</source>
       <translation>{0}: {1}</translation>
     </message>
@@ -6343,7 +6373,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>YouTubePack</name>
     <message>
-      <location filename="../../../features/yt_dlp_pack/pack.py" line="87"/>
+      <location filename="../../../features/yt_dlp_pack/pack.py" line="88"/>
       <source>YouTube 视频</source>
       <translation>فيديوهات YouTube</translation>
     </message>
