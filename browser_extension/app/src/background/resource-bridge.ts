@@ -60,6 +60,7 @@ interface HeaderSnapshot {
   canUseRange: boolean;
   size: number;
   hasRequestHeaders: boolean;
+  requestCookie?: string;
   mime?: string;
   filename?: string;
 }
@@ -440,6 +441,7 @@ export function createResourceBridge(options: ResourceBridgeOptions) {
       canUseRange: mergedRange,
       size: mergedSize,
       hasRequestHeaders: mergedHasReq,
+      requestCookie: hasRequestHeaders ? (headers.cookie ?? "") : existing?.requestCookie,
       ...(mergedMime ? { mime: mergedMime } : {}),
       ...(mergedFilename ? { filename: mergedFilename } : {}),
     });
@@ -958,6 +960,13 @@ export function createResourceBridge(options: ResourceBridgeOptions) {
       || toBasename(toUrlFilename(finalUrl))
       || "resource";
     const snapshot = headerSnapshotByUrl(finalUrl) ?? headerSnapshotByUrl(item.url);
+    const headers = headersByUrl(finalUrl, item.referrer);
+    // A browser request can contain same-name cookies for different paths; preserve its exact header.
+    const requestCookie = headerSnapshotByUrl(finalUrl)?.requestCookie;
+    if (requestCookie !== undefined) {
+      if (requestCookie) { headers.cookie = requestCookie; }
+      else { delete headers.cookie; }
+    }
     try {
       return await sendDesktopRequest({
         type: "create_task",
@@ -965,7 +974,7 @@ export function createResourceBridge(options: ResourceBridgeOptions) {
         title: filename,
         payload: {
           url: finalUrl,
-          headers: headersByUrl(finalUrl, item.referrer),
+          headers,
           filename,
           size: typeof item.totalBytes === "number" && item.totalBytes > 0
             ? item.totalBytes
