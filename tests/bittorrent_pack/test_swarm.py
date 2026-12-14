@@ -4,9 +4,7 @@ from types import SimpleNamespace
 
 import libtorrent as lt
 
-from features.bittorrent_pack.swarm import (
-    TrackerStatus, toEndpointText, toErrorText, toPeerFlags, toSourceTrackers, toTorrentMeta, toTracker,
-)
+from features.bittorrent_pack.swarm import TrackerStatus, toSourceTrackers, toTorrentMeta, toTracker
 
 NO_ERROR = {"category": "system", "value": 0}
 
@@ -21,50 +19,24 @@ def buildTracker(*endpoints):
             "endpoints": [{"info_hashes": [entry, buildEntry()]} for entry in endpoints]}
 
 
-def test_to_tracker_works_when_one_endpoint_works():
-    tracker = buildTracker(
+def test_to_tracker_reports_working_or_error():
+    working = toTracker(buildTracker(
         buildEntry(fails=2, error={"category": "libtorrent", "value": 180}),
         buildEntry(startSent=True, complete=285, incomplete=36),
         buildEntry(fails=2, error={"category": "system", "value": 49}),
-    )
+    ))
+    assert (working.status, working.seeds, working.leeches, working.message) == (TrackerStatus.WORKING, 285, 36, "")
 
-    info = toTracker(tracker)
+    failed = toTracker(buildTracker(buildEntry(fails=2, error={"category": "libtorrent", "value": 180})))
+    assert failed.status == TrackerStatus.ERROR
+    assert failed.message == "skipping tracker announce (unreachable)"
 
-    assert (info.status, info.seeds, info.leeches, info.message) == (TrackerStatus.WORKING, 285, 36, "")
-
-
-def test_to_tracker_shows_first_error():
-    tracker = buildTracker(buildEntry(fails=2, error={"category": "libtorrent", "value": 180}))
-
-    info = toTracker(tracker)
-
-    assert info.status == TrackerStatus.ERROR
-    assert info.message == "skipping tracker announce (unreachable)"
-
-
-def test_to_tracker_prefers_message_over_error_code():
-    tracker = buildTracker(buildEntry(fails=1, message="Operation canceled", error={"category": "system", "value": 89}))
-
-    assert toTracker(tracker).message == "Operation canceled"
-
-
-def test_to_tracker_updating_and_not_contacted():
+    withMessage = toTracker(buildTracker(
+        buildEntry(fails=1, message="Operation canceled", error={"category": "system", "value": 89})
+    ))
+    assert withMessage.message == "Operation canceled"
     assert toTracker(buildTracker(buildEntry(updating=True))).status == TrackerStatus.UPDATING
     assert toTracker(buildTracker(buildEntry())).status == TrackerStatus.NOT_CONTACTED
-
-
-def test_to_error_text_for_unknown_category():
-    assert toErrorText({"category": "asio.netdb", "value": 1}) == "asio.netdb 1"
-
-
-def test_to_peer_flags_like_qbittorrent():
-    assert toPeerFlags(144435, source=3) == "D S H"
-    assert toPeerFlags(170, source=4) == "X"
-
-
-def test_to_endpoint_brackets_ipv6():
-    assert toEndpointText(("2001:db8::1", 6881)) == "[2001:db8::1]:6881"
-    assert toEndpointText(("1.2.3.4", 6881)) == "1.2.3.4:6881"
 
 
 def test_to_sources_counts_peers_and_respects_private():

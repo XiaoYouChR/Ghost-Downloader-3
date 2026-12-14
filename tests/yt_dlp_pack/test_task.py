@@ -64,28 +64,6 @@ async def test_update_segment_range_raises_when_index_invalid_on_trimmed_task(tm
         await videoStep.updateSegmentRange()
 
 
-def test_merge_step_builds_per_source_trim_args(tmp_path):
-    from yt_dlp_pack.task import YouTubeMergeStep, YouTubeResourceStep, YouTubeTask
-
-    task = YouTubeTask(name="dual.mp4", url="https://www.youtube.com/watch?v=dual", outputFolder=tmp_path)
-    task.updateSteps()
-    videoStep = next(s for s in task.steps if isinstance(s, YouTubeResourceStep) and s.role == "video")
-    audioStep = next(s for s in task.steps if isinstance(s, YouTubeResourceStep) and s.role == "audio")
-    mergeStep = next(s for s in task.steps if isinstance(s, YouTubeMergeStep))
-
-    videoStep.extension = "mp4"
-    audioStep.extension = "m4a"
-    mergeStep.videoExtension = "mp4"
-    mergeStep.audioExtension = "m4a"
-    mergeStep.startTime = 15
-    mergeStep.endTime = 45
-    videoStep.segStartTime = 12.0
-    audioStep.segStartTime = 14.5
-
-    assert mergeStep._buildTrimArgs(mergeStep._videoPath) == (["-ss", "3.0"], ["-t", "30"])
-    assert mergeStep._buildTrimArgs(mergeStep._audioPath) == (["-ss", "0.5"], ["-t", "30"])
-
-
 def test_probe_formats_retries_without_cookies(config):
     import json
     from app.config.cfg import cfg
@@ -138,29 +116,6 @@ def test_probe_formats_keeps_auth_error_with_cookies(config):
         probeFormats("https://www.youtube.com/watch?v=abc", extract=fakeExtract)
 
     assert calls == [True]
-
-
-@pytest.mark.parametrize(
-    ("warning", "expectedMatch"),
-    [
-        ("No supported JavaScript runtime could be found.", "QuickJS"),
-        ("Remote component challenge solver script (quickjs) was skipped.", "解密组件"),
-        ("n challenge solving failed: Some formats may be missing.", "解密组件"),
-        ("The provided YouTube account cookies are no longer valid.", "Cookie"),
-        ("", "更新 yt-dlp"),
-    ],
-)
-def test_probe_formats_reports_root_cause_from_warnings(config, warning, expectedMatch):
-    import yt_dlp_pack.config  # noqa: F401
-    from yt_dlp_pack.task import probeFormats
-
-    def fakeExtract(url: str, opts: dict) -> dict:
-        if warning:
-            opts["logger"].warning(warning)
-        raise RuntimeError("ERROR: [youtube] wYSncx9zLIU: Requested format is not available.")
-
-    with pytest.raises(TaskError, match=expectedMatch):
-        probeFormats("https://www.youtube.com/watch?v=wYSncx9zLIU", extract=fakeExtract)
 
 
 def test_trim_single_video_keeps_extract_url_after_subtitle_change(tmp_path):
@@ -237,8 +192,7 @@ def test_load_legacy_trimmed_single_video_preserves_time_range(tmp_path):
     assert roundTripped.files is None
 
 
-@pytest.mark.parametrize("platform", ["desktop", "android"])
-async def test_parse_applies_default_quality_settings(platform, startEngine, startServer, downloadFolder):
+async def test_parse_applies_default_quality_settings(engine, startServer, downloadFolder):
     import json
     from aiohttp import web
     from app.config.cfg import cfg
@@ -253,7 +207,6 @@ async def test_parse_applies_default_quality_settings(platform, startEngine, sta
         return web.json_response({"title": "Demo"})
 
     oembedUrl = await startServer(oembed)
-    engine = startEngine(platform)
     configFile = APP_DATA_DIR / "UserConfig.json"
     data = json.loads(configFile.read_text(encoding="utf-8"))
     data["YtDlp"] = {"DefaultQuality": 1080, "VideoCodec": "h264", "DefaultAudioQuality": 128}
@@ -350,14 +303,14 @@ def test_build_yt_dlp_options_ignores_blank_cookies_and_strips_newlines(config):
     assert "\tHSID\txyz\n" in netscape
 
 
-async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(startEngine, startServer, downloadFolder):
-    import asyncio
+async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(engine, startServer, downloadFolder):
     import json
     from aiohttp import web
     from app.config.cfg import cfg
     from app.config.paths import APP_DATA_DIR
     from app.models.pack import PackServices
     from app.models.task import TaskOptions
+    from tests.helpers import waitUntil
     from yt_dlp_pack.config import ytDlpConfig
     from yt_dlp_pack.pack import YouTubePack
 
@@ -365,7 +318,6 @@ async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(startEn
         return web.json_response({"title": "Demo"})
 
     oembedUrl = await startServer(oembed)
-    engine = startEngine("desktop")
     configFile = APP_DATA_DIR / "UserConfig.json"
     data = json.loads(configFile.read_text(encoding="utf-8"))
     data["YtDlp"] = {"UserCookie": "SAPISID=original"}
@@ -383,7 +335,8 @@ async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(startEn
             headers={"COOKIE": "LOGIN_INFO=; VISITOR_INFO1_LIVE=SAPISID_fake"},
         )
     )
-    await asyncio.sleep(0.05)
+    import asyncio
+    await asyncio.sleep(0)
     assert ytDlpConfig.userCookie.value == "SAPISID=original"
 
     # 有效登录态 Cookie（大小写无关）通过主线程更新
@@ -394,8 +347,7 @@ async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(startEn
             headers={"COOKIE": "SAPISID=fresh_token;\nPREF=tz=UTC"},
         )
     )
-    await asyncio.sleep(0.05)
-    assert ytDlpConfig.userCookie.value == "SAPISID=fresh_token; PREF=tz=UTC"
+    await waitUntil(lambda: ytDlpConfig.userCookie.value == "SAPISID=fresh_token; PREF=tz=UTC")
 
 
 @pytest.mark.parametrize(

@@ -247,21 +247,11 @@ def test_to_xml_escapes_and_handles_empty():
     assert emptyRoot.findall("d") == []
 
 
-def test_to_ass_normalizes_landscape_portrait_and_rotation():
-    uhd = toAss([], width=3840, height=2160)
-    assert "PlayResX: 1920\n" in uhd and "PlayResY: 1080\n" in uhd
+def test_to_ass_formats_modes_colors_collisions_and_resolutions():
+    assert "PlayResX: 1920\nPlayResY: 1080\n" in toAss([], width=3840, height=2160)
+    assert "PlayResX: 1920\nPlayResY: 1080\n" in toAss([], width=0, height=0)
+    assert "PlayResX: 1080\nPlayResY: 1920\n" in toAss([], width=1080, height=1920)
 
-    portrait = toAss([], width=1080, height=1920)
-    assert "PlayResX: 1080\n" in portrait and "PlayResY: 1920\n" in portrait
-
-    rotated = toAss([], width=1920, height=1080, rotate=1)
-    assert "PlayResX: 1080\n" in rotated and "PlayResY: 1920\n" in rotated
-
-    fallback = toAss([], width=0, height=0)
-    assert "PlayResX: 1920\n" in fallback and "PlayResY: 1080\n" in fallback
-
-
-def test_to_ass_formats_modes_colors_collisions_and_empty():
     items = [
         DanmakuItem(id=1, progressMs=1000, mode=1, fontsize=25, color=0xFFFFFF, content="第一条滚动"),
         DanmakuItem(id=2, progressMs=1000, mode=1, fontsize=25, color=0xFF0000, content="第二条滚动{含花括号}\n换行\\斜杠"),

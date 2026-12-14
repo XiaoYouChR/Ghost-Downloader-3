@@ -19,11 +19,6 @@ def wrap(scheme: str, text: bytes) -> str:
     return f"{scheme}://{base64.b64encode(text).decode()}"
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    return startEngine(request.param)
-
-
 @pytest.fixture
 def features(engine):
     services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)

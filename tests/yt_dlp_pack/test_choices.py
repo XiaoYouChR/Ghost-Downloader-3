@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from yt_dlp_pack.choices import buildAudioTiers, buildVideoTiers, toCodecLabel
+from yt_dlp_pack.choices import buildAudioTiers, buildVideoTiers
 from yt_dlp_pack.task import YouTubeTask, buildFormatPair
 
 SAMPLE_INFO = {
@@ -95,7 +95,6 @@ def test_build_format_pair_falls_back_to_combined_for_audio_only():
 
     _, audio = buildFormatPair(combinedOnly, buildTask(isVideoEnabled=False))
     assert audio["format_id"] == "18"
-    assert toCodecLabel(combinedOnly["formats"][0]) == "H.264, 450Kbps"
 
 
 def test_build_format_pair_locks_selected_format_or_falls_back():

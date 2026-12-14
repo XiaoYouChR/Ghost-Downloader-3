@@ -34,11 +34,17 @@ def test_match_real_file_response(originalUrl, file, expected):
 
 
 def buildSiteHandler(*, delay: float = 0, status: int = 206, contentType: str = "application/octet-stream",
-                     requests: list | None = None):
+                     requests: list | None = None, gate: asyncio.Event | None = None,
+                     seen: asyncio.Event | None = None):
     async def handler(request: web.Request) -> web.Response:
         if requests is not None:
             requests.append(request.headers.copy())
-        await asyncio.sleep(delay)
+        if seen is not None:
+            seen.set()
+        if gate is not None:
+            await gate.wait()
+        if delay:
+            await asyncio.sleep(delay)
         headers = {"Content-Type": contentType}
         if status == 206:
             headers["Content-Range"] = "bytes 1-1/100"
@@ -47,11 +53,16 @@ def buildSiteHandler(*, delay: float = 0, status: int = 206, contentType: str = 
 
 
 async def test_probe_picks_first_site_with_real_file(startServer):
-    slow = await startServer(buildSiteHandler(delay=2))
-    fake = await startServer(buildSiteHandler(status=200, contentType="text/plain"))
-    good = await startServer(buildSiteHandler(delay=0.2))
+    fakeSeen = asyncio.Event()
+    slowGate = asyncio.Event()
+    slow = await startServer(buildSiteHandler(gate=slowGate))
+    fake = await startServer(buildSiteHandler(status=200, contentType="text/plain", seen=fakeSeen))
+    good = await startServer(buildSiteHandler(gate=fakeSeen, delay=0.05))
 
-    winner, file, fallbackUrls = await probeUrls(TaskOptions(url=ASSET_URL), [slow, fake, good])
+    try:
+        winner, file, fallbackUrls = await probeUrls(TaskOptions(url=ASSET_URL), [slow, fake, good])
+    finally:
+        slowGate.set()
 
     assert winner == good
     assert file.fileSize == 100
@@ -67,8 +78,9 @@ async def test_probe_fails_without_real_file(startServer):
 
 
 async def test_probe_known_resource_too(startServer):
-    fake = await startServer(buildSiteHandler(status=200, contentType="text/html"))
-    good = await startServer(buildSiteHandler(delay=0.2))
+    fakeDone = asyncio.Event()
+    fake = await startServer(buildSiteHandler(status=200, contentType="text/html", seen=fakeDone))
+    good = await startServer(buildSiteHandler(gate=fakeDone))
     options = ResourceTaskOptions(url=ASSET_URL, name="a.tar.gz", size=100, canUseRangeRequests=True)
 
     winner, _, _ = await probeUrls(options, [fake, good])
@@ -78,8 +90,9 @@ async def test_probe_known_resource_too(startServer):
 
 async def test_probe_sends_no_credentials_to_proxy_site(startServer):
     directRequests, proxyRequests = [], []
-    direct = await startServer(buildSiteHandler(delay=0.2, requests=directRequests))
-    proxy = await startServer(buildSiteHandler(delay=0.2, requests=proxyRequests))
+    directSeen, proxySeen = asyncio.Event(), asyncio.Event()
+    direct = await startServer(buildSiteHandler(requests=directRequests, seen=directSeen, gate=proxySeen))
+    proxy = await startServer(buildSiteHandler(requests=proxyRequests, seen=proxySeen, gate=directSeen))
     headers = {"Authorization": "token t", "Cookie": "c=1", "X-Other": "1"}
 
     await probeUrls(TaskOptions(url=direct, headers=headers), [proxy, direct])

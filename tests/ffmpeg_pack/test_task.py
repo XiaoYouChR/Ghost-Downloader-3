@@ -22,11 +22,6 @@ from tests.ffmpeg_pack.test_container import buildProgressiveMp4
 from tests.helpers import buildRangeHandler, waitUntil
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    return startEngine(request.param)
-
-
 @pytest.fixture
 def features(engine):
     services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
@@ -154,48 +149,53 @@ async def test_run_trimmed_video_without_ffmpeg_fails_with_install_error(
     assert task.lastError.params.get("name") == "FFmpeg"
 
 
-@pytest.mark.parametrize(
-    ("exitCode", "stderrLine", "expectedPrefix"),
-    [
-        pytest.param(
-            -13,
-            "[out#0/mp4] Error opening output: Permission denied",
-            "无权限写入成品文件",
-            id="permission-denied",
-        ),
-        pytest.param(
-            1,
-            "Invalid data found when processing input",
-            "FFmpeg 合并失败",
-            id="generic-failure",
-        ),
-    ],
-)
-async def test_run_merge_failure_reports_expected_error(
-    engine, features, startServer, tmp_path, monkeypatch, exitCode, stderrLine, expectedPrefix,
-):
-    if sys.platform == "win32":
-        script = tmp_path / "fake_ffmpeg.cmd"
-        script.write_text(f"@echo off\r\necho {stderrLine} 1>&2\r\nexit /b {exitCode}\r\n", encoding="utf-8")
-    else:
-        script = tmp_path / "fake_ffmpeg"
-        script.write_text(f"#!/bin/sh\necho '{stderrLine}' >&2\nexit {exitCode & 0xFF}\n", encoding="utf-8")
-        script.chmod(0o755)
-    monkeypatch.setattr(ffmpegRuntime, "path", lambda: str(script))
-    monkeypatch.setattr(ffmpegRuntime, "ffprobePath", lambda: str(script))
+class TestSubprocess:
+    @pytest.fixture(params=["desktop", "android"])
+    def engine(self, request, startEngine):
+        return startEngine(request.param)
 
-    mp4 = buildProgressiveMp4(faststart=True)
-    url = await startServer(buildVideoHandler(mp4))
-    task = await features.parse(TaskOptions(url=url))
-    assert isinstance(task, FFmpegTask)
-    task.setTimeRange(2, 6)
+    @pytest.mark.parametrize(
+        ("exitCode", "stderrLine", "expectedPrefix"),
+        [
+            pytest.param(
+                -13,
+                "[out#0/mp4] Error opening output: Permission denied",
+                "无权限写入成品文件",
+                id="permission-denied",
+            ),
+            pytest.param(
+                1,
+                "Invalid data found when processing input",
+                "FFmpeg 合并失败",
+                id="generic-failure",
+            ),
+        ],
+    )
+    async def test_run_merge_failure_reports_expected_error(
+        self, engine, features, startServer, tmp_path, monkeypatch, exitCode, stderrLine, expectedPrefix,
+    ):
+        if sys.platform == "win32":
+            script = tmp_path / "fake_ffmpeg.cmd"
+            script.write_text(f"@echo off\r\necho {stderrLine} 1>&2\r\nexit /b {exitCode}\r\n", encoding="utf-8")
+        else:
+            script = tmp_path / "fake_ffmpeg"
+            script.write_text(f"#!/bin/sh\necho '{stderrLine}' >&2\nexit {exitCode & 0xFF}\n", encoding="utf-8")
+            script.chmod(0o755)
+        monkeypatch.setattr(ffmpegRuntime, "path", lambda: str(script))
+        monkeypatch.setattr(ffmpegRuntime, "ffprobePath", lambda: str(script))
 
-    engine.taskService.add(task)
-    await waitUntil(lambda: task.status in {TaskStatus.COMPLETED, TaskStatus.FAILED}, timeout=20)
+        mp4 = buildProgressiveMp4(faststart=True)
+        url = await startServer(buildVideoHandler(mp4))
+        task = await features.parse(TaskOptions(url=url))
+        assert isinstance(task, FFmpegTask)
+        task.setTimeRange(2, 6)
 
-    assert task.status == TaskStatus.FAILED
-    assert task.lastError is not None
-    assert task.lastError.message.startswith(expectedPrefix)
+        engine.taskService.add(task)
+        await waitUntil(lambda: task.status in {TaskStatus.COMPLETED, TaskStatus.FAILED}, timeout=20)
+
+        assert task.status == TaskStatus.FAILED
+        assert task.lastError is not None
+        assert task.lastError.message.startswith(expectedPrefix)
 
 
 async def test_relink_same_video_updates_url(engine, features, startServer, downloadFolder, monkeypatch):

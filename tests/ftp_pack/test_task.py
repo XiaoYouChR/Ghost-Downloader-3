@@ -216,13 +216,16 @@ async def startFtpServer():
         await server.wait_closed()
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    eng = startEngine(request.param)
-    eng.featureService.register(
-        FtpPack(PackServices(coroutineRunner=eng.coroutineRunner, speedMeter=eng.speedMeter))
+def registerFtpPack(engine):
+    engine.featureService.register(
+        FtpPack(PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter))
     )
-    return eng
+    return engine
+
+
+@pytest.fixture
+def engine(startEngine):
+    return registerFtpPack(startEngine())
 
 
 async def parseUrl(engine, url: str, downloadFolder):
@@ -249,29 +252,33 @@ async def runToDone(engine, task) -> None:
         engine.taskService.taskFailed.disconnect(onDone)
 
 
-async def test_run_downloads_file_across_subworkers(engine, startFtpServer, downloadFolder):
-    content = buildFileContent(200_000)
-    port = await startFtpServer(FtpServer(files={"/pub/data.bin": content}))
+class TestTransport:
+    @pytest.fixture(params=["desktop", "android"])
+    def engine(self, request, startEngine):
+        return registerFtpPack(startEngine(request.param))
 
-    task = await parseUrl(engine, f"ftp://127.0.0.1:{port}/pub/data.bin", downloadFolder)
-    await runToDone(engine, task)
+    async def test_run_downloads_file_across_subworkers(self, engine, startFtpServer, downloadFolder):
+        content = buildFileContent(200_000)
+        port = await startFtpServer(FtpServer(files={"/pub/data.bin": content}))
 
-    assert task.canPause
-    assert task.status == TaskStatus.COMPLETED
-    assert (downloadFolder / "data.bin").read_bytes() == content
-    assert not (downloadFolder / "data.bin.ghd").exists()
+        task = await parseUrl(engine, f"ftp://127.0.0.1:{port}/pub/data.bin", downloadFolder)
+        await runToDone(engine, task)
 
+        assert task.canPause
+        assert task.status == TaskStatus.COMPLETED
+        assert (downloadFolder / "data.bin").read_bytes() == content
+        assert not (downloadFolder / "data.bin.ghd").exists()
 
-async def test_run_downloads_folder_recursively(engine, startFtpServer, downloadFolder):
-    a, b = buildFileContent(5_000), buildFileContent(7_000)
-    port = await startFtpServer(FtpServer(files={"/pub/a.bin": a, "/pub/sub/b.bin": b}))
+    async def test_run_downloads_folder_recursively(self, engine, startFtpServer, downloadFolder):
+        a, b = buildFileContent(5_000), buildFileContent(7_000)
+        port = await startFtpServer(FtpServer(files={"/pub/a.bin": a, "/pub/sub/b.bin": b}))
 
-    task = await parseUrl(engine, f"ftp://127.0.0.1:{port}/pub", downloadFolder)
-    await runToDone(engine, task)
+        task = await parseUrl(engine, f"ftp://127.0.0.1:{port}/pub", downloadFolder)
+        await runToDone(engine, task)
 
-    assert task.status == TaskStatus.COMPLETED
-    assert (downloadFolder / "pub" / "a.bin").read_bytes() == a
-    assert (downloadFolder / "pub" / "sub" / "b.bin").read_bytes() == b
+        assert task.status == TaskStatus.COMPLETED
+        assert (downloadFolder / "pub" / "a.bin").read_bytes() == a
+        assert (downloadFolder / "pub" / "sub" / "b.bin").read_bytes() == b
 
 
 async def test_run_downloads_utf8_file_after_opts_utf8(engine, startFtpServer, downloadFolder):

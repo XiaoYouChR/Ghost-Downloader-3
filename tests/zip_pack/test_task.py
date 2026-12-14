@@ -24,11 +24,6 @@ FILES = {
 MODIFIED_AT = (2024, 5, 6, 7, 8, 10)
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    return startEngine(request.param)
-
-
 @pytest.fixture
 def features(engine):
     services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
@@ -123,16 +118,21 @@ async def test_run_selected_files_extracts_only_them(engine, features, startServ
     assert task.currentSnapshot()[0] == 100
 
 
-async def test_run_all_selected_downloads_archive_itself(engine, features, startServer, downloadFolder):
-    archive = buildArchive()
-    task = await features.parse(TaskOptions(url=await startArchive(startServer, archive)))
+class TestTransport:
+    @pytest.fixture(params=["desktop", "android"])
+    def engine(self, request, startEngine):
+        return startEngine(request.param)
 
-    engine.taskService.add(task)
-    await runToCompletion(engine, task)
+    async def test_run_all_selected_downloads_archive_itself(self, engine, features, startServer, downloadFolder):
+        archive = buildArchive()
+        task = await features.parse(TaskOptions(url=await startArchive(startServer, archive)))
 
-    assert listFolder(downloadFolder) == ["a.zip"]
-    assert (downloadFolder / "a.zip").read_bytes() == archive
-    assert task.currentSnapshot()[0] == 100
+        engine.taskService.add(task)
+        await runToCompletion(engine, task)
+
+        assert listFolder(downloadFolder) == ["a.zip"]
+        assert (downloadFolder / "a.zip").read_bytes() == archive
+        assert task.currentSnapshot()[0] == 100
 
 
 async def test_update_selection_after_extracting_downloads_archive(engine, features, startServer, downloadFolder):
@@ -229,14 +229,14 @@ def encrypt(archive: bytes) -> bytes:
     return bytes(data)
 
 
-@pytest.mark.parametrize("archive", [
-    pytest.param(encrypt(buildArchive()), id="encrypted"),
-    pytest.param(buildArchive({"../evil.txt": b"x", "ok.txt": b"y"}), id="unsafe-path"),
-    pytest.param(buildArchive({f"{i:02}{'x' * 60_000}": b"" for i in range(70)}), id="huge-central-directory"),
-    pytest.param(b"not a zip" * 100, id="not-zip"),
+@pytest.mark.parametrize("build", [
+    pytest.param(lambda: encrypt(buildArchive()), id="encrypted"),
+    pytest.param(lambda: buildArchive({"../evil.txt": b"x", "ok.txt": b"y"}), id="unsafe-path"),
+    pytest.param(lambda: buildArchive({f"{i:02}{'x' * 60_000}": b"" for i in range(70)}), id="huge-central-directory"),
+    pytest.param(lambda: b"not a zip" * 100, id="not-zip"),
 ])
-async def test_parse_unpreviewable_archive_adds_plain_file(features, startServer, archive):
-    task = await features.parse(TaskOptions(url=await startArchive(startServer, archive)))
+async def test_parse_unpreviewable_archive_adds_plain_file(features, startServer, build):
+    task = await features.parse(TaskOptions(url=await startArchive(startServer, build())))
 
     assert isinstance(task, HttpTask)
     assert task.name == "a.zip"

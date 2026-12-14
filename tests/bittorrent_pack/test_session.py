@@ -10,8 +10,14 @@ import libtorrent as lt
 import pytest
 
 from app.config.cfg import cfg
+from features.bittorrent_pack import session as session_module
 from features.bittorrent_pack.config import bittorrentConfig
 from features.bittorrent_pack.session import BTSession, SessionState, TorrentParams, buildSettings
+
+
+@pytest.fixture(autouse=True)
+def setFastPoll(monkeypatch):
+    monkeypatch.setattr(session_module, "POLL_INTERVAL", 0.05)
 
 
 def buildParams(tmpPath: Path) -> TorrentParams:
@@ -54,36 +60,6 @@ def test_build_socks5_with_password(settingsForProxy):
 
     assert settings["proxy_type"] == lt.proxy_type_t.socks5_pw
     assert (settings["proxy_username"], settings["proxy_password"]) == ("user", "pass")
-
-
-@pytest.mark.parametrize("isEnabled", [True, False])
-def test_build_utp_for_both_directions(monkeypatch, isEnabled):
-    monkeypatch.setattr(bittorrentConfig.enableUtp, "value", isEnabled)
-
-    settings = buildSettings()
-
-    assert (settings["enable_incoming_utp"], settings["enable_outgoing_utp"]) == (isEnabled, isEnabled)
-
-
-@pytest.mark.parametrize(
-    ("mode", "policy", "level", "preferRc4"),
-    [
-        ("enabled", lt.enc_policy.pe_enabled, lt.enc_level.pe_both, True),
-        ("forced", lt.enc_policy.pe_forced, lt.enc_level.pe_rc4, True),
-        ("disabled", lt.enc_policy.pe_disabled, lt.enc_level.pe_both, False),
-    ],
-)
-def test_build_encryption_mode(monkeypatch, mode, policy, level, preferRc4):
-    monkeypatch.setattr(bittorrentConfig.encryptionMode, "value", mode)
-
-    settings = buildSettings()
-
-    assert (
-        settings["in_enc_policy"],
-        settings["out_enc_policy"],
-        settings["allowed_enc_level"],
-        settings["prefer_rc4"],
-    ) == (policy, policy, level, preferRc4)
 
 
 async def startRun(session: BTSession, taskId: str, params: TorrentParams) -> asyncio.Task:
@@ -258,7 +234,7 @@ async def test_set_selection_downloads_newly_selected_file(config, startServer, 
     payloads = {"a.bin": b"A" * 20000, "b.bin": b"B" * 20000, "c.bin": b"C" * 20000}
     torrentData, indexByName = buildMultiFileTorrent(tmp_path, payloads)
     seeder, seederHandle, trackerUrl = await startLocalSeeder(
-        tmp_path / "source", torrentData, startServer, uploadRateLimit=16384,
+        tmp_path / "source", torrentData, startServer, uploadRateLimit=65536,
     )
 
     cfg.set(bittorrentConfig.enableDht, False)

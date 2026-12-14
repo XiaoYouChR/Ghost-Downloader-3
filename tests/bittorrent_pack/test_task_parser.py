@@ -15,11 +15,6 @@ from http_pack.task import HttpTask
 from tests.helpers import buildRangeHandler
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    return startEngine(request.param)
-
-
 @pytest.fixture
 def features(engine, monkeypatch):
     monkeypatch.setattr(bittorrentConfig.autoRefreshWebTrackers, "value", False)
@@ -119,13 +114,13 @@ async def test_relink_torrent_to_http_task_rejects(engine, features, startServer
 
 
 @pytest.mark.parametrize("infoHash", ["ab" * 20, "AB" * 20, "abcdefgh234567ab" * 2, "ABCDEFGH234567AB" * 2])
-def test_match_bare_info_hash(features, infoHash):
-    assert features.match(f"  {infoHash} ")
+def test_match_bare_info_hash(buildFeatureService, infoHash):
+    assert buildFeatureService(BitTorrentPack).match(f"  {infoHash} ")
 
 
 @pytest.mark.parametrize("text", ["ab" * 19, "ab" * 21, "g" + "a" * 39, "abcdefgh234567ab" * 2 + "c", "ab" * 32])
-def test_match_rejects_text_that_is_not_info_hash(features, text):
-    assert not features.match(text)
+def test_match_rejects_text_that_is_not_info_hash(buildFeatureService, text):
+    assert not buildFeatureService(BitTorrentPack).match(text)
 
 
 async def test_parse_bare_info_hash_as_magnet_link(features, monkeypatch, tmp_path):

@@ -32,11 +32,6 @@ async def startArxiv(startServer) -> str:
     return (await startServer(handle)).removesuffix("/file")
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(request, startEngine):
-    return startEngine(request.param)
-
-
 def buildTask(origin: str, *, isSourceEnabled: bool = False, isBibtexEnabled: bool = False) -> ArxivTask:
     options = TaskOptions(url=f"{origin}/abs/1706.03762")
     task = ArxivTask(name=NAME, url=options.url)
@@ -87,14 +82,12 @@ def test_parse_legacy_id_drops_subject_class():
     assert buildName(arxivId, "v1", "Regular points") == "math0309136v1 Regular points.pdf"
 
 
-def test_match_passive_skips_bare_id(engine):
-    services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
-    for pack in (ArxivPack(services), HuggingFacePack(services), HttpPack(services)):
-        engine.featureService.register(pack)
+def test_match_passive_skips_bare_id(buildFeatureService):
+    features = buildFeatureService(ArxivPack, HuggingFacePack, HttpPack)
 
-    assert engine.featureService.matchPassive("https://arxiv.org/abs/1706.03762")
-    assert engine.featureService.match("1706.03762")
-    assert not engine.featureService.matchPassive("1706.03762")
+    assert features.matchPassive("https://arxiv.org/abs/1706.03762")
+    assert features.match("1706.03762")
+    assert not features.matchPassive("1706.03762")
 
 
 async def test_add_holds_enabled_side_file_beside_pdf(engine, startServer, downloadFolder):

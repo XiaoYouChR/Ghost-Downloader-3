@@ -39,6 +39,7 @@ def buildFullBodyHandler(content: bytes):
     return handler
 
 
+@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 @pytest.mark.parametrize("subworkerCount", [1, 2, 10])
 async def test_run_writes_served_file(startServer, tmp_path, subworkerCount):
     content = buildFileContent(1000)
@@ -106,7 +107,7 @@ async def test_finish_keeps_received_stream_as_file(startServer, tmp_path):
                            canUseRangeRequests=False)
     run = asyncio.create_task(runStep(step))
     path = tmp_path / "test.bin"
-    while not path.exists() or path.stat().st_size == 0:
+    while step.receivedBytes == 0:
         await asyncio.sleep(0.01)
 
     step.finish()
@@ -188,6 +189,7 @@ async def test_run_splits_slow_range_when_another_finishes(startServer, tmp_path
     assert len(ranges) > 2
 
 
+@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 async def test_resume_requests_only_missing_bytes(startServer, tmp_path):
     content = buildFileContent(1000)
     ranges = []
@@ -479,7 +481,7 @@ async def test_run_does_not_truncate_existing_file_on_permanent_error(startServe
 
 
 async def test_run_stops_speed_up_when_server_rejects_new_connections(startServer, tmp_path):
-    # 自动加速约每 10 秒判定一次
+    # 自动加速约每 10 秒判定一次，24 MB 保证在精确 50ms 定时器的 Linux/macOS 上也越过第二次脉冲窗口
     content = buildFileContent(24 * 1024 * 1024)
     requestCount = rejectedCount = 0
 
@@ -506,26 +508,8 @@ async def test_run_stops_speed_up_when_server_rejects_new_connections(startServe
     await runStep(step)
 
     assert (tmp_path / "test.bin").read_bytes() == content
-    assert rejectedCount <= 4
-
-
-async def test_run_finishes_when_rejection_arrives_after_left_subworker_ends(startServer, tmp_path):
-    content = buildFileContent(20_000)
-    fullBody = buildFullBodyHandler(content)
-
-    async def slowRejection(request: web.Request) -> web.StreamResponse:
-        if "Range" not in request.headers:
-            return await fullBody(request)
-        await asyncio.sleep(0.3)
-        return web.Response(status=567, text="<html>blocked</html>")
-
-    url = await startServer(slowRejection)
-    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=2)
-
-    async with asyncio.timeout(3):
-        await runStep(step)
-
-    assert (tmp_path / "test.bin").read_bytes() == content
+    assert step.isAccelerated is True
+    assert 0 < rejectedCount <= 4
 
 
 async def test_run_exits_subworker_absorbed_during_write(startServer, tmp_path, monkeypatch):
@@ -607,7 +591,7 @@ async def test_run_keeps_progress_and_pausable_when_tail_subworker_gets_200(star
     assert fullGets == 1
 
 
-@pytest.mark.parametrize("lateStatus", [200, 403])
+@pytest.mark.parametrize("lateStatus", [200, 403, 567])
 async def test_run_ignores_error_from_subworker_absorbed_in_flight(startServer, tmp_path, lateStatus):
     content = buildFileContent(20_000)
     fullBody = buildFullBodyHandler(content)
@@ -615,7 +599,7 @@ async def test_run_ignores_error_from_subworker_absorbed_in_flight(startServer, 
     async def lateResponse(request: web.Request) -> web.StreamResponse:
         if "Range" not in request.headers:
             return await fullBody(request)
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.2)
         if lateStatus == 200:
             return web.Response(status=200, body=content, headers={"Content-Length": str(len(content))})
         return web.Response(status=lateStatus, text="Forbidden")

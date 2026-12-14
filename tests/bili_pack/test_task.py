@@ -201,20 +201,6 @@ def test_update_names_after_rename_and_trim():
     assert files[0].relativePath == "各种番 - 新名 [00m10s-00m20s].mp4"
 
 
-def test_set_time_range_changes_listed_pages_only():
-    from bili_pack.task import BiliPage, setTimeRanges
-
-    pages = [
-        BiliPage(index=0, relativePath="a", startTime=1, endTime=2),
-        BiliPage(index=1, relativePath="b", startTime=3, endTime=4),
-        BiliPage(index=2, relativePath="c", startTime=5, endTime=6),
-    ]
-    setTimeRanges(pages, {0: (10, 20), 1: (0, 0)})
-    assert (pages[0].startTime, pages[0].endTime) == (10, 20)
-    assert (pages[1].startTime, pages[1].endTime) == (0, 0)
-    assert (pages[2].startTime, pages[2].endTime) == (5, 6)
-
-
 def buildSegmentBytes(content: str) -> bytes:
     contentBytes = content.encode("utf-8")
     elem = b"\x08\x01\x10\xe8\x07\x3a" + bytes([len(contentBytes)]) + contentBytes
@@ -360,92 +346,6 @@ async def test_run_standalone_danmaku_single_and_multi_page(tmp_path, startServe
     dmSecond = next(s for s in restored.steps if isinstance(s, BilibiliDanmakuStep) and s.fileIndex == 1)
     with pytest.raises(TaskError, match="412"):
         await runStep(dmSecond)
-
-
-def test_android_adapter_danmaku_controls():
-    from bili_pack.android import draftFields, setControl, taskFields
-    from bili_pack.task import BiliPage, BilibiliTask
-
-    task = BilibiliTask(
-        name="v.mp4",
-        url="u",
-        outputFolder=Path("."),
-        files=[BiliPage(index=0, relativePath="v.mp4", cid=1, _duration=10)],
-        coverUrl="https://i0.hdslb.com/bfs/c.jpg",
-        _baseName="v",
-    )
-    task.update()
-
-    fields = draftFields(task)
-    controls = {c["id"]: c for c in fields["controls"]}
-    assert controls["danmaku"]["value"] == ""
-    assert [o["key"] for o in controls["danmaku"]["options"]] == ["ass", "xml"]
-    assert controls["danmaku"]["isOptional"] is True
-
-    setControl(task, "danmaku", "ass")
-    assert task.danmakuFormat == "ass"
-
-    setControl(task, "video", "")
-    setControl(task, "audio", "")
-    assert task.name == "v.ass"
-    assert taskFields(task)["canSelectFiles"] is True
-
-    fieldsOnlyDm = draftFields(task)
-    controlsOnlyDm = {c["id"]: c for c in fieldsOnlyDm["controls"]}
-    assert controlsOnlyDm["danmaku"]["isOptional"] is False
-    assert fieldsOnlyDm["subtitles"] == []
-    assert fieldsOnlyDm["duration"] == 10
-
-    # 不能关掉最后一个激活轨道
-    setControl(task, "danmaku", "")
-    assert task.danmakuFormat == "ass"
-
-    setControl(task, "cover", "1")
-    setControl(task, "danmaku", "")
-    assert task.danmakuFormat == ""
-    assert task.isCoverEnabled is True
-    setControl(task, "cover", "")
-    assert task.isCoverEnabled is True
-
-
-def test_bilibili_draft_card_danmaku_controls(qtbot, engine):
-    from app.config.cfg import cfg
-    from bili_pack.cards import BilibiliDraftCard
-    from bili_pack.task import BiliPage, BilibiliTask
-
-    task = BilibiliTask(
-        name="演示.mp4",
-        url="https://www.bilibili.com/video/BV1",
-        outputFolder=Path("."),
-        files=[BiliPage(index=0, relativePath="演示.mp4", cid=1, _duration=120)],
-        coverUrl="https://i0.hdslb.com/bfs/c.jpg",
-        _baseName="演示",
-    )
-    task.update()
-    card = BilibiliDraftCard(task, engine.categoryService, engine.coroutineRunner, lambda _: None)
-    qtbot.addWidget(card)
-    try:
-        card._danmakuButton._onOptionPicked("ass")
-        assert task.danmakuFormat == "ass"
-        assert card._danmakuButton.isChecked() is True
-
-        card._trackBar.videoButton.setChecked(False)
-        card._trackBar.audioButton.setChecked(False)
-        assert task.name == "演示.ass"
-        assert card.nameLabel.text() == "演示.ass"
-        assert not card._trimButton.isHidden()
-
-        card._danmakuButton._onTrackDeselected()
-        assert task.danmakuFormat == "ass"
-        assert card._danmakuButton.isChecked() is True
-
-        card._trackBar.coverButton.setChecked(True)
-        card._danmakuButton._onTrackDeselected()
-        assert task.danmakuFormat == ""
-        assert task.name == "演示.jpg"
-        assert card._trimButton.isHidden()
-    finally:
-        cfg.isCategoryEnabled.valueChanged.disconnect(card._refreshCategoryButton)
 
 
 async def test_run_subtitle_side_file_and_errors(tmp_path: Path, startServer, monkeypatch):

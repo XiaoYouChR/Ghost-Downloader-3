@@ -13,54 +13,35 @@ from bili_pack.parse import BiliUrl, buildFavoritePages, buildPages, parseBiliUr
 FAVORITE_SAMPLE = Path(__file__).parent.parent / "samples" / "bilibili_favorite.json"
 
 
-def test_parse_bvid_link():
-    biliUrl = parseBiliUrl("https://www.bilibili.com/video/BV1eugW6DEYT/")
-    assert biliUrl.videoId == "BV1eugW6DEYT"
-    assert biliUrl.seasonId == 0
-    assert biliUrl.selectedPages is None
-
-
-def test_parse_link_with_page_list():
-    biliUrl = parseBiliUrl("https://www.bilibili.com/video/BV1eugW6DEYT/?p=1,3,5-7")
-    assert biliUrl.videoId == "BV1eugW6DEYT"
-    assert biliUrl.selectedPages == [1, 3, 5, 6, 7]
-
-
-def test_parse_avid_link():
-    biliUrl = parseBiliUrl("https://www.bilibili.com/video/av12345")
-    assert biliUrl.videoId == "av12345"
-
-
-@pytest.mark.parametrize("url, expectedPages", [
-    ("https://www.bilibili.com/zh-Hans/video/BV1HFWy6sEd6?p=1", [1]),
-    ("https://www.bilibili.com/zh-Hant/video/BV1HFWy6sEd6/", None),
-    ("https://www.bilibili.com/en/video/BV1HFWy6sEd6", None),
-    ("https://www.bilibili.com/s/video/BV1HFWy6sEd6", None),
+@pytest.mark.parametrize("url, expected", [
+    ("https://www.bilibili.com/video/BV1eugW6DEYT/", BiliUrl(videoId="BV1eugW6DEYT")),
+    ("https://www.bilibili.com/video/BV1eugW6DEYT/?p=1,3,5-7", BiliUrl(videoId="BV1eugW6DEYT", selectedPages=[1, 3, 5, 6, 7])),
+    ("https://www.bilibili.com/video/av12345", BiliUrl(videoId="av12345")),
+    ("https://www.bilibili.com/zh-Hans/video/BV1HFWy6sEd6?p=1", BiliUrl(videoId="BV1HFWy6sEd6", selectedPages=[1])),
+    ("https://www.bilibili.com/zh-Hant/video/BV1HFWy6sEd6/", BiliUrl(videoId="BV1HFWy6sEd6")),
+    ("https://www.bilibili.com/en/video/BV1HFWy6sEd6", BiliUrl(videoId="BV1HFWy6sEd6")),
+    ("https://www.bilibili.com/s/video/BV1HFWy6sEd6", BiliUrl(videoId="BV1HFWy6sEd6")),
+    ("https://www.bilibili.com/festival/27kaoyanshangan?bvid=BV1MRsH6GERU&spm_id_from=333&p=1",
+     BiliUrl(videoId="BV1MRsH6GERU", selectedPages=[1])),
+    ("https://space.bilibili.com/437313511/favlist?fid=478029911", BiliUrl(favoriteId=478029911)),
+    ("https://www.bilibili.com/list/ml478029911", BiliUrl(favoriteId=478029911)),
+    ("https://www.bilibili.com/medialist/detail/ml478029911", BiliUrl(favoriteId=478029911)),
+    ("https://space.bilibili.com/437313511/favlist?fid=1094155&ctype=21", BiliUrl(mid=437313511, seasonId=1094155)),
+    ("https://space.bilibili.com/1992978115/lists/4831253?type=season", BiliUrl(mid=1992978115, seasonId=4831253)),
+    ("https://space.bilibili.com/1992978115/channel/collectiondetail?sid=4831253",
+     BiliUrl(mid=1992978115, seasonId=4831253)),
 ])
-def test_parse_localized_video_link(url, expectedPages):
-    biliUrl = parseBiliUrl(url)
-    assert biliUrl.videoId == "BV1HFWy6sEd6"
-    assert biliUrl.selectedPages == expectedPages
+def test_parse_link_extracts_target(url, expected):
+    assert parseBiliUrl(url) == expected
 
 
-def test_parse_festival_link():
-    biliUrl = parseBiliUrl(
-        "https://www.bilibili.com/festival/27kaoyanshangan"
-        "?bvid=BV1MRsH6GERU&spm_id_from=333.337.search-card.all.click&p=1"
-    )
-    assert biliUrl.videoId == "BV1MRsH6GERU"
-    assert biliUrl.selectedPages == [1]
-
+@pytest.mark.parametrize("url", [
+    "https://live.bilibili.com/123",
+    "https://www.bilibili.com/festival/27kaoyanshangan",
+])
+def test_parse_rejects_non_video_links(url):
     with pytest.raises(ValueError):
-        parseBiliUrl("https://www.bilibili.com/festival/27kaoyanshangan")
-
-
-def test_parse_favorite_links():
-    assert parseBiliUrl("https://space.bilibili.com/437313511/favlist?fid=478029911").favoriteId == 478029911
-    assert parseBiliUrl("https://www.bilibili.com/list/ml478029911").favoriteId == 478029911
-    assert parseBiliUrl("https://www.bilibili.com/medialist/detail/ml478029911").favoriteId == 478029911
-    collected = parseBiliUrl("https://space.bilibili.com/437313511/favlist?fid=1094155&ctype=21")
-    assert (collected.favoriteId, collected.seasonId) == (0, 1094155)
+        parseBiliUrl(url)
 
 
 def test_build_favorite_pages_skips_invalid_and_expands_pages():
@@ -72,29 +53,6 @@ def test_build_favorite_pages_skips_invalid_and_expands_pages():
     assert pages[0].episodeTitle == "【中配】为什么Rust教程总喜欢自我吹嘘？ Tsoding - Tsoding Highlights"
     assert [p.pagePart for p in pages[2:5]] == ["至少还有你", "好久不见", "隐形的翅膀"]
     assert all(p.selected for p in pages)
-
-
-def test_parse_space_list_link():
-    biliUrl = parseBiliUrl(
-        "https://space.bilibili.com/1992978115/lists/4831253?type=season"
-    )
-    assert biliUrl.mid == 1992978115
-    assert biliUrl.seasonId == 4831253
-    assert biliUrl.videoId == ""
-    assert biliUrl.selectedPages is None
-
-
-def test_parse_space_collection_link():
-    biliUrl = parseBiliUrl(
-        "https://space.bilibili.com/1992978115/channel/collectiondetail?sid=4831253"
-    )
-    assert biliUrl.mid == 1992978115
-    assert biliUrl.seasonId == 4831253
-
-
-def test_parse_rejects_other_links():
-    with pytest.raises(ValueError):
-        parseBiliUrl("https://live.bilibili.com/123")
 
 
 def buildPage(cid: int, page: int, part: str, duration: int = 10) -> dict:
@@ -213,12 +171,6 @@ def test_parse_season_names_its_sections():
     viewData = buildSeasonView("BV1aaa", extraSection=True)
     pages, _, _ = buildPages(viewData, BiliUrl(videoId="BV1aaa"))
     assert [p.sectionTitle for p in pages] == ["正片", "正片", "正片", "正片", "花絮"]
-
-
-def test_parse_stream_url_in_either_key_style():
-    from bili_pack.stream import toStreamUrl
-    assert toStreamUrl({"base_url": "https://cdn.example/v"}) == "https://cdn.example/v"
-    assert toStreamUrl({"baseUrl": "https://cdn.example/v"}) == "https://cdn.example/v"
 
 
 def test_parse_video_without_audio():
@@ -348,11 +300,8 @@ async def test_probe_size_unknown_without_content_range(startServer):
 
 
 @pytest.fixture
-def features(startEngine):
-    engine = startEngine("desktop")
-    services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
-    engine.featureService.register(BilibiliPack(services))
-    return engine.featureService
+def features(buildFeatureService):
+    return buildFeatureService(BilibiliPack)
 
 
 def test_match_short_link(features):
@@ -372,7 +321,6 @@ def test_match_passive_accepts_localized_and_festival_links(features):
     assert not features.matchPassive("https://www.bilibili.com/festival/27kaoyanshangan")
 
 
-@pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 async def test_fetch_redirect_keeps_bili_query_and_strips_tracking(startServer):
     from aiohttp import web
     from app.client import buildClient

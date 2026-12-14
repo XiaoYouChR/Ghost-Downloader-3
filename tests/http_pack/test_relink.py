@@ -10,11 +10,6 @@ from tests.helpers import buildFileContent, buildRangeHandler, waitUntil
 CONTENT = buildFileContent(1000)
 
 
-@pytest.fixture(params=["desktop", "android"])
-def engine(startEngine, request):
-    return startEngine(request.param)
-
-
 @pytest.fixture
 def http(engine):
     services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)

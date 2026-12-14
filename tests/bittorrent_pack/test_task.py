@@ -1,6 +1,7 @@
 import asyncio
 from base64 import b64encode
 from pathlib import Path
+from typing import Any
 
 from bittorrent_pack import session as session_module
 from bittorrent_pack.session import TorrentProgress
@@ -9,8 +10,8 @@ from bittorrent_pack.task import BTFile, BTTask, BTTaskStep, BTTorrentFileStep
 from app.models.task import TaskStatus
 
 
-class FakeSession:
-    def __init__(self, onRun=None, progresses: tuple[TorrentProgress, ...] = ()):
+class FakeBTSession:
+    def __init__(self, onRun=None, progresses: tuple[Any, ...] = ()):
         self.runSelections: list[set[int]] = []
         self.onRun = onRun
         self.progresses = progresses
@@ -56,7 +57,7 @@ async def noLimit():
 
 def test_run_reports_bytes_since_last_progress(monkeypatch, tmp_path):
     progresses = tuple(buildProgress(received) for received in (100, 300, 250, 1234))
-    monkeypatch.setattr(session_module, "btSession", FakeSession(progresses=progresses))
+    monkeypatch.setattr(session_module, "btSession", FakeBTSession(progresses=progresses))
     reported = []
 
     asyncio.run(buildTask(tmp_path).run(reported.append, noLimit))
@@ -66,7 +67,7 @@ def test_run_reports_bytes_since_last_progress(monkeypatch, tmp_path):
 
 def test_run_downloads_file_selected_near_the_end(monkeypatch, tmp_path):
     task = buildTask(tmp_path)
-    fake = FakeSession(onRun=lambda: task.setSelection({0, 1}))
+    fake = FakeBTSession(onRun=lambda: task.setSelection({0, 1}))
     monkeypatch.setattr(session_module, "btSession", fake)
 
     asyncio.run(task.run(lambda _: None, noLimit))
@@ -88,7 +89,7 @@ def test_set_selection_keeps_completed_with_empty_file(monkeypatch, tmp_path):
         downloadRate=0, uploadRate=0, shareRatioPercent=0, seedingTimeSeconds=0, progress=100,
         receivedBytes=10, totalWanted=10, fileProgress=[10, 0],
     )
-    monkeypatch.setattr(session_module, "btSession", FakeSession(progresses=(progress,)))
+    monkeypatch.setattr(session_module, "btSession", FakeBTSession(progresses=(progress,)))
 
     asyncio.run(task.run(lambda _: None, noLimit))
     task.setSelection({1})
