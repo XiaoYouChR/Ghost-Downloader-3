@@ -109,16 +109,13 @@ async def test_resume_keeps_checksums(engine, startEngine):
     assert restarted.taskService.taskById(task.taskId).checksums == {"sha256": SHA256}
 
 
-def test_match_ignores_case_and_spaces():
-    assert matchChecksum({"md5": "aa11", "sha256": "bb22"}, "  BB22\n") == "sha256"
-
-
-def test_match_sha256sum_line():
-    assert matchChecksum({"sha256": "bb22"}, "BB22  ubuntu.iso\n") == "sha256"
-
-
-def test_match_rejects_wrong_checksum():
-    assert matchChecksum({"md5": "aa11"}, "cc33") is None
+@pytest.mark.parametrize("checksums, text, expected", [
+    ({"md5": "aa11", "sha256": "bb22"}, "  BB22\n", "sha256"),
+    ({"sha256": "bb22"}, "BB22  ubuntu.iso\n", "sha256"),
+    ({"md5": "aa11"}, "cc33", None),
+])
+def test_match_ignores_case_and_filename(checksums, text, expected):
+    assert matchChecksum(checksums, text) == expected
 
 
 def test_parse_sha256sum_line_as_lowercase():

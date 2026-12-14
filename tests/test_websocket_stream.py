@@ -6,6 +6,7 @@ import pytest
 import websockets
 
 from app.services.websocket_stream import WebSocketStream, readHead
+from tests.helpers import waitUntil
 
 pytestmark = pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
 
@@ -65,9 +66,7 @@ async def test_send_after_client_left(startStreamServer):
     async with websockets.connect(f"ws://{await startStreamServer()}/") as ws:
         await ws.send("bye")
         await ws.recv()
-    await asyncio.sleep(0.1)
-
-    assert startStreamServer.lateSends == [True]
+    await waitUntil(lambda: startStreamServer.lateSends == [True])
 
 
 async def test_open_aborted_mid_handshake_yields_nothing():
@@ -81,8 +80,6 @@ async def test_open_aborted_mid_handshake_yields_nothing():
     _, writer = await asyncio.open_connection("127.0.0.1", server.sockets[0].getsockname()[1])
     writer.write(b"GET / HTTP/1.1\r\nHost: x\r\n")
     writer.close()
-    await asyncio.sleep(0.1)
+    await waitUntil(lambda: received == [None])
     server.close()
-
-    assert received == [None]
 

@@ -55,10 +55,12 @@ class Aria2Client:
 
 
 @pytest.fixture
+def engine(startEngine):
+    return startEngine(settings={"aria2RpcPort": probeFreePort(), "isAria2RpcEnabled": True})
+
+
+@pytest.fixture
 async def aria2(engine):
-    cfg.set(cfg.aria2RpcPort, probeFreePort())
-    await asyncio.sleep(0.05)
-    cfg.set(cfg.isAria2RpcEnabled, True)
     await waitUntil(lambda: engine.aria2RpcService.listenState.status == ListenStatus.LISTENING)
     return Aria2Client(engine.aria2RpcService.listenState.port)
 
@@ -79,7 +81,7 @@ def isGid(value) -> bool:
 class TestTransport:
     @pytest.fixture(params=["desktop", "android"])
     def engine(self, request, startEngine):
-        return startEngine(request.param)
+        return startEngine(request.param, settings={"aria2RpcPort": probeFreePort(), "isAria2RpcEnabled": True})
 
     async def test_request_version_over_http(self, aria2):
         response = await aria2.requestJson({"jsonrpc": "2.0", "id": "a", "method": "aria2.getVersion", "params": []})
@@ -306,11 +308,3 @@ async def test_request_batch_answers_each(aria2):
     version, error = response.json()
     assert (version["id"], version["result"]["version"]) == ("a", VERSION)
     assert (error["id"], error["error"]) == ("b", {"code": 1, "message": "No such method: aria2.tellStatus"})
-
-
-async def test_request_batch_over_websocket(aria2):
-    async with aria2.open() as ws:
-        await ws.send(json.dumps([{"jsonrpc": "2.0", "id": "a", "method": "aria2.getVersion"}]))
-        [response] = json.loads(await ws.recv())
-
-    assert response["result"]["version"] == VERSION

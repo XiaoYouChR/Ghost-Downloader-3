@@ -11,6 +11,7 @@ from app.config.cfg import cfg
 from app.config.constants import LATEST_EXTENSION_VERSION, VERSION
 from app.config.paths import APP_DATA_DIR
 from app.models.task import Task, TaskStatus
+from app.services import speed_meter
 from app.services.browser_service import PROTOCOL_VERSION, PairRequest
 from app.services.port_listener import ListenStatus
 from app.services.task_service import NameConflictChoice
@@ -58,19 +59,26 @@ async def receive(ws, messageType: str | None = None) -> dict:
         if messageType is None or message["type"] == messageType:
             return message
 
+@pytest.fixture
+def startBrowser(startEngine):
+    async def start(platform: str = "desktop") -> Browser:
+        engine = startEngine(
+            platform,
+            settings={
+                "browserExtensionPairToken": TOKEN,
+                "browserExtensionPort": probeFreePort(),
+                "isBrowserExtensionEnabled": True,
+            },
+        )
+        await waitUntil(lambda: engine.browserService.listenState.status == ListenStatus.LISTENING)
+        return Browser(engine)
 
-
-
+    return start
 
 
 @pytest.fixture
-async def browser(engine):
-    cfg.set(cfg.browserExtensionPairToken, TOKEN)
-    cfg.set(cfg.browserExtensionPort, probeFreePort())
-    await asyncio.sleep(0.05)
-    cfg.set(cfg.isBrowserExtensionEnabled, True)
-    await waitUntil(lambda: engine.browserService.listenState.status == ListenStatus.LISTENING)
-    return Browser(engine)
+async def browser(startBrowser):
+    return await startBrowser()
 
 
 def buildTask(name: str = "a.bin", outcome: str = "hang") -> Task:
@@ -320,7 +328,8 @@ async def test_add_sends_snapshot(browser):
     assert sorted(task["name"] for task in second["tasks"]) == ["a.bin", "b.bin"]
 
 
-async def test_run_sends_change_on_next_tick(browser):
+async def test_run_sends_change_on_next_tick(browser, monkeypatch):
+    monkeypatch.setattr(speed_meter, "TICK_INTERVAL", 0.05)
     task = buildTask()
     browser.engine.taskService.add(task)
     await waitUntil(lambda: task.status == TaskStatus.RUNNING)
@@ -401,18 +410,15 @@ async def test_request_action_on_missing_task_fails(browser):
     assert result["message"] == "任务不存在"
 
 
-class TestDisabling:
-    @pytest.fixture(params=["desktop", "android"])
-    def engine(self, request, startEngine):
-        return startEngine(request.param)
-
-    async def test_stop_disconnects_extension(self, browser):
-        async with browser.open() as ws:
-            await browser.requestHello(ws)
-            await waitUntil(lambda: bool(browser.service.sessions))
-            cfg.set(cfg.isBrowserExtensionEnabled, False)
-            await waitUntil(lambda: ws.state is State.CLOSED)
-        await waitUntil(lambda: browser.service.sessions == ())
+@pytest.mark.parametrize("platform", ["desktop", "android"])
+async def test_stop_disconnects_extension(startBrowser, platform):
+    browser = await startBrowser(platform)
+    async with browser.open() as ws:
+        await browser.requestHello(ws)
+        await waitUntil(lambda: bool(browser.service.sessions))
+        cfg.set(cfg.isBrowserExtensionEnabled, False)
+        await waitUntil(lambda: ws.state is State.CLOSED)
+    await waitUntil(lambda: browser.service.sessions == ())
 
 
 async def test_install_unpacks_extension(engine):

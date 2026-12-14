@@ -123,7 +123,7 @@ def test_load_every_pack_on_android(tmp_path):
 
     result = subprocess.run(
         [sys.executable, "-I", str(SCRIPT), str(tmp_path / "tree"), *packs],
-        capture_output=True, text=True, cwd=tmp_path,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=tmp_path,
     )
 
     assert result.returncode == 0, result.stderr

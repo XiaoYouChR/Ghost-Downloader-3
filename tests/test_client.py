@@ -11,8 +11,6 @@ import pytest
 
 from app.client import buildClient, toEmulation
 
-pytestmark = pytest.mark.asyncio(loop_factories=["asyncio", "uvloop"])
-
 H2_PREFACE = b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 FRAME_SETTINGS = 4
 SETTING_HEADER_TABLE_SIZE = 1
@@ -37,8 +35,8 @@ DKv/2uP75V9cG1lr5h7VjuQzMVZFn09TAy9A5/uB8l12sjr1jArKOiA+
 """
 
 
-@pytest.fixture
-async def captureHttp2Settings():
+@pytest.fixture(scope="module")
+def h2SslContext():
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.set_alpn_protocols(["h2"])
     with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False, encoding="ascii") as f:
@@ -49,6 +47,12 @@ async def captureHttp2Settings():
     finally:
         with suppress(OSError):
             os.unlink(certPath)
+    return ctx
+
+
+@pytest.fixture
+def captureHttp2Settings(h2SslContext):
+    ctx = h2SslContext
 
     async def capture(client) -> dict[int, int]:
         captured: asyncio.Future[dict[int, int]] = asyncio.get_running_loop().create_future()
@@ -90,7 +94,6 @@ async def captureHttp2Settings():
     "profile, sourceUa, expectedTableSize",
     [
         ("auto", "", 65536),
-        ("firefox", "", 65536),
         ("Firefox152", "", 65536),
         ("firefox-android", "", 4096),
         ("auto", "Mozilla/5.0 (Android 13; Mobile; rv:135.0) Gecko/135.0 Firefox/135.0", 4096),

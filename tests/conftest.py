@@ -7,8 +7,10 @@ import shutil
 import subprocess
 import sys
 import threading
+from contextlib import suppress
 from dataclasses import dataclass, field
-from typing import ClassVar
+from types import SimpleNamespace
+from typing import Any, ClassVar
 from pathlib import Path
 
 import pytest
@@ -24,6 +26,8 @@ from app.models.pack import BinaryRuntime, FeaturePack, PackServices, TaskParser
 from app.models.task import Task, TaskError, TaskOptions, TaskStep
 from app.platform.filesystem import deletePath
 from app.services.coroutine_runner import CoroutineRunner
+from app.services.feature_service import FeatureService
+from app.services.speed_meter import SpeedMeter
 from app.services.task_draft import TaskDraft
 from app.signal import Signal
 from http_pack.pack import HttpPack
@@ -215,6 +219,31 @@ def config(downloadFolder):
 
 
 @pytest.fixture
+def buildFeatureService(config):
+    created: list[FeatureService] = []
+
+    def build(*packClasses: type[FeaturePack]) -> FeatureService:
+        runner = CoroutineRunner(lambda callback: callback(), loop=None)
+        services = PackServices(coroutineRunner=runner, speedMeter=SpeedMeter(runner))
+        featureService = FeatureService(SimpleNamespace(add=lambda *a, **kw: None), None, runner, None)
+        for packClass in packClasses:
+            featureService.register(packClass(services))
+        created.append(featureService)
+        return featureService
+
+    yield build
+
+    for featureService in created:
+        for pack in featureService.packs:
+            if not pack.config:
+                continue
+            for toggle in (pack.config.fileAssociationToggle(), pack.config.uriSchemeAssociationToggle()):
+                if toggle:
+                    with suppress(RuntimeError, TypeError):
+                        toggle.disconnect(featureService._registerAssociations)
+
+
+@pytest.fixture
 async def startEngine(config, fileWatcher, recycleBin):
     uiLoop = asyncio.get_running_loop()
     running = []
@@ -226,8 +255,15 @@ async def startEngine(config, fileWatcher, recycleBin):
             hasQuit.set()
         running.clear()
 
-    def start(platform: str = "desktop") -> Engine:
+    def start(
+        platform: str = "desktop",
+        *,
+        settings: dict[str, Any] | None = None,
+    ) -> Engine:
         stop()
+        if settings:
+            for name, value in settings.items():
+                cfg.set(getattr(cfg, name), value)
         hasQuit = threading.Event()
         coroutineRunner = CoroutineRunner(
             lambda callback: uiLoop.call_soon_threadsafe(lambda: hasQuit.is_set() or callback()),
@@ -235,8 +271,8 @@ async def startEngine(config, fileWatcher, recycleBin):
         )
         coroutineRunner.start()
         engine = Engine(coroutineRunner, fileWatcher, CRX_PATH.read_bytes, recycleBin.delete)
-        engine.featureService.register(FakePack(PackServices(coroutineRunner=coroutineRunner,
-                                                             speedMeter=engine.speedMeter)))
+        services = PackServices(coroutineRunner=coroutineRunner, speedMeter=engine.speedMeter)
+        engine.featureService.register(FakePack(services))
         engine.start()
         running.append((engine, hasQuit))
         return engine
@@ -267,16 +303,17 @@ def draft(engine):
 async def startServer():
     runners = []
 
-    async def start(handler):
+    async def start(handler, *, sslContext=None):
         app = web.Application()
-        app.router.add_get("/{path:.*}", handler)
+        app.router.add_route("*", "/{path:.*}", handler)
         runner = web.AppRunner(app)
         await runner.setup()
         runners.append(runner)
-        site = web.TCPSite(runner, "127.0.0.1", 0)
+        site = web.TCPSite(runner, "127.0.0.1", 0, ssl_context=sslContext)
         await site.start()
         port = runner.addresses[0][1]
-        return f"http://127.0.0.1:{port}/file"
+        scheme = "https" if sslContext else "http"
+        return f"{scheme}://127.0.0.1:{port}/file"
 
     yield start
 
@@ -311,8 +348,4 @@ def pytest_asyncio_loop_factories(config, item):
     marker = item.get_closest_marker("asyncio")
     if marker is None or "loop_factories" not in marker.kwargs:
         return {"asyncio": asyncio.new_event_loop}
-    if sys.platform == "win32":
-        from winloop import new_event_loop
-    else:
-        from uvloop import new_event_loop
-    return {"asyncio": asyncio.new_event_loop, "uvloop": new_event_loop}
+    return {"asyncio": asyncio.new_event_loop, "uvloop": newDesktopLoop}

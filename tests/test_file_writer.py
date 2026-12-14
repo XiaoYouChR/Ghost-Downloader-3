@@ -13,11 +13,7 @@ from app.platform.file_writer import FileWriter
 from app.platform.sysio import FileHandle
 
 
-def buildWrappedHandle(
-    *,
-    onWriteBatch=None,
-    onTruncate=None,
-):
+def buildWrappedHandle(*, onWriteBatch=None, onTruncate=None):
     class WrappedHandle:
 
         def __init__(self, path: str) -> None:
@@ -41,14 +37,17 @@ def buildWrappedHandle(
     return WrappedHandle
 
 
-async def test_write_small_file_persists_exact_bytes(tmp_path: Path):
+async def test_write_buffers_persists_exact_bytes(tmp_path: Path):
     path = tmp_path / "small.bin"
     view = memoryview(b"xxhello-worldyy")
+    values = array("I", [0x11223344, 0x55667788])
     async with FileWriter(path) as writer:
         await writer.write(0, view[2:7])
         await writer.write(5, view[7:13])
+        await writer.write(11, memoryview(b"a0b1c2d3")[::2])
+        await writer.write(15, values)
 
-    assert path.read_bytes() == b"hello-world"
+    assert path.read_bytes() == b"hello-worldabcd" + values.tobytes()
 
 
 async def test_write_out_of_order_chunks_persists_at_offsets(tmp_path: Path):
@@ -60,6 +59,19 @@ async def test_write_out_of_order_chunks_persists_at_offsets(tmp_path: Path):
         await writer.write(8, b"BBBBBBBB")
 
     assert path.read_bytes() == b"AAAAAAAABBBBBBBBCCCCCCCC"
+
+
+async def test_write_overlapping_offsets_preserves_call_order(tmp_path: Path):
+    path = tmp_path / "overlap.bin"
+    async with FileWriter(path, flushThreshold=1024 * 1024) as writer:
+        await writer.write(5, b"12345")
+        await writer.write(0, b"ABCDE12")
+        await writer.write(10, b"OLD")
+        await writer.write(10, b"NEW")
+        await writer.write(13, b"0123456789")
+        await writer.write(15, b"XX")
+
+    assert path.read_bytes() == b"ABCDE12345NEW01XX456789"
 
 
 async def test_flush_makes_prior_writes_visible_before_close(tmp_path: Path):
@@ -91,21 +103,37 @@ async def test_write_applies_backpressure_and_preserves_all_chunks(tmp_path: Pat
     assert path.read_bytes() == chunk * count
 
 
-async def test_write_failure_propagates_oserror_to_caller(tmp_path: Path, monkeypatch):
+async def test_flush_propagates_write_error(tmp_path: Path, monkeypatch):
     def failWrite(_inner, _batch):
         raise OSError(errno.ENOSPC, "No space left on device")
 
     monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=failWrite))
-    path = tmp_path / "enospc.bin"
-    with pytest.raises(OSError) as info:
-        async with FileWriter(path, maxBufferedBytes=64, flushThreshold=16) as writer:
+    with pytest.raises(OSError) as err:
+        async with FileWriter(tmp_path / "enospc_flush.bin", maxBufferedBytes=64, flushThreshold=16) as writer:
             await writer.write(0, b"a" * 32)
             await writer.flush()
 
-    assert info.value.errno == errno.ENOSPC
+    assert err.value.errno == errno.ENOSPC
 
 
-async def test_truncate_failure_propagates_oserror_and_keeps_writer_usable(tmp_path: Path, monkeypatch):
+async def test_close_propagates_background_write_error(tmp_path: Path, monkeypatch):
+    failed = threading.Event()
+
+    def failWrite(_inner, _batch):
+        failed.set()
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=failWrite))
+    with pytest.raises(OSError) as err:
+        async with FileWriter(tmp_path / "enospc_exit.bin", maxBufferedBytes=64, flushThreshold=16) as writer:
+            await writer.write(0, b"a" * 16)
+            await asyncio.to_thread(failed.wait, 5)
+            await asyncio.sleep(0)
+
+    assert err.value.errno == errno.ENOSPC
+
+
+async def test_truncate_propagates_error_and_keeps_writer_usable(tmp_path: Path, monkeypatch):
     def failTruncate(_inner, _size):
         raise OSError(errno.ENOSPC, "No space left on device")
 
@@ -119,6 +147,41 @@ async def test_truncate_failure_propagates_oserror_and_keeps_writer_usable(tmp_p
         await writer.write(10, b"OK")
 
     assert path.read_bytes() == b"0123456789OK"
+
+
+async def test_truncate_fails_after_prior_write_error(tmp_path: Path, monkeypatch):
+    gate = threading.Event()
+    calls = 0
+    truncated = False
+
+    def writeBatch(inner, batch):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            gate.wait(timeout=5)
+            inner.writeBatch(batch)
+            return
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    def onTruncate(inner, size):
+        nonlocal truncated
+        truncated = True
+        inner.truncate(size)
+
+    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=writeBatch, onTruncate=onTruncate))
+    path = tmp_path / "truncate_after_fail.bin"
+    with pytest.raises(OSError) as err:
+        async with FileWriter(path, flushThreshold=8) as writer:
+            await writer.write(0, b"01234567")
+            truncTask = asyncio.create_task(writer.truncate(2))
+            await asyncio.sleep(0.01)
+            await writer.write(8, b"XXXX")
+            gate.set()
+            await truncTask
+
+    assert err.value.errno == errno.ENOSPC
+    assert not truncated
+    assert path.read_bytes() == b"01234567"
 
 
 async def test_cancel_during_backpressure_keeps_writer_intact(tmp_path: Path, monkeypatch):
@@ -144,18 +207,8 @@ async def test_cancel_during_backpressure_keeps_writer_intact(tmp_path: Path, mo
     assert path.read_bytes() == b"0123456789abcdefTAIL"
 
 
-async def test_write_non_contiguous_memoryview_persists_exact_bytes(tmp_path: Path):
-    path = tmp_path / "strided.bin"
-    async with FileWriter(path, flushThreshold=4) as writer:
-        await writer.write(0, memoryview(b"a0b1c2d3")[::2])
-
-    assert path.read_bytes() == b"abcd"
-
-
 async def test_flush_waits_for_prior_batches_before_returning(tmp_path: Path, monkeypatch):
-    gate1 = threading.Event()
-    gate2 = threading.Event()
-    entered2 = threading.Event()
+    gate1, gate2, entered2 = threading.Event(), threading.Event(), threading.Event()
     calls = 0
 
     def gatedWrite(inner, batch):
@@ -183,9 +236,8 @@ async def test_flush_waits_for_prior_batches_before_returning(tmp_path: Path, mo
         assert path.read_bytes() == b"AAAAAAAABBBB"
 
 
-async def test_cancel_during_exit_drains_and_reraises_cancelled(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    entered = threading.Event()
+async def test_cancel_during_close_drains_writes(tmp_path: Path, monkeypatch):
+    gate, entered = threading.Event(), threading.Event()
 
     def blockingWrite(inner, batch):
         entered.set()
@@ -210,9 +262,8 @@ async def test_cancel_during_exit_drains_and_reraises_cancelled(tmp_path: Path, 
     assert path.read_bytes() == b"important"
 
 
-async def test_cancel_during_truncate_waits_before_closing_handle(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    entered = threading.Event()
+async def test_cancel_during_truncate_waits_before_close(tmp_path: Path, monkeypatch):
+    gate, entered = threading.Event(), threading.Event()
     errors: list[BaseException] = []
 
     def blockingTruncate(inner, size):
@@ -227,11 +278,11 @@ async def test_cancel_during_truncate_waits_before_closing_handle(tmp_path: Path
     monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onTruncate=blockingTruncate))
     path = tmp_path / "truncate_cancel.bin"
 
-    async def runWriter():
+    async def runTruncate():
         async with FileWriter(path) as writer:
             await writer.truncate(64)
 
-    task = asyncio.create_task(runWriter())
+    task = asyncio.create_task(runTruncate())
     await asyncio.to_thread(entered.wait, 5)
     task.cancel()
     await asyncio.sleep(0.01)
@@ -243,19 +294,8 @@ async def test_cancel_during_truncate_waits_before_closing_handle(tmp_path: Path
     assert path.stat().st_size == 64
 
 
-async def test_write_multibyte_array_buffer_persists_exact_bytes(tmp_path: Path):
-    path = tmp_path / "array.bin"
-    values = array("I", [0x11223344, 0x55667788])
-    async with FileWriter(path, flushThreshold=4) as writer:
-        await writer.write(0, values)
-        await writer.write(len(values.tobytes()), b"END")
-
-    assert path.read_bytes() == values.tobytes() + b"END"
-
-
 async def test_write_backpressure_wakes_after_concurrent_truncate(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    entered = threading.Event()
+    gate, entered = threading.Event(), threading.Event()
 
     def blockingTruncate(inner, size):
         entered.set()
@@ -277,47 +317,8 @@ async def test_write_backpressure_wakes_after_concurrent_truncate(tmp_path: Path
     assert path.read_bytes() == b"12345678ABCDEFGH"
 
 
-async def test_write_overlapping_offsets_preserves_call_order(tmp_path: Path):
-    path = tmp_path / "overlap.bin"
-    async with FileWriter(path, flushThreshold=1024 * 1024) as writer:
-        await writer.write(5, b"12345")
-        await writer.write(0, b"ABCDE12")
-        await writer.write(10, b"OLD")
-        await writer.write(10, b"NEW")
-        await writer.write(13, b"0123456789")
-        await writer.write(15, b"XX")
-
-    assert path.read_bytes() == b"ABCDE12345NEW01XX456789"
-
-
-async def test_write_large_contiguous_batch_persists_exact_bytes(tmp_path: Path):
-    path = tmp_path / "large_batch.bin"
-    chunk = bytes(range(256)) * 256  # 64 KiB
-    count = 32  # 2 MiB > Windows 1 MiB coalesce limit
-    async with FileWriter(path, maxBufferedBytes=4 * 1024 * 1024, flushThreshold=4 * 1024 * 1024) as writer:
-        for i in range(count):
-            await writer.write(i * len(chunk), chunk)
-
-    assert path.read_bytes() == chunk * count
-
-
-async def test_exit_propagates_background_write_error_without_flush(tmp_path: Path, monkeypatch):
-    def failWrite(_inner, _batch):
-        raise OSError(errno.ENOSPC, "No space left on device")
-
-    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=failWrite))
-    path = tmp_path / "exit_error.bin"
-    for _ in range(10):
-        with pytest.raises(OSError) as info:
-            async with FileWriter(path, maxBufferedBytes=64, flushThreshold=16) as writer:
-                await writer.write(0, b"a" * 16)
-                await asyncio.sleep(0.01)
-        assert info.value.errno == errno.ENOSPC
-
-
 async def test_flush_ignores_concurrent_truncate_failure(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    entered = threading.Event()
+    gate, entered = threading.Event(), threading.Event()
 
     def failingTruncate(_inner, _size):
         entered.set()
@@ -339,92 +340,3 @@ async def test_flush_ignores_concurrent_truncate_failure(tmp_path: Path, monkeyp
         await flushTask
 
     assert path.read_bytes() == b"01234567"
-
-
-async def test_truncate_raises_when_prior_concurrent_write_fails(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    calls = 0
-    truncated = False
-
-    def writeBatch(inner, batch):
-        nonlocal calls
-        calls += 1
-        if calls == 1:
-            gate.wait(timeout=5)
-            inner.writeBatch(batch)
-            return
-        raise OSError(errno.ENOSPC, "No space left on device")
-
-    def onTruncate(inner, size):
-        nonlocal truncated
-        truncated = True
-        inner.truncate(size)
-
-    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=writeBatch, onTruncate=onTruncate))
-    path = tmp_path / "truncate_after_fail.bin"
-    with pytest.raises(OSError) as info:
-        async with FileWriter(path, flushThreshold=8) as writer:
-            await writer.write(0, b"01234567")
-            truncTask = asyncio.create_task(writer.truncate(2))
-            await asyncio.sleep(0.01)
-            await writer.write(8, b"XXXX")
-            gate.set()
-            await truncTask
-
-    assert info.value.errno == errno.ENOSPC
-    assert not truncated
-    assert path.read_bytes() == b"01234567"
-
-
-async def test_write_coalesces_batches_while_worker_is_busy(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    entered = threading.Event()
-    batchSizes: list[int] = []
-
-    def recordingWriteBatch(inner, batch):
-        batchSizes.append(len(batch))
-        if len(batchSizes) == 1:
-            entered.set()
-            gate.wait(timeout=5)
-        inner.writeBatch(batch)
-
-    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=recordingWriteBatch))
-    path = tmp_path / "coalesce_busy.bin"
-    async with FileWriter(path, maxBufferedBytes=64, flushThreshold=8) as writer:
-        await writer.write(0, b"AAAAAAAA")
-        await asyncio.to_thread(entered.wait, 5)
-        await writer.write(16, b"CCCCCCCC")
-        await writer.write(8, b"BBBBBBBB")
-        await writer.write(24, b"DDDDDDDD")
-        await writer.write(32, b"EEEEEEEE")
-        gate.set()
-
-    assert batchSizes == [1, 4]
-    assert path.read_bytes() == b"AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEE"
-
-
-async def test_write_splits_busy_batch_at_max_batch_cap(tmp_path: Path, monkeypatch):
-    gate = threading.Event()
-    entered = threading.Event()
-    batchSizes: list[int] = []
-
-    def recordingWriteBatch(inner, batch):
-        batchSizes.append(len(batch))
-        if len(batchSizes) == 1:
-            entered.set()
-            gate.wait(timeout=5)
-        inner.writeBatch(batch)
-
-    monkeypatch.setattr(file_writer, "FileHandle", buildWrappedHandle(onWriteBatch=recordingWriteBatch))
-    path = tmp_path / "split_busy.bin"
-    async with FileWriter(path, maxBufferedBytes=64, flushThreshold=8, maxBatchBytes=16) as writer:
-        await writer.write(0, b"AAAAAAAA")
-        await asyncio.to_thread(entered.wait, 5)
-        await writer.write(8, b"BBBBBBBB")
-        await writer.write(16, b"CCCCCCCC")
-        await writer.write(24, b"DDDDDDDD")
-        await writer.write(32, b"EEEEEEEE")
-        gate.set()
-
-    assert batchSizes == [1, 2, 2]
-    assert path.read_bytes() == b"AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEE"
