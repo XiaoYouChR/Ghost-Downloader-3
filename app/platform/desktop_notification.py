@@ -830,6 +830,10 @@ class PopupStack:
         right = area.x() + area.width() - SCREEN_MARGIN
         bottom = area.y() + area.height() - SCREEN_MARGIN
         top = area.y() + SCREEN_MARGIN
+        # 先把要去任务栏的弹窗最小化，否则它会在堆叠里占位，把其他弹窗顶上去
+        for popup in self._popups:
+            if popup.openOnTaskbar:
+                popup.moveTo(QPoint(right - popup.width(), bottom - popup.height()))
         shown = [p for p in self._popups if not p.isExiting and not p.isMinimized()]
         isFull = False
         for popup in [*reversed([p for p in shown if p.isLongLived]),
