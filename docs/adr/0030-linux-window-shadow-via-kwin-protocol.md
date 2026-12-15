@@ -1,5 +1,7 @@
 # Linux 窗口阴影只走 KWin 的阴影协议
 
+> GNOME 原生 Wayland 的决策已由 [ADR 0041](0041-gnome-wayland-window-decoration.md) 取代。KWin 和 X11 仍按本文处理。
+
 Linux 上的窗口都是无边框窗口（qframelesswindow 设了 `FramelessWindowHint`），合成器不给它们画装饰，也就没有阴影。我们改用 KWin 专有的阴影协议：Wayland 上是 `org_kde_kwin_shadow`，X11（含 XWayland）上是窗口属性 `_KDE_NET_WM_SHADOW`。两者都是把 8 块阴影贴图交给 KWin，由它画在窗口外面。窗口几何不变，贴边、分屏、最大化都由合成器照常处理。这与 KDE 自己的 `KWindowShadow` 在两个平台上的做法相同（Breeze 的菜单阴影就是这样实现的）。外观固定照搬 Breeze 默认的 Large 档，不读 `breezerc`。
 
 Wayland 上要求注册表里存在 `org_kde_kwin_shadow_manager`，X11 上要求根窗口的 `_NET_SUPPORTED` 里有 `_KDE_NET_WM_SHADOW`，满足才生效。GNOME、wlroots 系和其他 X11 窗口管理器维持没有阴影。目前只有 KWin 支持这两种机制；以后有别的合成器支持，会自动生效。
