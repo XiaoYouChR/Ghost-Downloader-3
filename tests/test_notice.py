@@ -8,7 +8,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from desktop_notifier.common import Button, Notification, Urgency
-from PySide6.QtCore import QEventLoop, Qt, QTimer
+from PySide6.QtCore import QEventLoop, QPoint, QPointF, Qt, QTimer
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication
 
 from app.models.task import Task, TaskError
@@ -89,17 +90,25 @@ def test_send_stacks_newest_at_bottom_right(qtbot, popupNotifier):
         assert lower.y() - upper.geometry().bottom() - 1 == SPACING
 
 
-def test_send_beyond_screen_dismisses_oldest(qtbot, popupNotifier):
+def test_send_beyond_screen_keeps_oldest_reachable_by_wheel(qtbot, popupNotifier):
     dismissed = []
     for index in range(12):
         popupNotifier.send(buildNotice(str(index), on_dismissed=lambda i=index: dismissed.append(i)))
 
     area = QApplication.primaryScreen().availableGeometry()
-    qtbot.waitUntil(lambda: bool(dismissed) and isSettled())
-    remaining = sorted(int(p.titleLabel.text()) for p in shownPopups())
-    assert all(p.y() >= area.top() + SCREEN_MARGIN for p in shownPopups())
-    assert remaining == list(range(12 - len(remaining), 12))
-    assert sorted(dismissed) == list(range(12 - len(remaining)))
+    qtbot.waitUntil(lambda: len(shownPopups()) == 12 and isSettled())
+    oldest = min(shownPopups(), key=lambda p: p.y())
+    assert oldest.titleLabel.text() == "0"
+    assert oldest.y() < area.top()
+    assert dismissed == []
+
+    newest = max(shownPopups(), key=lambda p: p.y())
+    for _ in range(20):
+        QApplication.sendEvent(newest, QWheelEvent(
+            QPointF(), QPointF(), QPoint(), QPoint(0, 120), Qt.MouseButton.NoButton,
+            Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+    qtbot.waitUntil(isSettled)
+    assert oldest.y() == area.top() + SCREEN_MARGIN
 
 
 def test_send_with_timeout_dismisses_after_duration(qtbot, popupNotifier):
@@ -142,12 +151,12 @@ def test_send_beyond_screen_keeps_long_lived_at_bottom(qtbot, popupNotifier):
     for index in range(12):
         popupNotifier.send(buildNotice(str(index), on_dismissed=lambda i=index: dismissed.append(i)))
 
-    qtbot.waitUntil(lambda: bool(dismissed) and isSettled())
+    qtbot.waitUntil(lambda: len(shownPopups()) == 13 and isSettled())
     area = QApplication.primaryScreen().availableGeometry()
     bottom = max(shownPopups(), key=lambda p: p.y())
     assert bottom.titleLabel.text() == "长驻"
     assert bottom.geometry().bottom() == area.bottom() - SCREEN_MARGIN
-    assert "长驻" not in dismissed
+    assert dismissed == []
 
 
 def test_send_replaces_notice_in_place(qtbot, popupNotifier):
