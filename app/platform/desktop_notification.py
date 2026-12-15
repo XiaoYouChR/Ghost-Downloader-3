@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING
 from desktop_notifier.common import DEFAULT_SOUND, Button, Icon, Notification, Sound, Urgency
 from loguru import logger
 from PySide6.QtCore import (
-    QCoreApplication, QEasingCurve, QEvent, QFileInfo, QPoint, QPointF, QPropertyAnimation, QRectF,
-    QResource, QStandardPaths, Qt, QTimer, Signal as QtSignal,
+    QCoreApplication, QEasingCurve, QEvent, QFileInfo, QPoint, QPointF, QPropertyAnimation, QRect, QRectF,
+    QResource, QStandardPaths, Qt, QTimer, QVariantAnimation, Signal as QtSignal,
 )
 from PySide6.QtGui import QColor, QCursor, QGuiApplication, QPainter, QPixmap, QScreen
 from PySide6.QtWidgets import QFileIconProvider, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
@@ -50,6 +50,7 @@ CORNER_RADIUS = 8
 DEFAULT_DURATION = 5
 SOUND_INTERVAL = 1.0
 ENTER_DURATION, EXIT_DURATION, MOVE_DURATION = 333, 167, 250
+SHRINK_SCALE, SHRINK_DURATION, SHRINK_HOLD = 0.9, 200, 250
 
 
 def toEasingCurve(x1: float, y1: float, x2: float, y2: float) -> QEasingCurve:
@@ -404,6 +405,7 @@ class Popup(QWidget):
         self._isHovered = False
         self._targetPos = QPoint()
         self._pressX: float | None = None
+        self._snapshot: QPixmap | None = None
 
     @property
     def isLongLived(self) -> bool:
@@ -521,7 +523,7 @@ class Popup(QWidget):
         self._setHovered(self.geometry().contains(QCursor.pos()))
         self._restartTimer()
 
-    def exit(self, isDismissed: bool) -> None:
+    def exit(self, isDismissed: bool, shouldShrink: bool = False) -> None:
         if self.isExiting:
             return
         self.isExiting = True
@@ -529,17 +531,46 @@ class Popup(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         if isDismissed:
             self.dismissed.emit()
-        self._animate(QPoint(self._targetPos.x() + self.width() + SCREEN_MARGIN, self.y()),
-                      EXIT_DURATION, EXIT_CURVE)
+        if shouldShrink and self._isAnimated():
+            self._shrink()
+        else:
+            self._slideOut()
+
+    def _shrink(self) -> None:
+        # 亚克力底板由系统按窗口大小绘制，只能缩窗口本身；内容换成截图拉伸，避免缩放时重新排版
+        self._snapshot = self.grab()
+        for child in self.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            child.hide()
+        geometry = self.geometry()
+        animation = QVariantAnimation(self)
+        animation.setStartValue(1.0)
+        animation.setEndValue(SHRINK_SCALE)
+        animation.setDuration(SHRINK_DURATION)
+        animation.setEasingCurve(ENTER_CURVE)
+        animation.valueChanged.connect(lambda scale: self._setScale(geometry, scale))
+        animation.finished.connect(lambda: QTimer.singleShot(SHRINK_HOLD, self, self._slideOut))
+        animation.start()
+
+    def _setScale(self, geometry: QRect, scale: float) -> None:
+        size = geometry.size() * scale
+        self.setFixedSize(size)
+        self.move(geometry.center() - QPoint(size.width() // 2, size.height() // 2))
+
+    def _slideOut(self) -> None:
+        self._animate(QPoint(self._targetPos.x() + WIDTH + SCREEN_MARGIN, self.y()), EXIT_DURATION, EXIT_CURVE)
+
+    def _isAnimated(self) -> bool:
+        if self.isMinimized():
+            return False
+        if sys.platform != "win32":
+            return True
+        value = wintypes.BOOL(True)
+        user32.SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, ctypes.byref(value), 0)
+        return bool(value.value)
 
     def _animate(self, pos: QPoint, duration: int, curve: QEasingCurve) -> None:
         self.moveAnimation.stop()
-        isAnimated = not self.isMinimized()
-        if isAnimated and sys.platform == "win32":
-            value = wintypes.BOOL(True)
-            user32.SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, ctypes.byref(value), 0)
-            isAnimated = bool(value.value)
-        if not isAnimated:
+        if not self._isAnimated():
             self.move(pos)
             QTimer.singleShot(0, self, self._onMoveAnimationFinished)
             return
@@ -589,8 +620,12 @@ class Popup(QWidget):
         super().closeEvent(event)
 
     def paintEvent(self, event) -> None:
-        isDark = isDarkTheme()
         painter = QPainter(self)
+        if self._snapshot is not None:
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._snapshot)
+            return
+        isDark = isDarkTheme()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         radius = 0 if sys.platform == "win32" and not self._isAcrylic else CORNER_RADIUS
         if self._isAcrylic:
@@ -731,7 +766,7 @@ class NotificationPopup(Popup):
             self.dismissed.connect(lambda: QTimer.singleShot(0, onDismissed))
 
     def _onActivated(self, callback: Callable[[], None] | None) -> None:
-        self.exit(isDismissed=False)
+        self.exit(isDismissed=False, shouldShrink=True)
         if callback:
             QTimer.singleShot(0, callback)
 
