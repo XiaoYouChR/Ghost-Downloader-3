@@ -19,10 +19,12 @@ def editFields(task: M3U8Task) -> dict:
         return {}
     return {
         "headers": dict(step.headers),
-        **({"recordLimit": step.recordLimit} if task.isLive else {}),
-        "decryptionKeys": list(step.decryptionKeys),
-        "decryptionKeyFile": step.decryptionKeyFile,
-        "muxImports": list(step.muxImports),
+        "packFields": {
+            **({"recordLimit": step.recordLimit} if task.isLive else {}),
+            "decryptionKeys": list(step.decryptionKeys),
+            "decryptionKeyFile": step.decryptionKeyFile,
+            "muxImports": list(step.muxImports),
+        },
     }
 
 
@@ -109,7 +111,7 @@ def taskFields(task: M3U8Task) -> dict:
         "progressMode": "indeterminate" if isRunning else "determinate",
         "statusText": (N("TaskState", "等待中") if waiting else N("TaskState", "录制中"))
                       if isRunning else "",
-        "canStop": isRunning and step is not None,
+        "canFinish": isRunning and step is not None,
         "packFields": {
             "liveElapsed": step.liveElapsed if step else "",
             "recordLimit": step.recordLimit if step else "",
@@ -117,6 +119,6 @@ def taskFields(task: M3U8Task) -> dict:
     }
 
 
-def stop(task: M3U8Task) -> None:
+def finish(task: M3U8Task) -> None:
     if task.isLive and task.status == TaskStatus.RUNNING and (step := task.mainStep):
         step.terminate()

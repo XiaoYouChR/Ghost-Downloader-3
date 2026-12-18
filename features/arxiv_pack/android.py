@@ -11,10 +11,12 @@ UI_CLASS = "com.xychr.ghostdownloader.features.arxiv_pack.ArxivUi"
 
 
 def editFields(task: ArxivTask) -> dict:
-    fields = {**editHttpFields(task), "isBibtexEnabled": task.isBibtexEnabled}
+    fields = editHttpFields(task)
     del fields["url"]
+    packFields = {"isBibtexEnabled": task.isBibtexEnabled}
     if task.hasSource:
-        fields["isSourceEnabled"] = task.isSourceEnabled
+        packFields["isSourceEnabled"] = task.isSourceEnabled
+    fields["packFields"] = packFields
     return fields
 
 
