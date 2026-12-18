@@ -73,6 +73,7 @@ _Avoid_: poster、cover
 
 **Media Label**:
 从页面 DOM 中与媒体元素存在明确语义归属的节点提取的内容标题，优先于页面标题用于资源面板展示与生成下载任务 Name；缺失时回退页面标题，不通过启发式猜测文本。
+TikTok、Instagram、Facebook 的页面标题不随正在播放的视频变化，这些站点按各自布局读取该视频自身的文案，没有文案时用作者。
 _Avoid_: video title、page title（页面标签页标题只是兜底）
 
 **Resource Probe**:

@@ -25,7 +25,8 @@ const ASCENDING: Record<TaskSortField, (left: TaskSummary, right: TaskSummary) =
 };
 
 export function toTaskIcon(task: TaskSummary): { kind: ResourceKind; isManifest: boolean } {
-  const ext = toFileExtension(task.fileExt || task.name);
+  // The desktop sends fileExt bare ("mp4"), not as a filename.
+  const ext = task.fileExt || toFileExtension(task.name);
   const isManifest = task.packName.includes("m3u8") || ext === "m3u8" || ext === "mpd";
   return {
     kind: isManifest ? "video" : kindFromMimeAndExt("", ext),

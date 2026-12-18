@@ -515,6 +515,11 @@ function install(): void {
       const resolution = await pageMedia.selectMediaForElement(media, {
         poster: media.poster || "",
         linkUrl: media.closest<HTMLAnchorElement>("a[href]")?.href ?? "",
+        // Facebook marks its players with data-video-id, but wraps those in its feed's Reels row
+        // in their /reel/<id> links instead.
+        videoId: media.closest("[data-video-id]")?.getAttribute("data-video-id")
+          ?? /\/reel\/(\d+)(?:[/?]|$)/.exec(media.closest('a[href*="/reel/"]')?.getAttribute("href") ?? "")?.[1]
+          ?? "",
       }, onState);
       if (resolution?.kind !== "selection") {
         const message = resolution?.kind === "refused" ? resolution.message : "";

@@ -1,4 +1,5 @@
 import type {ComponentType} from "react";
+import type {AvatarNamedColor} from "@fluentui/react-components";
 import {
   DataUsageRegular,
   DocumentArrowDownRegular,
@@ -29,6 +30,18 @@ const ICON_BY_KIND: Record<ResourceKind, ComponentType> = {
   other: DocumentArrowDownRegular,
 };
 
+// The colours file managers use, so a type reads at a glance: red PDFs, green spreadsheets.
+const COLOR_BY_KIND: Record<ResourceKind, AvatarNamedColor> = {
+  video: "purple",
+  audio: "pumpkin",
+  archive: "marigold",
+  document: "royal-blue",
+  pdf: "red",
+  spreadsheet: "dark-green",
+  image: "teal",
+  other: "steel",
+};
+
 const ICON_BY_FEATURE: Record<AdvancedFeatureKey, ComponentType> = {
   recorder: VideoClipRegular,
   webrtc: DataUsageRegular,
@@ -40,6 +53,10 @@ const ICON_BY_FEATURE: Record<AdvancedFeatureKey, ComponentType> = {
 
 export function resourceIcon(kind: ResourceKind, isManifest = false): ComponentType {
   return isManifest ? GlobeVideoRegular : ICON_BY_KIND[kind];
+}
+
+export function resourceColor(kind: ResourceKind, isManifest = false): AvatarNamedColor {
+  return isManifest ? "magenta" : COLOR_BY_KIND[kind];
 }
 
 export function featureIcon(key: AdvancedFeatureKey): ComponentType {

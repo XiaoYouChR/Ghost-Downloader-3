@@ -37,7 +37,7 @@ import {memo, useEffect, useRef, useState, type JSX} from "react";
 import type {Resource} from "../../models/resource";
 import {parseMediaMime} from "../../shared/media-head";
 import type {SendMode, StreamVariant} from "../../shared/types";
-import {resourceIcon} from "../fluent";
+import {resourceColor, resourceIcon} from "../fluent";
 import {toReadableBitrate, toReadableDuration, toReadableSize, toResolutionLabel} from "../format";
 import {mountMediaPreview, type MediaPreviewHandle} from "../resource-probe";
 
@@ -839,9 +839,8 @@ export const ResourceCard = memo(function ResourceCard({
               </div>
             ) : (
               <Avatar
-                color="colorful"
+                color={resourceColor(resource.kind, resource.isManifest)}
                 icon={<ResourceIcon />}
-                idForColor={resource.id}
                 shape="square"
                 size={32}
               />

@@ -1,12 +1,13 @@
 import {isCatCatchMedia} from "../../shared/cat-catch";
-import {parseMediaMime} from "../../shared/media-head";
+import {parseMediaBytes, parseMediaMime} from "../../shared/media-head";
 import {LIVE_DURATION, type MediaPatch} from "../../shared/types";
 import {toFileExtension, toMimeFromUrl, toUrlFilename} from "../../shared/url";
-import {fbCdnDuration, isInstagramCdnUrl, isStreamUrl, matchClickedVideoById, parseUrlIdHints, type ClickedVideoMatch} from "../resolution/url-classify";
+import {fbCdnDuration, instagramAssetId, instagramKindOf, isInstagramCdnUrl, isStreamUrl, matchClickedVideoById, parseUrlIdHints, stripRangeParams, type ClickedVideoMatch} from "../resolution/url-classify";
 import {selectMediaForPage, type AttributedUrlView, type FindUrlsByIdHint, type ResolveContext, type ResolveHints, type SessionSnapshot} from "../resolution/strategy";
 import type {AttributedUrlMeta, AttributionTier, MseAttributionSignal, Resolution, VideoSession, VideoSessionFormKind, VideoSessionState} from "../types";
 import {AttributionLedger} from "./attribution-ledger";
 import {isMediaSignal} from "./attribution-signal";
+import {parseSiteMediaLabel} from "./site-media-label";
 
 const LOG_PREFIX = "[GD Media]";
 const WAIT_FOR_TIMEOUT_MS = 8000;
@@ -20,6 +21,10 @@ const SAME_DURATION_TOLERANCE_S = 0.025;
 // The element lasts as long as its longest track, so only a file outlasting it by more than any rounding is another video.
 const OTHER_DURATION_GAP_S = 1;
 const DURATIONS_CAP = 512;
+const MAX_DURATION_PROBES = 8;
+const DURATION_PROBE_BYTES = 4096;
+// A player starts fetching a moment before its element's loadstart fires.
+const FETCH_LEAD_MS = 1000;
 const THUMBNAIL_MAX_WIDTH = 320;
 const MEDIA_LABEL_MAX_LEN = 120;
 const GENERIC_MEDIA_LABELS = new Set(["video", "audio", "video player", "audio player", "embedded video", "media player"]);
@@ -72,7 +77,8 @@ function toCleanLabel(raw?: string | null): string | undefined {
 }
 
 function parseMediaLabel(element: HTMLMediaElement): string | undefined {
-  const directLabel = toCleanLabel(element.getAttribute("title"))
+  const directLabel = toCleanLabel(parseSiteMediaLabel(element))
+    ?? toCleanLabel(element.getAttribute("title"))
     ?? toCleanLabel(element.getAttribute("aria-label"))
     ?? toCleanLabel(element.closest("figure")?.querySelector("figcaption")?.textContent);
   if (directLabel) { return directLabel; }
@@ -156,7 +162,12 @@ function selectMedia(ctx: ResolveContext, findUrlsByIdHint: FindUrlsByIdHint): R
   }
 }
 
-function toAttributedUrlView(url: string, meta: AttributedUrlMeta, matchClickedVideo: MatchClickedVideo): AttributedUrlView {
+function toAttributedUrlView(
+  url: string,
+  meta: AttributedUrlMeta,
+  matchClickedVideo: MatchClickedVideo,
+  headDurationByUrl: ReadonlyMap<string, number>,
+): AttributedUrlView {
   return Object.freeze({
     url,
     contentType: meta.contentType,
@@ -164,15 +175,24 @@ function toAttributedUrlView(url: string, meta: AttributedUrlMeta, matchClickedV
     isMaster: meta.isMaster,
     isLockedByMse: meta.isLockedByMse,
     clickedVideo: matchClickedVideo(url),
+    duration: headDurationByUrl.get(url) ?? 0,
+    isFetchedInSession: meta.isFetchedInSession ?? false,
   });
 }
 
-function toSessionSnapshot(session: VideoSession, matchClickedVideo: MatchClickedVideo, directSrc: string): SessionSnapshot {
+function toSessionSnapshot(
+  session: VideoSession,
+  matchClickedVideo: MatchClickedVideo,
+  directSrc: string,
+  headDurationByUrl: ReadonlyMap<string, number>,
+): SessionSnapshot {
+  const duration = session.elementRef.deref()?.duration ?? 0;
   return Object.freeze({
     directSrc,
     formKind: session.formKind,
+    duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
     lastBoundAt: session.lastBoundAt,
-    attributedUrls: Object.freeze([...session.attributedUrls].map(([url, meta]) => toAttributedUrlView(url, meta, matchClickedVideo))),
+    attributedUrls: Object.freeze([...session.attributedUrls].map(([url, meta]) => toAttributedUrlView(url, meta, matchClickedVideo, headDurationByUrl))),
     tracks: Object.freeze([...session.mimeTypes].map((mimeType) => ({ mimeType, sourceUrls: session.sourceUrlsByMime.get(mimeType) ?? [] }))),
   });
 }
@@ -209,6 +229,8 @@ class MediaAttribution {
   private readonly recentFetches: Array<{ url: string; capturedAt: number; idHints: ReadonlySet<string>; mime?: string }> = [];
   private readonly orphanStreams: Array<{ url: string; isMaster: boolean }> = [];
   private readonly durationByUrl = new Map<string, number>();
+  // Exact lengths read from file headers, unlike efg's whole seconds that durationByUrl also holds.
+  private readonly headDurationByUrl = new Map<string, number>();
 
   start(): void {
     for (const el of document.querySelectorAll<HTMLMediaElement>("video, audio")) {
@@ -417,6 +439,7 @@ class MediaAttribution {
       id: `v-${++this.sessionCounter}`,
       elementRef: new WeakRef(element),
       src,
+      startedAt: performance.now(),
       state: "inert",
       lastBoundAt: 0,
       hasMetadata: false,
@@ -496,6 +519,8 @@ class MediaAttribution {
     const isUpgraded = Boolean(trackMime && !meta.contentType.includes("codecs"));
     if (isUpgraded) { meta.contentType = trackMime; }
     if (isUpgraded || isNewlyLocked) { this.sendSessionMetadata(session); }
+    // Strategies see the lock, so an inflight click must re-resolve.
+    if (isNewlyLocked) { this.notifyResolveListener(session, session.state, "mse-locked"); }
   }
 
   private claimMseUrl(session: VideoSession, url: string, trackMime: string, shouldRefreshTime: boolean): void {
@@ -562,6 +587,13 @@ class MediaAttribution {
     this.durationByUrl.set(url, duration);
     if (this.durationByUrl.size > DURATIONS_CAP) {
       this.durationByUrl.delete(this.durationByUrl.keys().next().value!);
+    }
+  }
+
+  private setHeadDuration(url: string, duration: number): void {
+    this.headDurationByUrl.set(url, duration);
+    if (this.headDurationByUrl.size > DURATIONS_CAP) {
+      this.headDurationByUrl.delete(this.headDurationByUrl.keys().next().value!);
     }
   }
 
@@ -636,6 +668,7 @@ class MediaAttribution {
     }
     if (patch.duration && patch.duration > 0) {
       this.setUrlDuration(url, patch.duration);
+      this.setHeadDuration(url, patch.duration);
     }
     if (patch.isMaster !== undefined) {
       this.attributeStream(url, patch.isMaster);
@@ -790,10 +823,10 @@ class MediaAttribution {
     const rawSrc = element.srcObject ? "" : (element.currentSrc || element.src || session.src);
     const directSrc = isHttpUrl(rawSrc) ? rawSrc : "";
     const allViews = [...this.sessionById.values()].flatMap((s) =>
-      [...s.attributedUrls].map(([url, meta]) => toAttributedUrlView(url, meta, matchClickedVideo)),
+      [...s.attributedUrls].map(([url, meta]) => toAttributedUrlView(url, meta, matchClickedVideo, this.headDurationByUrl)),
     );
     const ctx: ResolveContext = {
-      clicked: toSessionSnapshot(session, matchClickedVideo, directSrc),
+      clicked: toSessionSnapshot(session, matchClickedVideo, directSrc, this.headDurationByUrl),
       pageUrl,
       hints,
       clickedVideoUrls: allViews.filter((view) => view.clickedVideo === "same"),
@@ -834,6 +867,10 @@ class MediaAttribution {
 
     this.transition(session, "waiting", initial.reason);
     let lastPendingReason = initial.reason;
+    // Exact lengths may be all the strategy lacks.
+    void this.probeDurations(session).then((count) => {
+      if (count > 0) { this.notifyResolveListener(session, session.state, "durations-probed"); }
+    });
 
     return new Promise<Resolution>((resolve) => {
       let isSettled = false;
@@ -891,11 +928,14 @@ class MediaAttribution {
     const now = performance.now();
     const wallOffset = Date.now() - now;
 
-    function addUrl(url: string, mime: string, capturedAt: number): void {
+    // Fetch times below are moved onto performance.now()'s clock, like startedAt.
+    const sessionStartedAt = session.startedAt - FETCH_LEAD_MS;
+
+    function addUrl(url: string, mime: string, capturedAt: number, isFetchedInSession: boolean): void {
       if (session.attributedUrls.has(url)) { return; }
       const urlDuration = fbCdnDuration(url);
       if (videoDuration > 0 && urlDuration > 0 && Math.abs(videoDuration - urlDuration) > 2) { return; }
-      session.attributedUrls.set(url, { contentType: mime, capturedAt, tier: 0, isLockedByMse: false });
+      session.attributedUrls.set(url, { contentType: mime, capturedAt, tier: 0, isLockedByMse: false, isFetchedInSession });
     }
 
     try {
@@ -904,17 +944,54 @@ class MediaAttribution {
         for (const entry of response.urls) {
           const mime = entry.mime || "";
           if (isStreamsOnly && !isStreamUrl(entry.url, mime)) { continue; }
-          const rawCapturedAt = typeof entry.capturedAt === "number" && entry.capturedAt > 0
+          const hasCapturedAt = typeof entry.capturedAt === "number" && entry.capturedAt > 0;
+          const rawCapturedAt = hasCapturedAt
             ? Math.min(now, Math.max(0, entry.capturedAt - wallOffset))
             : now;
-          addUrl(entry.url, mime, Math.max(session.lastBoundAt, rawCapturedAt));
+          addUrl(entry.url, mime, Math.max(session.lastBoundAt, rawCapturedAt), hasCapturedAt && rawCapturedAt >= sessionStartedAt);
         }
       }
     } catch { /* Extension context invalidated. */ }
 
     if (!isStreamsOnly || [...session.attributedUrls.keys()].some(isInstagramCdnUrl)) {
-      for (const url of parseFbCdnUrlsFromPage()) { addUrl(url, "", now); }
+      for (const url of parseFbCdnUrlsFromPage()) { addUrl(url, "", now, false); }
     }
+  }
+
+  // efg's duration_s is whole seconds, which stories often share, and a worker's fetches never
+  // reach the probe that reads MP4 headers. So when several assets share the element's second,
+  // each one's exact length is read from the first bytes of one of its files — a video track or
+  // a muxed file, since audio runs a tenth of a second long, unless audio is all there is.
+  private async probeDurations(session: VideoSession): Promise<number> {
+    const element = session.elementRef.deref();
+    const elementDuration = element && Number.isFinite(element.duration) ? element.duration : 0;
+    const urlsByAsset = new Map<string, string[]>();
+    for (const url of session.attributedUrls.keys()) {
+      const asset = isInstagramCdnUrl(url) ? instagramAssetId(url) : "";
+      if (asset && Math.abs(fbCdnDuration(url) - elementDuration) <= 2) {
+        urlsByAsset.set(asset, [...(urlsByAsset.get(asset) ?? []), url]);
+      }
+    }
+    if (elementDuration <= 0 || urlsByAsset.size < 2) { return 0; }
+    const urls = [...urlsByAsset.values()]
+      .filter((assetUrls) => !assetUrls.some((url) => this.headDurationByUrl.has(url)))
+      .map((assetUrls) => assetUrls.find((url) => instagramKindOf(url) !== "audio") ?? assetUrls[0])
+      .slice(0, MAX_DURATION_PROBES);
+    await Promise.all(urls.map(async (url) => {
+      try {
+        const response = await fetch(stripRangeParams(url), {
+          headers: { Range: `bytes=0-${DURATION_PROBE_BYTES - 1}` },
+          credentials: "omit",
+        });
+        const bytes = new Uint8Array(await response.arrayBuffer()).subarray(0, DURATION_PROBE_BYTES);
+        const duration = parseMediaBytes(bytes).patch?.duration ?? 0;
+        if (duration > 0) { this.setHeadDuration(url, duration); }
+      } catch { /* The asset keeps efg's whole seconds. */ }
+    }));
+    if (urls.length > 0) {
+      console.log(`${LOG_PREFIX} ${session.id} probed ${urls.length} duration(s) near ${elementDuration.toFixed(3)}s`);
+    }
+    return urls.length;
   }
 
   private finishResolution(element: HTMLMediaElement, session: VideoSession, resolution: Resolution): Resolution {

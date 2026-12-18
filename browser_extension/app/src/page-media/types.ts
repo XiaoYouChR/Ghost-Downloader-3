@@ -22,6 +22,8 @@ export type AttributedUrlMeta = {
   tier: AttributionTier;
   isLockedByMse: boolean;
   isMaster?: boolean;
+  // The background saw it fetched after the session's element started loading.
+  isFetchedInSession?: boolean;
 };
 
 export type MseAttributionSignal =
@@ -36,6 +38,8 @@ export type VideoSession = {
   id: string;
   elementRef: WeakRef<HTMLMediaElement>;
   src: string;
+  // performance.now() when the element first had a source.
+  startedAt: number;
   state: VideoSessionState;
   // performance.now() at bindFeed; strategies filter capturedAt >= lastBoundAt.
   lastBoundAt: number;

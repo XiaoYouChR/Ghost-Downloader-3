@@ -5,7 +5,7 @@ import type {
   PopupView,
 } from "./shared/types";
 import type {PopupCommand, PopupEvent, PopupPortMessage} from "./shared/popup-protocol";
-import {createDesktopBridge} from "./background/desktop-bridge";
+import {createDesktopBridge, type DesktopRequest} from "./background/desktop-bridge";
 import {createFeatureBridge} from "./background/feature-bridge";
 import {createMediaBridge} from "./background/media-bridge";
 import {createResourceBridge} from "./background/resource-bridge";
@@ -29,6 +29,7 @@ import {
 import {onResponseStartedExtraInfoSpec, onSendHeadersExtraInfoSpec} from "./shared/browser";
 import {toFileExtension, toHost} from "./shared/url";
 import {loadBaseIcons, updateIconForTasks} from "./background/icon-progress";
+import {withTypeFolder} from "./background/type-folders";
 
 const CAPTURED_REQUEST_TYPES: NonNullable<chrome.webRequest.RequestFilter["types"]> = [
   "main_frame", "sub_frame", "xmlhttprequest", "media", "object", "image", "other",
@@ -171,8 +172,12 @@ const desktopBridge = createDesktopBridge({
     }
   },
 });
+// Every task the extension creates passes here, queued or sent at once.
+async function sendDesktopRequest(request: DesktopRequest): Promise<CommandResult> {
+  return desktopBridge.request(await withTypeFolder(request));
+}
 const resourceBridge = createResourceBridge({
-  sendDesktopRequest: desktopBridge.request,
+  sendDesktopRequest,
   onChanged: scheduleResourcesSend,
   onThumbnailAdded: (id, dataUrl) => {
     sendToPorts({ type: "thumbnail", id, dataUrl }, "resources");
@@ -305,7 +310,7 @@ if (chrome.contextMenus) {
       await ready;
       const url = info.linkUrl || info.srcUrl;
       if (!url) { return; }
-      await desktopBridge.request({
+      await sendDesktopRequest({
         type: "create_task",
         source: "download",
         draft: info.menuItemId === "gd-save-as",
@@ -672,7 +677,7 @@ async function runPopupCommand(command: PopupCommand): Promise<CommandResult> {
     case "popup_send_images": {
       for (const image of command.images) {
         const filename = toImageFilename(image.src);
-        await desktopBridge.request({
+        await sendDesktopRequest({
           type: "create_task",
           source: "download",
           title: filename || image.alt.trim(),

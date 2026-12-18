@@ -11,7 +11,7 @@ import {
 } from "@fluentui/react-icons";
 
 import type {TaskAction, TaskSummary} from "../../shared/types";
-import {resourceIcon} from "../fluent";
+import {resourceColor, resourceIcon} from "../fluent";
 import {toReadableSize} from "../format";
 import {toTaskIcon} from "../task-view";
 
@@ -168,9 +168,8 @@ export const TaskCard = memo(function TaskCard({
       >
         <div className={styles.row}>
           <Avatar
-            color="colorful"
+            color={resourceColor(icon.kind, icon.isManifest)}
             icon={<TaskIcon />}
-            idForColor={task.taskId}
             shape="square"
             size={24}
           />

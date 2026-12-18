@@ -932,10 +932,13 @@ export function createResourceBridge(options: ResourceBridgeOptions) {
     }
     if (selection.kind === "external") {
       if (!selection.pageUrl) { return { ok: false, message: chrome.i18n.getMessage("errorInvalidDownloadRequest") }; }
+      // The desktop's yt-dlp opens it as a draft, whose card lists the video's formats so the
+      // user picks the quality. A draft doesn't open the popup, which would only cover it.
       return sendDesktopTask(
         {
           type: "create_task",
           source: "page_media",
+          draft: true,
           title: "",
           payload: {
             url: selection.pageUrl,

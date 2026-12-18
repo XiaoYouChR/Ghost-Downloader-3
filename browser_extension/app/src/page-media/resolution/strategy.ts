@@ -15,12 +15,19 @@ export type AttributedUrlView = {
   readonly isLockedByMse: boolean;
   // Whether the URL holds the video the user clicked, judged by the Attribution Engine.
   readonly clickedVideo: ClickedVideoMatch;
+  // Seconds, read from the URL's own file header; 0 when unknown.
+  readonly duration: number;
+  // The browser fetched it after its session's element started loading — as the background
+  // saw it, for players that fetch in a worker, where no buffer-append lock is seen.
+  readonly isFetchedInSession: boolean;
 };
 
 // Strategies see only this — they MUST NOT reach back into the controller.
 export type SessionSnapshot = {
   readonly directSrc: string;
   readonly formKind: VideoSessionFormKind;
+  // The element's duration in seconds; 0 when unknown.
+  readonly duration: number;
   readonly lastBoundAt: number;
   readonly attributedUrls: ReadonlyArray<AttributedUrlView>;
   // One per SourceBuffer, with its Source Files (empty until the probe finds one).
@@ -30,6 +37,8 @@ export type SessionSnapshot = {
 export type ResolveHints = {
   readonly poster: string;
   readonly linkUrl: string;
+  // The page's own id for the clicked video, which Facebook's CDN URLs repeat. Empty elsewhere.
+  readonly videoId: string;
 };
 
 export type ResolveContext = {
