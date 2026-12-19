@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from http_pack.android import editFields
+from http_pack.android import editFields as editHttpFields
 
 if TYPE_CHECKING:
     from .task import FFmpegTask
@@ -11,6 +11,13 @@ if TYPE_CHECKING:
 __all__ = ["UI_CLASS", "draftFields", "editFields", "setTrim"]
 
 UI_CLASS = "com.xychr.ghostdownloader.features.ffmpeg_pack.FFmpegUi"
+
+
+def editFields(task: FFmpegTask) -> dict[str, Any]:
+    fields = editHttpFields(task)
+    if task.hasAudio:
+        fields.pop("url", None)
+    return fields
 
 
 def draftFields(task: FFmpegTask) -> dict[str, Any]:

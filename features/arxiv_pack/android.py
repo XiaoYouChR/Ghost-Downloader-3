@@ -18,15 +18,3 @@ def editFields(task: ArxivTask) -> dict:
         packFields["isSourceEnabled"] = task.isSourceEnabled
     fields["packFields"] = packFields
     return fields
-
-
-def draftFields(task: ArxivTask) -> dict:
-    return {
-        "hasSource": task.hasSource,
-        "isSourceEnabled": task.isSourceEnabled,
-        "isBibtexEnabled": task.isBibtexEnabled,
-    }
-
-
-def setSideFile(task: ArxivTask, key: str, isEnabled: bool) -> None:
-    task.setOptions({key: bool(isEnabled)})
