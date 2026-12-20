@@ -231,6 +231,36 @@ async def test_add_task_with_decryption_keys(browser):
     assert browser.engine.taskService.tasks[0].steps[0].options["decryptionKeys"] == ["kid:key"]
 
 
+async def test_add_hls_resource_replaces_manifest_suffix_instead_of_doubling(browser, startServer):
+    from aiohttp import web
+    from app.models.pack import PackServices
+    from m3u8_pack.config import m3u8Config
+    from m3u8_pack.pack import M3U8Pack
+
+    services = PackServices(
+        coroutineRunner=browser.engine.coroutineRunner,
+        speedMeter=browser.engine.speedMeter,
+    )
+    browser.engine.featureService.register(M3U8Pack(services))
+
+    playlist = b"#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\nseg0.ts\n#EXT-X-ENDLIST\n"
+
+    async def handler(_request: web.Request) -> web.Response:
+        return web.Response(body=playlist, content_type="application/vnd.apple.mpegurl")
+
+    url = f"{await startServer(handler)}.m3u8"
+    result = await createTask(
+        browser,
+        source="resource",
+        title="MengTo SwiftUI Motion.m3u8",
+        payload={"url": url, "filename": "MengTo SwiftUI Motion.m3u8"},
+    )
+
+    [task] = browser.engine.taskService.tasks
+    assert result["status"] == "created"
+    assert task.name == f"MengTo SwiftUI Motion.{m3u8Config.outputFormat.value}"
+
+
 async def test_add_draft_overrides_setting(browser):
     result = await createTask(browser, source="download", draft=True, payload={"url": "http://test/v.mp4"})
 

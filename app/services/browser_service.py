@@ -457,10 +457,9 @@ class BrowserService(PortListener):
 
         if title:
             existingSuffix = Path(task.name).suffix
-            if existingSuffix and not title.lower().endswith(existingSuffix.lower()):
-                task.setName(title + existingSuffix)
-            else:
-                task.setName(title)
+            task.setName(title)
+            if existingSuffix and not task.name.lower().endswith(existingSuffix.lower()):
+                task.setName(task.name + existingSuffix)
 
         shouldDraft = draft if draft is not None else cfg.shouldDraftTakenDownload.value
         if shouldDraft:
