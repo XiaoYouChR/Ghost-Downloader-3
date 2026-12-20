@@ -52,8 +52,31 @@ def taskFields(task: ED2kTask) -> dict:
             "shareRatio": task.shareRatioPercent,
             "seedingSeconds": task.seedingTimeSeconds,
             "uploadSpeed": uploadRate,
+            "uploadedBytes": task.uploadedBytes,
         },
     }
+
+
+PART_SIZE = 9728000
+
+
+def detailFields(task: ED2kTask) -> dict:
+    from .kelpie import Link
+
+    fileHash = Link.parse(task.url).hash
+    aichHash = next((field[2:] for field in task.url.split("|") if field.startswith("h=")), "")
+    partCount = -(-task.fileSize // PART_SIZE) if task.fileSize > 0 else 0
+    return {
+        "hash": fileHash,
+        "aichHash": aichHash,
+        "partCount": partCount,
+        "partSize": PART_SIZE,
+    }
+
+
+def sources(task: ED2kTask) -> list[dict]:
+    progress = ed2kSession.progressOf(task)
+    return [asdict(source) for source in progress.sources] if progress is not None else []
 
 
 def bootstrapListByName(name: str) -> BootstrapList:

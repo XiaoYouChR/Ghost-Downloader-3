@@ -59,6 +59,45 @@ def taskFields(task: BTTask) -> dict:
     }
 
 
+def detailFields(task: BTTask) -> dict:
+    from base64 import b64decode
+    from dataclasses import asdict
+    from .swarm import toTorrentMeta
+
+    if not task.torrentData:
+        return {}
+    return asdict(toTorrentMeta(b64decode(task.torrentData)))
+
+
+def swarm(task: BTTask) -> dict | None:
+    from dataclasses import asdict
+    from .session import btSession
+
+    info = btSession.swarmInfo(task.taskId)
+    return asdict(info) if info is not None else None
+
+
+def trackers(task: BTTask) -> list[dict]:
+    from dataclasses import asdict
+    from .session import btSession
+
+    return [asdict(tracker) for tracker in btSession.trackers(task.taskId)]
+
+
+def peers(task: BTTask) -> list[dict]:
+    from dataclasses import asdict
+    from .session import btSession
+
+    return [
+        asdict(peer)
+        for peer in sorted(
+            btSession.peers(task.taskId),
+            key=lambda p: (p.downloadRate, p.uploadRate),
+            reverse=True,
+        )
+    ]
+
+
 async def trackerListState() -> dict:
     from dataclasses import asdict
     from .config import bittorrentConfig
