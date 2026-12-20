@@ -37,9 +37,19 @@ def emptyWorkingSet() -> bool:
     return bool(psapi.EmptyWorkingSet(kernel32.GetCurrentProcess()))
 
 
-def setAnimationFrameRate(frameRate: float) -> None:
+DEFAULT_ANIMATION_INTERVAL = 16
+VERTICAL_SYNC_ANIMATION_INTERVAL = 1
+IMMEDIATE_FLUSH_SECONDS = 0.0002
+IMMEDIATE_FLUSH_LIMIT = 3
+
+
+def animationIntervalFor(frameRate: float) -> int:
     if frameRate <= 60:
-        return
+        return DEFAULT_ANIMATION_INTERVAL
+    return max(1, round(1000 / frameRate))
+
+
+def setAnimationInterval(interval: int) -> None:
     from ctypes import WinDLL, c_int, c_void_p
 
     from loguru import logger
@@ -53,16 +63,17 @@ def setAnimationFrameRate(frameRate: float) -> None:
         return
     instance.restype = c_void_p
     setTimingInterval.argtypes = [c_void_p, c_int]
-    setTimingInterval(instance(), round(1000 / frameRate))
+    setTimingInterval(instance(), interval)
 
 
 if sys.platform == "win32":
     import ctypes
     from contextlib import suppress
     from ctypes import WinDLL, wintypes
+    from time import perf_counter
     from typing import TYPE_CHECKING
 
-    from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication
+    from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication, QEvent, QObject
     from loguru import logger
 
     from app.signal import Signal
@@ -115,3 +126,76 @@ if sys.platform == "win32":
                 _user32.ShutdownBlockReasonDestroy(self._hwnd)
             QCoreApplication.instance().removeNativeEventFilter(self)
             self._window.deleteLater()
+
+    class VerticalSync(QObject):
+
+        def __init__(self, frameRate: float, isEnabled: bool, parent: QObject | None = None) -> None:
+            super().__init__(parent)
+            self._frameRate = frameRate
+            self._isEnabled = False
+            self._isAvailable = False
+            self._driver = None
+            self._flush = None
+            self._immediateFlushCount = 0
+            self._install()
+            self.setEnabled(isEnabled)
+
+        def _install(self) -> None:
+            from ctypes import c_long, c_void_p, sizeof
+
+            import shiboken6
+
+            try:
+                qtCore = WinDLL("Qt6Core.dll")
+                instance = getattr(qtCore, "?instance@QUnifiedTimer@@SAPEAV1@XZ")
+                instance.restype = c_void_p
+                timer = instance()
+                # Qt 把默认动画驱动内联在 QUnifiedTimer 里，driver 指针紧跟 QObject 基类
+                driverPointer = c_void_p.from_address(timer + 2 * sizeof(c_void_p)).value
+                if not driverPointer or not timer < driverPointer < timer + 0x100:
+                    raise ValueError("动画驱动地址无效")
+                driver = shiboken6.wrapInstance(driverPointer, QObject)
+                if driver.metaObject().className() != "QDefaultAnimationDriver":
+                    logger.warning("无法启用垂直同步：动画驱动为 {}", driver.metaObject().className())
+                    return
+                flush = WinDLL("dwmapi").DwmFlush
+            except (OSError, AttributeError, TypeError, ValueError) as e:
+                logger.warning("无法启用垂直同步，保持普通动画节奏: {}", e)
+                return
+            flush.restype = c_long
+            driver.installEventFilter(self)
+            self._driver = driver
+            self._flush = flush
+            self._isAvailable = True
+
+        def setEnabled(self, isEnabled: bool) -> None:
+            self._isEnabled = bool(isEnabled) and self._isAvailable
+            self._immediateFlushCount = 0
+            interval = (VERTICAL_SYNC_ANIMATION_INTERVAL if self._isEnabled
+                        else animationIntervalFor(self._frameRate))
+            setAnimationInterval(interval)
+
+        def eventFilter(self, watched, event) -> bool:
+            if self._isEnabled and event.type() == QEvent.Type.Timer:
+                start = perf_counter()
+                result = self._flush()
+                if result != 0:
+                    logger.warning("垂直同步等待失败，恢复普通动画节奏: 0x{:08X}", result & 0xFFFFFFFF)
+                    self._isAvailable = False
+                    self.setEnabled(False)
+                elif perf_counter() - start < IMMEDIATE_FLUSH_SECONDS:
+                    # DwmFlush 不阻塞时说明当前会话没有可等待的合成，退回按刷新率计时，避免空转
+                    self._immediateFlushCount += 1
+                    if self._immediateFlushCount >= IMMEDIATE_FLUSH_LIMIT:
+                        logger.warning("垂直同步未等待垂直空白，恢复按刷新率计时")
+                        self._isAvailable = False
+                        self.setEnabled(False)
+                else:
+                    self._immediateFlushCount = 0
+            return False
+
+        def close(self) -> None:
+            if self._driver is not None:
+                self._driver.removeEventFilter(self)
+            self._isAvailable = False
+            self._isEnabled = False
