@@ -4829,6 +4829,16 @@ Data will be copied to new location and the app will then exit. Please manually 
       <source>选择导出路径</source>
       <translation>Select Export Path</translation>
     </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="360"/>
+      <source>垂直同步</source>
+      <translation>Vertical Sync</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
+      <source>使界面动画与显示器刷新同步，防止部分显示屏出现画面撕裂；若出现卡顿可尝试关闭</source>
+      <translation>Synchronize interface animations with the display refresh rate to prevent screen tearing on some displays; turn off if animations stutter</translation>
+    </message>
   </context>
   <context>
     <name>Shutdown</name>

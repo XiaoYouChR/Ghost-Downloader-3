@@ -4819,6 +4819,16 @@ cURL 명령이 여러 개면 첫 번째만 써요
       <source>选择导出路径</source>
       <translation>내보내기 경로 선택</translation>
     </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="360"/>
+      <source>垂直同步</source>
+      <translation>수직 동기화</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
+      <source>使界面动画与显示器刷新同步，防止部分显示屏出现画面撕裂；若出现卡顿可尝试关闭</source>
+      <translation>인터페이스 애니메이션을 디스플레이 주사율에 맞춰 일부 디스플레이에서 발생하는 화면 찢어짐을 방지합니다. 애니메이션이 끊기면 꺼 보세요</translation>
+    </message>
   </context>
   <context>
     <name>Shutdown</name>

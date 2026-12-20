@@ -4824,6 +4824,16 @@ Data akan disalin ke lokasi baru dan aplikasi akan keluar. Harap luncurkan ulang
       <source>选择导出路径</source>
       <translation>Pilih Path Ekspor</translation>
     </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="360"/>
+      <source>垂直同步</source>
+      <translation>Sinkronisasi Vertikal</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
+      <source>使界面动画与显示器刷新同步，防止部分显示屏出现画面撕裂；若出现卡顿可尝试关闭</source>
+      <translation>Sinkronkan animasi antarmuka dengan laju penyegaran layar untuk mencegah robekan gambar pada sebagian layar; nonaktifkan jika animasi tersendat</translation>
+    </message>
   </context>
   <context>
     <name>Shutdown</name>

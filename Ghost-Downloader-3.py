@@ -86,7 +86,8 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
 
     if sys.platform == "win32":
         from app.platform.windows import VerticalSync
-        verticalSync = VerticalSync(application.primaryScreen().refreshRate(), True)
+        verticalSync = VerticalSync(application.primaryScreen().refreshRate(), cfg.isVerticalSyncEnabled.value)
+        cfg.isVerticalSyncEnabled.valueChanged.connect(verticalSync.setEnabled)
         application.aboutToQuit.connect(verticalSync.close)
 
     if sys.platform == "darwin":

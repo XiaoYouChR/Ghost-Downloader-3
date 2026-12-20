@@ -301,6 +301,7 @@ class Config(QConfig):
             OptionsValidator(["Acrylic", "None"]),
         )
     dpiScale = RangeConfigItem("Personalization", "DpiScale", 0, RangeValidator(0, 5), restart=True)
+    isVerticalSyncEnabled = ConfigItem("Personalization", "VerticalSync", True, BoolValidator())
     if sys.platform == "darwin":
         shouldShowDockIcon = ConfigItem("Personalization", "ShowDockIcon", True, BoolValidator())
         shouldShowDockSpeed = ConfigItem("Personalization", "ShowDockSpeed", True, BoolValidator())
