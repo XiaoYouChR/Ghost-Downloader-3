@@ -6,7 +6,7 @@ from signal import SIGINT, signal
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, Signal
-from PySide6.QtGui import QFileOpenEvent
+from PySide6.QtGui import QFileOpenEvent, QFont
 from PySide6.QtWidgets import QApplication
 from loguru import logger
 
@@ -51,6 +51,9 @@ class Application(QApplication):
                 delegate.setReflectionDelegate_(self._reopenDelegate)
                 self.aboutToQuit.connect(lambda: delegate.setReflectionDelegate_(None))
         if sys.platform == "win32":
+            font = self.font()
+            font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
+            self.setFont(font)
             signal(SIGINT, self._onInterrupt)
         else:
             import socket

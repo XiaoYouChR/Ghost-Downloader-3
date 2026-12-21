@@ -50,13 +50,6 @@ def setupEnvironment() -> None:
         os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
         os.environ["QT_SCALE_FACTOR"] = str(cfg.dpiScale.value)
 
-    if sys.platform == "win32":
-        from PySide6.QtGui import QFont
-        from PySide6.QtWidgets import QApplication
-        font = QFont()
-        font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
-        QApplication.setFont(font)
-
     logger.info("Ghost Downloader v{} launched", VERSION)
 
 
