@@ -26,7 +26,10 @@ def installFile(source: Path, target: Path) -> None:
 
 
 async def installArchive(archive: Path, folder: Path, root: str = "", subtree: str = "") -> None:
-    safeRoot = folder.resolve()
+    # 先解压到暂存目录，全部完成后才逐项改名到位：任务从 folder 导入 Python 包时，
+    # 看到的要么是旧版本，要么是完整的新版本，不会是解压到一半的包
+    staging = folder / f".install-{uuid4().hex[:8]}"
+    safeRoot = staging.resolve()
 
     def toMemberPath(name: str) -> Path | None:
         relativeName = name
@@ -36,7 +39,7 @@ async def installArchive(archive: Path, folder: Path, root: str = "", subtree: s
             relativeName = relativeName[len(root):]
         if subtree and not relativeName.startswith(subtree):
             return None
-        path = (folder / relativeName).resolve()
+        path = (staging / relativeName).resolve()
         if safeRoot not in path.parents:
             raise TaskError("压缩包包含不安全路径：{path}", path=name)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -72,8 +75,13 @@ async def installArchive(archive: Path, folder: Path, root: str = "", subtree: s
         else:
             raise TaskError("不支持的压缩格式：{name}", name=archive.name)
 
+        for entry in staging.iterdir():
+            installFile(entry, folder / entry.name)
+
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        staging.mkdir()
         await asyncio.to_thread(install)
     finally:
+        deletePath(staging)
         deletePath(archive)

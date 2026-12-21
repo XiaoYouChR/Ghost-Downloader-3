@@ -3,6 +3,8 @@ from __future__ import annotations
 import io
 import os
 import tarfile
+import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -193,3 +195,34 @@ async def test_install_wheel_only_the_package(tmp_path):
     assert [p.relative_to(tmp_path / "out").as_posix()
             for p in (tmp_path / "out").rglob("*") if p.is_file()] == ["yt_dlp/__init__.py"]
     assert not archive.exists()
+
+
+async def test_install_wheel_never_shows_half_extracted_package(tmp_path):
+    # wheel 成员顺序与 yt-dlp 一致：顶层在前，utils/ 在 extractor/ 之后
+    members = {"yt_dlp/__init__.py": b"init"}
+    members.update({f"yt_dlp/extractor/e{i:04d}.py": b"ie" for i in range(500)})
+    members["yt_dlp/utils/__init__.py"] = b"utils"
+    archive = createZip(tmp_path / "yt_dlp.whl", members)
+    folder = tmp_path / "out"
+    stop = threading.Event()
+    isHalfExtracted = False
+
+    def watchPackage():
+        nonlocal isHalfExtracted
+        while not stop.is_set():
+            # 与 YouTubeRuntime.path() 相同的门槛：门槛已过，包却残缺
+            if (folder / "yt_dlp" / "__init__.py").is_file() and not (folder / "yt_dlp" / "utils" / "__init__.py").is_file():
+                isHalfExtracted = True
+            time.sleep(0.001)
+
+    watcher = threading.Thread(target=watchPackage)
+    watcher.start()
+    try:
+        await installArchive(archive, folder, subtree="yt_dlp/")
+    finally:
+        stop.set()
+        watcher.join()
+
+    assert not isHalfExtracted
+    assert (folder / "yt_dlp" / "utils" / "__init__.py").read_bytes() == b"utils"
+    assert sorted(p.name for p in folder.iterdir()) == ["yt_dlp"]
