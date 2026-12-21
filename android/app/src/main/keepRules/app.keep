@@ -1,0 +1,9 @@
+# Python 侧通过反射访问 BridgeFlows、HPatch 与 FileProvider
+-keep class com.xychr.ghostdownloader.bridge.BridgeFlows { *; }
+-keep class com.github.sisong.HPatch { *; }
+-keepclassmembers class androidx.core.content.FileProvider {
+    public static android.net.Uri getUriForFile(android.content.Context, java.lang.String, java.io.File);
+}
+
+# Pack dex 在运行时动态加载 PackUi 实现类
+-keep class * implements com.xychr.ghostdownloader.packs.PackUi { *; }
