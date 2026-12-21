@@ -140,7 +140,7 @@ class InfoRow(QWidget):
 
     def addCopyButton(self) -> None:
         self.addButton(FluentIcon.COPY, self.tr("复制"),
-                       lambda: QApplication.clipboard().setText(self.valueText.text()))
+                       lambda: QApplication.instance().clipboardListener.setText(self.valueText.text()))
 
 
 class DetailCard(QWidget):

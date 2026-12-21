@@ -547,7 +547,7 @@ class TaskPage(QWidget):
             task.url for taskId in self._displayOrder
             if taskId in self._selectedIds and (task := self._taskService.taskById(taskId))
         ]
-        QApplication.instance().clipboardListener.setUrls(urls)
+        QApplication.instance().clipboardListener.setText("\n".join(urls))
 
     def _onRedownloadSelected(self) -> None:
         for taskId in self._displayOrder:

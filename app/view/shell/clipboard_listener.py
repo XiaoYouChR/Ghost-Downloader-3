@@ -9,40 +9,31 @@ class ClipboardListener(QObject):
     def __init__(self, matchPassive, parent=None):
         super().__init__(parent)
         self._matchPassive = matchPassive
-        self._clipboard = None
+        self._clipboard = QApplication.clipboard()
         self._enabled = False
-        self._selfCopied = False
-        self._lastUrls: tuple[str, ...] = ()
+        self._lastText = ""
 
-    def setUrls(self, urls: list[str]) -> None:
-        if self._enabled:
-            self._selfCopied = True
-        QApplication.clipboard().setText("\n".join(urls))
+    def setText(self, text: str) -> None:
+        self._lastText = text
+        self._clipboard.setText(text)
 
     def setEnabled(self, enabled: bool) -> None:
-        if self._clipboard is None:
-            self._clipboard = QApplication.clipboard()
-
-        if enabled and not self._enabled:
+        if enabled == self._enabled:
+            return
+        if enabled:
+            self._lastText = self._clipboard.text()
             self._clipboard.dataChanged.connect(self._onDataChanged)
-        elif not enabled and self._enabled:
+        else:
             self._clipboard.dataChanged.disconnect(self._onDataChanged)
         self._enabled = enabled
 
     def _onDataChanged(self) -> None:
-        if self._selfCopied:
-            self._selfCopied = False
+        text = self._clipboard.text()
+        if text == self._lastText:
             return
+        self._lastText = text
 
-        urls = [url for line in self._clipboard.text().splitlines()
+        urls = [url for line in text.splitlines()
                 if (url := line.strip()) and self._matchPassive(url)]
-        if not urls:
-            return
-
-        if QApplication.platformName() == "wayland":
-            snapshot = tuple(urls)
-            if snapshot == self._lastUrls:
-                return
-            self._lastUrls = snapshot
-
-        self.urlsDetected.emit(urls)
+        if urls:
+            self.urlsDetected.emit(urls)
