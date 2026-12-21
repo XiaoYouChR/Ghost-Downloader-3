@@ -71,6 +71,7 @@ data class TaskDetail(
     val task: Task = Task(),
     val files: List<TaskFile> = emptyList(),
     val packDetail: JsonObject = JsonObject(emptyMap()),
+    val canRenameFiles: Boolean = false,
 )
 
 @Immutable

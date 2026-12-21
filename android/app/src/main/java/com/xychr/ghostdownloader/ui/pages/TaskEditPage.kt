@@ -118,12 +118,15 @@ class TaskEditViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(TaskEditState())
     val state = mutableState.asStateFlow()
+    private var refreshJob: Job? = null
     private var saveJob: Job? = null
 
     init { refresh() }
 
     fun refresh() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        mutableState.update { it.copy(error = null) }
+        refreshJob = viewModelScope.launch {
             try {
                 val options = fetch()
                 val profiles = if (options.clientProfile != null) fetchProfiles() else emptyList()
@@ -152,17 +155,19 @@ class TaskEditViewModel(
             return
         }
         mutableState.update { it.copy(isSaving = true, error = null) }
-        saveJob = viewModelScope.launch {
+        lateinit var job: Job
+        job = viewModelScope.launch {
             try {
                 send(submission)
                 mutableState.update { it.copy(isSaving = false, isDone = true) }
             } catch (error: CancellationException) {
-                mutableState.update { it.copy(isSaving = false) }
+                if (saveJob === job) mutableState.update { it.copy(isSaving = false) }
                 throw error
             } catch (error: Exception) {
-                mutableState.update { it.copy(isSaving = false, error = error.toTaskError()) }
+                if (saveJob === job) mutableState.update { it.copy(isSaving = false, error = error.toTaskError()) }
             }
         }
+        saveJob = job
     }
 
     fun cancelSave() {

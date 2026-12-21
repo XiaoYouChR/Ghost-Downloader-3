@@ -11,17 +11,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.xychr.ghostdownloader.R
 import com.xychr.ghostdownloader.i18n.toTaskError
 import com.xychr.ghostdownloader.model.TaskError
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
 fun RenameDialog(current: String, onDismiss: () -> Unit, onConfirm: suspend (String) -> Unit) {
-    var text by remember { mutableStateOf(current) }
+    var text by rememberSaveable(current) { mutableStateOf(current) }
     var isSaving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<TaskError?>(null) }
     val scope = rememberCoroutineScope()
@@ -47,6 +49,7 @@ fun RenameDialog(current: String, onDismiss: () -> Unit, onConfirm: suspend (Str
                     isSaving = true
                     scope.launch {
                         try { onConfirm(text.trim()); onDismiss() }
+                        catch (cancelled: CancellationException) { throw cancelled }
                         catch (failure: Exception) { error = failure.toTaskError() }
                         finally { isSaving = false }
                     }

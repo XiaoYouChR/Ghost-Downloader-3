@@ -88,8 +88,6 @@ import com.xychr.ghostdownloader.ui.components.settings.ReleaseInfoSheet
 import com.xychr.ghostdownloader.ui.navigation.CategorySettingsRoute
 import com.xychr.ghostdownloader.ui.navigation.DESTINATION_DRAFT
 import com.xychr.ghostdownloader.ui.navigation.DESTINATION_TASKS
-import com.xychr.ghostdownloader.ui.navigation.DraftEditRoute
-import com.xychr.ghostdownloader.ui.navigation.DraftRoute
 import com.xychr.ghostdownloader.ui.navigation.EXTRA_DESTINATION
 import com.xychr.ghostdownloader.ui.navigation.PermissionsSettingsRoute
 import com.xychr.ghostdownloader.ui.navigation.RetainedTab
@@ -98,7 +96,6 @@ import com.xychr.ghostdownloader.ui.navigation.SettingsNavHost
 import com.xychr.ghostdownloader.ui.navigation.SettingsRoute
 import com.xychr.ghostdownloader.ui.navigation.TaskNavHost
 import com.xychr.ghostdownloader.ui.navigation.TasksRoute
-import com.xychr.ghostdownloader.ui.navigation.toRoute
 import com.xychr.ghostdownloader.ui.pages.OobePage
 import com.xychr.ghostdownloader.ui.pages.settings.SettingsViewModel
 import com.xychr.ghostdownloader.ui.pages.settings.UpdateViewModel
@@ -144,6 +141,7 @@ class MainActivity : ComponentActivity() {
 
     private fun onIntent(intent: Intent) {
         if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        intent.getStringExtra(EXTRA_DESTINATION)?.let { destinations.trySend(it) }
         if (intent.action == DownloadManager.ACTION_VIEW_DOWNLOADS) {
             destinations.trySend(DESTINATION_TASKS)
             return
@@ -158,7 +156,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_DESTINATION)?.let { destinations.trySend(it) }
         onIntent(intent)
     }
 
@@ -180,7 +177,6 @@ class MainActivity : ComponentActivity() {
         }
         splashScreen.setKeepOnScreenCondition { !isStartupReady }
         syncExcludedFromRecents(this)
-        intent.getStringExtra(EXTRA_DESTINATION)?.let { destinations.trySend(it) }
         if (savedInstanceState == null) onIntent(intent)
         enableEdgeToEdge()
         setContent {
@@ -319,6 +315,7 @@ private fun AppRoot(
     val settingsNavController = rememberNavController()
 
     var selectedTab by rememberSaveable { mutableStateOf(BottomTab.TASKS) }
+    var pendingTaskDestination by remember { mutableStateOf<String?>(null) }
     var pendingSettingsRoute by remember { mutableStateOf<Route?>(null) }
     val isTasksTopLevel = rememberIsTopLevel(taskNavController, TasksRoute::class)
     val isSettingsTopLevel = rememberIsTopLevel(settingsNavController, SettingsRoute::class)
@@ -344,16 +341,8 @@ private fun AppRoot(
     val nameConflict by remember { bridge.observe<NameConflict?>("nameConflict") }.collectAsStateWithLifecycle(null)
 
     val navigateTo: (String) -> Unit = { target ->
+        pendingTaskDestination = target
         selectedTab = BottomTab.TASKS
-        val route = toRoute(target)
-        if (route is DraftEditRoute) {
-            if (!taskNavController.popBackStack(DraftRoute, inclusive = false)) {
-                taskNavController.navigate(DraftRoute) { launchSingleTop = true }
-            }
-            taskNavController.navigate(route) { launchSingleTop = true }
-        } else if (!taskNavController.popBackStack(route, inclusive = false)) {
-            taskNavController.navigate(route) { launchSingleTop = true }
-        }
     }
 
     LaunchedEffect(Unit) {
@@ -414,6 +403,8 @@ private fun AppRoot(
                             navController = taskNavController,
                             modifier = Modifier.fillMaxSize(),
                             bottomContentPadding = bottomContentPadding,
+                            pendingDestination = pendingTaskDestination,
+                            onPendingDestinationConsumed = { pendingTaskDestination = null },
                             onManageCategories = {
                                 pendingSettingsRoute = CategorySettingsRoute(returnToTasks = true)
                                 selectedTab = BottomTab.SETTINGS

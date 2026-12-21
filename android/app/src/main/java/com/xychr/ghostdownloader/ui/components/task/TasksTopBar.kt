@@ -55,7 +55,6 @@ data class TaskTopBarState(
     val isSpeedLimitEnabled: Boolean = false,
     val speedLimit: Int = 0,
     val targets: TaskBatchTargets = TaskBatchTargets(),
-    val isSubmitting: Boolean = false,
     val sortField: SortField = SortField.CREATED,
     val isDescending: Boolean = true,
 )
@@ -264,17 +263,16 @@ private fun TaskBarMenu(
                         onClick = { onSort(state.sortField, descending); menu = MenuLevel.CLOSED })
                 }
             } else {
-                val canSubmit = state.hasLoaded && !state.isSubmitting
                 TaskMenuItem(stringResource(R.string.task_bar_start_all),
-                    R.drawable.ic_play, canSubmit && state.targets.startIds.isNotEmpty()) {
+                    R.drawable.ic_play, state.hasLoaded && state.targets.startIds.isNotEmpty()) {
                     menu = MenuLevel.CLOSED; onAction(TaskPageAction.START)
                 }
                 TaskMenuItem(stringResource(R.string.task_bar_pause_all),
-                    R.drawable.ic_pause, canSubmit && state.targets.pauseIds.isNotEmpty()) {
+                    R.drawable.ic_pause, state.hasLoaded && state.targets.pauseIds.isNotEmpty()) {
                     menu = MenuLevel.CLOSED; onAction(TaskPageAction.PAUSE)
                 }
                 HorizontalDivider()
-                TaskMenuItem(stringResource(R.string.task_select), R.drawable.ic_check, canSubmit && state.taskCount > 0) {
+                TaskMenuItem(stringResource(R.string.task_select), R.drawable.ic_check, state.hasLoaded && state.taskCount > 0) {
                     menu = MenuLevel.CLOSED; onAction(TaskPageAction.SELECT)
                 }
                 TaskMenuItem(stringResource(R.string.task_sort), R.drawable.ic_sort) { menu = MenuLevel.SORT }

@@ -35,7 +35,23 @@ internal fun TaskNavHost(
     modifier: Modifier,
     bottomContentPadding: Dp,
     onManageCategories: () -> Unit,
+    pendingDestination: String? = null,
+    onPendingDestinationConsumed: () -> Unit = {},
 ) {
+    LaunchedEffect(pendingDestination) {
+        pendingDestination?.let { target ->
+            val route = toRoute(target)
+            if (route is DraftEditRoute) {
+                if (!navController.popBackStack(DraftRoute, inclusive = false)) {
+                    navController.navigate(DraftRoute) { launchSingleTop = true }
+                }
+                navController.navigate(route) { launchSingleTop = true }
+            } else if (!navController.popBackStack(route, inclusive = false)) {
+                navController.navigate(route) { launchSingleTop = true }
+            }
+            onPendingDestinationConsumed()
+        }
+    }
     val taskViewModel: TaskViewModel = viewModel()
     val settingsViewModel: SettingsViewModel = viewModel()
     val draftState by draft.state.collectAsStateWithLifecycle()
@@ -82,8 +98,11 @@ internal fun TaskNavHost(
                 composable<DraftEditRoute> { entry ->
                     val url = remember(entry) { entry.toRoute<DraftEditRoute>().url }
                     val item = draftState.items.firstOrNull { it.url == url }
-                    if (item == null) LaunchedEffect(Unit) { back() }
-                    else DraftEditPage(item, draft, onBack = back)
+                    if (item == null) {
+                        if (draftState.hasLoaded) LaunchedEffect(Unit) { back() }
+                    } else {
+                        DraftEditPage(item, draft, onBack = back)
+                    }
                 }
                 composable<TaskDetailRoute> { entry ->
                     WithSharedElements {

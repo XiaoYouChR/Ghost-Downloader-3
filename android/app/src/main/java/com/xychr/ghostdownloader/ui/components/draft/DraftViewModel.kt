@@ -28,6 +28,7 @@ data class DraftState(
     val error: TaskError? = null,
     val globalFolder: String = "",
     val subworkerCount: Int = 0,
+    val hasLoaded: Boolean = false,
 ) {
     val isFolderValid: Boolean get() = isValidOutputFolder(globalFolder)
 
@@ -71,13 +72,14 @@ class DraftViewModel(
             val parsedSet = parsedUrls.lineSequence().map(String::trim).filter(String::isNotEmpty).toSet()
             val added = projection.items.map { it.url }.filter { it !in parsedSet && it !in currentLines }
             if (added.isNotEmpty()) {
-                inputJob?.cancel()
+                val hasUnparsed = currentLines.any { it !in parsedSet }
                 val nextUrls = (currentLines + added).joinToString("\n")
-                parsedUrls = nextUrls
+                parsedUrls = (parsedSet + added).joinToString("\n")
+                if (!hasUnparsed) inputJob?.cancel()
                 mutableState.value = state.value.copy(urls = nextUrls)
             }
         }
-        var next = state.value.copy(items = projection.items)
+        var next = state.value.copy(items = projection.items, hasLoaded = true)
         if (!isFolderEdited) {
             val engineFolder = projection.outputFolder.ifEmpty {
                 projection.items.firstOrNull { it.error == null && !it.isParsing }?.outputFolder.orEmpty()
@@ -218,6 +220,7 @@ class DraftViewModel(
             isWorking = true,
             globalFolder = lastProjection.outputFolder,
             subworkerCount = lastProjection.subworkerCount,
+            hasLoaded = true,
         )
     }
 

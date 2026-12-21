@@ -23,6 +23,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xychr.ghostdownloader.R
 import com.xychr.ghostdownloader.ui.components.ErrorText
 import com.xychr.ghostdownloader.i18n.toTaskError
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -55,16 +57,21 @@ class TaskFilesViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(TaskFilesState())
     val state = mutableState.asStateFlow()
+    private var refreshJob: Job? = null
 
     init { refresh() }
 
     fun refresh() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        mutableState.value = mutableState.value.copy(error = null)
+        refreshJob = viewModelScope.launch {
             try {
                 val detail = fetch()
                 check(detail.task.id.isNotEmpty()) { "Task no longer exists" }
                 val indexes = detail.files.filter { it.isSelected }.map { it.index }.toSet()
                 mutableState.value = TaskFilesState(detail, detail.files, indexes, indexes)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 mutableState.value = mutableState.value.copy(error = error.toTaskError())
             }
@@ -120,6 +127,9 @@ class TaskFilesViewModel(
                         .associate { "${it.index}" to it.path.substringAfterLast('/') },
                 ))
                 mutableState.value = state.value.copy(isSaving = false, isDone = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = state.value.copy(isSaving = false)
+                throw cancelled
             } catch (error: Exception) {
                 mutableState.value = state.value.copy(isSaving = false, error = error.toTaskError())
             }
@@ -208,7 +218,7 @@ fun TaskFilesEditor(
                     files = state.files,
                     selectedIndexes = state.selected,
                     onSelectionChange = onSelection,
-                    onRename = onRename,
+                    onRename = if (detail.canRenameFiles) onRename else null,
                     fileMeta = packUi?.fileMeta,
                     fileAction = packUi?.fileAction,
                     onUpdatePackFields = onUpdatePackFields,

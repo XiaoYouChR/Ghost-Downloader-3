@@ -339,7 +339,7 @@ private fun DraftSheet(
             files = filesItem.files,
             canRename = filesItem.canRenameFiles,
             categories = if (categories.isEnabled) categories.categories else emptyList(),
-            onApply = { draft.updateFiles(filesItem.url, filesItem.files, it) },
+            onApply = { initial, edited -> draft.updateFiles(filesItem.url, initial, edited) },
             onDismiss = { filesUrl = null },
         )
     }

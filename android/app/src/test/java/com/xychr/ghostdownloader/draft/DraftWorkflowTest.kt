@@ -249,6 +249,31 @@ class DraftWorkflowTest {
         } finally { store.clear() }
     }
 
+    @Test fun incomingExternalDraftPreservesUnparsedUserInput() = runBlocking {
+        val calls = mutableListOf<Pair<String, List<Any?>>>()
+        val flow = MutableStateFlow(DraftProjection())
+        val store = ViewModelStore()
+        val draft = DraftViewModel(
+            send = { name, args -> calls.add(name to args) },
+            draftFlow = flow,
+            categoriesFlow = emptyFlow(),
+            confirmDraft = { _, _ -> emptyList() },
+        )
+        store.put("draft", draft)
+        try {
+            draft.setUrls("https://example.test/typed.apk")
+            flow.value = DraftProjection(
+                items = listOf(DraftItem(url = "https://example.test/external.apk", isParsing = false)),
+            )
+            assertEquals("https://example.test/typed.apk\nhttps://example.test/external.apk", draft.state.value.urls)
+            assertTrue(draft.confirm())
+            assertEquals(
+                listOf("parse" to listOf<Any?>("https://example.test/typed.apk\nhttps://example.test/external.apk", "main")),
+                calls,
+            )
+        } finally { store.clear() }
+    }
+
     @Test fun userTypedUrlIsNotDuplicatedWhenDraftProjectionEmitsDuringParse() = runBlocking {
         val flow = MutableStateFlow(DraftProjection())
         val store = ViewModelStore()

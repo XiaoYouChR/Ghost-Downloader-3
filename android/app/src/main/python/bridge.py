@@ -435,8 +435,18 @@ class Bridge:
     def pause(self, taskId: str):
         from app.models.task import TaskStatus
         task = self._taskService.taskById(taskId)
-        if task and task.status == TaskStatus.RUNNING and task.canPause:
+        if task and (task.status == TaskStatus.WAITING or (task.status == TaskStatus.RUNNING and task.canPause)):
             self._taskService.pause(task)
+
+    def pauseTasks(self, taskIds: str):
+        from app.models.task import TaskStatus
+        tasks = [t for taskId in json.loads(taskIds) if (t := self._taskService.taskById(taskId)) is not None]
+        for task in tasks:
+            if task.status == TaskStatus.WAITING:
+                self._taskService.pause(task)
+        for task in tasks:
+            if task.status == TaskStatus.RUNNING and task.canPause:
+                self._taskService.pause(task)
 
     def resume(self, taskId: str):
         task = self._taskService.taskById(taskId)
@@ -513,6 +523,7 @@ class Bridge:
             "task": self._listFields(task),
             "files": self._taskFiles(task),
             "packDetail": self._adapterFields(task, "detailFields"),
+            "canRenameFiles": hasattr(self._packAdapters.get(task.packId), "setFileName"),
         }
 
     def taskFiles(self, taskId: str) -> list[dict]:

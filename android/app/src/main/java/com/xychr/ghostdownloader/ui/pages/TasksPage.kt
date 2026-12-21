@@ -130,16 +130,22 @@ fun TasksPage(
     val visibleTasks = remember(allTasks, query, isSearching, sortField, isDescending, categoryFilter) {
         buildTaskOrder(allTasks, if (isSearching) query else "", categoryFilter, sortField, isDescending)
     }
-    val sections = buildTaskSections(visibleTasks, if (selection.isActive) selectedSections else emptyMap())
-    LaunchedEffect(allTasks.map { it.id }) { selection.update(allTasks.map { it.id }) }
+    val sections = remember(visibleTasks, selection.isActive, selectedSections) {
+        buildTaskSections(visibleTasks, if (selection.isActive) selectedSections else emptyMap())
+    }
+    val allTaskIds = remember(allTasks) { allTasks.map { it.id } }
+    LaunchedEffect(allTaskIds) { selection.update(allTaskIds) }
 
     val keyboard = LocalSoftwareKeyboardController.current
-    var isSubmitting by remember { mutableStateOf(false) }
-    val actionTasks = if (selection.isActive) allTasks.filter { it.id in selection.selectedIds } else allTasks
-    val targets = buildTaskBatchTargets(actionTasks)
-    val openSectionIds = visibleTasks.filter {
-        isSearching || if (selectedSections[it.id] ?: it.isFinished) isCompletedOpen else isActiveOpen
-    }.map { it.id }
+    val targets = remember(allTasks, selection.isActive, selection.selectedIds) {
+        val actionTasks = if (selection.isActive) allTasks.filter { it.id in selection.selectedIds } else allTasks
+        buildTaskBatchTargets(actionTasks)
+    }
+    val openSectionIds = remember(visibleTasks, isSearching, selectedSections, isCompletedOpen, isActiveOpen) {
+        visibleTasks.filter {
+            isSearching || if (selectedSections[it.id] ?: it.isFinished) isCompletedOpen else isActiveOpen
+        }.map { it.id }
+    }
 
     fun closeSearch() {
         keyboard?.hide()
@@ -149,7 +155,7 @@ fun TasksPage(
 
     fun startSelection(taskId: String? = null) {
         keyboard?.hide()
-        selectedSections = allTasks.associate { it.id to it.isFinished }
+        selectedSections = viewModel.state.value.tasks.associate { it.id to it.isFinished }
         selection.start(taskId)
     }
 
@@ -161,13 +167,8 @@ fun TasksPage(
             TaskPageAction.SELECT -> startSelection()
             TaskPageAction.START -> if (selection.isActive) viewModel.resumeEach(targets.startIds)
             else viewModel.startAll()
-            TaskPageAction.PAUSE -> if (!isSubmitting) {
-                isSubmitting = true
-                scope.launch {
-                    try { viewModel.pauseEach(targets.pauseIds) }
-                    finally { isSubmitting = false }
-                }
-            }
+            TaskPageAction.PAUSE -> if (selection.isActive) viewModel.pauseEach(targets.pauseIds)
+            else viewModel.pauseAll()
             TaskPageAction.MANAGE_CATEGORIES -> onManageCategories()
             TaskPageAction.CATEGORIZE -> categoryTaskIds = selection.selectedIds.toList()
             TaskPageAction.DELETE -> deleteIds = selection.selectedIds.toList()
@@ -205,7 +206,7 @@ fun TasksPage(
                     isSpeedLimitEnabled = settings?.isSpeedLimitEnabled == true,
                     speedLimit = settings?.speedLimitation ?: 0,
                     targets = targets,
-                    isSubmitting = isSubmitting, sortField = sortField, isDescending = isDescending,
+                    sortField = sortField, isDescending = isDescending,
                 ),
                 onQueryChange = { query = it },
                 onSort = { field, descending -> sortField = field; isDescending = descending },
@@ -357,7 +358,7 @@ fun TasksPage(
             ) {
                 TaskSelectionBar(
                     targets = targets,
-                    isEnabled = taskState.hasLoaded && !isSubmitting,
+                    isEnabled = taskState.hasLoaded,
                     isCategoryEnabled = categoryState.isEnabled,
                     hasSelectableTasks = openSectionIds.isNotEmpty(),
                     onAction = ::runPageAction,

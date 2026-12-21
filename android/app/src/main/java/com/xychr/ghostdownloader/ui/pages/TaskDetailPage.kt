@@ -129,31 +129,36 @@ import com.xychr.ghostdownloader.ui.util.formatTimestamp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TaskDetailViewModel(private val taskId: String) : ViewModel() {
 
-    private val _detail = MutableStateFlow(TaskDetail())
-    val detail: StateFlow<TaskDetail> = _detail.asStateFlow()
-    private val _isRemoved = MutableStateFlow(false)
-    val isRemoved: StateFlow<Boolean> = _isRemoved.asStateFlow()
+    private val _queried = MutableStateFlow(TaskDetail())
+    private val taskFlow = bridge.observe<List<Task>>("tasks")
+        .map { list -> list.find { it.id == taskId } }
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
+
+    val detail: StateFlow<TaskDetail> = combine(
+        _queried,
+        taskFlow,
+        bridge.observe<Map<String, Task>>("taskProgress"),
+    ) { queried, task, active ->
+        if (task != null) queried.copy(task = task.withProgress(active)) else queried
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TaskDetail())
+
+    val isRemoved: StateFlow<Boolean> = taskFlow
+        .map { it == null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     init {
         viewModelScope.launch { refresh() }
-        viewModelScope.launch {
-            val tasks = bridge.observe<List<Task>>("tasks")
-            val activeTasks = bridge.observe<Map<String, Task>>("taskProgress")
-            tasks.combine(activeTasks) { list, active ->
-                list.find { it.id == taskId }?.withProgress(active)
-            }.collect { task ->
-                if (task == null) _isRemoved.value = true
-                else _detail.update { it.copy(task = task) }
-            }
-        }
     }
 
     fun pause() = push("pause")
@@ -197,7 +202,7 @@ class TaskDetailViewModel(private val taskId: String) : ViewModel() {
         } catch (_: Exception) {
             return
         }
-        _detail.update { it.copy(files = files) }
+        _queried.update { it.copy(files = files) }
     }
 
     private fun push(name: String, vararg args: Any?) {
@@ -212,11 +217,7 @@ class TaskDetailViewModel(private val taskId: String) : ViewModel() {
         } catch (_: Exception) {
             return
         }
-        if (queried.task.id.isNotEmpty()) {
-            _detail.update { current ->
-                queried.copy(task = current.task.takeIf { it.id.isNotEmpty() } ?: queried.task)
-            }
-        }
+        if (queried.task.id.isNotEmpty()) _queried.value = queried
     }
 }
 
@@ -240,7 +241,7 @@ fun TaskDetailPage(
     onNavigate: (Route) -> Unit,
     categories: CategoryState = CategoryState(),
     settingsViewModel: SettingsViewModel,
-    viewModel: TaskDetailViewModel = viewModel { TaskDetailViewModel(taskId) },
+    viewModel: TaskDetailViewModel = viewModel(key = taskId) { TaskDetailViewModel(taskId) },
 ) {
     val detail by viewModel.detail.collectAsStateWithLifecycle()
     val task = detail.task
@@ -787,7 +788,16 @@ private fun ChecksumSection(
     var expected by rememberSaveable { mutableStateOf("") }
     var checked by remember { mutableStateOf<Pair<String, String?>?>(null) }
     LaunchedEffect(expected, checksums) {
-        checked = if (expected.isBlank()) null else expected to runCatching { onMatch(expected) }.getOrNull()
+        checked = if (expected.isBlank()) null else {
+            val matchedAlgorithm = try {
+                onMatch(expected)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            expected to matchedAlgorithm
+        }
     }
     val matched = checked?.takeIf { it.first == expected }
 
@@ -880,7 +890,8 @@ private fun ChecksumSection(
                                 } else {
                                     IconButton(onClick = {
                                         val clip = context.getSystemService(ClipboardManager::class.java)
-                                            .primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+                                            .primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
+                                            ?.coerceToText(context)?.toString().orEmpty()
                                         if (clip.isNotBlank()) expected = clip.trim()
                                     }) {
                                         Icon(

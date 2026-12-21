@@ -67,7 +67,7 @@ fun DraftEditPage(item: DraftItem, draft: DraftViewModel, onBack: () -> Unit) {
         files = item.files,
         canRename = item.canRenameFiles,
         categories = if (categories.isEnabled) categories.categories else emptyList(),
-        onApply = { draft.updateFiles(item.url, item.files, it) },
+        onApply = { initial, edited -> draft.updateFiles(item.url, initial, edited) },
         onDismiss = { isSelectingFiles = false },
     )
 }

@@ -284,7 +284,7 @@ fun DraftPreviewImage(
         }
         if (error != null) {
             Text(stringResource(R.string.draft_preview_failed), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = { retry++ }) { Text(stringResource(R.string.draft_retry)) }
+            TextButton(onClick = { preview = null; retry++ }) { Text(stringResource(R.string.draft_retry)) }
         }
     }
 }

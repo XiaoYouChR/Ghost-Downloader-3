@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
 class TaskViewModel : ViewModel() {
     val categories = bridge.observe<CategoryState>("categoryState")
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CategoryState())
@@ -41,17 +40,11 @@ class TaskViewModel : ViewModel() {
 
     fun startAll() = request("resumeAll")
 
+    fun pauseAll() = request("pauseAll")
+
     fun resumeEach(taskIds: List<String>) = taskIds.forEach { request("resume", it) }
 
-    suspend fun pauseEach(taskIds: List<String>) {
-        for (id in taskIds) {
-            try {
-                bridge.invoke("pause", id)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) { }
-        }
-    }
+    fun pauseEach(taskIds: List<String>) = request("pauseTasks", bridge.encode(taskIds))
 
     fun delete(taskIds: List<String>, shouldDeleteFiles: Boolean) =
         request("delete", bridge.encode(taskIds), shouldDeleteFiles)

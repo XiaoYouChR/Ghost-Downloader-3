@@ -36,11 +36,12 @@ fun FileSelectSheet(
     files: List<TaskFile>,
     canRename: Boolean,
     categories: List<Category>,
-    onApply: (List<TaskFile>) -> Unit,
+    onApply: (initial: List<TaskFile>, edited: List<TaskFile>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val packUi = PackRegistry[packId]
-    var editedFiles by remember { mutableStateOf(files) }
+    val initialFiles = remember { files }
+    var editedFiles by remember { mutableStateOf(initialFiles) }
     // editedFiles 的 isSelected 在编辑期间保持陈旧，应用时才由 selectedIndexes 落回去
     var selectedIndexes by remember {
         mutableStateOf(files.filter { it.isSelected }.map { it.index }.toSet())
@@ -84,7 +85,7 @@ fun FileSelectSheet(
             )
             Button(
                 onClick = {
-                    onApply(editedFiles.map { it.copy(isSelected = it.index in selectedIndexes) })
+                    onApply(initialFiles, editedFiles.map { it.copy(isSelected = it.index in selectedIndexes) })
                     onDismiss()
                 },
                 enabled = selectedIndexes.isNotEmpty(),
