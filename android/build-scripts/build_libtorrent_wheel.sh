@@ -21,6 +21,9 @@ DIST_DIR="${SCRIPT_DIR}/dist"
 
 # OpenSSL 4 会让 libtorrent 编译失败（arvidn/libtorrent#8268），只跟 LTS 系列的补丁版本
 OPENSSL_SERIES="3.5"
+# Boost 1.93+ 的 Boost.JSON 新增 Boost.Charconv 编译库依赖且对 libtorrent 无实质收益，固定版本避免 CI 断裂与缓存失效
+BOOST_VERSION="1.92.0"
+BOOST_UNDERSCORE="${BOOST_VERSION//./_}"
 # 跟 Chaquopy 自带的运行时 Python 一致
 CPYTHON_VERSION="3.14.8"
 ANDROID_API=24
@@ -31,8 +34,6 @@ latest_tag() {
 }
 
 LIBTORRENT_VERSION="$("$HOST_PYTHON" -c "import sys, tomllib; print(next(p['version'] for p in tomllib.load(open(sys.argv[1], 'rb'))['package'] if p['name'] == 'libtorrent'))" "$SCRIPT_DIR/../../uv.lock")"
-BOOST_VERSION="$(latest_tag https://github.com/boostorg/boost boost-)"
-BOOST_UNDERSCORE="${BOOST_VERSION//./_}"
 OPENSSL_VERSION="$(latest_tag https://github.com/openssl/openssl openssl- "${OPENSSL_SERIES}.")"
 
 if [ "${1:-}" = "--print-versions" ]; then

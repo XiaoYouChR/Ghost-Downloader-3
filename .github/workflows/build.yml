@@ -404,11 +404,12 @@ jobs:
           curl -fL "https://github.com/sisong/HDiffPatch/releases/download/v5.1.3/hdiffpatch_v5.1.3_bin_macos.zip" -o hdiffpatch.zip
           unzip -q hdiffpatch.zip
 
-      - name: Remove problematic brew libs
+      - name: Hide problematic brew openssl libs
         if: ${{ matrix.openssl_workaround == 'true' }}
         run: |
-          brew remove --force --ignore-dependencies openssl@3
-          brew cleanup openssl@3
+          # Homebrew curl 依赖 openssl@3 动态库且 Intel 已停止提供 bottle，仅临时移出避免 Nuitka 误链接
+          if [ -d /usr/local/Cellar/openssl@3 ]; then mv /usr/local/Cellar/openssl@3 /tmp/openssl@3-cellar; fi
+          if [ -L /usr/local/opt/openssl@3 ] || [ -e /usr/local/opt/openssl@3 ]; then mv /usr/local/opt/openssl@3 /tmp/openssl@3-opt; fi
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.3.0
@@ -489,10 +490,11 @@ jobs:
           codesign --verify --deep --strict "dist/Ghost Downloader.app"
           echo "Signing complete."
 
-      - name: Reinstall openssl libs
+      - name: Restore brew openssl libs
         if: ${{ matrix.openssl_workaround == 'true' }}
         run: |
-          brew install openssl@3
+          if [ -d /tmp/openssl@3-cellar ]; then mv /tmp/openssl@3-cellar /usr/local/Cellar/openssl@3; fi
+          if [ -L /tmp/openssl@3-opt ] || [ -e /tmp/openssl@3-opt ]; then mv /tmp/openssl@3-opt /usr/local/opt/openssl@3; fi
 
       - name: Install DMG tooling
         run: |
