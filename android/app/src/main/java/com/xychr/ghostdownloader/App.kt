@@ -35,7 +35,10 @@ class App : Application() {
 
         val flows = BridgeFlows()
         val python = CompletableDeferred<PyObject>()
-        createBridge(python, flows)
+        createBridge(
+            call = { name, args -> python.await().callAttr("request", name, *args)?.toString() },
+            flows = flows,
+        )
         notices.start()
 
         scope.launch(Dispatchers.IO) {

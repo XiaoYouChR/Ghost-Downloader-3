@@ -13,7 +13,7 @@
 
 ## Bridge（Kotlin 侧）
 
-Python `Bridge` 在 Kotlin 这一端的句柄。纯通信，零生命周期。构造时注入 `PyObject` 和 `BridgeFlows`，`createBridge()` 创建全局实例 `bridge`。
+Python `Bridge` 在 Kotlin 这一端的句柄。纯通信，零生命周期。构造时注入调用回调和 `BridgeFlows`，`createBridge()` 创建全局实例 `bridge`。
 
 | 方法 | 语义 |
 |---|---|
@@ -27,7 +27,7 @@ Python 通过 `BridgeFlows` 实例写入（`setState`/`sendEvent`），不经 Ko
 
 ## Chaquopy
 
-- Chaquopy 知识不出 App.kt——Kotlin `Bridge` 只接收 PyObject 句柄，不 import Chaquopy
+- Chaquopy 知识不出 App.kt——Kotlin `Bridge` 只接收窄调用回调，不 import Chaquopy
 - JSON 是统一性选择——`Flow<String>` + `@Serializable` 给所有数据一条路径。不在个案上换 native PyObject
 - dict/list 不自动转，批量数据走 JSON（1 次 GIL crossing vs 逐字段 N 次）
 - callAttr 获取 GIL，多协程串行，始终 `Dispatchers.IO`

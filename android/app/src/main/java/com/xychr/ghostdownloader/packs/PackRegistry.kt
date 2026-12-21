@@ -1,7 +1,6 @@
 package com.xychr.ghostdownloader.packs
 
 import android.util.Log
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 

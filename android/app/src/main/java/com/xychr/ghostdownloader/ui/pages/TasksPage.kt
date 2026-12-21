@@ -11,7 +11,6 @@ import com.xychr.ghostdownloader.ui.platform.shareText
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
