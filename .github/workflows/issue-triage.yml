@@ -232,14 +232,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Checkout Android
-        uses: actions/checkout@v7
-        with:
-          repository: XiaoYouChR/Ghost-Downloader-Android
-          token: ${{ secrets.ANDROID_REPO_TOKEN }}
-          path: android
-          persist-credentials: false
-
       - name: Checkout Extension
         uses: actions/checkout@v7
         with:

@@ -276,8 +276,7 @@ def replaceAndroidElement(root: ET.Element, element: ET.Element) -> None:
 
 
 def updateAndroid(repoFolder: Path, translate: Callable[[str, str], str] | None) -> None:
-    androidRepo = repoFolder / "android"
-    resFolder = androidRepo / "app" / "src" / "main" / "res"
+    resFolder = repoFolder / "android" / "app" / "src" / "main" / "res"
     sourceFolder = resFolder / "values"
     if not sourceFolder.exists():
         return
@@ -301,7 +300,7 @@ def updateAndroid(repoFolder: Path, translate: Callable[[str, str], str] | None)
         roots[fileName] = crowdinRoot
 
         crowdinElements = parseAndroidElements(crowdinRoot)
-        gitRaw = loadGitFile(androidRepo, f"app/src/main/res/{ANDROID_FOLDER}/{fileName}")
+        gitRaw = loadGitFile(repoFolder, f"android/app/src/main/res/{ANDROID_FOLDER}/{fileName}")
         gitElements = parseAndroidElements(ET.fromstring(gitRaw) if gitRaw else None)
 
         for elem in ET.parse(sourceFolder / fileName).getroot():

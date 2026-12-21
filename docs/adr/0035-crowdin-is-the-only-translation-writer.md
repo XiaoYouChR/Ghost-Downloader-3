@@ -1,6 +1,6 @@
 # 译文只在 Crowdin 写入，英文是回落语言
 
-以前同一条译文有两个写入方：Crowdin，以及仓库里的 `.ts`（本地机翻脚本和直接改 `.ts` 的 PR 都写这里）。push 用仓库覆盖 Crowdin，pull 又用 Crowdin 覆盖仓库，8 份 `.ts` 每次都全量 diff、反复冲突，Crowdin 因此停用了三个月；支持的语言列表也在仓库里抄了 7 份以上。现在改为 Crowdin 是唯一写入方：仓库只上传原文、只下载译文，语言列表也以 Crowdin 项目的目标语言为准。另外，Android 沿用社区译文依赖 Crowdin 条款 §12.6（见 [Android ADR 0001](../../android/docs/adr/0001-closed-source-android.md)），绕过 Crowdin 提交的译文不在这条授权链上。
+以前同一条译文有两个写入方：Crowdin，以及仓库里的 `.ts`（本地机翻脚本和直接改 `.ts` 的 PR 都写这里）。push 用仓库覆盖 Crowdin，pull 又用 Crowdin 覆盖仓库，8 份 `.ts` 每次都全量 diff、反复冲突，Crowdin 因此停用了三个月；支持的语言列表也在仓库里抄了 7 份以上。现在改为 Crowdin 是唯一写入方：仓库只上传原文、只下载译文，语言列表也以 Crowdin 项目的目标语言为准。
 
 中文是原文。英文由项目保证完整：优先保留 Crowdin 已有译文，Crowdin 缺失时先用仓库已有英文单向补缺，仍缺失的由机翻补齐，均标为未审校再由人工审校。其他语言交给社区，缺译文的条目显示英文，不显示中文，因为看不懂中文的用户多半看得懂英文。浏览器扩展靠 `default_locale: en` 本来就是这样回落的。
 

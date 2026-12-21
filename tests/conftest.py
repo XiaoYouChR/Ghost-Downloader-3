@@ -33,8 +33,6 @@ from app.signal import Signal
 from http_pack.pack import HttpPack
 from qfluentwidgets import ConfigItem
 
-ANDROID_FOLDER = Path(__file__).parents[1] / "android"
-collect_ignore_glob = [] if ANDROID_FOLDER.exists() else ["test_android.py"]
 CRX_PATH = Path(__file__).parents[1] / "app/assets/chrome_extension.crx"
 
 if sys.platform == "win32":

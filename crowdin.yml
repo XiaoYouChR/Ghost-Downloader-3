@@ -6,3 +6,19 @@ files:
   - source: /app/assets/i18n/gd3.zh_CN.ts
     translation: /app/assets/i18n/gd3.%locale_with_underscore%.ts
     skip_untranslated_strings: true
+  - source: /android/app/src/main/res/values/strings*.xml
+    translation: /android/app/src/main/res/values-%android_code%/%original_file_name%
+    dest: /android/app/src/main/res/values/%original_file_name%
+    type: android
+    skip_untranslated_strings: true
+    ignore:
+      - /android/app/src/main/res/values/strings_engine.xml
+    languages_mapping:
+      android_code:
+        en-US: en
+        ja: ja
+        ru: ru
+        zh-TW: zh-rTW
+        zh-HK: zh-rHK
+        pt-BR: pt-rBR
+        es-ES: es
