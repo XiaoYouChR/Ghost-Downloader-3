@@ -2,17 +2,73 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QHBoxLayout
 from qfluentwidgets import (
-    CaptionLabel, FluentIcon, PushButton, SettingCard, ToolButton, ToolTipFilter,
+    CaptionLabel, FluentIcon, InfoBar, MessageBoxBase, PlainTextEdit,
+    PushButton, SettingCard, SubtitleLabel, ToolButton, ToolTipFilter,
 )
 
 from app.config.cfg import cfg
 from .config import ytDlpConfig
+from .task import hasAuthCookies, parseCookies, toCookieHeader
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
+
+
+class CookieImportDialog(MessageBoxBase):
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._cookieHeader = ""
+        self.titleLabel = SubtitleLabel(
+            QCoreApplication.translate("YtDlpConfig", "导入 YouTube Cookie"),
+            self,
+        )
+        self.hintLabel = CaptionLabel(
+            QCoreApplication.translate(
+                "YtDlpConfig",
+                "安装浏览器扩展后，下载 YouTube 视频时会自动携带登录信息，无需手动操作。\n"
+                "如需手动导入，支持粘贴 Netscape 格式 cookies.txt（推荐在无痕窗口登录 YouTube，"
+                "访问 youtube.com/robots.txt 后导出并立即关闭无痕窗口），"
+                "或在 F12 Network 中复制 youtube.com 请求的 Cookie 请求头。",
+            ),
+            self,
+        )
+        self.editor = PlainTextEdit(self)
+
+        self._initWidget()
+        self._initLayout()
+
+    def _initWidget(self) -> None:
+        self.widget.setMinimumWidth(500)
+        self.hintLabel.setWordWrap(True)
+        self.editor.setPlaceholderText("LOGIN_INFO=xxx; SAPISID=xxx; ... / Netscape cookies.txt")
+        self.editor.setMinimumHeight(120)
+
+    def _initLayout(self) -> None:
+        self.viewLayout.addWidget(self.titleLabel)
+        self.viewLayout.addWidget(self.hintLabel)
+        self.viewLayout.addWidget(self.editor)
+
+    def validate(self) -> bool:
+        cookies = parseCookies(self.editor.toPlainText())
+        if hasAuthCookies(cookies):
+            self._cookieHeader = toCookieHeader(cookies)
+            return True
+        InfoBar.warning(
+            QCoreApplication.translate("YtDlpConfig", "Cookie 无效"),
+            QCoreApplication.translate(
+                "YtDlpConfig",
+                "未检测到有效的 YouTube 登录态（需包含 LOGIN_INFO 与 SAPISID），请重新复制后粘贴",
+            ),
+            parent=self,
+        )
+        return False
+
+    def cookieHeader(self) -> str:
+        return self._cookieHeader
 
 
 class CookieSettingCard(SettingCard):
@@ -63,37 +119,10 @@ class CookieSettingCard(SettingCard):
         self._clearButton.setVisible(bool(ytDlpConfig.userCookie.value))
 
     def _onImportClicked(self) -> None:
-        from qfluentwidgets import MessageBoxBase, SubtitleLabel, PlainTextEdit
-
-        dialog = MessageBoxBase(self.window())
-        dialog.widget.setMinimumWidth(500)
-        dialog.viewLayout.addWidget(SubtitleLabel(
-            QCoreApplication.translate("YtDlpConfig", "导入 YouTube Cookie"),
-            dialog,
-        ))
-
-        label = CaptionLabel(
-            QCoreApplication.translate(
-                "YtDlpConfig",
-                "安装浏览器扩展后，下载 YouTube 视频时会自动携带登录信息，无需手动操作。\n"
-                "如需手动导入：打开 YouTube 并登录，按 F12 打开开发者工具，在 Network 标签中"
-                "找到任意请求，复制其 Cookie 请求头的值并粘贴到下方。",
-            ),
-            dialog,
-        )
-        label.setWordWrap(True)
-        dialog.viewLayout.addWidget(label)
-
-        editor = PlainTextEdit(dialog)
-        editor.setPlaceholderText("SID=xxx; HSID=xxx; ...")
-        editor.setMinimumHeight(120)
-        dialog.viewLayout.addWidget(editor)
-
+        dialog = CookieImportDialog(self.window())
         if dialog.exec():
-            text = " ".join(editor.toPlainText().splitlines()).strip()
-            if text:
-                cfg.set(ytDlpConfig.userCookie, text)
-                self._refresh()
+            cfg.set(ytDlpConfig.userCookie, dialog.cookieHeader())
+            self._refresh()
         dialog.deleteLater()
 
     def _onClearClicked(self) -> None:

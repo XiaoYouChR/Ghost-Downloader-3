@@ -5,7 +5,7 @@ import importlib
 import io
 import tempfile
 import threading
-from collections.abc import Awaitable, Callable, Iterable, Iterator, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import count
 from pathlib import Path
@@ -20,6 +20,8 @@ from ffmpeg_pack.task import FFmpegResourceStep, FFmpegStep
 from http_pack.task import HttpTaskStep
 
 PROXY_SCHEMES = frozenset({"http", "socks4", "socks4a", "socks5", "socks5h"})
+YOUTUBE_COOKIE_HOSTS = ("youtube.com", "www.youtube.com")
+AUTH_SID_COOKIE_NAMES = ("SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID")
 
 ERROR_HINTS = (
     ("is not available in your country", "该视频在您所在地区不可用，请尝试配置代理（{detail}）"),
@@ -31,6 +33,14 @@ ERROR_HINTS = (
     ("http error 403", "下载被拒绝（403），链接可能已失效（{detail}）"),
 )
 
+AUTH_ERROR_NEEDLES = frozenset({
+    "private video",
+    "members-only",
+    "confirm your age",
+    "confirm you're not a bot",
+})
+COOKIE_INVALID_NEEDLE = "cookies are no longer valid"
+COOKIE_INVALID_HINT = "YouTube Cookie 已失效或受限，请在设置中清除或重新导入 Cookie（{detail}）"
 FORMAT_UNAVAILABLE_NEEDLE = "requested format is not available"
 
 FORMAT_WARNING_HINTS = (
@@ -43,10 +53,75 @@ FORMAT_WARNING_HINTS = (
         "YouTube 解密组件缺失或不可用，请在设置中更新或重新安装 yt-dlp（{detail}）",
     ),
     (
-        ("cookies are no longer valid", "forcing sabr"),
-        "YouTube Cookie 已失效或受限，请在设置中清除或重新导入 Cookie（{detail}）",
+        (COOKIE_INVALID_NEEDLE, "forcing sabr"),
+        COOKIE_INVALID_HINT,
     ),
 )
+
+
+def parseCookies(raw: str) -> dict[str, str]:
+    text = raw.strip()
+    if not text:
+        return {}
+
+    netscape: dict[str, str] = {}
+    isNetscape = text.startswith(("# Netscape HTTP Cookie File", "# HTTP Cookie File"))
+    now = time()
+    for rawLine in text.splitlines():
+        line = rawLine.strip()
+        if not line:
+            continue
+        if line.startswith("#HttpOnly_"):
+            line = line[len("#HttpOnly_"):]
+        elif line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) != 7:
+            continue
+        domain, includeSubdomains, path, secure, expiresText, name, value = parts
+        if includeSubdomains.upper() not in {"TRUE", "FALSE"} or secure.upper() not in {"TRUE", "FALSE"}:
+            continue
+        try:
+            expires = int(expiresText)
+        except ValueError:
+            continue
+        isNetscape = True
+        if expires > 0 and expires <= now:
+            continue
+        host = domain[1:].lower() if domain.startswith(".") else domain.lower()
+        isHostMatch = (
+            host in YOUTUBE_COOKIE_HOSTS
+            if includeSubdomains.upper() == "TRUE"
+            else host == "www.youtube.com"
+        )
+        if not isHostMatch or path not in {"/", ""}:
+            continue
+        name, value = name.strip(), value.strip()
+        if name:
+            netscape.setdefault(name, value)
+    if isNetscape:
+        return netscape
+
+    cleaned = " ".join(text.replace("\t", " ").splitlines()).strip()
+    if cleaned.lower().startswith("cookie:"):
+        cleaned = cleaned.split(":", 1)[1].strip()
+    cookies: dict[str, str] = {}
+    for pair in cleaned.split(";"):
+        name, sep, value = pair.strip().partition("=")
+        name, value = name.strip(), value.strip()
+        if sep and name:
+            # RFC 6265 §5.4：同名 Cookie 更具体路径排在前面，保留首次出现的值
+            cookies.setdefault(name, value)
+    return cookies
+
+
+def hasAuthCookies(cookies: Mapping[str, str]) -> bool:
+    # 对齐 yt-dlp _base._has_auth_cookies：YouTube 轮换 Cookie 时可能保留 3PAPISID 但清除 LOGIN_INFO
+    return bool(cookies.get("LOGIN_INFO")) and any(cookies.get(name) for name in AUTH_SID_COOKIE_NAMES)
+
+
+def toCookieHeader(cookies: Mapping[str, str]) -> str:
+    return "; ".join(f"{name}={value}" for name, value in cookies.items() if name)
 
 
 class YtDlpLogger:
@@ -68,12 +143,15 @@ class YtDlpLogger:
 
 
 def buildExtractError(detail: str, warnings: Sequence[str] = ()) -> TaskError:
-    lowered = detail.lower()
-    hint = next((h for needle, h in ERROR_HINTS if needle in lowered), "")
-    if hint:
+    lowered = detail.lower().replace("\u2019", "'")
+    joinedWarnings = "\n".join(warnings).lower()
+    matched = next(((needle, hint) for needle, hint in ERROR_HINTS if needle in lowered), None)
+    if matched:
+        needle, hint = matched
+        if needle in AUTH_ERROR_NEEDLES and COOKIE_INVALID_NEEDLE in joinedWarnings:
+            return TaskError(COOKIE_INVALID_HINT, detail=detail)
         return TaskError(hint, detail=detail)
     if FORMAT_UNAVAILABLE_NEEDLE in lowered:
-        joinedWarnings = "\n".join(warnings).lower()
         for needles, warningHint in FORMAT_WARNING_HINTS:
             if any(needle in joinedWarnings for needle in needles):
                 return TaskError(warningHint, detail=detail)
@@ -125,14 +203,10 @@ def buildYtDlpOptions(
     # yt-dlp 的 proxy 为 None 时会自行回退读系统代理，传空字符串才能显式直连
     opts["proxy"] = proxy(PROXY_SCHEMES) or ""
     if useCookies and ytDlpConfig.userCookie.value:
-        cleaned = " ".join(ytDlpConfig.userCookie.value.replace("\t", " ").splitlines())
-        lines = ["# Netscape HTTP Cookie File"]
-        for pair in cleaned.split(";"):
-            name, sep, value = pair.strip().partition("=")
-            name, value = name.strip(), value.strip()
-            if sep and name:
-                lines.append(f".youtube.com\tTRUE\t/\tTRUE\t0\t{name}\t{value}")
-        if len(lines) > 1:
+        cookies = parseCookies(ytDlpConfig.userCookie.value)
+        if cookies:
+            lines = ["# Netscape HTTP Cookie File"]
+            lines.extend(f".youtube.com\tTRUE\t/\tTRUE\t0\t{name}\t{value}" for name, value in cookies.items())
             opts["cookiefile"] = io.StringIO("\n".join(lines) + "\n")
     return opts
 
@@ -155,10 +229,11 @@ def probeFormats(
         return extract(url, opts)
     except Exception as firstError:
         detail = str(firstError)
+        lowered = detail.lower().replace("\u2019", "'")
         shouldRetryWithoutCookies = (
             "cookiefile" in opts
-            and FORMAT_UNAVAILABLE_NEEDLE in detail.lower()
-            and not any(needle in detail.lower() for needle, _ in ERROR_HINTS)
+            and FORMAT_UNAVAILABLE_NEEDLE in lowered
+            and not any(needle in lowered for needle, _ in ERROR_HINTS)
         )
         if shouldRetryWithoutCookies:
             logger.info("retrying extract_info without cookies for {}", url)
@@ -571,7 +646,7 @@ class YouTubeExtractStep(TaskStep):
 
     def _updateSubtitleSteps(self, info: dict) -> None:
         from .config import ytDlpConfig
-        cookieHeader = " ".join((ytDlpConfig.userCookie.value or "").splitlines()).strip()
+        cookieHeader = toCookieHeader(parseCookies(ytDlpConfig.userCookie.value or ""))
         for step in self.task.steps:
             if not isinstance(step, YouTubeSubtitleStep) or step.fileIndex != self.fileIndex:
                 continue

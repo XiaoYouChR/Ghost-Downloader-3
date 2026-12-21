@@ -327,27 +327,102 @@ async def test_parse_ignores_empty_auth_cookie_and_captures_valid_cookie(engine,
     services = PackServices(coroutineRunner=engine.coroutineRunner, speedMeter=engine.speedMeter)
     engine.featureService.register(YouTubePack(services, oembedUrl=oembedUrl))
 
-    # 空值 LOGIN_INFO= 不得覆盖已保存的有效 Cookie
+    # 空值 LOGIN_INFO= 或缺失 LOGIN_INFO 的残余 Cookie 不得覆盖已保存的有效 Cookie
     await engine.featureService.parse(
         TaskOptions(
             url="https://www.youtube.com/watch?v=abc",
             outputFolder=downloadFolder,
-            headers={"COOKIE": "LOGIN_INFO=; VISITOR_INFO1_LIVE=SAPISID_fake"},
+            headers={"COOKIE": "LOGIN_INFO=; __Secure-3PAPISID=rotated_leftover"},
         )
     )
     import asyncio
     await asyncio.sleep(0)
     assert ytDlpConfig.userCookie.value == "SAPISID=original"
 
-    # 有效登录态 Cookie（大小写无关）通过主线程更新
+    # 同时具备 LOGIN_INFO 与 *SAPISID 时（大小写无关）通过主线程更新
     await engine.featureService.parse(
         TaskOptions(
             url="https://www.youtube.com/watch?v=abc",
             outputFolder=downloadFolder,
-            headers={"COOKIE": "SAPISID=fresh_token;\nPREF=tz=UTC"},
+            headers={"COOKIE": "LOGIN_INFO=fresh_login; SAPISID=fresh_token;\nPREF=tz=UTC"},
         )
     )
-    await waitUntil(lambda: ytDlpConfig.userCookie.value == "SAPISID=fresh_token; PREF=tz=UTC")
+    await waitUntil(
+        lambda: ytDlpConfig.userCookie.value == "LOGIN_INFO=fresh_login; SAPISID=fresh_token; PREF=tz=UTC"
+    )
+
+
+def test_parse_cookies_accepts_netscape_file_and_cookie_header(config):
+    import json
+    from app.config.cfg import cfg
+    from app.config.paths import APP_DATA_DIR
+    import yt_dlp_pack.config  # noqa: F401
+    from yt_dlp_pack.task import buildYtDlpOptions, hasAuthCookies, parseCookies, toCookieHeader
+
+    netscapeText = "\n".join([
+        "# Netscape HTTP Cookie File",
+        "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t0\tLOGIN_INFO\tlogin_val==",
+        ".youtube.com\tTRUE\t/\tTRUE\t2147483647\tSAPISID\tsid_val",
+        "www.youtube.com\tFALSE\t/\tTRUE\t0\tHOST_OK\t1",
+        "youtube.com\tFALSE\t/\tTRUE\t0\tHOST_SKIP\t1",
+        ".google.com\tTRUE\t/\tTRUE\t0\tOTHER\t1",
+        ".youtube.com\tTRUE\t/\tTRUE\t1000\tEXPIRED\t1",
+        ".youtube.com\tTRUE\t/sub\tTRUE\t0\tSUBPATH\t1",
+    ])
+    parsed = parseCookies(netscapeText)
+    assert parsed == {"LOGIN_INFO": "login_val==", "SAPISID": "sid_val", "HOST_OK": "1"}
+    assert hasAuthCookies(parsed)
+    assert toCookieHeader(parsed) == "LOGIN_INFO=login_val==; SAPISID=sid_val; HOST_OK=1"
+
+    configFile = APP_DATA_DIR / "UserConfig.json"
+    data = json.loads(configFile.read_text(encoding="utf-8"))
+    data["YtDlp"] = {"UserCookie": netscapeText}
+    configFile.write_text(json.dumps(data), encoding="utf-8")
+    cfg.load(configFile)
+    cookieFile = buildYtDlpOptions()["cookiefile"].read()
+    assert "\tLOGIN_INFO\tlogin_val==\n" in cookieFile
+    assert "\tSAPISID\tsid_val\n" in cookieFile
+    assert "OTHER" not in cookieFile
+
+    # 前导 Cookie: 头名与同名 Cookie 顺序（RFC 6265 §5.4 保留首次出现值）
+    headerCookies = parseCookies("Cookie: LOGIN_INFO=first; __Secure-3PAPISID=s3; LOGIN_INFO=second")
+    assert headerCookies == {"LOGIN_INFO": "first", "__Secure-3PAPISID": "s3"}
+    assert hasAuthCookies(headerCookies)
+
+    # 仅含非 YouTube 域名的 Netscape 文件返回空，不误按 HTTP 头解析
+    nonYoutubeNetscape = "# Netscape HTTP Cookie File\n.google.com\tTRUE\t/\tTRUE\t0\tLOGIN_INFO\tx=y\n"
+    assert parseCookies(nonYoutubeNetscape) == {}
+    assert not hasAuthCookies(parseCookies("__Secure-3PAPISID=only_sid"))
+
+
+def test_probe_formats_reports_bot_and_invalidated_cookie_errors(config):
+    import yt_dlp_pack.config  # noqa: F401
+    from yt_dlp_pack.task import probeFormats
+
+    botDetail = (
+        "ERROR: [youtube] oeoAjau1cr4: Sign in to confirm you\u2019re not a bot. "
+        "This helps protect our community. Use --cookies-from-browser or --cookies for the authentication."
+    )
+
+    with pytest.raises(TaskError, match="YouTube 需要人机验证"):
+        probeFormats(
+            "https://www.youtube.com/watch?v=oeoAjau1cr4",
+            extract=lambda url, opts: (_ for _ in ()).throw(RuntimeError(botDetail)),
+        )
+
+    def failAfterCookieRotation(url: str, opts: dict) -> dict:
+        opts["logger"].warning("The provided YouTube account cookies are no longer valid.")
+        raise RuntimeError(botDetail)
+
+    with pytest.raises(TaskError, match="YouTube Cookie 已失效或受限"):
+        probeFormats("https://www.youtube.com/watch?v=oFX1JteHx5E", extract=failAfterCookieRotation)
+
+    def failGeoBlockedWithStaleCookie(url: str, opts: dict) -> dict:
+        opts["logger"].warning("The provided YouTube account cookies are no longer valid.")
+        raise RuntimeError("ERROR: [youtube] geo1: This video is not available in your country")
+
+    with pytest.raises(TaskError, match="地区不可用"):
+        probeFormats("https://www.youtube.com/watch?v=geo1", extract=failGeoBlockedWithStaleCookie)
 
 
 @pytest.mark.parametrize(

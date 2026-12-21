@@ -10,7 +10,7 @@ from app.platform.filesystem import toSafeFilename
 from loguru import logger
 
 from .config import ytDlpConfig, youTubeRuntime
-from .task import PROXY_SCHEMES, YouTubeTask
+from .task import PROXY_SCHEMES, YouTubeTask, hasAuthCookies, parseCookies, toCookieHeader
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
 YOUTUBE_HOSTS = ("youtube.com", "youtu.be")
 OEMBED_URL = "https://www.youtube.com/oembed"
-AUTH_COOKIE_NAMES = ("LOGIN_INFO", "SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID")
 
 
 class YouTubeParser(TaskParser):
@@ -36,19 +35,17 @@ class YouTubeParser(TaskParser):
         isPlaylist = bool(parse_qs(urlparse(url).query).get("list"))
 
         rawCookie = next((v for k, v in options.headers.items() if k.lower() == "cookie" and v), "")
-        cleaned = " ".join(rawCookie.splitlines()).strip()
-        if cleaned and any(
-            name.strip() in AUTH_COOKIE_NAMES and sep and value.strip()
-            for pair in cleaned.split(";")
-            for name, sep, value in (pair.strip().partition("="),)
-        ):
-            from app.config.cfg import cfg
-            services = getattr(self.pack, "_services", None)
-            runner = getattr(services, "coroutineRunner", None)
-            if runner is not None:
-                runner.post(cfg.set, ytDlpConfig.userCookie, cleaned)
-            else:
-                cfg.set(ytDlpConfig.userCookie, cleaned)
+        cookies = parseCookies(rawCookie)
+        if hasAuthCookies(cookies):
+            cookieHeader = toCookieHeader(cookies)
+            if cookieHeader != ytDlpConfig.userCookie.value:
+                from app.config.cfg import cfg
+                services = getattr(self.pack, "_services", None)
+                runner = getattr(services, "coroutineRunner", None)
+                if runner is not None:
+                    runner.post(cfg.set, ytDlpConfig.userCookie, cookieHeader)
+                else:
+                    cfg.set(ytDlpConfig.userCookie, cookieHeader)
 
         title = await self._fetchTitle(url)
         name = toSafeFilename(title) if title else "YouTube 视频"
