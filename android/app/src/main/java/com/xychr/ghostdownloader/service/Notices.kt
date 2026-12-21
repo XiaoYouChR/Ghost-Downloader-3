@@ -11,6 +11,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class Notices(private val app: Application) {
@@ -23,13 +26,17 @@ class Notices(private val app: Application) {
 
     fun start() {
         buildLocalizedContext(app).createNoticeChannels()
+        val isForegroundFlow = notices.subscriptionCount.map { it > 0 }.distinctUntilChanged()
+        scope.launch {
+            isForegroundFlow.collect { if (it) completedInBackground = 0 }
+        }
         scope.launch {
             bridge.observeEvent<Notice>("notice").collect { show(it, isForeground()) }
         }
         scope.launch {
-            bridge.observe<PairRequest?>("pairRequest").collect { pair ->
-                buildLocalizedContext(app).sendPair(pair.takeIf { !isForeground() })
-            }
+            combine(bridge.observe<PairRequest?>("pairRequest"), isForegroundFlow) { pair, foreground ->
+                pair.takeIf { !foreground }
+            }.collect { buildLocalizedContext(app).sendPair(it) }
         }
     }
 

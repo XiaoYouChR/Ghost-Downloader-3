@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Browser
 import android.provider.OpenableColumns
+import androidx.core.content.IntentCompat
 import com.xychr.ghostdownloader.model.TaskOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,14 +33,23 @@ suspend fun parseIntent(
 ): List<TaskOptions> {
     if (intent.action == DownloadManager.ACTION_VIEW_DOWNLOADS) return emptyList()
     val dataUri = parseDataUri(intent.data, cacheDir, resolver)
+    val streamUris = when (intent.action) {
+        Intent.ACTION_SEND -> listOfNotNull(
+            IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java),
+        )
+        Intent.ACTION_SEND_MULTIPLE ->
+            IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+        else -> emptyList()
+    }.mapNotNull { parseDataUri(it, cacheDir, resolver) }
     val extras = intent.extras?.toMap().orEmpty()
-    return parseIncoming(intent.action, dataUri, extras)
+    return parseIncoming(intent.action, dataUri, extras, streamUris)
 }
 
 fun parseIncoming(
     action: String?,
     dataUri: String?,
     extras: Map<String, Any?> = emptyMap(),
+    streamUris: List<String> = emptyList(),
 ): List<TaskOptions> {
     if (action == DownloadManager.ACTION_VIEW_DOWNLOADS) return emptyList()
 
@@ -64,6 +74,7 @@ fun parseIncoming(
     if (action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE) {
         rawItems.addAll(sendEntries)
         if (!dataUri.isNullOrBlank()) rawItems.add(dataUri to "")
+        streamUris.filter(String::isNotBlank).forEach { rawItems.add(it to "") }
     } else {
         if (!dataUri.isNullOrBlank()) rawItems.add(dataUri to "")
         if (rawItems.isEmpty()) rawItems.addAll(sendEntries)

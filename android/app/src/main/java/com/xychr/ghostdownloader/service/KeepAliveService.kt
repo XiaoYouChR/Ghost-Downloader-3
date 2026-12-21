@@ -57,6 +57,7 @@ class KeepAliveService : Service() {
     private var scope: CoroutineScope? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockAcquiredAt = 0L
+    private var lastState = KeepAlive(reason = "starting")
 
     private val openApp by lazy {
         PendingIntent.getActivity(
@@ -77,7 +78,7 @@ class KeepAliveService : Service() {
         isRunning = true
         ServiceCompat.startForeground(
             this, NOTIF_ID_KEEP_ALIVE,
-            buildNotification(KeepAlive(reason = "starting")),
+            buildNotification(lastState),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             else 0,
@@ -95,10 +96,12 @@ class KeepAliveService : Service() {
         bridge.observe<KeepAlive>("keepAlive").collect { state ->
             if (state.reason.isEmpty()) {
                 isRunning = false
+                lastState = KeepAlive(reason = "starting")
                 setWakeLock(false)
                 stopSelf()
                 return@collect
             }
+            lastState = state
             setWakeLock(state.reason == "downloading" || state.reason == "seeding")
             notifications.notify(NOTIF_ID_KEEP_ALIVE, buildNotification(state))
         }
@@ -175,6 +178,7 @@ class KeepAliveService : Service() {
 
     override fun onDestroy() {
         isRunning = false
+        lastState = KeepAlive(reason = "starting")
         setWakeLock(false)
         scope?.cancel()
         scope = null

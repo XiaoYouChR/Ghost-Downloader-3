@@ -62,6 +62,8 @@ class InotifyFileWatcher:
             if path is None:
                 continue
             if mask & _REMOVAL_MASK:
+                if not (mask & IN_IGNORED):
+                    _libc.inotify_rm_watch(self._fd, wd)
                 self._wdToPath.pop(wd, None)
                 self._pathToWd.pop(path, None)
             self._post(self.fileChanged.emit, path)

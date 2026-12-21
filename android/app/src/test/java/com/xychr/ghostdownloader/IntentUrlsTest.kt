@@ -120,6 +120,24 @@ class IntentUrlsTest {
         )
     }
 
+    @Test fun parsesSharedFileStreamUris() {
+        val result = parseIncoming(
+            action = Intent.ACTION_SEND_MULTIPLE,
+            dataUri = null,
+            streamUris = listOf(
+                "file:///data/user/0/com.xychr.ghostdownloader/cache/a.torrent",
+                "file:///data/user/0/com.xychr.ghostdownloader/cache/b.m3u8",
+            ),
+        )
+        assertEquals(
+            listOf(
+                TaskOptions(url = "file:///data/user/0/com.xychr.ghostdownloader/cache/a.torrent"),
+                TaskOptions(url = "file:///data/user/0/com.xychr.ghostdownloader/cache/b.m3u8"),
+            ),
+            result,
+        )
+    }
+
     @Test fun viewDownloadsActionProducesNoIncomingDownloads() {
         val result = parseIncoming(
             action = DownloadManager.ACTION_VIEW_DOWNLOADS,

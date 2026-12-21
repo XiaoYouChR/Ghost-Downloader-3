@@ -407,12 +407,28 @@ def toProxyUrl(url: str) -> str:
     return url
 
 
+def androidSystemProxy() -> str | None:
+    try:
+        from java import jclass
+    except ImportError:
+        return None
+    system = jclass("java.lang.System")
+    for prefix in ("http", "https"):
+        host = system.getProperty(f"{prefix}.proxyHost")
+        port = system.getProperty(f"{prefix}.proxyPort")
+        if host and port:
+            return f"http://{host}:{port}"
+    return None
+
+
 def proxy(schemes: frozenset[str] | None = None) -> str | None:
     if cfg.proxyServer.value == "Off":
         return None
     if cfg.proxyServer.value == "Auto":
-        system = getproxies()
-        url = next((toProxyUrl(system[key]) for key in ("http", "https", "socks") if system.get(key)), None)
+        url = androidSystemProxy()
+        if not url:
+            system = getproxies()
+            url = next((toProxyUrl(system[key]) for key in ("http", "https", "socks") if system.get(key)), None)
     else:
         server = str(cfg.proxyServer.value).strip()
         url = toProxyUrl(server) if server else None
