@@ -337,6 +337,7 @@ class Config(QConfig):
     # UI 状态
     expandedSettingGroups = ConfigItem("UI", "ExpandedSettingGroups", [], StringListValidator())
     settingGroupOrder = ConfigItem("UI", "SettingGroupOrder", [], StringListValidator())
+    isDraftPinned = ConfigItem("UI", "DraftPinned", False, BoolValidator())
 
     # 网络
     clientProfile = ConfigItem("Network", "ClientProfile", "auto", ClientProfileValidator())

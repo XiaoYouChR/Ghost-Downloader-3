@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
-from PySide6.QtGui import QColor, QTextCursor, QTextOption
+from PySide6.QtCore import QEvent, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QColor, QPainter, QTextCursor, QTextOption
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QHBoxLayout, QSizePolicy, QVBoxLayout
 from qframelesswindow import FramelessDialog
+from qframelesswindow.titlebar.title_bar_buttons import TitleBarButton, TitleBarButtonState
 from qfluentwidgets import (
     FluentIcon, FluentStyleSheet, FluentTitleBar,
     IndeterminateProgressBar, InfoBar, InfoBarIcon, InfoBarPosition,
@@ -15,6 +17,7 @@ from qfluentwidgets import (
 )
 
 from app.config.cfg import cfg
+from app.platform.desktop import raiseWindow, setWindowPinned
 from app.view.cards.draft_cards import FailedDraftCard
 from app.view.components.card_groups import DraftCardGroup, OptionCardGroup
 from app.view.components.editors import AutoSizingEdit, addRecentFolder
@@ -26,15 +29,43 @@ if TYPE_CHECKING:
     from app.services.task_draft import TaskDraft
 
 
+class PinButton(TitleBarButton):
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setCheckable(True)
+
+    def mouseReleaseEvent(self, e) -> None:
+        super().mouseReleaseEvent(e)
+        self.setState(
+            TitleBarButtonState.HOVER if self.rect().contains(e.position().toPoint()) else TitleBarButtonState.NORMAL
+        )
+
+    def paintEvent(self, e) -> None:
+        painter = QPainter(self)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing)
+        _, bgColor = self._getColors()
+        if self.isChecked() and self._state == TitleBarButtonState.NORMAL:
+            bgColor = self._hoverBgColor
+        painter.fillRect(self.rect(), bgColor)
+
+        icon = FluentIcon.UNPIN if self.isChecked() else FluentIcon.PIN
+        size = 12
+        rect = QRect((self.width() - size) // 2, (self.height() - size) // 2, size, size)
+        icon.render(painter, rect)
+
+
 class StandaloneWrapper(FramelessDialog):
 
     def __init__(self, dialog: TaskDraftDialog):
         super().__init__()
         self._dialog = dialog
         self.contentLayout = QVBoxLayout(self)
+        self.pinButton: PinButton | None = None
 
         self._initWidget()
         self._initLayout()
+        self._bind()
 
     def _initWidget(self) -> None:
         titleBar = FluentTitleBar(self)
@@ -43,17 +74,38 @@ class StandaloneWrapper(FramelessDialog):
         self.titleBar.iconLabel.hide()
         self.titleBar.setDoubleClickEnabled(False)
         self.titleBar.setFixedHeight(30)
+        if os.environ.get("XDG_SESSION_TYPE") != "wayland" and not os.environ.get("WAYLAND_DISPLAY"):
+            self.pinButton = PinButton(self.titleBar)
+            self.pinButton.setChecked(cfg.isDraftPinned.value)
+            self.pinButton.setToolTip(self.tr("取消置顶") if cfg.isDraftPinned.value else self.tr("置顶"))
+            self.pinButton.installEventFilter(ToolTipFilter(self.pinButton))
         FluentStyleSheet.DIALOG.apply(self)
 
     def _initLayout(self) -> None:
+        if self.pinButton is not None:
+            self.titleBar.buttonLayout.insertWidget(0, self.pinButton)
         self.contentLayout.setContentsMargins(0, 30, 0, 0)
         self.contentLayout.setSpacing(0)
+
+    def _bind(self) -> None:
+        if self.pinButton is not None:
+            self.pinButton.toggled.connect(self._onPinToggled)
+
+    def _onPinToggled(self, isPinned: bool) -> None:
+        self.pinButton.setToolTip(self.tr("取消置顶") if isPinned else self.tr("置顶"))
+        cfg.set(cfg.isDraftPinned, isPinned)
+        setWindowPinned(self, isPinned)
 
     def setContent(self, widget) -> None:
         self.contentLayout.addWidget(widget)
 
     def takeContent(self, widget) -> None:
         self.contentLayout.removeWidget(widget)
+
+    def showEvent(self, e) -> None:
+        super().showEvent(e)
+        if self.pinButton is not None and self.pinButton.isChecked():
+            setWindowPinned(self, True)
 
     def event(self, e) -> bool:
         isHandled = super().event(e)
@@ -66,6 +118,9 @@ class StandaloneWrapper(FramelessDialog):
         height = min(self.contentLayout.sizeHint().height(), available.height())
         self.setFixedHeight(height)
         self.move(self.x(), min(self.y(), available.bottom() - height + 1))
+
+    def reject(self) -> None:
+        self._dialog.reject()
 
     def closeEvent(self, event) -> None:
         event.ignore()
@@ -157,8 +212,6 @@ class TaskDraftDialog(MessageBoxBase):
         self.importButton.clicked.connect(self._onImportClicked)
 
     def showStandalone(self) -> None:
-        from app.platform.desktop import raiseWindow
-
         if not self.isActive:
             self.optionGroup.reset()
 
@@ -308,13 +361,17 @@ class TaskDraftDialog(MessageBoxBase):
         self.draftGroup.addCard(url, card)
         self._refreshStats()
 
+    def _dialogParent(self):
+        return self._standaloneWrapper if self._isStandalone else self.window()
+
     def _onEditRequested(self, url: str) -> None:
         from app.view.dialogs.edit_task import DraftEditDialog
 
         task = self._draft.taskByUrl(url)
         if task is None:
             return
-        dialog = DraftEditDialog(task, self._featureService.optionCards(task, self.window()), self.window())
+        parent = self._dialogParent()
+        dialog = DraftEditDialog(task, self._featureService.optionCards(task, parent), parent)
         dialog.exec()
         dialog.deleteLater()
 
@@ -335,7 +392,7 @@ class TaskDraftDialog(MessageBoxBase):
             isClosable=True,
             duration=-1,
             position=InfoBarPosition.BOTTOM_RIGHT,
-            parent=self,
+            parent=self._standaloneWrapper if self._isStandalone else self,
         )
         if any(task.outputFolder.is_relative_to(cfg.downloadFolder.value) for task in tasks):
             button = PushButton(self.tr("更改默认文件夹"))
@@ -344,7 +401,7 @@ class TaskDraftDialog(MessageBoxBase):
         bar.show()
 
     def _onChangeDefaultFolderClicked(self, bar: InfoBar) -> None:
-        folder = QFileDialog.getExistingDirectory(self, self.tr("选择默认下载文件夹"), str(Path.home()))
+        folder = QFileDialog.getExistingDirectory(self._dialogParent(), self.tr("选择默认下载文件夹"), str(Path.home()))
         if not folder:
             return
         cfg.set(cfg.downloadFolder, folder)
@@ -379,8 +436,7 @@ class TaskDraftDialog(MessageBoxBase):
 
     def _onBatchClicked(self) -> None:
         from app.view.dialogs.batch_url import BatchUrlDialog
-        parent = self._standaloneWrapper if self._isStandalone else self.window()
-        dialog = BatchUrlDialog(parent)
+        dialog = BatchUrlDialog(self._dialogParent())
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self.addUrls(dialog.urls())
         dialog.deleteLater()
@@ -392,6 +448,6 @@ class TaskDraftDialog(MessageBoxBase):
             f"{ft.displayName} ({' '.join(f'*{ext}' for ext in ft.extensions)})"
             for ft in self._fileTypes
         ]
-        paths, _ = QFileDialog.getOpenFileNames(self, self.tr("导入文件"), "", ";;".join(nameFilters))
+        paths, _ = QFileDialog.getOpenFileNames(self._dialogParent(), self.tr("导入文件"), "", ";;".join(nameFilters))
         if paths:
             self.addUrls([Path(p).as_uri() for p in paths])

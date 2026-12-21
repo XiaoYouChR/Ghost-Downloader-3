@@ -169,11 +169,11 @@ class EditableLabel(StrongBodyLabel):
         self._underlineProgress = 0.0
         super().hideEvent(event)
 
-    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton:
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
             self.editRequested.emit()
             return
-        super().mouseDoubleClickEvent(event)
+        super().mouseReleaseEvent(event)
 
     def _animateTo(self, end: float) -> None:
         self._underlineAnim.stop()

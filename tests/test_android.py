@@ -41,6 +41,7 @@ DESKTOP_ONLY = {
     ("Software", "ClipboardListener"),
     ("Software", "CloseMode"),
     ("Software", "Geometry"),
+    ("UI", "DraftPinned"),
     ("UI", "ExpandedSettingGroups"),
     ("UI", "SettingGroupOrder"),
 }

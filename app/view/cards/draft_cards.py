@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QFileInfo, Signal
+from PySide6.QtCore import QEvent, QFileInfo, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QFileIconProvider, QHBoxLayout, QWidget
 from qfluentwidgets import (
@@ -50,7 +50,7 @@ class DraftCard(QWidget):
         self.sizeLabel = BodyLabel(toReadableSize(task.fileSize) if task.fileSize > 1 else "--", self)
         self.conflictIcon = IconWidget(FluentIcon.INFO, self)
         self.categoryButton = TransparentToolButton(self)
-        self.editButton = TransparentToolButton(FluentIcon.EDIT, self)
+        self.editButton = TransparentToolButton(FluentIcon.SETTING, self)
 
         self._initWidget()
         self._initLayout()
@@ -64,6 +64,7 @@ class DraftCard(QWidget):
         self.nameLabel.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.nameEdit.setText(self._task.name)
         self.nameEdit.hide()
+        self.nameEdit.installEventFilter(self)
         self.categoryButton.setFixedSize(28, 28)
         self.categoryButton.installEventFilter(ToolTipFilter(self.categoryButton))
         self.editButton.setFixedSize(28, 28)
@@ -107,6 +108,18 @@ class DraftCard(QWidget):
         self.nameEdit.setFocus()
         stem, _ = splitStemExt(self._task.name)
         self.nameEdit.setSelection(0, len(stem))
+
+    def eventFilter(self, obj, event: QEvent) -> bool:
+        if (
+            obj is self.nameEdit
+            and event.type() == QEvent.Type.KeyPress
+            and event.key() == Qt.Key.Key_Escape
+        ):
+            with QSignalBlocker(self.nameEdit):
+                self.nameEdit.hide()
+            self.nameLabel.show()
+            return True
+        return super().eventFilter(obj, event)
 
     def _onNameEdited(self) -> None:
         newName = self.nameEdit.text().strip()

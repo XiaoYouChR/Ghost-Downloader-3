@@ -248,6 +248,30 @@ def raiseWindow(window: QWidget) -> None:
         (NSApp or NSApplication.sharedApplication()).activateIgnoringOtherApps_(True)
 
 
+def setWindowPinned(window: QWidget, isPinned: bool) -> None:
+    if sys.platform == "win32":
+        import win32con
+        import win32gui
+
+        try:
+            win32gui.SetWindowPos(
+                int(window.winId()),
+                win32con.HWND_TOPMOST if isPinned else win32con.HWND_NOTOPMOST,
+                0, 0, 0, 0,
+                win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE,
+            )
+            return
+        except win32gui.error as e:
+            logger.opt(exception=e).debug("SetWindowPos failed, falling back to Qt")
+
+    if bool(window.windowFlags() & Qt.WindowType.WindowStaysOnTopHint) == isPinned:
+        return
+    wasVisible = window.isVisible()
+    window.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, isPinned)
+    if wasVisible:
+        window.show()
+
+
 def startFileDrag(paths: list[Path], source: QWidget) -> None:
     QApplication.instance().isFileDragActive = True
     try:
