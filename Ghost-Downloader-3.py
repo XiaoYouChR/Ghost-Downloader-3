@@ -242,7 +242,8 @@ def startApp(application: Application, primaryInstance: PrimaryInstance, isSilen
     else:
         from app.view.shell.tray import SystemTrayIcon
         tray = SystemTrayIcon(taskService, speedMeter, show, QIcon(":/image/logo.png"), parent=application)
-        tray.show()
+        tray.setVisible(cfg.shouldShowTrayIcon.value)
+        cfg.shouldShowTrayIcon.valueChanged.connect(tray.setVisible)
     if sys.platform == "linux":
         from app.platform.taskbar import setLauncherProgress
         speedMeter.speedChanged.connect(lambda _: setLauncherProgress(taskService.overallProgress()))

@@ -382,6 +382,12 @@ class SettingPage(QWidget):
                                   self.tr("下载时在菜单栏图标旁显示当前速度"),
                                   cfg.shouldShowMenuBarSpeed),
             ])
+        else:
+            personalCards.append(
+                SwitchSettingCard(FluentIcon.APPLICATION, self.tr("显示系统托盘图标"),
+                                  self.tr("关闭后可重新启动程序再次打开主窗口"),
+                                  cfg.shouldShowTrayIcon),
+            )
         personalCards.append(
             ComboBoxSettingCard(cfg.language, FluentIcon.LANGUAGE, self.tr("语言"),
                                 self.tr("设置界面的首选语言"),

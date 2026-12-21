@@ -34,6 +34,7 @@ DESKTOP_ONLY = {
     ("Personalization", "ShowDockIcon"),
     ("Personalization", "ShowDockSpeed"),
     ("Personalization", "ShowMenuBarSpeed"),
+    ("Personalization", "ShowTrayIcon"),
     ("Personalization", "ThemeMode"),
     ("Software", "AutoRun"),
     ("Software", "ClipboardIgnoredPacks"),
