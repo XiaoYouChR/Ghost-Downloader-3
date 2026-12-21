@@ -322,7 +322,6 @@ Copyright © 2023-2026 XiaoYouChR.
 ## References
 
 * [aioftp](https://github.com/aio-libs/aioftp) Ftp client/server for asyncio
-* [cat-catch](https://github.com/xifangczy/cat-catch) Browser Resource Sniffing Extension
 * [desktop-notifier](https://github.com/samschott/desktop-notifier) Python library for cross-platform desktop notifications
 * [FFmpeg](https://ffmpeg.org/) A complete, cross-platform solution to record, convert and stream audio and video
 * [Kelpie](https://github.com/XiaoYouChR/Kelpie) The eD2k download engine behind Ghost Downloader's eD2k support
@@ -332,11 +331,11 @@ Copyright © 2023-2026 XiaoYouChR.
 * [Nuitka](https://github.com/Nuitka/Nuitka) The Python compiler
 * [PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets) Powerful, extensible, and elegant Fluent Design-style widget library
 * [PySide6](https://github.com/PySide/pyside-setup) The official Python module
-* [QuickJS-NG](https://github.com/quickjs-ng/quickjs) A small and embeddable JavaScript engine
+* [QuickJS-NG](https://github.com/quickjs-ng/quickjs) Embedded JavaScript runtime used for YouTube video extraction
 * [uvloop](https://github.com/MagicStack/uvloop) Ultra fast asyncio event loop
 * [winloop](https://github.com/Vizonex/Winloop) An alternative to uvloop for Windows
 * [wreq](https://github.com/0x676e67/wreq-python) An ergonomic Python HTTP client with TLS fingerprint emulation
-* [yt-dlp](https://github.com/yt-dlp/yt-dlp) A feature-rich command-line audio/video downloader
+* [yt-dlp](https://github.com/yt-dlp/yt-dlp) Used exclusively for YouTube video extraction in Ghost Downloader
 
 ## Acknowledgments
 
