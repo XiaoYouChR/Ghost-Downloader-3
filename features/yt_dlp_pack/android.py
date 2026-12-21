@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import json
 from typing import TYPE_CHECKING, Any
 
 from app.i18n import N
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
     from .task import YouTubeTask
 
 UI_CLASS = "com.xychr.ghostdownloader.features.yt_dlp_pack.YtDlpUi"
+AUTO_PROBE = "media"
 
 
 def toDraftOptions(pairs: list[tuple[str, str]], **params: Any) -> list[dict]:
@@ -23,6 +25,7 @@ def toDraftOptions(pairs: list[tuple[str, str]], **params: Any) -> list[dict]:
 def draftFields(task: YouTubeTask) -> dict:
     info = getattr(task, "_mediaInfo", {})
     hasInfo = bool(info.get("formats"))
+    hasMedia = task.isVideoEnabled or task.isAudioEnabled
     subtitles, _ = buildSubtitleChoices(info, "{auto}")
     videoLabel = f"{task.maxVideoHeight}P" if task.maxVideoHeight > 0 else "{best}"
     audioLabel = f"{task.maxAudioBitrate}K" if task.maxAudioBitrate > 0 else "{best}"
@@ -40,38 +43,52 @@ def draftFields(task: YouTubeTask) -> dict:
         if audioTiers:
             audioOptions = toDraftOptions(audioTiers)
             audioValue = str(audioFmt.get("format_id") or "") if audioFmt else ""
+    controls: list[dict] = [
+        {
+            "id": "video",
+            "title": N("TrackBar", "视频"),
+            "value": videoValue if task.isVideoEnabled else "",
+            "options": videoOptions,
+            "isOptional": task.isAudioEnabled or task.isCoverEnabled,
+        },
+        {
+            "id": "audio",
+            "title": N("TrackBar", "音频"),
+            "value": audioValue if task.isAudioEnabled else "",
+            "options": audioOptions,
+            "isOptional": task.isVideoEnabled or task.isCoverEnabled,
+        },
+    ]
+    audioLangOptions = toDraftOptions(buildAudioLanguageChoices(info)) if task.isAudioEnabled else []
+    if audioLangOptions:
+        controls.append({
+            "id": "language",
+            "title": N("YtDlpDraftCard", "音频语言"),
+            "values": parseLanguages(task.audioLanguages),
+            "options": audioLangOptions,
+            "isMultiple": True,
+            "isOptional": True,
+        })
+    if hasMedia and subtitles:
+        controls.append({
+            "id": "subtitles",
+            "title": N("TrackBar", "字幕"),
+            "values": parseLanguages(task.subtitleLanguages),
+            "options": toDraftOptions(subtitles, auto=N("YtDlpDraftCard", "自动")),
+            "isMultiple": True,
+            "isOptional": True,
+        })
+    if task.coverUrl:
+        controls.append({
+            "id": "cover",
+            "title": N("TrackBar", "封面"),
+            "value": "1" if task.isCoverEnabled else "",
+            "isToggle": True,
+            "isOptional": hasMedia,
+        })
     return {
-        "canProbeMedia": True,
-        "hasMediaInfo": hasInfo,
-        "canProbePlaylist": task.isPlaylist and not task.files,
-        "controls": [
-            {
-                "id": "video",
-                "title": N("TrackBar", "视频"),
-                "value": videoValue if task.isVideoEnabled else "",
-                "options": videoOptions,
-                "isOptional": task.isAudioEnabled or task.isCoverEnabled,
-            },
-            {
-                "id": "audio",
-                "title": N("TrackBar", "音频"),
-                "value": audioValue if task.isAudioEnabled else "",
-                "options": audioOptions,
-                "isOptional": task.isVideoEnabled or task.isCoverEnabled,
-            },
-            {
-                "id": "language",
-                "title": N("YtDlpDraftCard", "音频语言"),
-                "value": task.audioLanguages if task.isAudioEnabled else "",
-                "options": toDraftOptions(buildAudioLanguageChoices(info)) if task.isAudioEnabled else [],
-                "isMultiple": True,
-                "isOptional": True,
-            },
-        ],
-        "isCoverEnabled": task.isCoverEnabled,
-        "hasCover": bool(task.coverUrl),
-        "subtitles": toDraftOptions(subtitles, auto=N("YtDlpDraftCard", "自动")),
-        "subtitleLanguages": [s for s in task.subtitleLanguages.split(",") if s],
+        "canProbePlaylist": task.isPlaylist and hasMedia and not task.files,
+        "controls": controls,
         "duration": int(info.get("duration") or 0) if not task.isPlaylist else 0,
         "startTime": task.startTime,
         "endTime": task.endTime,
@@ -117,6 +134,15 @@ def updateSize(task: YouTubeTask) -> None:
 
 
 def setControl(task: YouTubeTask, controlId: str, value: str) -> None:
+    active = {
+        name for name, on in (
+            ("video", task.isVideoEnabled),
+            ("audio", task.isAudioEnabled),
+            ("cover", task.isCoverEnabled),
+        ) if on
+    }
+    if controlId in {"video", "audio", "cover"} and not value and not (active - {controlId}):
+        return
     if controlId == "video":
         if value and value != "0":
             task.setVideoFormat(value)
@@ -126,17 +152,17 @@ def setControl(task: YouTubeTask, controlId: str, value: str) -> None:
             task.setAudioFormat(value)
         task.setTracks(task.isVideoEnabled, bool(value), task.isCoverEnabled)
     elif controlId == "language":
-        task.setAudioLanguages(value)
+        task.setAudioLanguages(",".join(json.loads(value)))
+    elif controlId == "subtitles":
+        langs = json.loads(value)
+        _, auto = buildSubtitleChoices(getattr(task, "_mediaInfo", {}), "")
+        task.setSubtitleLanguages(",".join(langs), bool(auto.intersection(langs)))
+        return
     elif controlId == "cover":
         task.setTracks(task.isVideoEnabled, task.isAudioEnabled, bool(value))
     else:
         raise ValueError(f"Unknown control: {controlId}")
     updateSize(task)
-
-
-def setSubtitles(task: YouTubeTask, languages: str) -> None:
-    _, auto = buildSubtitleChoices(getattr(task, "_mediaInfo", {}), "")
-    task.setSubtitleLanguages(languages, bool(auto.intersection(parseLanguages(languages))))
 
 
 def setTrim(task: YouTubeTask, start: int, end: int) -> None:
@@ -147,6 +173,7 @@ def setTrim(task: YouTubeTask, start: int, end: int) -> None:
 def fileFields(task: YouTubeTask) -> dict[int, dict[str, int]]:
     return {
         file.index: {
+            "duration": int(file.duration or 0),
             "startTime": file.startTime,
             "endTime": file.endTime,
         }
@@ -155,10 +182,11 @@ def fileFields(task: YouTubeTask) -> dict[int, dict[str, int]]:
 
 
 def applyFileEdits(task: YouTubeTask, edits: dict) -> None:
-    trim = {int(i): (v[0], v[1]) for i, v in (edits.get("trim") or {}).items()}
+    packFields = {int(i): fields for i, fields in (edits.get("packFields") or {}).items()}
     for file in task.files or []:
-        if file.index in trim:
-            file.startTime, file.endTime = trim[file.index]
+        if fields := packFields.get(file.index):
+            file.startTime = int(fields.get("startTime") or 0)
+            file.endTime = int(fields.get("endTime") or 0)
 
 
 def buildPreview(info: dict) -> dict:

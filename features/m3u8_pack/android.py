@@ -13,6 +13,15 @@ if TYPE_CHECKING:
 UI_CLASS = "com.xychr.ghostdownloader.features.m3u8_pack.M3u8Ui"
 
 
+def _drmFields(task: M3U8Task) -> dict:
+    drmStatus = "ready" if task.hasDecryptionKey else ("missing" if task.drm.systems else "")
+    return {
+        "drmStatus": drmStatus,
+        "drmSystems": list(task.drm.systems),
+        "drmKids": list(task.drm.kids),
+    }
+
+
 def editFields(task: M3U8Task) -> dict:
     step = task.mainStep
     if step is None:
@@ -24,6 +33,7 @@ def editFields(task: M3U8Task) -> dict:
             "decryptionKeys": list(step.decryptionKeys),
             "decryptionKeyFile": step.decryptionKeyFile,
             "muxImports": list(step.muxImports),
+            **_drmFields(task),
         },
     }
 
@@ -60,18 +70,24 @@ def draftFields(task: M3U8Task) -> dict:
             "isOptional": selectVideo != "none",
         })
 
-    drmStatus = "ready" if task.hasDecryptionKey else ("missing" if task.drm.systems else "")
+    subtitles = subtitleChoices(task)
+    if subtitles:
+        controls.append({
+            "id": "subtitles",
+            "title": N("TrackBar", "字幕"),
+            "values": list(task.subtitleLanguages),
+            "options": [{"key": key, "label": label} for key, label in subtitles],
+            "isMultiple": True,
+            "isOptional": True,
+        })
+
     return {
         "controls": controls,
-        "subtitles": [{"key": key, "label": label} for key, label in subtitleChoices(task)],
-        "subtitleLanguages": list(task.subtitleLanguages),
         "duration": task.duration,
         "startTime": task.startTime,
         "endTime": task.endTime,
-        "summary": toDraftSummary(task, N("M3U8DraftCard", "直播")),
-        "drmStatus": drmStatus,
-        "drmSystems": list(task.drm.systems),
-        "drmKids": list(task.drm.kids),
+        "sizeText": toDraftSummary(task, N("M3U8DraftCard", "直播")),
+        **_drmFields(task),
     }
 
 
@@ -80,25 +96,14 @@ def setControl(task: M3U8Task, controlId: str, value: str) -> None:
         task.setOptions({"selectVideo": value or "none"})
     elif controlId == "audio":
         task.setOptions({"selectAudio": value or "none"})
+    elif controlId == "subtitles":
+        task.setOptions({"subtitleLanguages": json.loads(value)})
     else:
         raise ValueError(f"Unknown control: {controlId}")
 
 
 def setTrim(task: M3U8Task, startTime: int, endTime: int) -> None:
     task.setTimeRange(int(startTime), int(endTime))
-
-
-def setSubtitles(task: M3U8Task, languages: str) -> None:
-    if languages.startswith("["):
-        try:
-            parsed = json.loads(languages)
-        except json.JSONDecodeError:
-            selected = [language for language in languages.split(",") if language]
-        else:
-            selected = [str(language) for language in parsed if language] if isinstance(parsed, list) else []
-    else:
-        selected = [language for language in languages.split(",") if language]
-    task.setOptions({"subtitleLanguages": selected})
 
 
 def taskFields(task: M3U8Task) -> dict:

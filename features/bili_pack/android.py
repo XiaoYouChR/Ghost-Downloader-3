@@ -73,6 +73,7 @@ def taskFields(task: BilibiliTask) -> dict[str, str | bool]:
 def fileFields(task: BilibiliTask) -> dict[int, dict[str, int]]:
     return {
         page.index: {
+            "duration": int(getattr(page, "_duration", 0)),
             "startTime": page.startTime,
             "endTime": page.endTime,
         }
@@ -83,7 +84,11 @@ def fileFields(task: BilibiliTask) -> dict[int, dict[str, int]]:
 def applyFileEdits(task: BilibiliTask, edits: dict) -> None:
     from .task import setTimeRanges
 
-    trim = {int(i): (v[0], v[1]) for i, v in (edits.get("trim") or {}).items()}
+    trim = {
+        int(i): (int(fields.get("startTime") or 0), int(fields.get("endTime") or 0))
+        for i, fields in (edits.get("packFields") or {}).items()
+        if "startTime" in fields or "endTime" in fields
+    }
     if trim:
         setTimeRanges(task.files or [], trim)
     for index, name in (edits.get("titles") or {}).items():
@@ -121,36 +126,49 @@ def draftFields(task: BilibiliTask) -> dict:
 
     tracks = activeTracks(task)
     page = task.files[0] if task.canSelectFiles and task.files and len(task.files) == 1 else None
+    controls: list[dict] = [
+        {
+            "id": "video",
+            "title": N("TrackBar", "视频"),
+            "value": currentVideoTier(task) if task.isVideoEnabled else "",
+            "options": toDraftOptions(videoTiers(task)),
+            "isOptional": bool(tracks - {"video"}),
+        },
+        {
+            "id": "audio",
+            "title": N("TrackBar", "音频"),
+            "value": currentAudioTier(task) if task.isAudioEnabled else "",
+            "options": toDraftOptions(audioTiers(task)),
+            "isOptional": bool(tracks - {"audio"}),
+        },
+        {
+            "id": "danmaku",
+            "title": N("BilibiliDraftCard", "弹幕"),
+            "value": task.danmakuFormat,
+            "options": toDraftOptions(DANMAKU_OPTIONS),
+            "isOptional": bool(tracks - {"danmaku"}),
+        },
+    ]
+    subtitles = subtitleChoices(task, "{auto}") if task.hasMedia else []
+    if subtitles:
+        controls.append({
+            "id": "subtitles",
+            "title": N("TrackBar", "字幕"),
+            "values": list(task.subtitleLanguages),
+            "options": toDraftOptions(subtitles, auto=N("BilibiliDraftCard", "（自动生成）")),
+            "isMultiple": True,
+            "isOptional": True,
+        })
+    if task.coverUrl:
+        controls.append({
+            "id": "cover",
+            "title": N("TrackBar", "封面"),
+            "value": "1" if task.isCoverEnabled else "",
+            "isToggle": True,
+            "isOptional": bool(tracks - {"cover"}),
+        })
     return {
-        "controls": [
-            {
-                "id": "video",
-                "title": N("TrackBar", "视频"),
-                "value": currentVideoTier(task) if task.isVideoEnabled else "",
-                "options": toDraftOptions(videoTiers(task)),
-                "isOptional": bool(tracks - {"video"}),
-            },
-            {
-                "id": "audio",
-                "title": N("TrackBar", "音频"),
-                "value": currentAudioTier(task) if task.isAudioEnabled else "",
-                "options": toDraftOptions(audioTiers(task)),
-                "isOptional": bool(tracks - {"audio"}),
-            },
-            {
-                "id": "danmaku",
-                "title": N("BilibiliDraftCard", "弹幕"),
-                "value": task.danmakuFormat,
-                "options": toDraftOptions(DANMAKU_OPTIONS),
-                "isOptional": bool(tracks - {"danmaku"}),
-            },
-        ],
-        "isCoverEnabled": task.isCoverEnabled,
-        "hasCover": bool(task.coverUrl),
-        "subtitles": toDraftOptions(
-            subtitleChoices(task, "{auto}"), auto=N("BilibiliDraftCard", "（自动生成）"),
-        ) if task.hasMedia else [],
-        "subtitleLanguages": list(task.subtitleLanguages),
+        "controls": controls,
         "duration": page._duration if page else 0,
         "startTime": page.startTime if page else 0,
         "endTime": page.endTime if page else 0,
@@ -159,8 +177,11 @@ def draftFields(task: BilibiliTask) -> dict:
 
 
 def setControl(task: BilibiliTask, controlId: str, value: str) -> None:
-    if controlId not in {"video", "audio", "danmaku", "cover"}:
+    if controlId not in {"video", "audio", "danmaku", "cover", "subtitles"}:
         raise ValueError(f"Unknown control: {controlId}")
+    if controlId == "subtitles":
+        task.setSubtitleLanguages(json.loads(value))
+        return
     if not value and not (activeTracks(task) - {controlId}):
         return
     if controlId == "video":
@@ -179,10 +200,6 @@ def setControl(task: BilibiliTask, controlId: str, value: str) -> None:
     elif controlId == "cover":
         task.isCoverEnabled = bool(value)
     task.update()
-
-
-def setSubtitles(task: BilibiliTask, languages: str) -> None:
-    task.setSubtitleLanguages([lan for lan in languages.split(",") if lan])
 
 
 def setTrim(task: BilibiliTask, startTime: int, endTime: int) -> None:
