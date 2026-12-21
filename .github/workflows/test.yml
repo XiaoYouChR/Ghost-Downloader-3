@@ -6,6 +6,8 @@ on:
     secrets:
       ANDROID_REPO_TOKEN:
         required: true
+      EXTENSION_REPO_TOKEN:
+        required: true
 
 permissions:
   contents: read
@@ -94,3 +96,28 @@ jobs:
         working-directory: android
         # 开启 configuration cache 时，-x 找不到 Chaquopy 17.1 的 installDebugPythonRequirements
         run: ./gradlew :app:testDebugUnitTest -x installDebugPythonRequirements --no-configuration-cache
+
+  extension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Extension
+        uses: actions/checkout@v7
+        with:
+          repository: XiaoYouChR/Ghost-Downloader-for-Browser
+          token: ${{ secrets.EXTENSION_REPO_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, test, and build
+        run: |
+          npm run typecheck
+          npm test
+          npm run build

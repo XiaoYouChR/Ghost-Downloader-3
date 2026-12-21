@@ -183,14 +183,16 @@ def test_update_browser_preserves_existing_and_copies_placeholders(tmp_path: Pat
         }
     }
 
+    initGitRepo(tmp_path, {"README.md": "main repo"})
+    extensionRepo = tmp_path / "extension"
     initGitRepo(
-        tmp_path,
+        extensionRepo,
         {
-            "browser_extension/app/public/_locales/zh_CN/messages.json": json.dumps(sourceJson, ensure_ascii=False),
-            "browser_extension/app/public/_locales/en/messages.json": json.dumps(gitEn, ensure_ascii=False),
+            "public/_locales/zh_CN/messages.json": json.dumps(sourceJson, ensure_ascii=False),
+            "public/_locales/en/messages.json": json.dumps(gitEn, ensure_ascii=False),
         },
     )
-    crowdinFile = tmp_path / "browser_extension/app/public/_locales/en/messages.json"
+    crowdinFile = extensionRepo / "public/_locales/en/messages.json"
     crowdinFile.write_text(json.dumps(crowdinEn, ensure_ascii=False), encoding="utf-8")
 
     def fakeTranslate(system: str, user: str) -> str:

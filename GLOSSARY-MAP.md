@@ -3,7 +3,7 @@
 ## Contexts
 
 - [Ghost Downloader](./GLOSSARY.md)：桌面应用与共享的业务引擎
-- [Browser Extension](./browser_extension/GLOSSARY.md)：捕获页面资源并发送到桌面应用
+- [Browser Extension](./extension/GLOSSARY.md)：捕获页面资源并发送到桌面应用
 - [Compose](./android/GLOSSARY.md)：Android 端
 
 ## Relationships

@@ -6,11 +6,3 @@ files:
   - source: /app/assets/i18n/gd3.zh_CN.ts
     translation: /app/assets/i18n/gd3.%locale_with_underscore%.ts
     skip_untranslated_strings: true
-  - source: /browser_extension/app/public/_locales/zh_CN/messages.json
-    translation: /browser_extension/app/public/_locales/%osx_locale%/messages.json
-    type: chrome
-    skip_untranslated_strings: true
-    languages_mapping:
-      osx_locale:
-        en-US: en
-        zh-TW: zh_TW

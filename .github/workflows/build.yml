@@ -62,6 +62,7 @@ jobs:
     uses: ./.github/workflows/test.yml
     secrets:
       ANDROID_REPO_TOKEN: ${{ secrets.ANDROID_REPO_TOKEN }}
+      EXTENSION_REPO_TOKEN: ${{ secrets.EXTENSION_REPO_TOKEN }}
 
   prepare:
     needs: [test]

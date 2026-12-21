@@ -240,6 +240,14 @@ jobs:
           path: android
           persist-credentials: false
 
+      - name: Checkout Extension
+        uses: actions/checkout@v7
+        with:
+          repository: XiaoYouChR/Ghost-Downloader-for-Browser
+          token: ${{ secrets.EXTENSION_REPO_TOKEN }}
+          path: extension
+          persist-credentials: false
+
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.3.0
 
