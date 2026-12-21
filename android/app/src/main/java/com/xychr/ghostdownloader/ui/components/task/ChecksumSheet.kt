@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -34,11 +35,10 @@ private data class ChecksumAlgorithms(val common: List<String> = emptyList(), va
 @Composable
 fun ChecksumSheet(computed: Set<String>, onStart: (String) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     var algorithms by remember { mutableStateOf(ChecksumAlgorithms()) }
-    var isExpanded by remember { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        algorithms = runCatching { bridge.query<ChecksumAlgorithms>("checksumAlgorithms") }
-            .getOrDefault(ChecksumAlgorithms())
+        algorithms = bridge.query("checksumAlgorithms")
     }
 
     fun start(algorithm: String) {
@@ -56,7 +56,7 @@ fun ChecksumSheet(computed: Set<String>, onStart: (String) -> Unit, onDismiss: (
             items(algorithms.common, key = { it }) { AlgorithmRow(it, it in computed) { start(it) } }
             if (algorithms.others.isNotEmpty()) item(key = "more") {
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.task_checksum_more)) },
+                    content = { Text(stringResource(R.string.task_checksum_more)) },
                     trailingContent = {
                         Icon(painterResource(R.drawable.ic_arrow_drop_down), null, Modifier.rotate(if (isExpanded) 180f else 0f))
                     },
@@ -72,7 +72,7 @@ fun ChecksumSheet(computed: Set<String>, onStart: (String) -> Unit, onDismiss: (
 @Composable
 private fun AlgorithmRow(algorithm: String, isComputed: Boolean, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(algorithm.uppercase()) },
+        content = { Text(algorithm.uppercase()) },
         trailingContent = if (isComputed) {
             { Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary) }
         } else null,
