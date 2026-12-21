@@ -170,11 +170,14 @@ def draftFields(task: BilibiliTask) -> dict:
             "isOptional": bool(tracks - {"cover"}),
         })
     return {
-        "controls": controls,
-        "duration": page._duration if page else 0,
-        "startTime": page.startTime if page else 0,
-        "endTime": page.endTime if page else 0,
-        "hasPreview": bool(page and page.cid),
+        "canSelectFiles": task.canSelectFiles,
+        "packFields": {
+            "controls": controls,
+            "duration": page._duration if page else 0,
+            "startTime": page.startTime if page else 0,
+            "endTime": page.endTime if page else 0,
+            "hasPreview": bool(page and page.cid),
+        },
     }
 
 

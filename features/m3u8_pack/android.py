@@ -127,12 +127,14 @@ def draftFields(task: M3U8Task) -> dict:
         })
 
     return {
-        "controls": controls,
-        "duration": task.duration,
-        "startTime": task.startTime,
-        "endTime": task.endTime,
         "sizeText": toDraftSummary(task, N("M3U8DraftCard", "直播")),
-        **_drmFields(task),
+        "packFields": {
+            "controls": controls,
+            "duration": task.duration,
+            "startTime": task.startTime,
+            "endTime": task.endTime,
+            **_drmFields(task),
+        },
     }
 
 

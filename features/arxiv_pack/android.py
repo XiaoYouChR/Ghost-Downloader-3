@@ -28,7 +28,7 @@ def draftFields(task: ArxivTask) -> dict:
         "isToggle": True,
         "isOptional": True,
     })
-    return {"controls": controls}
+    return {"packFields": {"controls": controls}}
 
 
 def setControl(task: ArxivTask, controlId: str, value: str) -> None:
@@ -42,7 +42,7 @@ def setControl(task: ArxivTask, controlId: str, value: str) -> None:
 
 def editFields(task: ArxivTask) -> dict:
     fields = editHttpFields(task)
-    del fields["url"]
+    fields.pop("url", None)
     packFields = {"isBibtexEnabled": task.isBibtexEnabled}
     if task.hasSource:
         packFields["isSourceEnabled"] = task.isSourceEnabled

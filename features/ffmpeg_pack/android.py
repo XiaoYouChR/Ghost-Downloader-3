@@ -22,10 +22,12 @@ def editFields(task: FFmpegTask) -> dict[str, Any]:
 
 def draftFields(task: FFmpegTask) -> dict[str, Any]:
     return {
-        "duration": task.duration,
-        "startTime": task.startTime,
-        "endTime": task.endTime,
-        "hasPreview": False,
+        "packFields": {
+            "duration": task.duration,
+            "startTime": task.startTime,
+            "endTime": task.endTime,
+            "hasPreview": False,
+        },
     }
 
 

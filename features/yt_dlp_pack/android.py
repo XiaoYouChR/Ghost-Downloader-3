@@ -38,7 +38,7 @@ def toStepLabel(step: TaskStep) -> str:
 def taskFields(task: YouTubeTask) -> dict:
     fields: dict[str, Any] = {
         "fileSelectLabel": N("YtDlpDraftCard", "选择视频"),
-        "canSelectFiles": task.canSelectFiles,
+        "canSelectFiles": task.isVideoEnabled or task.isAudioEnabled,
     }
     packFields: dict[str, Any] = {}
     if task.status == TaskStatus.RUNNING:
@@ -131,12 +131,15 @@ def draftFields(task: YouTubeTask) -> dict:
             "isOptional": hasMedia,
         })
     return {
-        "canProbePlaylist": task.isPlaylist and hasMedia and not task.files,
-        "controls": controls,
-        "duration": int(info.get("duration") or 0) if not task.isPlaylist else 0,
-        "startTime": task.startTime,
-        "endTime": task.endTime,
-        "hasPreview": any(f.get("format_note") == "storyboard" for f in info.get("formats") or []),
+        "canSelectFiles": hasMedia,
+        "packFields": {
+            "canProbePlaylist": task.isPlaylist and hasMedia and not task.files,
+            "controls": controls,
+            "duration": int(info.get("duration") or 0) if not task.isPlaylist else 0,
+            "startTime": task.startTime,
+            "endTime": task.endTime,
+            "hasPreview": any(f.get("format_note") == "storyboard" for f in info.get("formats") or []),
+        },
     }
 
 
