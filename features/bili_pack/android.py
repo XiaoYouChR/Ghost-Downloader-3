@@ -25,14 +25,12 @@ if TYPE_CHECKING:
 UI_CLASS = "com.xychr.ghostdownloader.features.bili_pack.BilibiliUi"
 
 
-def qualityOptions() -> list[dict[str, int | str]]:
-    from .config import QUALITY_VALUES, QUALITY_LABELS
-    return [{"value": v, "label": l} for v, l in zip(QUALITY_VALUES, QUALITY_LABELS)]
-
-
-def audioQualityOptions() -> list[dict[str, int | str]]:
-    from .config import AUDIO_QUALITY_VALUES, AUDIO_QUALITY_LABELS
-    return [{"value": v, "label": l} for v, l in zip(AUDIO_QUALITY_VALUES, AUDIO_QUALITY_LABELS)]
+def settingOptions() -> dict[str, list[dict[str, int | str]]]:
+    from .config import AUDIO_QUALITY_LABELS, AUDIO_QUALITY_VALUES, QUALITY_LABELS, QUALITY_VALUES
+    return {
+        "qualities": [{"value": v, "label": l} for v, l in zip(QUALITY_VALUES, QUALITY_LABELS)],
+        "audioQualities": [{"value": v, "label": l} for v, l in zip(AUDIO_QUALITY_VALUES, AUDIO_QUALITY_LABELS)],
+    }
 
 
 QR_STATUS = {
@@ -278,8 +276,9 @@ def setCookie(cookie: str) -> None:
     _account.setCookie(cookie)
 
 
-def logout() -> None:
-    _account.logout()
+async def logout() -> None:
+    shouldClear = await _account._logout()
+    _account._onLogoutDone(shouldClear)
 
 
 def startQrLogin() -> None:

@@ -270,10 +270,16 @@ def cookieState() -> dict[str, bool]:
 
 def saveCookies(cookieText: str) -> None:
     from app.config.cfg import cfg
+    from app.models.task import TaskError
     from .config import ytDlpConfig
+    from .task import hasAuthCookies, parseCookies, toCookieHeader
 
-    cleaned = " ".join(cookieText.splitlines()).strip()
-    cfg.set(ytDlpConfig.userCookie, cleaned)
+    cookies = parseCookies(cookieText)
+    if not hasAuthCookies(cookies):
+        raise TaskError(
+            N("YtDlpConfig", "未检测到有效的 YouTube 登录态（需包含 LOGIN_INFO 与 SAPISID），请重新复制后粘贴")
+        )
+    cfg.set(ytDlpConfig.userCookie, toCookieHeader(cookies))
 
 
 def clearCookies() -> None:

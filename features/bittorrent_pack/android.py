@@ -124,9 +124,9 @@ def peers(task: BTTask) -> list[dict]:
 async def trackerListState() -> dict:
     from dataclasses import asdict
     from .config import bittorrentConfig
-    from .session import btSession
     from .trackers import trackerList
 
+    networkText, networkParams = await bittorrentConfig._probeDhtText()
     return {
         "sources": list(bittorrentConfig.webTrackerSources.value),
         "defaults": list(bittorrentConfig.webTrackerSources.defaultValue),
@@ -134,7 +134,8 @@ async def trackerListState() -> dict:
         "statuses": [asdict(status) for status in trackerList.statuses()],
         "entryCount": trackerList.entryCount(),
         "isRefreshing": trackerList.isRefreshing,
-        "dhtNodes": await btSession.probeDhtNodes(),
+        "networkText": networkText,
+        "networkParams": {k: str(v) for k, v in networkParams.items()},
     }
 
 

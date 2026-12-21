@@ -99,12 +99,16 @@ def sourcesItemByName(name: str) -> ConfigItem:
 async def bootstrapListState(name: str) -> dict:
     bootstrapList = bootstrapListByName(name)
     sourcesItem = sourcesItemByName(name)
+    probe = ed2kConfig._probeServerText if name == "servers" else ed2kConfig._probeKadText
+    networkText, networkParams = await probe()
     return {
         "sources": list(sourcesItem.value),
         "defaults": list(sourcesItem.defaultValue),
         "statuses": [asdict(status) for status in bootstrapList.statuses()],
         "entryCount": bootstrapList.entryCount(),
         "isRefreshing": bootstrapList.isRefreshing,
+        "networkText": networkText,
+        "networkParams": {k: str(v) for k, v in networkParams.items()},
     }
 
 
