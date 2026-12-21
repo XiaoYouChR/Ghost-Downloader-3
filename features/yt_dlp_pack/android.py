@@ -6,16 +6,60 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from app.i18n import N
+from app.models.task import TaskStatus
 from app.platform.filesystem import toSafeFilename
 
 from .choices import buildAudioLanguageChoices, buildAudioTiers, buildSubtitleChoices, buildVideoTiers
-from .task import buildFormatPair, probeFormats, probePlaylist, parseLanguages
+from .task import (
+    YouTubeExtractStep, YouTubeMergeStep, YouTubeResourceStep, YouTubeSubtitleStep,
+    buildFormatPair, parseLanguages, probeFormats, probePlaylist,
+)
 
 if TYPE_CHECKING:
+    from app.models.task import TaskStep
     from .task import YouTubeTask
 
 UI_CLASS = "com.xychr.ghostdownloader.features.yt_dlp_pack.YtDlpUi"
 AUTO_PROBE = "media"
+
+
+def toStepLabel(step: TaskStep) -> str:
+    if isinstance(step, YouTubeExtractStep):
+        return N("YtDlpTaskCard", "提取信息")
+    if isinstance(step, YouTubeResourceStep):
+        return N("YtDlpTaskCard", "下载视频") if step.role == "video" else N("YtDlpTaskCard", "下载音频")
+    if isinstance(step, YouTubeMergeStep):
+        return N("YtDlpTaskCard", "合并")
+    if isinstance(step, YouTubeSubtitleStep):
+        return N("YtDlpTaskCard", "下载字幕")
+    return ""
+
+
+def taskFields(task: YouTubeTask) -> dict:
+    fields: dict[str, Any] = {
+        "fileSelectLabel": N("YtDlpDraftCard", "选择视频"),
+        "canSelectFiles": task.canSelectFiles,
+    }
+    packFields: dict[str, Any] = {}
+    if task.status == TaskStatus.RUNNING:
+        currentStep = next((s for s in task.steps if s.status == TaskStatus.RUNNING), None)
+        if currentStep is not None:
+            if label := toStepLabel(currentStep):
+                fields["statusText"] = label
+            if task.isPlaylist and task.files:
+                fileIndex = currentStep.fileIndex or 0
+                packFields["currentVideo"] = task.toFilePath(fileIndex).name
+                packFields["currentIndex"] = fileIndex + 1
+                packFields["totalVideos"] = len(task.files)
+    elif task.status == TaskStatus.COMPLETED and task.isPlaylist:
+        totalReceived = sum(s.receivedBytes for s in task.steps)
+        if totalReceived > 0:
+            fields["fileSize"] = totalReceived
+        if task.files:
+            packFields["videoCount"] = len(task.files)
+    if packFields:
+        fields["packFields"] = packFields
+    return fields
 
 
 def toDraftOptions(pairs: list[tuple[str, str]], **params: Any) -> list[dict]:

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from app.config.cfg import cfg
 from app.i18n import N
+from app.models.task import TaskStatus
 from .config import ed2kConfig
 from .lists import nodeList, serverList
 from .session import ed2kSession, toHeldMinutes
@@ -39,21 +40,29 @@ async def stop() -> None:
 
 
 def taskFields(task: ED2kTask) -> dict:
-    progress = ed2kSession.progressOf(task)
-    heldMinutes = toHeldMinutes(progress, int(time.time() * 1000))
+    isActive = task.status == TaskStatus.RUNNING or task.isSeeding
+    progress = ed2kSession.progressOf(task) if isActive else None
+    heldMinutes = (
+        toHeldMinutes(progress, int(time.time() * 1000))
+        if task.status == TaskStatus.RUNNING else None
+    )
     uploadRate = progress.uploadRate if progress is not None else 0
+    packFields: dict = {}
+    if progress is not None:
+        packFields["peers"] = {"active": progress.activePeers, "total": progress.peers}
+    if heldMinutes is not None:
+        packFields["held"] = {"sources": progress.heldSources, "minutes": heldMinutes}
+    if task.shareRatioPercent > 0:
+        packFields["shareRatio"] = task.shareRatioPercent
+    if task.seedingTimeSeconds > 0:
+        packFields["seedingSeconds"] = task.seedingTimeSeconds
+    if task.uploadedBytes > 0:
+        packFields["uploadedBytes"] = task.uploadedBytes
     return {
         "progressMode": "hidden" if task.isSeeding else "determinate",
         "statusText": N("TaskState", "做种中") if task.isSeeding else "",
-        "secondarySpeed": uploadRate,
-        "packFields": {
-            "peers": None if progress is None else {"active": progress.activePeers, "total": progress.peers},
-            "held": None if heldMinutes is None else {"sources": progress.heldSources, "minutes": heldMinutes},
-            "shareRatio": task.shareRatioPercent,
-            "seedingSeconds": task.seedingTimeSeconds,
-            "uploadSpeed": uploadRate,
-            "uploadedBytes": task.uploadedBytes,
-        },
+        "uploadSpeed": uploadRate,
+        "packFields": packFields,
     }
 
 

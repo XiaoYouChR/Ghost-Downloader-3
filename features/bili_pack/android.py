@@ -63,11 +63,15 @@ def init(pack: BilibiliPack) -> dict[str, Signal]:
     return {"accountState": _account.accountChanged, "qrState": _account.qrStateChanged}
 
 
-def taskFields(task: BilibiliTask) -> dict[str, str | bool]:
-    return {
-        "fileSelectKind": "videos" if task.hasManyVideos else "pages",
+def taskFields(task: BilibiliTask) -> dict[str, Any]:
+    fields: dict[str, Any] = {
+        "fileSelectLabel": N("BilibiliDraftCard", "选择视频") if task.hasManyVideos else N("BilibiliDraftCard", "选择分P"),
         "canSelectFiles": task.canSelectFiles,
     }
+    if task.hasManyVideos and task.files and len(task.files) > 1:
+        selected, total = task.videoCounts()
+        fields["packFields"] = {"selectedVideos": selected, "totalVideos": total}
+    return fields
 
 
 def fileFields(task: BilibiliTask) -> dict[int, dict[str, int]]:

@@ -34,7 +34,16 @@ STATE_TEXT = {
     "downloading_metadata": N("TaskState", "获取元数据"),
     "allocating": N("TaskState", "分配文件中"),
     "queued_for_checking": N("TaskState", "等待校验"),
+    "paused_downloading": N("BTTaskCard", "已暂停下载"),
 }
+
+HIDDEN_PROGRESS_STATES = frozenset({
+    "checking_files",
+    "checking_resume_data",
+    "downloading_metadata",
+    "allocating",
+    "queued_for_checking",
+})
 
 
 def toStatusText(task: BTTask) -> str:
@@ -42,21 +51,35 @@ def toStatusText(task: BTTask) -> str:
         return N("TaskState", "做种中")
     if task.status == TaskStatus.COMPLETED:
         return ""
-    return STATE_TEXT.get(task.stateText, "")
+    if task.status == TaskStatus.RUNNING:
+        return STATE_TEXT[task.stateText] if task.stateText in HIDDEN_PROGRESS_STATES else ""
+    if task.stateText == "paused_downloading":
+        return STATE_TEXT["paused_downloading"]
+    return ""
 
 
 def taskFields(task: BTTask) -> dict:
+    isActive = task.status == TaskStatus.RUNNING or task.isSeeding
+    isHiddenProgress = task.isSeeding or (
+        task.status == TaskStatus.RUNNING and task.stateText in HIDDEN_PROGRESS_STATES
+    )
+    packFields: dict = {}
+    if isActive:
+        packFields["peers"] = {"active": task.peerCount, "total": task.totalPeerCount}
+    if task.shareRatioPercent > 0:
+        packFields["shareRatio"] = task.shareRatioPercent
+    if task.seedingTimeSeconds > 0:
+        packFields["seedingSeconds"] = task.seedingTimeSeconds
     return {
-        "progressMode": "hidden" if task.isSeeding else "determinate",
+        "progressMode": "hidden" if isHiddenProgress else "determinate",
         "statusText": toStatusText(task),
-        "secondarySpeed": task.uploadRate,
-        "packFields": {
-            "peers": {"active": task.peerCount, "total": task.totalPeerCount},
-            "shareRatio": task.shareRatioPercent,
-            "seedingSeconds": task.seedingTimeSeconds,
-            "uploadSpeed": task.uploadRate,
-        },
+        "uploadSpeed": task.uploadRate if isActive else 0,
+        "packFields": packFields,
     }
+
+
+def filePath(task: BTTask, file) -> str:
+    return task.toRelativePath(file)
 
 
 def detailFields(task: BTTask) -> dict:

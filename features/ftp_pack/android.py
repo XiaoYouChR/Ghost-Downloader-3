@@ -7,4 +7,6 @@ if TYPE_CHECKING:
 
 
 def editFields(task: FtpTask) -> dict:
+    if not task.steps:
+        return {}
     return {"subworkerCount": task.steps[0].subworkerCount}
