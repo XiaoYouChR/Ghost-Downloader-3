@@ -381,3 +381,75 @@ async def test_parse_vod_applies_default_subtitle_languages_and_key_file(
     assert task.steps[0].decryptionKeyFile == str(keyFile)
     assert task.steps[0].selectAudio == "best"
     assert task.hasDecryptionKey is True
+
+
+async def test_parse_text_plain_resource_playlist_retries_same_origin_variant_with_query(
+    features, startServer, monkeypatch
+):
+    monkeypatch.setattr(m3u8Config.shouldAppendUrlParams, "value", False)
+    masterBody = (
+        b"#EXTM3U\n"
+        b'#EXT-X-STREAM-INF:BANDWIDTH=2779814,RESOLUTION=1280x582,CODECS="mp4a.40.2,avc1.64001f"\n'
+        b"/plp/abc/high\n"
+    )
+    variantBody = (
+        b"#EXTM3U\n"
+        b"#EXT-X-TARGETDURATION:15\n"
+        b"#EXTINF:10.0,\n/staticp/seg0.jpg\n"
+        b"#EXTINF:15.0,\n/staticp/seg1.jpg\n"
+        b"#EXT-X-ENDLIST\n"
+    )
+    requests: list[tuple[str, str]] = []
+
+    async def handle(request: web.Request) -> web.Response:
+        requests.append((request.path, request.query_string))
+        if request.path == "/plp/abc":
+            return web.Response(body=masterBody, content_type="text/plain")
+        if request.path == "/plp/abc/high":
+            if request.query.get("token") != "jwt+123":
+                return web.Response(status=401, text="Unauthorized")
+            return web.Response(body=variantBody, content_type="text/plain")
+        return web.Response(status=404)
+
+    base = (await startServer(handle)).removesuffix("/file")
+    masterUrl = f"{base}/plp/abc?token=jwt%2B123"
+    task = await features.parse(ResourceTaskOptions(url=masterUrl, name="Nocturne.m3u8"))
+
+    assert isinstance(task, M3U8Task)
+    assert task.name == f"Nocturne.{m3u8Config.outputFormat.value}"
+    assert not task.isLive
+    assert task.duration == 25
+    assert task.mainStep is not None
+    assert task.mainStep.shouldAppendUrlParams is True
+    assert "--append-url-params=true" in task.mainStep.buildCommand(masterUrl)
+    assert requests == [
+        ("/plp/abc", "token=jwt%2B123"),
+        ("/plp/abc/high", ""),
+        ("/plp/abc/high", "token=jwt%2B123"),
+    ]
+
+
+async def test_parse_master_does_not_leak_query_to_cross_origin_variant(features, startServer):
+    variantQueries: list[str] = []
+
+    async def handleVariant(request: web.Request) -> web.Response:
+        variantQueries.append(request.query_string)
+        return web.Response(status=401, text="Unauthorized")
+
+    variantBase = (await startServer(handleVariant)).removesuffix("/file")
+    masterBody = (
+        b"#EXTM3U\n"
+        b'#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS="avc1.4d401f"\n'
+        + f"{variantBase}/variant.m3u8\n".encode("ascii")
+    )
+
+    async def handleMaster(request: web.Request) -> web.Response:
+        return web.Response(body=masterBody, content_type="application/vnd.apple.mpegurl")
+
+    masterBase = (await startServer(handleMaster)).removesuffix("/file")
+    task = await features.parse(TaskOptions(url=f"{masterBase}/master.m3u8?token=secret"))
+
+    assert isinstance(task, M3U8Task)
+    assert task.mainStep is not None
+    assert task.mainStep.shouldAppendUrlParams is False
+    assert variantQueries == [""]

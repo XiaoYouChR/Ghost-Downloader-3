@@ -6,7 +6,7 @@ from email.message import Message
 from email.utils import collapse_rfc2231_value
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, parse_qsl, unquote, urlparse, urlsplit, urlunsplit
 
 from loguru import logger
 
@@ -46,6 +46,30 @@ XML_NS_ATTR_RE = re.compile(
     r'\b(?:xmlns(?::[\w.-]+)?|xsi:schemaLocation)\s*=\s*(?:"[^"]*"|\'[^\']*\')',
     re.IGNORECASE,
 )
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def toUrlWithQuery(targetUrl: str, sourceUrl: str) -> str:
+    source = urlsplit(sourceUrl)
+    if not source.query:
+        return targetUrl
+    target = urlsplit(targetUrl)
+    sourceScheme = source.scheme.lower()
+    targetScheme = target.scheme.lower()
+    sourceOrigin = (sourceScheme, (source.hostname or "").lower(), source.port or DEFAULT_PORTS.get(sourceScheme))
+    targetOrigin = (targetScheme, (target.hostname or "").lower(), target.port or DEFAULT_PORTS.get(targetScheme))
+    if sourceOrigin != targetOrigin:
+        return targetUrl
+    if not target.query:
+        return urlunsplit(target._replace(query=source.query))
+    existingKeys = {key for key, _ in parse_qsl(target.query, keep_blank_values=True)}
+    extraParts = [
+        part for part in source.query.split("&")
+        if part and parse_qsl(part, keep_blank_values=True)[0][0] not in existingKeys
+    ]
+    if not extraParts:
+        return targetUrl
+    return urlunsplit(target._replace(query=f"{target.query}&{'&'.join(extraParts)}"))
 
 
 def matchDefaultSubtitles(configured: str, steps: list[M3U8SubtitleStep]) -> list[str]:
@@ -70,6 +94,8 @@ class M3U8Parser(TaskParser):
         lowered = options.url.lower()
         if ".m3u" in lowered or ".mpd" in lowered or ".ism/manifest" in lowered or ".ismc" in lowered:
             return True
+        if isinstance(options, ResourceTaskOptions) and Path(options.name).suffix.lower() in MANIFEST_SUFFIXES:
+            return True
         if not options.isProbed:
             return False
         # The MIME alone is enough: parseManifest checks the body and falls back to a plain file.
@@ -84,6 +110,7 @@ class M3U8Parser(TaskParser):
         outputFolder = options.outputFolder
 
         localPath = localFilePath(url, MANIFEST_SUFFIXES)
+        needsUrlParams = False
         if localPath is not None:
             url = str(localPath.resolve())
             body = await asyncio.to_thread(localPath.read_text, encoding="utf-8", errors="ignore")
@@ -123,6 +150,12 @@ class M3U8Parser(TaskParser):
                     if manifest.variantUri.lower().startswith(("http://", "https://")):
                         try:
                             variantResponse = await client.get(manifest.variantUri)
+                            if variantResponse.status.as_int() in (401, 403):
+                                withQuery = toUrlWithQuery(manifest.variantUri, manifestUrl)
+                                if withQuery != manifest.variantUri:
+                                    variantResponse.close()
+                                    variantResponse = await client.get(withQuery)
+                                    needsUrlParams = variantResponse.status.as_int() < 400
                             variantResponse.raise_for_status()
                             variantBody = await variantResponse.text()
                             manifest = updateManifest(manifest, variantBody)
@@ -191,6 +224,7 @@ class M3U8Parser(TaskParser):
             selectVideo="best",
             selectAudio=m3u8Config.defaultAudioSelection.value,
             decryptionKeyFile=m3u8Config.decryptionKeyFile.value,
+            shouldAppendUrlParams=needsUrlParams,
         )
         task.addStep(M3U8TaskStep(stepIndex=1, **stepOptions))
         if not manifest.isLive:

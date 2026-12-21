@@ -483,6 +483,7 @@ class M3U8TaskStep(TaskStep):
     decryptionKeyFile: str = ""
     muxImports: list[str] = field(default_factory=list)
     recordLimit: str = ""
+    shouldAppendUrlParams: bool = False
     liveStatus: str = field(default="", repr=False)
     liveElapsed: str = field(default="", repr=False)
 
@@ -583,7 +584,7 @@ class M3U8TaskStep(TaskStep):
             f"--download-retry-count={m3u8Config.retryCount.value}",
             f"--http-request-timeout={m3u8Config.requestTimeout.value}",
             f"--concurrent-download={toBool(m3u8Config.shouldConcurrentDownload.value)}",
-            f"--append-url-params={toBool(m3u8Config.shouldAppendUrlParams.value)}",
+            f"--append-url-params={toBool(self.shouldAppendUrlParams or m3u8Config.shouldAppendUrlParams.value)}",
             f"--check-segments-count={toBool(m3u8Config.shouldCheckSegmentsCount.value)}",
             "--del-after-done=true",
             f"--sub-format={self.subtitleFormat}",

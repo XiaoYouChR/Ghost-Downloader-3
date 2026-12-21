@@ -333,3 +333,19 @@ def test_move_trimmed_vtt_subtitle_preserves_header_and_cue_settings(tmp_path: P
         "cue-a\n00:00:00.000 --> 00:00:04.250 align:start position:10%\nBoundary cue\n\n"
         "00:00:10.000 --> 00:00:15.000 line:80%\nEnd boundary\n"
     )
+
+
+def test_build_command_enables_append_url_params_for_step_and_persists(monkeypatch):
+    from app.models.serialization import fromDict, toDict
+
+    monkeypatch.setattr(m3u8Config.shouldAppendUrlParams, "value", False)
+    step = buildStep()
+    assert "--append-url-params=false" in step.buildCommand("http://test")
+
+    step.shouldAppendUrlParams = True
+    assert "--append-url-params=true" in step.buildCommand("http://test")
+
+    restored = fromDict(toDict(step.task), M3U8Task)
+    assert restored.mainStep is not None
+    assert restored.mainStep.shouldAppendUrlParams is True
+    assert "--append-url-params=true" in restored.mainStep.buildCommand("http://test")
