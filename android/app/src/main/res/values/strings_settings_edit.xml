@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">正在保存…</string>
+    <string name="settings_edit_failed">未能保存，输入已保留。请再次点击保存重试。</string>
+    <string name="settings_edit_discard_title">放弃未保存的修改？</string>
+    <string name="settings_edit_discard_message">返回后，这次编辑的内容将不会保存。</string>
+    <string name="settings_edit_discard">放弃修改</string>
+    <string name="settings_edit_continue">继续编辑</string>
+    <string name="identity_profile_inherit">跟随全局默认</string>
+    <string name="identity_profile_latest">%1$s（最新）</string>
+    <string name="identity_profile_version">版本</string>
+    <string name="settings_reassign_size">最小再分配大小</string>
+    <string name="settings_preserve_modified">保留文件修改时间</string>
+    <string name="settings_preserve_modified_desc">下载完成后使用服务器提供的 Last-Modified 时间</string>
+    <string name="settings_external_task">收到外部任务时</string>
+    <string name="settings_external_task_desc">作用于浏览器扩展、Aria2 RPC 或其他应用发来的任务</string>
+    <string name="settings_external_task_start">直接开始下载</string>
+    <string name="settings_external_task_edit">弹窗确认后再下载</string>
+    <string name="settings_use_last_folder">记住上次使用的下载路径</string>
+    <string name="settings_use_last_folder_desc">新建任务默认使用上次下载的文件夹，无记录时使用默认下载路径</string>
+</resources>

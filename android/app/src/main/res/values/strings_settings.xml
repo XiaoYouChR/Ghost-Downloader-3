@@ -1,0 +1,29 @@
+<resources>
+    <string name="settings_search_hint">搜索设置…</string>
+    <string name="settings_search_empty">未找到匹配的设置</string>
+    <string name="settings_section_identity">模拟身份</string>
+    <string name="settings_packs_empty">没有已加载的下载插件</string>
+    <string name="settings_pack_info">功能包详情</string>
+    <string name="settings_pack_helpers">辅助组件</string>
+    <string name="settings_group_download">下载与连接</string>
+    <string name="settings_group_app">应用</string>
+    <string name="settings_download_files">保存与行为</string>
+    <string name="settings_download_speed">并发与速度</string>
+    <string name="settings_enabled">已启用</string>
+    <string name="settings_feedback">提供反馈</string>
+    <string name="settings_author">了解作者</string>
+    <string name="settings_author_desc">打开作者的个人空间</string>
+    <string name="settings_licenses">开源许可</string>
+    <string name="settings_licenses_app">应用许可</string>
+    <string name="settings_licenses_bundled">内附声明</string>
+    <string name="settings_licenses_libraries">开源组件</string>
+    <string name="settings_summary_download">保存位置、分类、并发与限速</string>
+    <string name="settings_summary_category">按文件类型分发到不同目录</string>
+    <string name="settings_summary_network">代理、证书与身份</string>
+    <string name="settings_summary_runtimes">下载所需工具的安装与更新</string>
+    <string name="settings_runtime_update">%s 有新版本</string>
+    <string name="settings_summary_service">浏览器扩展与远程调用</string>
+    <string name="settings_summary_permissions">存储、通知与后台运行</string>
+    <string name="settings_summary_about">应用版本与开源项目</string>
+    <string name="settings_search_clear">清空搜索</string>
+</resources>
