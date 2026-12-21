@@ -228,7 +228,7 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>(Havokdan)</b></sub></a>
         <br />
-        <sub><b>6023 words</b></sub>
+        <sub><b>6094 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/bovirus"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/11607/medium/51d26f62d2e3824f7bbc08277fd1a885_default.png" />
@@ -237,7 +237,7 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>(bovirus)</b></sub></a>
         <br />
-        <sub><b>2905 words</b></sub>
+        <sub><b>3286 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/i0ntempest"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17636930/medium/f6bf4e67c7b87221f2e7e04345f8c6b2.jpeg" />
@@ -253,7 +253,7 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>(hoanghuy309)</b></sub></a>
         <br />
-        <sub><b>1384 words</b></sub>
+        <sub><b>1455 words</b></sub>
       </td>
     </tr>
     <tr>

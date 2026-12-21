@@ -216,5 +216,197 @@
   },
   "errorPairingTimeout": {
     "message": "Timeout associazione"
+  },
+  "errorPipFailed": {
+    "message": "Immagine nell'immagine non riuscita"
+  },
+  "errorReadMediaStateFailed": {
+    "message": "Impossibile leggere lo stato del supporto"
+  },
+  "errorReconnectFailed": {
+    "message": "Riconnessione non riuscita"
+  },
+  "errorResourceNotFound": {
+    "message": "La risorsa non esiste"
+  },
+  "errorResourcesNotMergeable": {
+    "message": "Le risorse attualmente selezionate non sono idonee per l'unione online"
+  },
+  "errorResponseTimeout": {
+    "message": "Timeout risposta"
+  },
+  "errorSavePairingTokenFailed": {
+    "message": "Impossibile salvare il token di accoppiamento"
+  },
+  "errorSaveServerUrlFailed": {
+    "message": "Impossibile salvare l'indirizzo del servizio"
+  },
+  "errorSendFailed": {
+    "message": "Invio non riuscito"
+  },
+  "errorSendImagesFailed": {
+    "message": "Impossibile inviare l'immagine"
+  },
+  "errorSendResourceFailed": {
+    "message": "Impossibile inviare la risorsa"
+  },
+  "errorStrategyException": {
+    "message": "Eccezione della strategia: $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "TypeError: ..."
+      }
+    }
+  },
+  "errorSwitchMediaFailed": {
+    "message": "Impossibile cambiare supporto"
+  },
+  "errorTargetTabNotFound": {
+    "message": "La scheda Destinazione non esiste"
+  },
+  "errorTaskActionFailed": {
+    "message": "L'operazione dell'attività non è riuscita"
+  },
+  "errorUnknownCommand": {
+    "message": "Comando sconosciuto: $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "popup_foo"
+      }
+    }
+  },
+  "errorUnknownDownloadType": {
+    "message": "Tipo di richiesta download sconosciuta"
+  },
+  "errorUpdateMediaButtonFailed": {
+    "message": "Il pulsante download aggiornamento non è riuscito"
+  },
+  "errorUpdateTakeDownloadsFailed": {
+    "message": "Download acquisizione aggiornamento non riuscito"
+  },
+  "extensionDescription": {
+    "message": "Gestisci le attività di Ghost Downloader e invia le risorse del browser a Ghost Downloader."
+  },
+  "extensionName": {
+    "message": "Ghost Download per browser"
+  },
+  "extensionVersionInfo": {
+    "message": "Versione estesa $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2.0.1"
+      }
+    }
+  },
+  "failed": {
+    "message": "fallito"
+  },
+  "featureBackgroundDisabled": {
+    "message": "Lo stato dello sfondo della funzione è chiuso e il pannello nella pagina può essere chiuso solo dall'interno della pagina web"
+  },
+  "featureDisabled": {
+    "message": "La funzione è disabilitata"
+  },
+  "featureEnabled": {
+    "message": "La funzione è abilitata"
+  },
+  "featureEnabledAfterReload": {
+    "message": "La funzione è abilitata e avrà effetto dopo l'aggiornamento della pagina"
+  },
+  "featureStateUpdated": {
+    "message": "Stato funzionalità aggiornato"
+  },
+  "featureToggles": {
+    "message": "Abilita/disabilita funzione"
+  },
+  "filterAll": {
+    "message": "Tutto"
+  },
+  "filterAudio": {
+    "message": "Audio"
+  },
+  "filterHeightLabel": {
+    "message": "alto",
+    "description": "Short label for minimum height filter"
+  },
+  "filterVideo": {
+    "message": "video"
+  },
+  "filterWidthLabel": {
+    "message": "Larghezza",
+    "description": "Short label for minimum width filter"
+  },
+  "followSystem": {
+    "message": "Segui impostazioni sistema"
+  },
+  "fullscreen": {
+    "message": "a schermo intero"
+  },
+  "general": {
+    "message": "generale"
+  },
+  "hlsSegmentsCount": {
+    "message": "$1 frammento HLS $2",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "12"
+      },
+      "2": {
+        "content": "$2",
+        "example": "▾"
+      }
+    }
+  },
+  "imagesProcessed": {
+    "message": "Immagine da $1 elaborata",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "imagesSent": {
+    "message": "Immagine inviata"
+  },
+  "installMethodInfo": {
+    "message": "Installazione di $1",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "商店安装"
+      }
+    }
+  },
+  "installTypeDevelopment": {
+    "message": "Gestione automatica desktop"
+  },
+  "installTypeSideload": {
+    "message": "installazione sideload"
+  },
+  "installTypeStore": {
+    "message": "Installazione negozio"
+  },
+  "installTypeUnknown": {
+    "message": "sconosciuto"
+  },
+  "interceptUnknownSize": {
+    "message": "Quando la dimensione è sconosciuta prendi il controllo"
+  },
+  "skipExtensions": {
+    "message": "Salta estensione acquisizione"
+  },
+  "skipExtensionsHint": {
+    "message": "Inserisci, separate da virgole, estensioni file che non devono essere sostituite"
+  },
+  "catImages": {
+    "message": "immagine"
+  },
+  "catDocuments": {
+    "message": "documento"
   }
 }

@@ -5214,7 +5214,7 @@ Dữ liệu sẽ được sao chép sang vị trí mới và ứng dụng sẽ t
     <message>
       <location filename="../../view/dialogs/task_drawer.py" line="545"/>
       <source>概览</source>
-      <translation type="unfinished"/>
+      <translation>Tổng quan</translation>
     </message>
   </context>
   <context>
@@ -5247,37 +5247,37 @@ Dữ liệu sẽ được sao chép sang vị trí mới và ứng dụng sẽ t
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="3"/>
       <source>FTP 连接超时</source>
-      <translation type="unfinished"/>
+      <translation>Kết nối FTP hết thời gian chờ</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="4"/>
       <source>FTP 登录认证失败</source>
-      <translation type="unfinished"/>
+      <translation>Xác thực đăng nhập FTP thất bại</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="5"/>
       <source>FTP 路径不存在或无权访问</source>
-      <translation type="unfinished"/>
+      <translation>Đường dẫn FTP không tồn tại hoặc truy cập bị từ chối</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="6"/>
       <source>FTP 服务器返回了错误（{code}）</source>
-      <translation type="unfinished"/>
+      <translation>Máy chủ FTP trả về lỗi ({code})</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="7"/>
       <source>FTP 错误：{detail}</source>
-      <translation type="unfinished"/>
+      <translation>Lỗi FTP: {detail}</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="8"/>
       <source>当前 FTP 路径既不是普通文件，也不是目录</source>
-      <translation type="unfinished"/>
+      <translation>Đường dẫn FTP hiện tại không phải là một tệp thông thường cũng không phải là một thư mục</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="9"/>
       <source>该 FTP 目录中没有可下载的普通文件</source>
-      <translation type="unfinished"/>
+      <translation>Hiện không có tệp tin thông thường nào để tải xuống trong thư mục FTP này</translation>
     </message>
     <message>
       <location filename="../../../features/ftp_pack/i18n.py" line="10"/>
