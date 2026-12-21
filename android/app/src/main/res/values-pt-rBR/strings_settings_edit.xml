@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">Salvando…</string>
+    <string name="settings_edit_failed">Falha ao salvar, a entrada foi mantida. Toque em salvar novamente para tentar.</string>
+    <string name="settings_edit_discard_title">Descartar alterações não salvas?</string>
+    <string name="settings_edit_discard_message">Ao voltar, as alterações desta edição não serão salvas.</string>
+    <string name="settings_edit_discard">Descartar alterações</string>
+    <string name="settings_edit_continue">Continuar editando</string>
+    <string name="identity_profile_inherit">Seguir padrão global</string>
+    <string name="identity_profile_latest">%1$s (mais recente)</string>
+    <string name="identity_profile_version">Versão</string>
+    <string name="settings_reassign_size">Tamanho mínimo de realocação</string>
+    <string name="settings_preserve_modified">Preservar data de modificação do arquivo</string>
+    <string name="settings_preserve_modified_desc">Usar hora Last-Modified fornecida pelo servidor após o download</string>
+    <string name="settings_external_task">Ao receber uma tarefa externa</string>
+    <string name="settings_external_task_desc">Aplica-se a tarefas enviadas pela extensão do navegador, pelo Aria2 RPC ou por outros aplicativos</string>
+    <string name="settings_external_task_start">Iniciar o download diretamente</string>
+    <string name="settings_external_task_edit">Confirmar em uma janela antes de baixar</string>
+    <string name="settings_use_last_folder">Lembrar o último caminho de download usado</string>
+    <string name="settings_use_last_folder_desc">Novas tarefas usam por padrão a última pasta de download; sem registro, usa-se o caminho de download padrão</string>
+</resources>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
+    <string name="settings_action_save">حفظ</string>
+    <string name="settings_action_create">إنشاء</string>
+    <!-- 分类管理 -->
+    <string name="category_manage">إدارة الفئات</string>
+    <string name="category_enabled">تفعيل الفئات</string>
+    <string name="category_enabled_desc">الفرز التلقائي في المجلدات الفرعية المقابلة بناءًا على نوع المِلَفّ</string>
+    <string name="category_list">قائمة الفئات</string>
+    <string name="category_add">إضافة فئة</string>
+    <string name="category_edit">تعديل الفئة</string>
+    <string name="category_reset">استعادة الفئة الافتراضية</string>
+    <string name="category_reset_message">سيتم إلغاء جميع الفئات المخصصة والعودة إلى الفئات المدمجة؛ ولا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="category_remove_title">هل تريد حذف \"%1$s\"؟</string>
+    <string name="category_remove_message">ستصبح المهام المُدرجة ضمن هذه الفئة غير مصنفة. لن يتم حذف المهام أو الملفات.</string>
+    <string name="category_no_extension">لم يتم تحديد امتداد للملف</string>
+    <string name="category_default_folder">استخدام مجلد التنزيل الافتراضي</string>
+    <string name="category_follow_default_desc">يتغير هذا عندما يتم تغيير مجلد التنزيلات</string>
+    <string name="category_subfolder">المجلدات الفرعية</string>
+    <string name="category_subfolder_desc">سيؤدي ترك هذا الحقل فارغًا إلى تنزيل المِلَفّ مباشرةً إلى مجلد التنزيلات</string>
+    <string name="category_name">الاسم</string>
+    <string name="category_name_required">الرجاء إدخال اسم الفئة</string>
+    <string name="category_extensions">امتداد</string>
+    <string name="category_extensions_desc">استخدم الفواصل لفصل الأحرف؛ لا حاجة إلى النِّقَاط</string>
+    <string name="category_icon">أيقونة</string>
+    <string name="category_folder">دليل التنزيلات</string>
+    <string name="category_icon_video">فيديو</string>
+    <string name="category_icon_audio">أوديو</string>
+    <string name="category_icon_image">صورة</string>
+    <string name="category_icon_subtitle">ترجمة</string>
+    <string name="category_icon_document">وثيقة</string>
+    <string name="category_icon_archive">مِلَفّ مضغوط</string>
+    <string name="category_icon_program">برنامَج</string>
+    <string name="category_icon_other">آخر</string>
+    <string name="category_icon_book">كُتُب</string>
+    <string name="category_icon_code">كود</string>
+    <string name="category_icon_game">لُعْبَة</string>
+    <string name="category_icon_link">رابط</string>
+    <string name="category_icon_dataset">مجموعة بيانات</string>
+    <!-- 身份模拟 -->
+    <string name="identity_default_profile">ملف تعريف العميل الافتراضي</string>
+    <string name="identity_profile_auto">تلقائي</string>
+    <string name="identity_profile_raw">بلا تمويه</string>
+    <string name="identity_rules">قواعد الهوية</string>
+    <string name="identity_rules_desc">تُطبَّق أول قاعدة مفعّلة مطابقة بالترتيب، وتحدد ملف تعريف العميل وUser-Agent</string>
+    <string name="identity_rule_add">إضافة إعداد مسبق</string>
+    <string name="identity_rule_edit">تعديل القاعدة</string>
+    <string name="identity_rule_name">الاسم</string>
+    <string name="identity_rule_remove_title">حذف الإعداد المسبق</string>
+    <string name="identity_rule_remove_message">هل تريد حذف القاعدة \"%1$s\"؟</string>
+    <string name="identity_user_agent">User-Agent</string>
+    <string name="identity_user_agent_desc">اتركه فارغًا لاستخدام User-Agent الخاص بملف تعريف العميل</string>
+    <string name="identity_hosts">النطاقات المطابقة</string>
+    <string name="identity_hosts_desc">نطاق واحد في كل سطر. يطابق ‎*.example.com‎ النطاق example.com ونطاقاته الفرعية، ولا يُدعم استخدام أحرف البدل في مواضع أخرى.</string>
+    <string name="identity_headers_presets">الإعدادات المسبقة لرؤوس الطلبات</string>
+    <string name="identity_headers_presets_desc">تستخدم المهام الجديدة مجموعة رؤوس الطلبات المحددة هذه</string>
+    <string name="identity_headers_preset_add">إضافة إعداد مسبق</string>
+    <string name="identity_headers_preset_edit">تعديل الإعداد المسبق</string>
+    <string name="identity_headers_preset_name">الاسم</string>
+    <string name="identity_headers_count">%1$d من رؤوس الطلبات</string>
+    <string name="identity_headers_preset_remove_title">حذف الإعداد المسبق</string>
+    <string name="identity_headers_preset_remove_message">هل تريد حذف الإعداد المسبق \"%1$s\"؟</string>
+    <string name="identity_header_name">الاسم</string>
+    <string name="identity_header_value">القيمة</string>
+    <string name="identity_header_add">إضافة رأس طلب</string>
+</resources>

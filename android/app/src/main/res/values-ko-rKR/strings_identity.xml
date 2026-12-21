@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
+    <string name="settings_action_save">저장</string>
+    <string name="settings_action_create">만들기</string>
+    <!-- 分类管理 -->
+    <string name="category_manage">분류 관리</string>
+    <string name="category_enabled">분류 사용</string>
+    <string name="category_enabled_desc">파일 유형에 따라 해당 하위 디렉터리로 자동 정리</string>
+    <string name="category_list">분류 목록</string>
+    <string name="category_add">분류 추가</string>
+    <string name="category_edit">분류 편집</string>
+    <string name="category_reset">기본 분류 복원</string>
+    <string name="category_reset_message">모든 사용자 지정 분류를 버리고 내장 분류로 복원합니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="category_remove_title">\"%1$s\"을(를) 삭제할까요?</string>
+    <string name="category_remove_message">이 분류가 지정된 작업은 미분류로 변경됩니다. 작업과 파일은 삭제되지 않습니다.</string>
+    <string name="category_no_extension">확장자 없음</string>
+    <string name="category_default_folder">기본 다운로드 디렉터리 사용</string>
+    <string name="category_follow_default_desc">다운로드 디렉터리가 변경되면 여기도 함께 변경됩니다</string>
+    <string name="category_subfolder">하위 폴더</string>
+    <string name="category_subfolder_desc">비워 두면 다운로드 디렉터리에 바로 다운로드합니다</string>
+    <string name="category_name">이름</string>
+    <string name="category_name_required">분류 이름을 입력하세요</string>
+    <string name="category_extensions">확장자</string>
+    <string name="category_extensions_desc">쉼표로 구분하며 점은 쓰지 않아도 됩니다</string>
+    <string name="category_icon">아이콘</string>
+    <string name="category_folder">다운로드 디렉터리</string>
+    <string name="category_icon_video">동영상</string>
+    <string name="category_icon_audio">오디오</string>
+    <string name="category_icon_image">이미지</string>
+    <string name="category_icon_subtitle">자막</string>
+    <string name="category_icon_document">문서</string>
+    <string name="category_icon_archive">압축 파일</string>
+    <string name="category_icon_program">프로그램</string>
+    <string name="category_icon_other">기타</string>
+    <string name="category_icon_book">도서</string>
+    <string name="category_icon_code">코드</string>
+    <string name="category_icon_game">게임</string>
+    <string name="category_icon_link">링크</string>
+    <string name="category_icon_dataset">데이터 세트</string>
+    <!-- 身份模拟 -->
+    <string name="identity_default_profile">기본 클라이언트 프로필</string>
+    <string name="identity_profile_auto">자동</string>
+    <string name="identity_profile_raw">시뮬레이션 안 함</string>
+    <string name="identity_rules">신원 규칙</string>
+    <string name="identity_rules_desc">순서대로 처음 일치하는 활성화된 규칙을 사용하여 클라이언트 프로필과 User-Agent를 적용합니다</string>
+    <string name="identity_rule_add">프리셋 추가</string>
+    <string name="identity_rule_edit">규칙 편집</string>
+    <string name="identity_rule_name">이름</string>
+    <string name="identity_rule_remove_title">프리셋 삭제</string>
+    <string name="identity_rule_remove_message">규칙 \"%1$s\"을(를) 삭제하시겠습니까?</string>
+    <string name="identity_user_agent">User-Agent</string>
+    <string name="identity_user_agent_desc">비워 두면 클라이언트 프로필에 내장된 User-Agent를 사용합니다</string>
+    <string name="identity_hosts">일치 도메인</string>
+    <string name="identity_hosts_desc">한 줄에 하나의 도메인. *.example.com은 example.com 및 하위 도메인과 일치합니다. 다른 위치의 와일드카드는 지원되지 않습니다.</string>
+    <string name="identity_headers_presets">요청 헤더 프리셋</string>
+    <string name="identity_headers_presets_desc">새 작업은 선택된 이 요청 헤더 그룹을 사용합니다</string>
+    <string name="identity_headers_preset_add">프리셋 추가</string>
+    <string name="identity_headers_preset_edit">프리셋 편집</string>
+    <string name="identity_headers_preset_name">이름</string>
+    <string name="identity_headers_count">요청 헤더 %1$d개</string>
+    <string name="identity_headers_preset_remove_title">프리셋 삭제</string>
+    <string name="identity_headers_preset_remove_message">프리셋 \"%1$s\"을(를) 삭제하시겠습니까?</string>
+    <string name="identity_header_name">이름</string>
+    <string name="identity_header_value">값</string>
+    <string name="identity_header_add">요청 헤더 추가</string>
+</resources>

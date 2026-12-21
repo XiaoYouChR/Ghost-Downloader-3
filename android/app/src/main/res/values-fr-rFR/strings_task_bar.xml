@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="task_bar_speed">Vitesse de téléchargement totale %1$s</string>
+    <string name="task_bar_start_all">Tout démarrer</string>
+    <string name="task_bar_start_selected">Démarrer la sélection (%1$d)</string>
+    <string name="task_bar_pause_all">Tout mettre en pause</string>
+    <string name="task_bar_pause_selected">Mettre la sélection en pause (%1$d)</string>
+    <string name="task_bar_speed_limited">Vitesse de téléchargement totale %1$s, limitée à %2$s</string>
+    <string name="task_bar_edit_speed_limit">Modifier la limite de vitesse</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">Cari pengaturan...</string>
+    <string name="settings_search_empty">Pengaturan yang cocok tidak ditemukan</string>
+    <string name="settings_section_identity">Profil Klien</string>
+    <string name="settings_packs_empty">Belum ada plugin download yang dimuat</string>
+    <string name="settings_pack_info">Detail paket fitur</string>
+    <string name="settings_group_download">Download &amp; Koneksi</string>
+    <string name="settings_group_app">Aplikasi</string>
+    <string name="settings_summary_download">Lokasi penyimpanan, tugas bersamaan, dan kecepatan</string>
+    <string name="settings_summary_category">Atur file ke folder berbeda berdasarkan jenisnya</string>
+    <string name="settings_summary_network">Koneksi proxy &amp; verifikasi sertifikat</string>
+    <string name="settings_summary_runtimes">Instalasi dan update alat yang dibutuhkan untuk download</string>
+    <string name="settings_summary_service">Ekstensi browser &amp; pemanggilan jarak jauh</string>
+    <string name="settings_summary_permissions">Penyimpanan, notifikasi, dan berjalan di latar belakang</string>
+    <string name="settings_summary_about">Versi aplikasi &amp; proyek open-source</string>
+    <string name="settings_search_clear">Hapus pencarian</string>
+    <string name="settings_feedback">Berikan Masukan</string>
+    <string name="settings_author">Tentang Penulis</string>
+    <string name="settings_author_desc">Buka Profil Penulis</string>
+</resources>

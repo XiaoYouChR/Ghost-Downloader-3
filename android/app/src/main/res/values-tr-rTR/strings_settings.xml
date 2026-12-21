@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>    <string name="settings_section_identity">Kimlik taklidi</string>
+    <string name="settings_feedback">Geri bildirim gönder</string>
+    <string name="settings_author">Yazarı tanı</string>
+    <string name="settings_author_desc">Yazarın profilini aç</string>
+</resources>

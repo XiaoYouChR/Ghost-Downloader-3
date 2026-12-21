@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">저장 중…</string>
+    <string name="settings_edit_failed">저장하지 못했습니다. 입력한 내용은 유지됩니다. 저장을 다시 눌러 재시도하세요.</string>
+    <string name="settings_edit_discard_title">저장하지 않은 변경 사항을 버리시겠습니까?</string>
+    <string name="settings_edit_discard_message">돌아가면 이번 편집 내용은 저장되지 않습니다.</string>
+    <string name="settings_edit_discard">변경 사항 버리기</string>
+    <string name="settings_edit_continue">계속 편집</string>
+    <string name="identity_profile_inherit">전역 기본값 따르기</string>
+    <string name="identity_profile_latest">%1$s(최신)</string>
+    <string name="identity_profile_version">버전</string>
+    <string name="settings_reassign_size">최소 재할당 크기</string>
+    <string name="settings_preserve_modified">파일 수정 시간 유지</string>
+    <string name="settings_preserve_modified_desc">다운로드 완료 후 서버에서 제공한 Last-Modified 시간 사용</string>
+    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
+</resources>

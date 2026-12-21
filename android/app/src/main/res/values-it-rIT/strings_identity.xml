@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
+    <string name="settings_action_save">Salva</string>
+    <string name="settings_action_create">Crea</string>
+    <!-- 分类管理 -->
+    <string name="category_manage">Gestione categorie</string>
+    <string name="category_enabled">Abilita categorie</string>
+    <string name="category_enabled_desc">Ordina automaticamente in sottocartelle per tipo di file</string>
+    <string name="category_list">Elenco categorie</string>
+    <string name="category_add">Aggiungi categoria</string>
+    <string name="category_edit">Modifica categoria</string>
+    <string name="category_reset">Ripristina categorie predefinite</string>
+    <string name="category_reset_message">Tutte le categorie personalizzate verranno eliminate e ripristinate quelle integrate; l\'operazione non può essere annullata.</string>
+    <string name="category_remove_title">Eliminare \"%1$s\"?</string>
+    <string name="category_remove_message">Le attività con questa categoria diventeranno senza categoria. Le attività e i file non verranno eliminati.</string>
+    <string name="category_no_extension">Nessuna estensione impostata</string>
+    <string name="category_default_folder">Usa la cartella di download predefinita</string>
+    <string name="category_follow_default_desc">Segue le modifiche alla cartella di download</string>
+    <string name="category_subfolder">Sottocartella</string>
+    <string name="category_subfolder_desc">Lascia vuoto per scaricare direttamente nella cartella di download</string>
+    <string name="category_name">Nome</string>
+    <string name="category_name_required">Inserisci il nome della categoria</string>
+    <string name="category_extensions">Estensioni</string>
+    <string name="category_extensions_desc">Separate da virgole, senza punto</string>
+    <string name="category_icon">Icona</string>
+    <string name="category_folder">Cartella di download</string>
+    <string name="category_icon_video">Video</string>
+    <string name="category_icon_audio">Audio</string>
+    <string name="category_icon_image">Immagine</string>
+    <string name="category_icon_subtitle">Sottotitolo</string>
+    <string name="category_icon_document">Documento</string>
+    <string name="category_icon_archive">Archivio</string>
+    <string name="category_icon_program">Programma</string>
+    <string name="category_icon_other">Altro</string>
+    <string name="category_icon_book">Libro</string>
+    <string name="category_icon_code">Codice</string>
+    <string name="category_icon_game">Gioco</string>
+    <string name="category_icon_link">Link</string>
+    <string name="category_icon_dataset">Dataset</string>
+    <!-- 身份模拟 -->
+    <string name="identity_default_profile">Profilo client predefinito</string>
+    <string name="identity_profile_auto">Automatico</string>
+    <string name="identity_profile_raw">Nessuna simulazione</string>
+    <string name="identity_rules">Regole di identità</string>
+    <string name="identity_rules_desc">Usa in ordine la prima regola abilitata corrispondente, applicando il profilo client e lo User-Agent</string>
+    <string name="identity_rule_add">Aggiungi preset</string>
+    <string name="identity_rule_edit">Modifica regola</string>
+    <string name="identity_rule_name">Nome</string>
+    <string name="identity_rule_remove_title">Elimina preset</string>
+    <string name="identity_rule_remove_message">Eliminare la regola \"%1$s\"?</string>
+    <string name="identity_user_agent">User-Agent</string>
+    <string name="identity_user_agent_desc">Lascia vuoto per usare lo User-Agent integrato nel profilo client</string>
+    <string name="identity_hosts">Domini corrispondenti</string>
+    <string name="identity_hosts_desc">Un dominio per riga. *.example.com corrisponde a example.com e ai suoi sottodomini; i caratteri jolly in altre posizioni non sono supportati.</string>
+    <string name="identity_headers_presets">Preset delle intestazioni di richiesta</string>
+    <string name="identity_headers_presets_desc">Le nuove attività usano il gruppo di preset selezionato</string>
+    <string name="identity_headers_preset_add">Aggiungi preset</string>
+    <string name="identity_headers_preset_edit">Modifica preset</string>
+    <string name="identity_headers_preset_name">Nome</string>
+    <string name="identity_headers_count">%1$d intestazioni</string>
+    <string name="identity_headers_preset_remove_title">Elimina preset</string>
+    <string name="identity_headers_preset_remove_message">Eliminare il preset \"%1$s\"?</string>
+    <string name="identity_header_name">Nome</string>
+    <string name="identity_header_value">Valore</string>
+    <string name="identity_header_add">Aggiungi intestazione</string>
+</resources>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
+    <string name="settings_action_save">Lưu</string>
+    <string name="settings_action_create">Tạo</string>
+    <!-- 分类管理 -->
+    <string name="category_manage">Quản lý danh mục</string>
+    <string name="category_enabled">Bật danh mục</string>
+    <string name="category_enabled_desc">Tự động phân loại vào thư mục con theo loại tệp</string>
+    <string name="category_list">Danh sách danh mục</string>
+    <string name="category_add">Thêm danh mục</string>
+    <string name="category_edit">Sửa danh mục</string>
+    <string name="category_reset">Khôi phục danh mục mặc định</string>
+    <string name="category_reset_message">Mọi danh mục tùy chỉnh sẽ bị xóa và khôi phục về mặc định. Thao tác này không thể hoàn tác.</string>
+    <string name="category_remove_title">Xóa \"%1$s\"?</string>
+    <string name="category_remove_message">Các tác vụ thuộc danh mục này sẽ chuyển thành chưa phân loại. Tác vụ và tệp sẽ không bị xóa.</string>
+    <string name="category_no_extension">Chưa đặt phần mở rộng</string>
+    <string name="category_default_folder">Dùng thư mục tải mặc định</string>
+    <string name="category_follow_default_desc">Tự động cập nhật khi thư mục tải thay đổi</string>
+    <string name="category_subfolder">Thư mục con</string>
+    <string name="category_subfolder_desc">Bỏ trống nếu muốn tải thẳng vào thư mục lưu</string>
+    <string name="category_name">Tên</string>
+    <string name="category_name_required">Vui lòng nhập tên danh mục</string>
+    <string name="category_extensions">Phần mở rộng</string>
+    <string name="category_extensions_desc">Phân cách bằng dấu phẩy, không cần dấu chấm</string>
+    <string name="category_icon">Biểu tượng</string>
+    <string name="category_folder">Thư mục tải</string>
+    <string name="category_icon_video">Video</string>
+    <string name="category_icon_audio">Âm thanh</string>
+    <string name="category_icon_image">Hình ảnh</string>
+    <string name="category_icon_subtitle">Phụ đề</string>
+    <string name="category_icon_document">Tài liệu</string>
+    <string name="category_icon_archive">Tệp nén</string>
+    <string name="category_icon_program">Chương trình</string>
+    <string name="category_icon_other">Khác</string>
+    <string name="category_icon_book">Sách</string>
+    <string name="category_icon_code">Mã nguồn</string>
+    <string name="category_icon_game">Trò chơi</string>
+    <string name="category_icon_link">Liên kết</string>
+    <string name="category_icon_dataset">Tập dữ liệu</string>
+    <!-- 身份模拟 -->
+    <string name="identity_default_profile">Cấu hình máy khách mặc định</string>
+    <string name="identity_profile_auto">Tự động</string>
+    <string name="identity_profile_raw">Không giả lập</string>
+    <string name="identity_rules">Quy tắc danh tính</string>
+    <string name="identity_rules_desc">Áp dụng quy tắc đang bật đầu tiên khớp theo thứ tự, dùng cấu hình máy khách và User-Agent của quy tắc đó</string>
+    <string name="identity_rule_add">Thêm mẫu</string>
+    <string name="identity_rule_edit">Sửa quy tắc</string>
+    <string name="identity_rule_name">Tên</string>
+    <string name="identity_rule_remove_title">Xóa mẫu</string>
+    <string name="identity_rule_remove_message">Xóa quy tắc \"%1$s\"?</string>
+    <string name="identity_user_agent">User-Agent</string>
+    <string name="identity_user_agent_desc">Bỏ trống để dùng User-Agent mặc định của cấu hình máy khách</string>
+    <string name="identity_hosts">Tên miền khớp</string>
+    <string name="identity_hosts_desc">Mỗi dòng một tên miền. *.example.com khớp cả example.com và các tên miền phụ; không hỗ trợ ký tự đại diện ở vị trí khác.</string>
+    <string name="identity_headers_presets">Mẫu Header</string>
+    <string name="identity_headers_presets_desc">Tác vụ mới sẽ dùng nhóm Header đã chọn</string>
+    <string name="identity_headers_preset_add">Thêm mẫu</string>
+    <string name="identity_headers_preset_edit">Sửa mẫu</string>
+    <string name="identity_headers_preset_name">Tên</string>
+    <string name="identity_headers_count">%1$d Header</string>
+    <string name="identity_headers_preset_remove_title">Xóa mẫu</string>
+    <string name="identity_headers_preset_remove_message">Xóa mẫu \"%1$s\"?</string>
+    <string name="identity_header_name">Tên</string>
+    <string name="identity_header_value">Giá trị</string>
+    <string name="identity_header_add">Thêm Header</string>
+</resources>

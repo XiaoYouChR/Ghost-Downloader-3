@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
+    <string name="settings_action_save">Simpan</string>
+    <string name="settings_action_create">Buat</string>
+    <!-- 分类管理 -->
+    <string name="category_manage">Manajemen kategori</string>
+    <string name="category_enabled">Aktifkan kategori</string>
+    <string name="category_enabled_desc">Urutkan otomatis ke subdirektori berdasarkan jenis file</string>
+    <string name="category_list">Daftar kategori</string>
+    <string name="category_add">Tambah kategori</string>
+    <string name="category_edit">Edit kategori</string>
+    <string name="category_reset">Pulihkan kategori default</string>
+    <string name="category_reset_message">Semua kategori kustom akan dibuang dan dipulihkan ke kategori bawaan. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="category_remove_title">Hapus \"%1$s\"?</string>
+    <string name="category_remove_message">Tugas dengan kategori ini akan menjadi tanpa kategori. Tugas dan file tidak akan dihapus.</string>
+    <string name="category_no_extension">Ekstensi belum diatur</string>
+    <string name="category_default_folder">Gunakan direktori unduhan default</string>
+    <string name="category_follow_default_desc">Ikuti perubahan direktori unduhan</string>
+    <string name="category_subfolder">Subfolder</string>
+    <string name="category_subfolder_desc">Biarkan kosong untuk mengunduh langsung ke direktori unduhan</string>
+    <string name="category_name">Nama</string>
+    <string name="category_name_required">Masukkan nama kategori</string>
+    <string name="category_extensions">Ekstensi</string>
+    <string name="category_extensions_desc">Dipisahkan koma, tidak perlu titik</string>
+    <string name="category_icon">Ikon</string>
+    <string name="category_folder">Direktori unduhan</string>
+    <string name="category_icon_video">Video</string>
+    <string name="category_icon_audio">Audio</string>
+    <string name="category_icon_image">Gambar</string>
+    <string name="category_icon_subtitle">Subtitle</string>
+    <string name="category_icon_document">Dokumen</string>
+    <string name="category_icon_archive">Arsip</string>
+    <string name="category_icon_program">Program</string>
+    <string name="category_icon_other">Lainnya</string>
+    <string name="category_icon_book">Buku</string>
+    <string name="category_icon_code">Kode</string>
+    <string name="category_icon_game">Game</string>
+    <string name="category_icon_link">Tautan</string>
+    <string name="category_icon_dataset">Dataset</string>
+    <!-- 身份模拟 -->
+    <string name="identity_default_profile">Profil klien default</string>
+    <string name="identity_profile_auto">Otomatis</string>
+    <string name="identity_profile_raw">Tanpa simulasi</string>
+    <string name="identity_rules">Aturan identitas</string>
+    <string name="identity_rules_desc">Gunakan aturan aktif pertama yang cocok secara berurutan, terapkan profil klien dan User-Agent</string>
+    <string name="identity_rule_add">Tambah Preset</string>
+    <string name="identity_rule_edit">Edit aturan</string>
+    <string name="identity_rule_name">Nama</string>
+    <string name="identity_rule_remove_title">Hapus Preset</string>
+    <string name="identity_rule_remove_message">Hapus aturan \"%1$s\"?</string>
+    <string name="identity_user_agent">User-Agent</string>
+    <string name="identity_user_agent_desc">Biarkan kosong untuk menggunakan User-Agent bawaan profil klien</string>
+    <string name="identity_hosts">Domain yang cocok</string>
+    <string name="identity_hosts_desc">Satu domain per baris. *.example.com cocok dengan example.com dan subdomainnya; wildcard di posisi lain tidak didukung.</string>
+    <string name="identity_headers_presets">Preset header permintaan</string>
+    <string name="identity_headers_presets_desc">Tugas baru menggunakan grup header yang dipilih</string>
+    <string name="identity_headers_preset_add">Tambah preset</string>
+    <string name="identity_headers_preset_edit">Edit preset</string>
+    <string name="identity_headers_preset_name">Nama</string>
+    <string name="identity_headers_count">%1$d header</string>
+    <string name="identity_headers_preset_remove_title">Hapus preset</string>
+    <string name="identity_headers_preset_remove_message">Hapus preset \"%1$s\"?</string>
+    <string name="identity_header_name">Nama</string>
+    <string name="identity_header_value">Nilai</string>
+    <string name="identity_header_add">Tambah header</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">Wird gespeichert…</string>
+    <string name="settings_edit_failed">Speichern fehlgeschlagen, Eingaben wurden beibehalten. Bitte erneut auf Speichern tippen.</string>
+    <string name="settings_edit_discard_title">Nicht gespeicherte Änderungen verwerfen?</string>
+    <string name="settings_edit_discard_message">Nach der Rückkehr werden die Änderungen dieser Bearbeitung nicht gespeichert.</string>
+    <string name="settings_edit_discard">Änderungen verwerfen</string>
+    <string name="settings_edit_continue">Weiter bearbeiten</string>
+    <string name="identity_profile_inherit">Globalem Standard folgen</string>
+    <string name="identity_profile_latest">%1$s (neueste)</string>
+    <string name="identity_profile_version">Version</string>
+    <string name="settings_reassign_size">Minimale Neuzuweisungsgröße</string>
+    <string name="settings_preserve_modified">Dateiänderungszeit beibehalten</string>
+    <string name="settings_preserve_modified_desc">Nach Abschluss des Downloads die vom Server bereitgestellte Last-Modified-Zeit verwenden</string>
+    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
+</resources>

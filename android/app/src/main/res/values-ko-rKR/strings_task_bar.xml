@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="task_bar_speed">총 다운로드 속도 %1$s</string>
+    <string name="task_bar_start_all">모두 시작</string>
+    <string name="task_bar_start_selected">선택 항목 시작 (%1$d)</string>
+    <string name="task_bar_pause_all">모두 일시정지</string>
+    <string name="task_bar_pause_selected">선택 항목 일시정지 (%1$d)</string>
+    <string name="task_bar_speed_limited">총 다운로드 속도 %1$s, 제한 속도 %2$s</string>
+    <string name="task_bar_edit_speed_limit">속도 제한 변경</string>
+</resources>

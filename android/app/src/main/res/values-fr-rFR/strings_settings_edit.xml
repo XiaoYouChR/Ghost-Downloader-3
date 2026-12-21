@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">Enregistrement…</string>
+    <string name="settings_edit_failed">Échec de l\'enregistrement, saisie conservée. Veuillez appuyer à nouveau sur enregistrer pour réessayer.</string>
+    <string name="settings_edit_discard_title">Abandonner les modifications non enregistrées ?</string>
+    <string name="settings_edit_discard_message">Après le retour, les modifications de cette édition ne seront pas enregistrées.</string>
+    <string name="settings_edit_discard">Abandonner les modifications</string>
+    <string name="settings_edit_continue">Continuer la modification</string>
+    <string name="identity_profile_inherit">Suivre la valeur globale par défaut</string>
+    <string name="identity_profile_latest">%1$s (dernière version)</string>
+    <string name="identity_profile_version">Version</string>
+    <string name="settings_reassign_size">Taille minimale de réaffectation</string>
+    <string name="settings_preserve_modified">Conserver la date de modification du fichier</string>
+    <string name="settings_preserve_modified_desc">Utiliser l\'heure Last-Modified fournie par le serveur après le téléchargement</string>
+    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
+</resources>

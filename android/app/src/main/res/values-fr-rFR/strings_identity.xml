@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
+    <string name="settings_action_save">Enregistrer</string>
+    <string name="settings_action_create">Créer</string>
+    <!-- 分类管理 -->
+    <string name="category_manage">Gestion des catégories</string>
+    <string name="category_enabled">Activer les catégories</string>
+    <string name="category_enabled_desc">Classer automatiquement dans des sous-dossiers selon le type de fichier</string>
+    <string name="category_list">Liste des catégories</string>
+    <string name="category_add">Ajouter une catégorie</string>
+    <string name="category_edit">Modifier la catégorie</string>
+    <string name="category_reset">Rétablir les catégories par défaut</string>
+    <string name="category_reset_message">Toutes les catégories personnalisées seront supprimées et les catégories intégrées restaurées. Cette action est irréversible.</string>
+    <string name="category_remove_title">Supprimer \"%1$s\" ?</string>
+    <string name="category_remove_message">Les tâches associées à cette catégorie deviendront non classées. Les tâches et fichiers ne seront pas supprimés.</string>
+    <string name="category_no_extension">Aucune extension définie</string>
+    <string name="category_default_folder">Utiliser le dossier de téléchargement par défaut</string>
+    <string name="category_follow_default_desc">Suivre les modifications du dossier de téléchargement</string>
+    <string name="category_subfolder">Sous-dossier</string>
+    <string name="category_subfolder_desc">Laisser vide pour télécharger directement dans le dossier de téléchargement</string>
+    <string name="category_name">Nom</string>
+    <string name="category_name_required">Veuillez saisir le nom de la catégorie</string>
+    <string name="category_extensions">Extensions</string>
+    <string name="category_extensions_desc">Séparées par des virgules, sans point</string>
+    <string name="category_icon">Icône</string>
+    <string name="category_folder">Dossier de téléchargement</string>
+    <string name="category_icon_video">Vidéo</string>
+    <string name="category_icon_audio">Audio</string>
+    <string name="category_icon_image">Image</string>
+    <string name="category_icon_subtitle">Sous-titres</string>
+    <string name="category_icon_document">Document</string>
+    <string name="category_icon_archive">Archive</string>
+    <string name="category_icon_program">Programme</string>
+    <string name="category_icon_other">Autre</string>
+    <string name="category_icon_book">Livre</string>
+    <string name="category_icon_code">Code</string>
+    <string name="category_icon_game">Jeu</string>
+    <string name="category_icon_link">Lien</string>
+    <string name="category_icon_dataset">Jeu de données</string>
+    <!-- 身份模拟 -->
+    <string name="identity_default_profile">Profil client par défaut</string>
+    <string name="identity_profile_auto">Automatique</string>
+    <string name="identity_profile_raw">Aucune simulation</string>
+    <string name="identity_rules">Règles d\'identité</string>
+    <string name="identity_rules_desc">Utiliser la première règle activée correspondante dans l\'ordre, en appliquant le profil client et le User-Agent</string>
+    <string name="identity_rule_add">Ajouter un préréglage</string>
+    <string name="identity_rule_edit">Modifier la règle</string>
+    <string name="identity_rule_name">Nom</string>
+    <string name="identity_rule_remove_title">Supprimer le préréglage</string>
+    <string name="identity_rule_remove_message">Supprimer la règle \"%1$s\" ?</string>
+    <string name="identity_user_agent">User-Agent</string>
+    <string name="identity_user_agent_desc">Laisser vide pour utiliser le User-Agent intégré du profil client</string>
+    <string name="identity_hosts">Domaines correspondants</string>
+    <string name="identity_hosts_desc">Un domaine par ligne. *.example.com correspond à example.com et à ses sous-domaines ; les jokers ailleurs ne sont pas pris en charge.</string>
+    <string name="identity_headers_presets">Préréglages d\'en-têtes de requête</string>
+    <string name="identity_headers_presets_desc">Les nouvelles tâches utilisent le groupe de préréglages sélectionné</string>
+    <string name="identity_headers_preset_add">Ajouter un préréglage</string>
+    <string name="identity_headers_preset_edit">Modifier le préréglage</string>
+    <string name="identity_headers_preset_name">Nom</string>
+    <string name="identity_headers_count">%1$d en-têtes</string>
+    <string name="identity_headers_preset_remove_title">Supprimer le préréglage</string>
+    <string name="identity_headers_preset_remove_message">Supprimer le préréglage \"%1$s\" ?</string>
+    <string name="identity_header_name">Nom</string>
+    <string name="identity_header_value">Valeur</string>
+    <string name="identity_header_add">Ajouter un en-tête</string>
+</resources>

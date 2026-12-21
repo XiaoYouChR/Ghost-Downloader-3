@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">البحث في الإعدادات…</string>
+    <string name="settings_search_empty">لم يتم العثور على إعدادات مطابقة</string>
+    <string name="settings_section_identity">محاكاة الهوية</string>
+    <string name="settings_packs_empty">لا توجد إضافات تنزيل محمّلة</string>
+    <string name="settings_pack_info">تفاصيل حزمة الميزات</string>
+    <string name="settings_group_download">التنزيل والاتصال</string>
+    <string name="settings_group_app">التطبيق</string>
+    <string name="settings_summary_download">موقع الحفظ والمهام المتزامنة والسرعة</string>
+    <string name="settings_summary_category">توزيع الملفات على مجلدات مختلفة حسب نوعها</string>
+    <string name="settings_summary_network">الاتصال عبر الوكيل والتحقق من الشهادات</string>
+    <string name="settings_summary_runtimes">تثبيت وتحديث الأدوات اللازمة للتنزيل</string>
+    <string name="settings_summary_service">إضافة المتصفح والاستدعاء عن بُعد</string>
+    <string name="settings_summary_permissions">التخزين والإشعارات والتشغيل في الخلفية</string>
+    <string name="settings_summary_about">إصدار التطبيق والمشروع مفتوح المصدر</string>
+    <string name="settings_search_clear">مسح البحث</string>
+    <string name="settings_feedback">تقديم ملاحظات</string>
+    <string name="settings_author">التعرّف على المؤلف</string>
+    <string name="settings_author_desc">فتح المساحة الشخصية للمؤلف</string>
+</resources>

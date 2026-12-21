@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">Menyimpan…</string>
+    <string name="settings_edit_failed">Gagal menyimpan, input dipertahankan. Silakan ketuk simpan lagi untuk mencoba ulang.</string>
+    <string name="settings_edit_discard_title">Buang perubahan yang belum disimpan?</string>
+    <string name="settings_edit_discard_message">Setelah kembali, perubahan dari edit ini tidak akan disimpan.</string>
+    <string name="settings_edit_discard">Buang perubahan</string>
+    <string name="settings_edit_continue">Lanjutkan mengedit</string>
+    <string name="identity_profile_inherit">Ikuti default global</string>
+    <string name="identity_profile_latest">%1$s (terbaru)</string>
+    <string name="identity_profile_version">Versi</string>
+    <string name="settings_reassign_size">Ukuran realokasi minimum</string>
+    <string name="settings_preserve_modified">Pertahankan waktu modifikasi file</string>
+    <string name="settings_preserve_modified_desc">Gunakan waktu Last-Modified dari server setelah unduhan selesai</string>
+    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
+</resources>

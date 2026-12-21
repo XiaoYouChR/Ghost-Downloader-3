@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>    <string name="settings_section_identity">Profil Klien</string>
+    <string name="settings_feedback">Beri Maklum Balas</string>
+    <string name="settings_author">Perihal Pengarang</string>
+    <string name="settings_author_desc">Buka Profil Pengarang</string>
+</resources>

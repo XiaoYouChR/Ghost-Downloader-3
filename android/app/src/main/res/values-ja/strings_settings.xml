@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_hint">設定を検索…</string>
+    <string name="settings_search_empty">一致する設定が見つかりません</string>
+    <string name="settings_section_identity">ユーザーエージェントをシミュレート</string>
+    <string name="settings_packs_empty">読み込まれたダウンロードプラグインはありません</string>
+    <string name="settings_pack_info">機能パックの詳細</string>
+    <string name="settings_group_download">ダウンロードと接続</string>
+    <string name="settings_group_app">アプリ</string>
+    <string name="settings_summary_download">保存先、同時タスク数と速度</string>
+    <string name="settings_summary_category">ファイルの種類ごとに保存先を振り分け</string>
+    <string name="settings_summary_network">プロキシ接続と証明書の検証</string>
+    <string name="settings_summary_runtimes">必要なツールのインストールと更新</string>
+    <string name="settings_summary_service">ブラウザー拡張機能とリモート呼び出し</string>
+    <string name="settings_summary_permissions">ストレージ、通知とバックグラウンド動作</string>
+    <string name="settings_summary_about">アプリのバージョンとソースコード</string>
+    <string name="settings_search_clear">検索をクリア</string>
+    <string name="settings_feedback">フィードバックを提供</string>
+    <string name="settings_author">作者について</string>
+    <string name="settings_author_desc">作者のプロフィールを開く</string>
+</resources>

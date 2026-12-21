@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">جارٍ الحفظ…</string>
+    <string name="settings_edit_failed">تعذّر الحفظ، وقد تم الاحتفاظ بما أدخلته. اضغط حفظ مرة أخرى للمحاولة.</string>
+    <string name="settings_edit_discard_title">تجاهل التعديلات غير المحفوظة؟</string>
+    <string name="settings_edit_discard_message">إذا رجعت الآن فلن يتم حفظ ما عدّلته.</string>
+    <string name="settings_edit_discard">تجاهل التعديلات</string>
+    <string name="settings_edit_continue">متابعة التعديل</string>
+    <string name="identity_profile_inherit">اتباع الإعداد العام الافتراضي</string>
+    <string name="identity_profile_latest">%1$s (الأحدث)</string>
+    <string name="identity_profile_version">الإصدار</string>
+    <string name="settings_reassign_size">الحد الأدنى لحجم إعادة التوزيع</string>
+    <string name="settings_preserve_modified">الاحتفاظ بوقت تعديل الملف</string>
+    <string name="settings_preserve_modified_desc">بعد اكتمال التنزيل، يُستخدم وقت Last-Modified الذي يوفره الخادم</string>
+    <string name="settings_external_task">عند استلام مهمة خارجية</string>
+    <string name="settings_external_task_desc">يسري على المهام الواردة من إضافة المتصفح أو Aria2 RPC أو تطبيقات أخرى</string>
+    <string name="settings_external_task_start">بدء التنزيل مباشرة</string>
+    <string name="settings_external_task_edit">التأكيد في نافذة قبل التنزيل</string>
+    <string name="settings_use_last_folder">تذكّر مسار التنزيل الأخير</string>
+    <string name="settings_use_last_folder_desc">تستخدم المهام الجديدة افتراضيًا آخر مجلد تم التنزيل إليه، وإن لم يوجد سجل فيُستخدم مسار التنزيل الافتراضي</string>
+</resources>

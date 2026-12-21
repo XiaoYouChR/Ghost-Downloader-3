@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_edit_saving">Salvataggio…</string>
+    <string name="settings_edit_failed">Salvataggio non riuscito, input conservato. Tocca di nuovo Salva per riprovare.</string>
+    <string name="settings_edit_discard_title">Scartare le modifiche non salvate?</string>
+    <string name="settings_edit_discard_message">Dopo il ritorno, le modifiche di questa sessione non verranno salvate.</string>
+    <string name="settings_edit_discard">Scarta modifiche</string>
+    <string name="settings_edit_continue">Continua a modificare</string>
+    <string name="identity_profile_inherit">Segui il predefinito globale</string>
+    <string name="identity_profile_latest">%1$s (più recente)</string>
+    <string name="identity_profile_version">Versione</string>
+    <string name="settings_reassign_size">Dimensione minima di riassegnazione</string>
+    <string name="settings_preserve_modified">Conserva l\'ora di modifica del file</string>
+    <string name="settings_preserve_modified_desc">Usa l\'ora Last-Modified fornita dal server al termine del download</string>
+    <string name="settings_external_task">Quando si riceve un\'attività esterna</string>
+    <string name="settings_external_task_desc">Agisce sulle attività inviate dalle estensioni del browser, Aria2 RPC o altre applicazioni</string>
+    <string name="settings_external_task_start">Inizia a scaricare direttamente</string>
+    <string name="settings_external_task_edit">La finestra popup di conferma prima del download</string>
+    <string name="settings_use_last_folder">Ricorda l\'ultimo percorso download usato</string>
+    <string name="settings_use_last_folder_desc">Le nuove attività usano l\'ultima cartella usata per impostazione predefinita e usano il percorso download predefinito quando non è presente alcun record</string>
+</resources>
