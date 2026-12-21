@@ -67,7 +67,6 @@
     <string name="action_resume">Reprendre</string>
     <string name="action_delete">Supprimer</string>
     <string name="notification_preparing">Préparation…</string>
-    <string name="notification_downloading">%1$d tâches, %2$s</string>
     <string name="action_back">Retour</string>
     <string name="value_auto">Auto</string>
     <string name="value_unlimited">Illimité</string>
@@ -152,7 +151,6 @@
     <string name="ytdlp_cookie_imported">Importé</string>
     <string name="ytdlp_cookie_clear">Effacer le cookie</string>
     <string name="ytdlp_cookie_import">Importer le cookie</string>
-    <string name="ytdlp_cookie_hint">Ouvrez YouTube et connectez-vous, appuyez sur F12 pour ouvrir les outils de développement, trouvez n\'importe quelle requête dans l\'onglet Network, copiez la valeur de l\'en-tête Cookie et collez-la ci-dessous.</string>
     <string name="github_enabled">Activer l\'accélérateur GitHub</string>
     <string name="github_enabled_desc">Télécharger les fichiers GitHub via le site proxy choisi, basculer automatiquement vers d\'autres sites ou en direct si indisponible</string>
     <string name="huggingface_enabled">Activer l\'accélérateur HuggingFace</string>
@@ -203,8 +201,6 @@
     <string name="task_upload_time">Envoyé %1$s</string>
     <string name="task_file_count">%1$d fichiers</string>
     <string name="task_detail_name">Nom du fichier</string>
-    <string name="task_detail_url">URL</string>
-    <string name="task_detail_output_path">Chemin de sortie</string>
     <string name="task_detail_created">Créé le</string>
     <string name="task_detail_category">Catégorie</string>
     <string name="task_detail_info">Informations</string>
@@ -260,7 +256,6 @@
     <string name="file_name">Nom du fichier</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">État : non connecté</string>
-    <string name="bili_logged_in">Connecté : %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Importer le cookie</string>
     <string name="bili_cookie_set">Défini</string>
     <string name="bili_cookie_empty">Non défini</string>
@@ -382,8 +377,8 @@
     <string name="notice_retry">Réessayer</string>
     <string name="notice_view">Voir</string>
     <string name="name_conflict_title">\"%1$s\" existe déjà dans le dossier de téléchargement</string>
-    <string name="name_conflict_existing_file">Fichier existant : %1$s, modifié le %2$s</string>
-    <string name="name_conflict_existing_folder">Dossier existant : modifié le %1$s</string>
+    <string name="name_conflict_existing_file">Fichier existant : %1$s · modifié le %2$s</string>
+    <string name="name_conflict_existing_folder">Dossier existant · modifié le %1$s</string>
     <string name="name_conflict_new_file">Nouveau fichier : %1$s</string>
     <string name="name_conflict_unknown_size">Taille inconnue</string>
     <string name="name_conflict_overwrite_hint">L\'écrasement supprime définitivement l\'ancien fichier.</string>
@@ -419,5 +414,4 @@
     <string name="bootstrap_custom_desc">Une par ligne ; ne seront pas écrasées par les mises à jour d\'abonnement</string>
     <string name="bootstrap_save">Enregistrer et mettre à jour</string>
     <string name="notice_restart_required">Prend effet après le redémarrage de l\'application</string>
-    <string name="draft_conflict">Un fichier du même nom existe déjà dans le dossier de téléchargement ; il sera traité selon les paramètres lors du téléchargement</string>
 </resources>

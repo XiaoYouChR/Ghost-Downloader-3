@@ -2,27 +2,14 @@
 <resources>
     <string name="settings_search_hint">搜尋設定…</string>
     <string name="settings_search_empty">未找到符合的設定</string>
-    <string name="settings_section_identity">模擬身分</string>
     <string name="settings_packs_empty">沒有已載入的下載外掛程式</string>
     <string name="settings_pack_info">功能套件詳細資料</string>
     <string name="settings_group_download">下載與連線</string>
     <string name="settings_group_app">應用程式</string>
-    <string name="settings_summary_download">儲存位置、分類、併發與限速</string>
     <string name="settings_summary_category">按檔案類型分發到不同目錄</string>
-    <string name="settings_summary_network">代理、憑證與身分</string>
     <string name="settings_summary_runtimes">下載所需工具的安裝與更新</string>
     <string name="settings_summary_service">瀏覽器擴充功能與遠端呼叫</string>
     <string name="settings_summary_permissions">儲存空間、通知與背景執行</string>
     <string name="settings_summary_about">應用程式版本與開源專案</string>
     <string name="settings_search_clear">清除搜尋</string>
-    <string name="settings_feedback">提供反饋</string>
-    <string name="settings_author">關於作者</string>
-    <string name="settings_author_desc">開啟作者的個人空間</string>
-    <string name="settings_download_files">儲存與行為</string>
-    <string name="settings_download_speed">併發與速度</string>
-    <string name="settings_enabled">已啟用</string>
-    <string name="settings_licenses">開源授權</string>
-    <string name="settings_licenses_app">應用程式授權</string>
-    <string name="settings_licenses_bundled">隨附聲明</string>
-    <string name="settings_licenses_libraries">開源元件</string>
 </resources>

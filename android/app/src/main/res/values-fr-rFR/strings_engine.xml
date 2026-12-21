@@ -109,10 +109,12 @@
     <string name="engine_taskerrors_4cc297f7" formatted="false">No permission to write output file; change the download directory or run as administrator and try again</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">L\'interface du QR code a renvoyé des données incomplètes</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">Aucun paquet d\'installation N_m3u8DL-RE compatible avec {target} n\'a été trouvé</string>
+    <string name="engine_taskerrors_4dfe8b7f" formatted="false">FTP server returned an error ({code})</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">Échec du démarrage de {name} : {detail}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">Fichier de sortie introuvable : {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">Ce torrent est déjà en cours de téléchargement</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Une erreur inattendue s\'est produite : {detail}</string>
+    <string name="engine_taskerrors_5c8d0116" formatted="false">No downloadable regular files found in this FTP directory</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Lien eD2k non valide</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">Le HuggingFace Access Token est invalide ou expiré, veuillez le mettre à jour dans les paramètres</string>
     <string name="engine_taskerrors_636feb01" formatted="false">Connection interrupted; downloaded content has been preserved ({detail})</string>
@@ -123,6 +125,7 @@
     <string name="engine_taskerrors_65a55fae" formatted="false">Aucune autorisation d\'accéder au dossier de téléchargement : {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">Le serveur a refusé la requête de plage, code de statut : {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">Impossible de récupérer {name}/{branch}/{path}</string>
+    <string name="engine_taskerrors_682a6a57" formatted="false">The current FTP path is neither a regular file nor a directory</string>
     <string name="engine_taskerrors_68a16484" formatted="false">L\'installation automatique de FFmpeg n\'est pas prise en charge sur cette plateforme : {platform}</string>
     <string name="engine_taskerrors_705c6f86" formatted="false">Le port {port} est déjà utilisé, veuillez changer de port</string>
     <string name="engine_taskerrors_71562d81" formatted="false">Échec de l\'obtention du code de vérification</string>
@@ -141,6 +144,7 @@
     <string name="engine_taskerrors_9e1a1dae" formatted="false">Requested format unavailable; please update yt-dlp in Settings and try again ({detail})</string>
     <string name="engine_taskerrors_a279a5e4" formatted="false">Impossible d\'écouter sur le port {port}, consultez le journal pour plus de détails</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">Le fichier n\'est pas un format multimédia valide, il est peut-être protégé par DRM ou le téléchargement est incomplet : {name}</string>
+    <string name="engine_taskerrors_ab8e2ea4" formatted="false">FTP path does not exist or access is denied</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">Échec de la connexion</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">Format d\'archive non pris en charge : {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">The stream is encrypted; enter the decryption key in Edit Task Options and try again</string>
@@ -151,6 +155,7 @@
     <string name="engine_taskerrors_c719c0e3" formatted="false">Fichier téléchargé introuvable : {path}</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">Impossible de résoudre le nom de domaine, veuillez vérifier votre connexion réseau ({detail})</string>
     <string name="engine_taskerrors_c8f157ae" formatted="false">YouTube Cookie has expired or is restricted; please clear or re-import Cookies in Settings ({detail})</string>
+    <string name="engine_taskerrors_cb78d2b2" formatted="false">FTP login authentication failed</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">Échec de la vérification SHA256 : attendu {expected}, obtenu {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">YouTube exige une vérification humaine. Téléchargez via l\'extension de navigateur ou importez les Cookies manuellement dans les paramètres ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">{name} est trop ancien, veuillez le mettre à jour dans les paramètres</string>
@@ -158,6 +163,7 @@
     <string name="engine_taskerrors_d331cd3d" formatted="false">Aucun format vidéo disponible n\'a été trouvé</string>
     <string name="engine_taskerrors_d494d8ef" formatted="false">Impossible d\'écrire dans le dossier {folder} : {reason}</string>
     <string name="engine_taskerrors_d5a83dc8" formatted="false">Le processus s\'est arrêté anormalement ({code}) : {detail}</string>
+    <string name="engine_taskerrors_d6e17917" formatted="false">FTP connection timed out</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">QuickJS runtime error; please reinstall yt-dlp in Settings ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Vidéo réservée aux membres nécessitant les Cookies d\'un compte membre. Téléchargez via l\'extension de navigateur ou importez les Cookies manuellement dans les paramètres ({detail})</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Connexion réussie, mais aucun Cookie valide n\'a pu être extrait</string>
@@ -171,6 +177,7 @@
     <string name="engine_taskerrors_ea45adb6" formatted="false">Le contenu du nouveau lien diffère de la tâche d\'origine, veuillez ajouter une nouvelle tâche</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">Les données renvoyées par le serveur sont incomplètes</string>
     <string name="engine_taskerrors_f5662126" formatted="false">Vidéo soumise à une limite d\'âge nécessitant une connexion. Téléchargez via l\'extension de navigateur ou importez les Cookies manuellement dans les paramètres ({detail})</string>
+    <string name="engine_taskerrors_f6fca4f3" formatted="false">FTP error: {detail}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">macOS a bloqué l\'accès au dossier de téléchargement, veuillez ajouter Ghost Downloader dans Réglages Système &gt; Confidentialité et sécurité &gt; Accès complet au disque</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">Échec de l\'obtention du QR code</string>
     <string name="engine_taskerrors_fc373444" formatted="false">Server returned an invalid range response</string>
@@ -195,6 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">Highest</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">auto</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (Compatibility First)</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">auto</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">Langue audio</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">Meilleure qualité</string>

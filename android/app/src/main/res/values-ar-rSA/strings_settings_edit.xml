@@ -15,7 +15,6 @@
     <string name="settings_external_task">عند استلام مهمة خارجية</string>
     <string name="settings_external_task_desc">يسري على المهام الواردة من إضافة المتصفح أو Aria2 RPC أو تطبيقات أخرى</string>
     <string name="settings_external_task_start">بدء التنزيل مباشرة</string>
-    <string name="settings_external_task_edit">التأكيد في نافذة قبل التنزيل</string>
     <string name="settings_use_last_folder">تذكّر مسار التنزيل الأخير</string>
     <string name="settings_use_last_folder_desc">تستخدم المهام الجديدة افتراضيًا آخر مجلد تم التنزيل إليه، وإن لم يوجد سجل فيُستخدم مسار التنزيل الافتراضي</string>
 </resources>

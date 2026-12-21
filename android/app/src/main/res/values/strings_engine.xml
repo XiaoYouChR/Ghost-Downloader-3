@@ -202,6 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">最高</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">自动</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264（兼容优先）</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">未检测到有效的 YouTube 登录态（需包含 LOGIN_INFO 与 SAPISID），请重新复制后粘贴</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">自动</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">音频语言</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">最佳音质</string>

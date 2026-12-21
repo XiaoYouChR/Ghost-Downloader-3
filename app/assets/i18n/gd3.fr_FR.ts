@@ -4,82 +4,82 @@
   <context>
     <name>AdvancedOptionsPage</name>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="654"/>
+      <location filename="../../view/windows/oobe_window.py" line="653"/>
       <source>更多选项</source>
       <translation>Plus d'options</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="655"/>
+      <location filename="../../view/windows/oobe_window.py" line="654"/>
       <source>按需开启以下功能，也可以稍后在设置中修改</source>
       <translation>Activez les fonctionnalités suivantes selon vos besoins ; vous pourrez les modifier plus tard dans les paramètres</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="664"/>
+      <location filename="../../view/windows/oobe_window.py" line="663"/>
       <source>复制下载链接时由本程序接管</source>
       <translation>Prendre en charge les liens de téléchargement copiés</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="668"/>
+      <location filename="../../view/windows/oobe_window.py" line="667"/>
       <source>自动分类保存</source>
       <translation>Classement automatique des téléchargements</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="669"/>
+      <location filename="../../view/windows/oobe_window.py" line="668"/>
       <source>按文件类型自动保存到 视频、音频、文档 等子文件夹</source>
       <translation>Enregistrer automatiquement les fichiers dans des sous-dossiers (Vidéos, Audio, Documents, etc.) selon leur type</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="674"/>
+      <location filename="../../view/windows/oobe_window.py" line="673"/>
       <source>关联文件类型</source>
       <translation>Associer des types de fichiers</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="675"/>
+      <location filename="../../view/windows/oobe_window.py" line="674"/>
       <source>双击 .torrent 等文件时用 Ghost Downloader 打开</source>
       <translation>Ouvrir les fichiers .torrent et autres avec Ghost Downloader par double-clic</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="679"/>
+      <location filename="../../view/windows/oobe_window.py" line="678"/>
       <source>处理协议链接</source>
       <translation>Associer les liens de protocole</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="680"/>
+      <location filename="../../view/windows/oobe_window.py" line="679"/>
       <source>点击 Magnet/eD2k/FTP 链接时唤起 Ghost Downloader</source>
       <translation>Ouvrir Ghost Downloader en cliquant sur les liens Magnet/eD2k/FTP</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="684"/>
+      <location filename="../../view/windows/oobe_window.py" line="683"/>
       <source>允许浏览器扩展唤醒</source>
       <translation>Autoriser le lancement depuis l'extension du navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="685"/>
+      <location filename="../../view/windows/oobe_window.py" line="684"/>
       <source>浏览器扩展可通过 ghostdownloader:// 协议启动桌面端</source>
       <translation>L'extension du navigateur peut lancer l'application via le protocole ghostdownloader://</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="693"/>
+      <location filename="../../view/windows/oobe_window.py" line="692"/>
       <source>Aria2 RPC 兼容</source>
       <translation>Compatibilité Aria2 RPC</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="694"/>
+      <location filename="../../view/windows/oobe_window.py" line="693"/>
       <source>让支持 Aria2 的工具和网站把下载任务发给 Ghost Downloader</source>
       <translation>Permettre aux outils et sites compatibles Aria2 d'envoyer des tâches de téléchargement à Ghost Downloader</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="658"/>
+      <location filename="../../view/windows/oobe_window.py" line="657"/>
       <source>开机自启</source>
       <translation>Lancer au démarrage</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="659"/>
+      <location filename="../../view/windows/oobe_window.py" line="658"/>
       <source>登录系统时自动在后台启动，随时接管下载</source>
       <translation>Démarrer automatiquement en arrière-plan à la connexion pour prendre en charge les téléchargements à tout moment</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="663"/>
+      <location filename="../../view/windows/oobe_window.py" line="662"/>
       <source>剪贴板监听</source>
       <translation>Surveiller le presse-papiers</translation>
     </message>
@@ -125,6 +125,7 @@
   <context>
     <name>ArxivDraftCard</name>
     <message>
+      <location filename="../../../features/arxiv_pack/android.py" line="19"/>
       <location filename="../../../features/arxiv_pack/cards.py" line="24"/>
       <source>TeX 源码</source>
       <translation>Source TeX</translation>
@@ -215,6 +216,7 @@
       <translation>En attente de vérification</translation>
     </message>
     <message>
+      <location filename="../../../features/bittorrent_pack/android.py" line="37"/>
       <location filename="../../../features/bittorrent_pack/cards.py" line="55"/>
       <source>已暂停下载</source>
       <translation>Téléchargement en pause</translation>
@@ -423,7 +425,7 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>Meilleure qualité</translation>
     </message>
     <message>
-      <location filename="../../../features/bili_pack/android.py" line="142"/>
+      <location filename="../../../features/bili_pack/android.py" line="148"/>
       <location filename="../../../features/bili_pack/cards.py" line="468"/>
       <source>弹幕</source>
       <translation>Danmaku</translation>
@@ -434,17 +436,19 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>Découper le média</translation>
     </message>
     <message>
+      <location filename="../../../features/bili_pack/android.py" line="66"/>
       <location filename="../../../features/bili_pack/cards.py" line="491"/>
       <source>选择分P</source>
       <translation>Sélectionner les parties</translation>
     </message>
     <message>
+      <location filename="../../../features/bili_pack/android.py" line="66"/>
       <location filename="../../../features/bili_pack/cards.py" line="491"/>
       <source>选择视频</source>
       <translation>Sélectionner les vidéos</translation>
     </message>
     <message>
-      <location filename="../../../features/bili_pack/android.py" line="151"/>
+      <location filename="../../../features/bili_pack/android.py" line="160"/>
       <location filename="../../../features/bili_pack/cards.py" line="463"/>
       <source>（自动生成）</source>
       <translation>(Généré automatiquement)</translation>
@@ -1001,88 +1005,88 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>BrowserExtensionPage</name>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="412"/>
+      <location filename="../../view/windows/oobe_window.py" line="411"/>
       <source>安装浏览器扩展</source>
       <translation>Installer l'extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="413"/>
+      <location filename="../../view/windows/oobe_window.py" line="412"/>
       <source>让浏览器中的下载自动接管到 Ghost Downloader</source>
       <translation>Prendre automatiquement en charge les téléchargements du navigateur dans Ghost Downloader</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="425"/>
+      <location filename="../../view/windows/oobe_window.py" line="424"/>
       <source>安装教程动图</source>
       <translation>Tutoriel d'installation (GIF)</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="435"/>
+      <location filename="../../view/windows/oobe_window.py" line="434"/>
       <source>手动安装</source>
       <translation>Installation manuelle</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="436"/>
+      <location filename="../../view/windows/oobe_window.py" line="435"/>
       <source>随桌面端自动更新，适用于所有 Chromium 浏览器</source>
       <translation>Mise à jour automatique avec le client de bureau ; compatible avec tous les navigateurs basés sur Chromium</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="441"/>
+      <location filename="../../view/windows/oobe_window.py" line="440"/>
       <source>Chrome 商店</source>
       <translation>Boutique Chrome</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="442"/>
+      <location filename="../../view/windows/oobe_window.py" line="441"/>
       <source>Edge 商店</source>
       <translation>Boutique Edge</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="443"/>
+      <location filename="../../view/windows/oobe_window.py" line="442"/>
       <source>Firefox 商店</source>
       <translation>Boutique Firefox</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="447"/>
+      <location filename="../../view/windows/oobe_window.py" line="446"/>
       <source>商店版更新需等待审核，可能滞后于桌面端</source>
       <translation>Les versions de la boutique doivent attendre une validation avant mise à jour ;
 elles peuvent être en retard par rapport au client de bureau</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="518"/>
+      <location filename="../../view/windows/oobe_window.py" line="517"/>
       <source>正在端口 {} 上等待扩展连接</source>
       <translation>En attente de connexion de l'extension sur le port {}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="511"/>
+      <location filename="../../view/windows/oobe_window.py" line="510"/>
       <source>浏览器扩展未启用，可稍后在设置中开启</source>
       <translation>L'extension de navigateur n'est pas activée ; vous pourrez l'activer plus tard dans les paramètres</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="523"/>
+      <location filename="../../view/windows/oobe_window.py" line="522"/>
       <source>已连接扩展 v{}，最新版本为 v{}</source>
       <translation>Extension v{} connectée ; la dernière version est v{}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="527"/>
+      <location filename="../../view/windows/oobe_window.py" line="526"/>
       <source>已连接扩展，最新版本为 v{}</source>
       <translation>Extension connectée ; la dernière version est v{}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="552"/>
+      <location filename="../../view/windows/oobe_window.py" line="551"/>
       <source>请手动打开浏览器</source>
       <translation>Veuillez ouvrir manuellement votre navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="553"/>
+      <location filename="../../view/windows/oobe_window.py" line="552"/>
       <source>chrome://extensions 已复制到剪贴板</source>
       <translation>chrome://extensions a été copié dans le presse-papiers</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="559"/>
+      <location filename="../../view/windows/oobe_window.py" line="558"/>
       <source>解包失败</source>
       <translation>Échec de l'extraction</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="575"/>
+      <location filename="../../view/windows/oobe_window.py" line="574"/>
       <source>协议版本不匹配，商店版可能滞后，请尝试手动安装</source>
       <translation>Version de protocole incompatible ; la version de la boutique est peut-être en retard, veuillez essayer l'installation manuelle</translation>
     </message>
@@ -1383,19 +1387,19 @@ elles peuvent être en retard par rapport au client de bureau</translation>
   <context>
     <name>CompletePage</name>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="754"/>
+      <location filename="../../view/windows/oobe_window.py" line="753"/>
       <source>一切就绪</source>
       <translation>Tout est prêt</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="758"/>
+      <location filename="../../view/windows/oobe_window.py" line="757"/>
       <source>Ghost Downloader 已准备好为你工作。
 你可以随时在设置中调整所有选项。</source>
       <translation>Ghost Downloader est prêt à travailler pour vous.
 Vous pouvez ajuster toutes les options dans les paramètres à tout moment.</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="764"/>
+      <location filename="../../view/windows/oobe_window.py" line="763"/>
       <source>开始使用</source>
       <translation>Commencer</translation>
     </message>
@@ -2225,12 +2229,12 @@ Vous pouvez ajuster toutes les options dans les paramètres à tout moment.</tra
   <context>
     <name>HeaderRow</name>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="162"/>
+      <location filename="../../view/components/headers_editor.py" line="94"/>
       <source>名称</source>
       <translation>Nom</translation>
     </message>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="165"/>
+      <location filename="../../view/components/headers_editor.py" line="97"/>
       <source>值</source>
       <translation>Valeur</translation>
     </message>
@@ -2246,34 +2250,34 @@ Vous pouvez ajuster toutes les options dans les paramètres à tout moment.</tra
   <context>
     <name>HeadersEditor</name>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="238"/>
+      <location filename="../../view/components/headers_editor.py" line="170"/>
       <source>每行一个 名称: 值，或直接粘贴 cURL 命令</source>
       <translation>Un couple Nom : Valeur par ligne, ou collez directement une commande cURL</translation>
     </message>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="239"/>
-      <location filename="../../view/components/headers_editor.py" line="331"/>
+      <location filename="../../view/components/headers_editor.py" line="171"/>
+      <location filename="../../view/components/headers_editor.py" line="263"/>
       <source>使用帮助</source>
       <translation>Aide</translation>
     </message>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="240"/>
-      <location filename="../../view/components/headers_editor.py" line="323"/>
+      <location filename="../../view/components/headers_editor.py" line="172"/>
+      <location filename="../../view/components/headers_editor.py" line="255"/>
       <source>切换到文本视图</source>
       <translation>Passer à la vue texte</translation>
     </message>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="241"/>
+      <location filename="../../view/components/headers_editor.py" line="173"/>
       <source>恢复默认请求标头</source>
       <translation>Restaurer les en-têtes de requête par défaut</translation>
     </message>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="323"/>
+      <location filename="../../view/components/headers_editor.py" line="255"/>
       <source>切换到表格视图</source>
       <translation>Passer à la vue tableau</translation>
     </message>
     <message>
-      <location filename="../../view/components/headers_editor.py" line="333"/>
+      <location filename="../../view/components/headers_editor.py" line="265"/>
       <source>粘贴即可识别 cURL 或 名称: 值（每行一个）
 多条 cURL 只取第一条
 
@@ -2796,25 +2800,25 @@ sélectionnez « Aucune émulation » pour les envoyer tels quels</translation>
   <context>
     <name>M3U8DraftCard</name>
     <message>
-      <location filename="../../../features/m3u8_pack/android.py" line="43"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="27"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="57"/>
       <source>最佳画质</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/android.py" line="54"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="37"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="59"/>
       <source>全部音轨</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/android.py" line="55"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="38"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="60"/>
       <source>最佳音轨</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/android.py" line="69"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="130"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="207"/>
       <source>直播</source>
       <translation type="unfinished"/>
@@ -2848,6 +2852,7 @@ sélectionnez « Aucune émulation » pour les envoyer tels quels</translation>
       <translation>Enregistrement en cours</translation>
     </message>
     <message>
+      <location filename="../../../features/m3u8_pack/android.py" line="166"/>
       <location filename="../../../features/m3u8_pack/cards.py" line="333"/>
       <source>录制已结束</source>
       <translation>Enregistrement terminé</translation>
@@ -2856,53 +2861,55 @@ sélectionnez « Aucune émulation » pour les envoyer tels quels</translation>
   <context>
     <name>M3U8Pack</name>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="214"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="248"/>
       <source>M3U8 / DASH 流媒体</source>
       <translation>Flux M3U8 / DASH</translation>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="249"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="283"/>
       <source>最佳画质</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="253"/>
-      <location filename="../../../features/m3u8_pack/pack.py" line="266"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="31"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="42"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="287"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="300"/>
       <source>不下载</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="256"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="290"/>
       <source>视频轨</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="263"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="297"/>
       <source>全部音轨</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="264"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="298"/>
       <source>最佳音轨</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="270"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="304"/>
       <source>音轨</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="295"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="329"/>
       <source>M3U8 播放列表</source>
       <translation>Playlist M3U8</translation>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="301"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="335"/>
       <source>DASH 清单</source>
       <translation>Manifeste DASH</translation>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/pack.py" line="307"/>
+      <location filename="../../../features/m3u8_pack/pack.py" line="341"/>
       <source>Smooth Streaming 清单</source>
       <translation type="unfinished"/>
     </message>
@@ -2910,145 +2917,139 @@ sélectionnez « Aucune émulation » pour les envoyer tels quels</translation>
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../view/windows/main_window.py" line="372"/>
+      <location filename="../../view/windows/main_window.py" line="369"/>
       <source>功能包更新</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="373"/>
+      <location filename="../../view/windows/main_window.py" line="370"/>
       <source>{0} 将在下次启动时生效</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="439"/>
+      <location filename="../../view/windows/main_window.py" line="436"/>
       <source>程序发生异常</source>
       <translation>Une exception s'est produite</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="147"/>
+      <location filename="../../view/windows/main_window.py" line="145"/>
       <source>下载任务</source>
       <translation>Tâches</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="151"/>
+      <location filename="../../view/windows/main_window.py" line="149"/>
       <source>新建任务</source>
       <translation>Nouvelle tâche</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="155"/>
+      <location filename="../../view/windows/main_window.py" line="153"/>
       <source>设置</source>
       <translation>Paramètres</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="306"/>
-      <source>未知</source>
-      <translation>Inconnu</translation>
-    </message>
-    <message>
-      <location filename="../../view/windows/main_window.py" line="305"/>
-      <source>浏览器扩展</source>
-      <translation>Extension de navigateur</translation>
-    </message>
-    <message>
-      <location filename="../../view/windows/main_window.py" line="302"/>
+      <location filename="../../view/windows/main_window.py" line="300"/>
       <source>浏览器扩展正在请求连接到 Ghost Downloader。
 
 来源: {0}
-客户端: {1}
-扩展版本: {2}
+扩展版本: {1}
 
 仅在你刚刚点击扩展里的&quot;自动配对&quot;时允许。</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="308"/>
+      <location filename="../../view/windows/main_window.py" line="303"/>
+      <source>未知</source>
+      <translation>Inconnu</translation>
+    </message>
+    <message>
+      <location filename="../../view/windows/main_window.py" line="305"/>
       <source>浏览器扩展配对请求</source>
       <translation>Demande d'appairage de l'extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="309"/>
+      <location filename="../../view/windows/main_window.py" line="306"/>
       <source>允许配对</source>
       <translation>Autoriser l'appairage</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="310"/>
+      <location filename="../../view/windows/main_window.py" line="307"/>
       <source>拒绝</source>
       <translation>Refuser</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="320"/>
+      <location filename="../../view/windows/main_window.py" line="317"/>
       <source>浏览器扩展服务无法启动</source>
       <translation>Impossible de démarrer le service d'extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="323"/>
+      <location filename="../../view/windows/main_window.py" line="320"/>
       <source>Aria2 RPC 兼容服务无法启动</source>
       <translation>Impossible de démarrer le service de compatibilité Aria2 RPC</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="336"/>
+      <location filename="../../view/windows/main_window.py" line="333"/>
       <source>前往设置</source>
       <translation>Ouvrir les paramètres</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="362"/>
+      <location filename="../../view/windows/main_window.py" line="359"/>
       <source>查看详情</source>
       <translation>Voir les détails</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="440"/>
+      <location filename="../../view/windows/main_window.py" line="437"/>
       <source>点击&quot;确定&quot;后将复制错误信息并打开反馈页面。
 
 {0}</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="447"/>
+      <location filename="../../view/windows/main_window.py" line="444"/>
       <source>查看日志</source>
       <translation>Voir les journaux</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="534"/>
+      <location filename="../../view/windows/main_window.py" line="531"/>
       <source>是否完全退出程序？</source>
       <translation>Quitter complètement l'application ?</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="535"/>
+      <location filename="../../view/windows/main_window.py" line="532"/>
       <source>后台运行时可通过系统托盘图标重新打开。</source>
       <translation>Lorsque l'application s'exécute en arrière-plan, vous pouvez la rouvrir via l'icône de la zone de notification.</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="538"/>
+      <location filename="../../view/windows/main_window.py" line="535"/>
       <source>退出程序</source>
       <translation>Quitter l'application</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="539"/>
+      <location filename="../../view/windows/main_window.py" line="536"/>
       <source>继续在后台运行</source>
       <translation>Continuer en arrière-plan</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="540"/>
+      <location filename="../../view/windows/main_window.py" line="537"/>
       <source>记住我的选择</source>
       <translation>Se souvenir de mon choix</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="348"/>
+      <location filename="../../view/windows/main_window.py" line="345"/>
       <source>检测到新版本</source>
       <translation>Nouvelle version disponible</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="349"/>
+      <location filename="../../view/windows/main_window.py" line="346"/>
       <source>最新版本: {0}</source>
       <translation>Dernière version : {0}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="356"/>
+      <location filename="../../view/windows/main_window.py" line="353"/>
       <source>立即下载</source>
       <translation>Télécharger maintenant</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="365"/>
+      <location filename="../../view/windows/main_window.py" line="362"/>
       <source>请作者喝咖啡</source>
       <translation>Offrir un café à l'auteur</translation>
     </message>
@@ -3246,42 +3247,37 @@ sélectionnez « Aucune émulation » pour les envoyer tels quels</translation>
       <translation>Ignorer</translation>
     </message>
     <message>
-      <location filename="../../platform/desktop_notification.py" line="159"/>
-      <source>浏览器扩展</source>
-      <translation>Extension de navigateur</translation>
+      <location filename="../../platform/desktop_notification.py" line="163"/>
+      <source>浏览器扩展 {0} 请求连接</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../platform/desktop_notification.py" line="160"/>
+      <location filename="../../platform/desktop_notification.py" line="159"/>
       <source>未知</source>
       <translation>Inconnu</translation>
     </message>
     <message>
-      <location filename="../../platform/desktop_notification.py" line="162"/>
+      <location filename="../../platform/desktop_notification.py" line="161"/>
       <source>浏览器扩展配对请求</source>
       <translation>Demande d'appairage de l'extension de navigateur</translation>
     </message>
     <message>
       <location filename="../../platform/desktop_notification.py" line="164"/>
-      <source>{0} {1} 请求连接</source>
-      <translation>{0} {1} demande à se connecter</translation>
-    </message>
-    <message>
-      <location filename="../../platform/desktop_notification.py" line="165"/>
       <source>来源: {0}</source>
       <translation>Source : {0}</translation>
     </message>
     <message>
-      <location filename="../../platform/desktop_notification.py" line="166"/>
+      <location filename="../../platform/desktop_notification.py" line="165"/>
       <source>仅在你刚刚点击扩展里的&quot;自动配对&quot;时允许</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../platform/desktop_notification.py" line="169"/>
+      <location filename="../../platform/desktop_notification.py" line="168"/>
       <source>允许配对</source>
       <translation>Autoriser l'appairage</translation>
     </message>
     <message>
-      <location filename="../../platform/desktop_notification.py" line="170"/>
+      <location filename="../../platform/desktop_notification.py" line="169"/>
       <source>拒绝</source>
       <translation>Refuser</translation>
     </message>
@@ -3289,17 +3285,17 @@ sélectionnez « Aucune émulation » pour les envoyer tels quels</translation>
   <context>
     <name>OobeWindow</name>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="837"/>
+      <location filename="../../view/windows/oobe_window.py" line="835"/>
       <source>上一步</source>
       <translation>Précédent</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="838"/>
+      <location filename="../../view/windows/oobe_window.py" line="836"/>
       <source>跳过全部</source>
       <translation>Tout ignorer</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="839"/>
+      <location filename="../../view/windows/oobe_window.py" line="837"/>
       <source>下一步</source>
       <translation>Suivant</translation>
     </message>
@@ -3832,22 +3828,22 @@ Joker : *.pcs.baidu.com (correspond à tous les sous-domaines)</translation>
   <context>
     <name>RuntimeInstallPage</name>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="591"/>
+      <location filename="../../view/windows/oobe_window.py" line="590"/>
       <source>安装推荐组件</source>
       <translation>Installer les composants recommandés</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="592"/>
+      <location filename="../../view/windows/oobe_window.py" line="591"/>
       <source>点击下一步将自动安装勾选的组件，稍后可在设置中管理</source>
       <translation>Cliquez sur Suivant pour installer les composants sélectionnés ; vous pourrez les gérer plus tard dans les paramètres</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="594"/>
+      <location filename="../../view/windows/oobe_window.py" line="593"/>
       <source>推荐组件</source>
       <translation>Composants recommandés</translation>
     </message>
     <message>
-      <location filename="../../view/windows/oobe_window.py" line="624"/>
+      <location filename="../../view/windows/oobe_window.py" line="623"/>
       <source>已安装</source>
       <translation>Installé</translation>
     </message>
@@ -4024,670 +4020,690 @@ Joker : *.pcs.baidu.com (correspond à tous les sous-domaines)</translation>
   <context>
     <name>SettingPage</name>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="233"/>
+      <location filename="../../view/pages/setting_page.py" line="232"/>
       <source>浏览器扩展</source>
       <translation>Extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="340"/>
+      <location filename="../../view/pages/setting_page.py" line="339"/>
       <source>个性化</source>
       <translation>Personnalisation</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="395"/>
+      <location filename="../../view/pages/setting_page.py" line="394"/>
       <source>应用</source>
       <translation>Application</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="466"/>
-      <location filename="../../view/pages/setting_page.py" line="480"/>
+      <location filename="../../view/pages/setting_page.py" line="465"/>
+      <location filename="../../view/pages/setting_page.py" line="479"/>
       <source>关于</source>
       <translation>À propos</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="188"/>
+      <location filename="../../view/pages/setting_page.py" line="187"/>
       <source>最大任务数</source>
       <translation>Nombre maximal de tâches simultanées</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="189"/>
+      <location filename="../../view/pages/setting_page.py" line="188"/>
       <source>最多能同时进行的任务数量</source>
       <translation>Nombre maximal de transferts simultanés</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="190"/>
+      <location filename="../../view/pages/setting_page.py" line="189"/>
       <source>预分配线程数</source>
       <translation>Threads préalloués</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="191"/>
+      <location filename="../../view/pages/setting_page.py" line="190"/>
       <source>线程越多，下载越快。线程数大于 64 时，有触发反爬导致文件损坏的风险</source>
       <translation>Plus il y a de threads, plus le téléchargement est rapide
 Au-delà de 64 threads, un anti-scraping peut être déclenché et corrompre les fichiers</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="192"/>
+      <location filename="../../view/pages/setting_page.py" line="191"/>
       <source>自动提速</source>
       <translation>Accélération automatique</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="193"/>
+      <location filename="../../view/pages/setting_page.py" line="192"/>
       <source>AI 实时检测各线程效率并自动增加线程数以提高下载速度</source>
       <translation>L'IA surveille en temps réel l'efficacité de chaque thread et augmente automatiquement leur nombre pour accélérer le téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="196"/>
+      <location filename="../../view/pages/setting_page.py" line="195"/>
       <source>每线程剩余量大于此值时, 有线程完成或自动提速条件满足会触发重新分配</source>
       <translation>Lorsque la charge restante par thread dépasse cette valeur, une redistribution est déclenchée
 quand un thread se termine ou que les conditions d'accélération automatique sont remplies</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="181"/>
+      <location filename="../../view/pages/setting_page.py" line="180"/>
       <source>下载限速</source>
       <translation>Limite de vitesse de téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="182"/>
+      <location filename="../../view/pages/setting_page.py" line="181"/>
       <source>当下载任务界面限速开关开启时，所有任务将根据此值进行限速</source>
       <translation>Lorsque la limite de vitesse est activée sur la page des tâches, la vitesse combinée de toutes les tâches sera limitée à cette valeur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="224"/>
+      <location filename="../../view/pages/setting_page.py" line="223"/>
       <source>下载时验证 SSL 证书</source>
       <translation>Vérifier les certificats SSL lors du téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="225"/>
+      <location filename="../../view/pages/setting_page.py" line="224"/>
       <source>文件无法下载时，可尝试关闭该选项</source>
       <translation>Essayez de désactiver cette option si les fichiers ne peuvent pas être téléchargés</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="235"/>
+      <location filename="../../view/pages/setting_page.py" line="234"/>
       <source>启用浏览器扩展</source>
       <translation>Activer l'extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="236"/>
-      <location filename="../../view/pages/setting_page.py" line="590"/>
+      <location filename="../../view/pages/setting_page.py" line="235"/>
+      <location filename="../../view/pages/setting_page.py" line="589"/>
       <source>接收来自浏览器的下载信息，请安装浏览器扩展后使用</source>
       <translation>Recevoir les téléchargements depuis le navigateur - installation de l'extension requise</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="268"/>
+      <location filename="../../view/pages/setting_page.py" line="267"/>
       <source>复制令牌</source>
       <translation>Copier</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="268"/>
+      <location filename="../../view/pages/setting_page.py" line="267"/>
       <source>配对令牌</source>
       <translation>Jeton d'appairage</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="272"/>
+      <location filename="../../view/pages/setting_page.py" line="271"/>
       <source>重新生成令牌</source>
       <translation>Régénérer</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="348"/>
+      <location filename="../../view/pages/setting_page.py" line="347"/>
       <source>应用主题</source>
       <translation>Thème de l'application</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="349"/>
+      <location filename="../../view/pages/setting_page.py" line="348"/>
       <source>更改应用程序的外观</source>
       <translation>Modifier l'apparence de l'application</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="350"/>
+      <location filename="../../view/pages/setting_page.py" line="349"/>
       <source>浅色</source>
       <translation>Clair</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="350"/>
+      <location filename="../../view/pages/setting_page.py" line="349"/>
       <source>深色</source>
       <translation>Sombre</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="350"/>
+      <location filename="../../view/pages/setting_page.py" line="349"/>
       <source>跟随系统设置</source>
       <translation>Suivre les paramètres du système</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="355"/>
-      <location filename="../../view/pages/setting_page.py" line="362"/>
+      <location filename="../../view/pages/setting_page.py" line="354"/>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
       <source>窗口背景透明材质</source>
       <translation>Mode de transparence de l'arrière-plan des fenêtres</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="356"/>
-      <location filename="../../view/pages/setting_page.py" line="363"/>
+      <location filename="../../view/pages/setting_page.py" line="355"/>
+      <location filename="../../view/pages/setting_page.py" line="362"/>
       <source>设置窗口背景透明效果和透明材质</source>
       <translation>Ajuster les effets de transparence de l'arrière-plan des fenêtres</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="342"/>
+      <location filename="../../view/pages/setting_page.py" line="341"/>
       <source>界面缩放</source>
       <translation>Mise à l'échelle de l'interface</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="313"/>
+      <location filename="../../view/pages/setting_page.py" line="312"/>
       <source>Aria2 RPC 兼容</source>
       <translation>Prise en charge d'Aria2 RPC</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="171"/>
+      <location filename="../../view/pages/setting_page.py" line="170"/>
       <source>下载路径</source>
       <translation>Chemin de téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="171"/>
+      <location filename="../../view/pages/setting_page.py" line="170"/>
       <source>文件默认保存位置</source>
       <translation>Emplacement d'enregistrement par défaut des fichiers</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="199"/>
+      <location filename="../../view/pages/setting_page.py" line="198"/>
       <source>保留文件修改时间</source>
       <translation>Conserver la date de modification du fichier</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="200"/>
+      <location filename="../../view/pages/setting_page.py" line="199"/>
       <source>下载完成后将文件的修改时间设为服务器提供的 Last-Modified 值</source>
       <translation>Définir la date de modification du fichier sur la valeur Last-Modified fournie par le serveur après le téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="258"/>
+      <location filename="../../view/pages/setting_page.py" line="257"/>
       <source>Edge 商店</source>
       <translation>Boutique Edge</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="254"/>
+      <location filename="../../view/pages/setting_page.py" line="253"/>
       <source>从商店安装扩展</source>
       <translation>Installer l'extension depuis les boutiques en ligne</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="255"/>
+      <location filename="../../view/pages/setting_page.py" line="254"/>
       <source>商店版扩展需等待审核后才能获得更新</source>
       <translation>Les mises à jour de la version store peuvent être retardées en raison du processus de validation</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="263"/>
+      <location filename="../../view/pages/setting_page.py" line="262"/>
       <source>Chrome 商店</source>
       <translation>Boutique Chrome</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="253"/>
+      <location filename="../../view/pages/setting_page.py" line="252"/>
       <source>Firefox 商店</source>
       <translation>Boutique Firefox</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="134"/>
+      <location filename="../../view/pages/setting_page.py" line="133"/>
       <source>未找到匹配的设置项</source>
       <translation>Aucun paramètre correspondant trouvé</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="221"/>
+      <location filename="../../view/pages/setting_page.py" line="220"/>
       <source>使用系统 DNS</source>
       <translation>Utiliser le DNS du système</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="222"/>
+      <location filename="../../view/pages/setting_page.py" line="221"/>
       <source>使用操作系统的 DNS 解析，兼容 TUN、VPN 和代理等网络环境</source>
       <translation>Utiliser le résolveur DNS du système pour une meilleure compatibilité avec TUN/VPN/Proxys</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="241"/>
+      <location filename="../../view/pages/setting_page.py" line="240"/>
       <source>一键安装</source>
       <translation>Installer</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="242"/>
+      <location filename="../../view/pages/setting_page.py" line="241"/>
       <source>安装到 Chromium 浏览器</source>
       <translation>Installer dans le navigateur Chromium</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="243"/>
+      <location filename="../../view/pages/setting_page.py" line="242"/>
       <source>自动解包扩展并引导加载（Chrome / Brave 等），扩展随桌面端更新自动升级</source>
       <translation>Décompresser l'extension et afficher le guide d'installation (Chrome/Brave etc.) ; l'extension se met à jour automatiquement avec le client de bureau</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="246"/>
+      <location filename="../../view/pages/setting_page.py" line="245"/>
       <source>导出 CRX</source>
       <translation>Exporter le fichier CRX</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="283"/>
+      <location filename="../../view/pages/setting_page.py" line="282"/>
       <source>服务端口</source>
       <translation>Port de service</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="284"/>
+      <location filename="../../view/pages/setting_page.py" line="283"/>
       <source>浏览器扩展连接使用的端口</source>
       <translation>Port utilisé pour la connexion de l'extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="292"/>
+      <location filename="../../view/pages/setting_page.py" line="291"/>
       <source>允许浏览器扩展唤醒</source>
       <translation>Autoriser le lancement depuis l'extension de navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="293"/>
+      <location filename="../../view/pages/setting_page.py" line="292"/>
       <source>浏览器扩展可通过 ghostdownloader:// 协议启动桌面端</source>
       <translation>L'extension de navigateur peut lancer l'application via le schéma d'URL ghostdownloader://</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="315"/>
+      <location filename="../../view/pages/setting_page.py" line="314"/>
       <source>启用 Aria2 RPC 兼容</source>
       <translation>Activer la prise en charge d'Aria2 RPC</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="315"/>
-      <location filename="../../view/pages/setting_page.py" line="604"/>
+      <location filename="../../view/pages/setting_page.py" line="314"/>
+      <location filename="../../view/pages/setting_page.py" line="607"/>
       <source>兼容 Aria2 JSON-RPC 协议，可接收外部工具发送的下载链接</source>
       <translation>Activer la prise en charge du protocole Aria2 JSON-RPC, permettre la réception de liens de téléchargement depuis des outils externes</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="320"/>
+      <location filename="../../view/pages/setting_page.py" line="319"/>
       <source>监听端口</source>
       <translation>Port</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="173"/>
+      <location filename="../../view/pages/setting_page.py" line="172"/>
       <source>系统默认</source>
       <translation>Par défaut du système</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="170"/>
+      <location filename="../../view/pages/setting_page.py" line="169"/>
       <source>下载设置</source>
       <translation>Téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="217"/>
+      <location filename="../../view/pages/setting_page.py" line="216"/>
       <source>网络设置</source>
       <translation>Réseau</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="203"/>
+      <location filename="../../view/pages/setting_page.py" line="202"/>
       <source>记住上次使用的下载路径</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="204"/>
+      <location filename="../../view/pages/setting_page.py" line="203"/>
       <source>新建任务默认使用上次下载的文件夹，无记录时使用默认下载路径</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="207"/>
+      <location filename="../../view/pages/setting_page.py" line="206"/>
       <source>同名文件</source>
       <translation>Fichiers en double</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="208"/>
+      <location filename="../../view/pages/setting_page.py" line="207"/>
       <source>下载目录中已有同名文件时的处理方式</source>
       <translation>Comment gérer les noms de fichiers en double dans le répertoire de téléchargement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="209"/>
+      <location filename="../../view/pages/setting_page.py" line="208"/>
       <source>保留两者</source>
       <translation>Conserver les deux</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="209"/>
+      <location filename="../../view/pages/setting_page.py" line="208"/>
       <source>覆盖</source>
       <translation>Remplacer</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="209"/>
+      <location filename="../../view/pages/setting_page.py" line="208"/>
       <source>询问</source>
       <translation>Demander</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="210"/>
+      <location filename="../../view/pages/setting_page.py" line="209"/>
       <source>自动移除缺失的任务</source>
       <translation>Supprimer automatiquement les tâches dont le contenu est manquant</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="211"/>
+      <location filename="../../view/pages/setting_page.py" line="210"/>
       <source>文件被删除、移走或所在磁盘未连接时，自动从列表中移除已完成的任务</source>
       <translation>Supprimer automatiquement de la liste les tâches dont le contenu est manquant,
 suite à des opérations sur les fichiers ou à une déconnexion possible du disque</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="277"/>
+      <location filename="../../view/pages/setting_page.py" line="276"/>
       <source>自动选择端口</source>
       <translation>Sélectionner automatiquement le port</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="278"/>
+      <location filename="../../view/pages/setting_page.py" line="277"/>
       <source>端口冲突时自动切换至可用候选端口</source>
       <translation>Basculer automatiquement vers un port candidat disponible en cas de conflit</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="299"/>
+      <location filename="../../view/pages/setting_page.py" line="298"/>
       <source>收到外部任务时</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="300"/>
+      <location filename="../../view/pages/setting_page.py" line="299"/>
       <source>浏览器扩展或 Aria2 RPC 发来任务时，按默认设置直接开始，或先弹窗修改保存位置、文件名等选项</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="301"/>
+      <location filename="../../view/pages/setting_page.py" line="300"/>
       <source>直接开始下载</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="301"/>
+      <location filename="../../view/pages/setting_page.py" line="300"/>
       <source>弹窗确认后再下载</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="321"/>
+      <location filename="../../view/pages/setting_page.py" line="320"/>
       <source>Aria2 RPC 默认端口为 16800</source>
       <translation>Le port Aria2 RPC par défaut est 16800</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="325"/>
+      <location filename="../../view/pages/setting_page.py" line="324"/>
       <source>令牌</source>
       <translation>Jeton d'authentification</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="326"/>
+      <location filename="../../view/pages/setting_page.py" line="325"/>
       <source>若设置，客户端需传入 token 才可创建任务</source>
       <translation>Si défini, les clients doivent fournir ce jeton pour créer des tâches</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="328"/>
+      <location filename="../../view/pages/setting_page.py" line="327"/>
       <source>可选</source>
       <translation>Facultatif</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="332"/>
+      <location filename="../../view/pages/setting_page.py" line="331"/>
       <source>模拟浏览器指纹</source>
       <translation>Usurper l'empreinte du navigateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="333"/>
+      <location filename="../../view/pages/setting_page.py" line="332"/>
       <source>为通过 Aria2 RPC 接收的任务附加浏览器 TLS 指纹与请求头</source>
       <translation>Joindre l'empreinte TLS du navigateur et les en-têtes de requête aux tâches reçues via Aria2 RPC</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="343"/>
+      <location filename="../../view/pages/setting_page.py" line="342"/>
       <source>改变应用程序界面的缩放比例, 0% 为自动</source>
       <translation>Ajuster la mise à l'échelle de l'interface (0 % pour automatique)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="369"/>
+      <location filename="../../view/pages/setting_page.py" line="368"/>
       <source>在 Dock 栏中显示程序</source>
       <translation>Afficher l'icône de l'application dans le Dock</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="370"/>
+      <location filename="../../view/pages/setting_page.py" line="369"/>
       <source>关闭后可通过菜单栏图标继续使用程序</source>
       <translation>Si désactivé, utilisez l'icône de la barre de menus pour ouvrir cette fenêtre</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="374"/>
+      <location filename="../../view/pages/setting_page.py" line="373"/>
       <source>在 Dock 图标上显示实时速度</source>
       <translation>Afficher la vitesse en temps réel sur l'icône du Dock</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="375"/>
+      <location filename="../../view/pages/setting_page.py" line="374"/>
       <source>下载时在程序坞图标上叠加当前速度</source>
       <translation>Superposer la vitesse de téléchargement actuelle sur l'icône du Dock</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="382"/>
+      <location filename="../../view/pages/setting_page.py" line="381"/>
       <source>在菜单栏显示实时速度</source>
       <translation>Afficher la vitesse en temps réel dans la barre de menus</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="383"/>
+      <location filename="../../view/pages/setting_page.py" line="382"/>
       <source>下载时在菜单栏图标旁显示当前速度</source>
       <translation>Afficher la vitesse de téléchargement actuelle à côté de l'icône de la barre de menus</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="387"/>
+      <location filename="../../view/pages/setting_page.py" line="386"/>
       <source>语言</source>
       <translation>Langue</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="388"/>
+      <location filename="../../view/pages/setting_page.py" line="387"/>
       <source>设置界面的首选语言</source>
       <translation>Définir la langue préférée de l'interface</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="389"/>
+      <location filename="../../view/pages/setting_page.py" line="388"/>
       <source>使用系统设置</source>
       <translation>Utiliser les paramètres du système</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="404"/>
+      <location filename="../../view/pages/setting_page.py" line="403"/>
       <source>切换到用户模式</source>
       <translation>Passer en mode utilisateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="405"/>
-      <location filename="../../view/pages/setting_page.py" line="411"/>
+      <location filename="../../view/pages/setting_page.py" line="404"/>
+      <location filename="../../view/pages/setting_page.py" line="410"/>
       <source>数据存储模式</source>
       <translation>Mode de stockage des données de configuration</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="406"/>
+      <location filename="../../view/pages/setting_page.py" line="405"/>
       <source>当前为 Portable 模式，数据保存在程序旁: {0}</source>
       <translation>Actuellement en mode Portable, configuration stockée à côté de l'application :
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="410"/>
+      <location filename="../../view/pages/setting_page.py" line="409"/>
       <source>切换到 Portable 模式</source>
       <translation>Passer en mode Portable</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="412"/>
+      <location filename="../../view/pages/setting_page.py" line="411"/>
       <source>当前为用户模式，数据保存在: {0}</source>
       <translation>Actuellement en mode utilisateur, configuration stockée à :
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="423"/>
+      <location filename="../../view/pages/setting_page.py" line="422"/>
       <source>命令行工具</source>
       <translation>Outil en ligne de commande</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="424"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>安装后可在终端中使用 ghd 命令添加和管理任务</source>
       <translation>Après l'installation, utilisez la commande ghd dans un terminal pour ajouter et gérer des tâches</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <location filename="../../view/pages/setting_page.py" line="441"/>
       <source>下载完成提示音</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="485"/>
+      <location filename="../../view/pages/setting_page.py" line="484"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Vérifier les mises à jour au démarrage</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="486"/>
+      <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>新版本将更稳定，并具有更多功能</source>
       <translation>Obtenez plus de fonctionnalités et une meilleure stabilité avec les nouvelles versions</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="432"/>
+      <location filename="../../view/pages/setting_page.py" line="431"/>
       <source>关闭主窗口时</source>
       <translation>Comportement à la fermeture de la fenêtre principale</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="432"/>
       <source>设置关闭主窗口后程序继续在后台运行还是退出</source>
       <translation>Choisir si l'application continue de s'exécuter en arrière-plan ou quitte à la fermeture de la fenêtre principale</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="434"/>
+      <location filename="../../view/pages/setting_page.py" line="433"/>
       <source>关闭时询问</source>
       <translation>Demander à la fermeture</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="434"/>
+      <location filename="../../view/pages/setting_page.py" line="433"/>
       <source>继续在后台运行</source>
       <translation>Continuer en arrière-plan</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="434"/>
+      <location filename="../../view/pages/setting_page.py" line="433"/>
       <source>退出程序</source>
       <translation>Quitter l'application</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="470"/>
+      <location filename="../../view/pages/setting_page.py" line="469"/>
       <source>通过提供反馈来帮助我们改进 Ghost Downloader，也可查看日志排查问题</source>
       <translation>Aidez-nous à améliorer Ghost Downloader en donnant votre avis,
 ou consultez les journaux pour résoudre les problèmes</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="476"/>
+      <location filename="../../view/pages/setting_page.py" line="475"/>
       <source>查看详情</source>
       <translation>Détails</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="476"/>
+      <location filename="../../view/pages/setting_page.py" line="475"/>
       <source>功能包</source>
       <translation>Packs de fonctionnalités</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="477"/>
+      <location filename="../../view/pages/setting_page.py" line="476"/>
       <source>管理已安装的功能包</source>
       <translation>Gérer les packs de fonctionnalités actuellement installés</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="608"/>
+      <location filename="../../view/pages/setting_page.py" line="611"/>
       <source>正在端口 {} 上监听</source>
       <translation>En écoute sur le port {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="438"/>
       <source>系统通知</source>
       <translation>Notification système</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="416"/>
+      <location filename="../../view/pages/setting_page.py" line="415"/>
       <source>新建任务的下载进度</source>
       <translation>Progression du téléchargement des nouvelles tâches</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="416"/>
       <source>选择新建任务下载进度的显示方式</source>
       <translation>Choisir comment afficher la progression du téléchargement des nouvelles tâches</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="418"/>
+      <location filename="../../view/pages/setting_page.py" line="417"/>
       <source>不显示</source>
       <translation>Masqué</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="418"/>
+      <location filename="../../view/pages/setting_page.py" line="417"/>
       <source>通过弹窗显示</source>
       <translation>Afficher dans une fenêtre contextuelle</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="418"/>
+      <location filename="../../view/pages/setting_page.py" line="417"/>
       <source>显示于任务栏</source>
       <translation>Afficher dans la barre des tâches</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="437"/>
+      <location filename="../../view/pages/setting_page.py" line="436"/>
       <source>通知方式</source>
       <translation>Style de notification</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="438"/>
+      <location filename="../../view/pages/setting_page.py" line="437"/>
       <source>下载完成、磁盘空间不足等提示的显示方式</source>
       <translation>Comment les notifications telles que téléchargement terminé ou espace disque insuffisant sont affichées</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="438"/>
       <source>弹窗</source>
       <translation>Fenêtre contextuelle</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="440"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>关闭</source>
       <translation>Désactivé</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="449"/>
+      <location filename="../../view/pages/setting_page.py" line="448"/>
       <source>复制链接后先询问</source>
       <translation>Demander lors de la copie du lien</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="450"/>
+      <location filename="../../view/pages/setting_page.py" line="449"/>
       <source>主窗口关闭或最小化时，开启则先弹出窗口询问是否下载，关闭则直接打开主窗口。</source>
       <translation>Si activé, lorsque la fenêtre principale est fermée ou réduite, une fenêtre contextuelle s'affiche pour proposer le téléchargement ;
 sinon, la fenêtre principale s'ouvre directement</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="638"/>
+      <location filename="../../view/pages/setting_page.py" line="597"/>
+      <source>已连接 (桌面端自管理)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="599"/>
+      <source>已连接 (商店安装)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="601"/>
+      <source>已连接 v{}</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="601"/>
+      <source>已连接</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="641"/>
       <source>卸载</source>
       <translation>Désinstaller</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="638"/>
+      <location filename="../../view/pages/setting_page.py" line="641"/>
       <source>安装</source>
       <translation>Installer</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="650"/>
+      <location filename="../../view/pages/setting_page.py" line="653"/>
       <source>已卸载命令行工具</source>
       <translation>Outil en ligne de commande désinstallé</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="653"/>
+      <location filename="../../view/pages/setting_page.py" line="656"/>
       <source>新打开的终端即可使用 ghd</source>
       <translation>ghd est disponible dans les terminaux nouvellement ouverts</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="655"/>
+      <location filename="../../view/pages/setting_page.py" line="658"/>
       <source>新打开的终端即可使用 ghd；若提示找不到命令，请将 ~/.local/bin 添加到 PATH</source>
       <translation>ghd est disponible dans les terminaux nouvellement ouverts ; si la commande est introuvable, ajoutez ~/.local/bin au PATH</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="656"/>
+      <location filename="../../view/pages/setting_page.py" line="659"/>
       <source>已安装命令行工具</source>
       <translation>Outil en ligne de commande installé</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="662"/>
+      <location filename="../../view/pages/setting_page.py" line="665"/>
       <source>卸载命令行工具失败</source>
       <translation>Échec de la désinstallation de l'outil en ligne de commande</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="662"/>
+      <location filename="../../view/pages/setting_page.py" line="665"/>
       <source>安装命令行工具失败</source>
       <translation>Échec de l'installation de l'outil en ligne de commande</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="670"/>
+      <location filename="../../view/pages/setting_page.py" line="673"/>
       <source>用户模式</source>
       <translation>Mode utilisateur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="670"/>
+      <location filename="../../view/pages/setting_page.py" line="673"/>
       <source>Portable 模式</source>
       <translation>Mode Portable</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="672"/>
+      <location filename="../../view/pages/setting_page.py" line="675"/>
       <source>切换数据存储模式</source>
       <translation>Changer le mode de stockage des données</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="673"/>
+      <location filename="../../view/pages/setting_page.py" line="676"/>
       <source>确定要切换到{0}吗？
 
 数据将被复制到新位置，程序随后退出。请手动重新打开。</source>
@@ -4696,124 +4712,124 @@ sinon, la fenêtre principale s'ouvre directement</translation>
 Les données seront copiées vers le nouvel emplacement, puis l'application se fermera. Veuillez la relancer manuellement.</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="693"/>
+      <location filename="../../view/pages/setting_page.py" line="696"/>
       <source>正在检查更新...</source>
       <translation>Vérification des mises à jour...</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="705"/>
+      <location filename="../../view/pages/setting_page.py" line="708"/>
       <source>当前已是最新版本</source>
       <translation>Vous utilisez la dernière version</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="702"/>
+      <location filename="../../view/pages/setting_page.py" line="705"/>
       <source>检查更新失败</source>
       <translation>Échec de la vérification des mises à jour</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="702"/>
+      <location filename="../../view/pages/setting_page.py" line="705"/>
       <source>无法获取最新版本信息</source>
       <translation>Impossible d'obtenir les informations de la dernière version</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="718"/>
+      <location filename="../../view/pages/setting_page.py" line="721"/>
       <source>搜索设置</source>
       <translation>Rechercher dans les paramètres</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="397"/>
+      <location filename="../../view/pages/setting_page.py" line="396"/>
       <source>开机启动</source>
       <translation>Lancer au démarrage</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="398"/>
+      <location filename="../../view/pages/setting_page.py" line="397"/>
       <source>在系统启动时静默运行 Ghost Downloader</source>
       <translation>Lancer Ghost Downloader en mode réduit au démarrage du système</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="490"/>
       <source>打开作者的个人空间</source>
       <translation>Ouvrir le profil de l'auteur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="492"/>
+      <location filename="../../view/pages/setting_page.py" line="491"/>
       <source>了解作者</source>
       <translation>À propos de l'auteur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="492"/>
+      <location filename="../../view/pages/setting_page.py" line="491"/>
       <source>发现更多 {} 的作品</source>
       <translation>Découvrir plus d'œuvres de {}</translation>
     </message>
     <message>
+      <location filename="../../view/pages/setting_page.py" line="467"/>
       <location filename="../../view/pages/setting_page.py" line="468"/>
-      <location filename="../../view/pages/setting_page.py" line="469"/>
       <source>提供反馈</source>
       <translation>Envoyer des commentaires</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="195"/>
+      <location filename="../../view/pages/setting_page.py" line="194"/>
       <source>最小再分配大小</source>
       <translation>Taille minimale de redistribution</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="472"/>
+      <location filename="../../view/pages/setting_page.py" line="471"/>
       <source>查看日志</source>
       <translation>Afficher les journaux</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="480"/>
-      <location filename="../../view/pages/setting_page.py" line="693"/>
+      <location filename="../../view/pages/setting_page.py" line="479"/>
+      <location filename="../../view/pages/setting_page.py" line="696"/>
       <source>检查更新</source>
       <translation>Vérifier les mises à jour</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="554"/>
+      <location filename="../../view/pages/setting_page.py" line="553"/>
       <source>已配置</source>
       <translation>Configuration enregistrée</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="554"/>
+      <location filename="../../view/pages/setting_page.py" line="553"/>
       <source>重启软件后生效</source>
       <translation>Redémarrage requis pour prendre effet</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="562"/>
+      <location filename="../../view/pages/setting_page.py" line="561"/>
       <source>已复制配对令牌</source>
       <translation>Jeton d'appairage copié</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="568"/>
+      <location filename="../../view/pages/setting_page.py" line="567"/>
       <source>已重新生成配对令牌</source>
       <translation>Jeton d'appairage régénéré</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="568"/>
+      <location filename="../../view/pages/setting_page.py" line="567"/>
       <source>新令牌已复制到剪贴板</source>
       <translation>Nouveau jeton copié dans le presse-papiers</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="583"/>
+      <location filename="../../view/pages/setting_page.py" line="582"/>
       <source>解包失败</source>
       <translation>Échec de la décompression</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="594"/>
+      <location filename="../../view/pages/setting_page.py" line="593"/>
       <source>未连接</source>
       <translation>Non connecté</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="596"/>
+      <location filename="../../view/pages/setting_page.py" line="597"/>
       <source>已连接 v{} (桌面端自管理)</source>
       <translation>Connecté v{} (géré par l'application de bureau)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="598"/>
+      <location filename="../../view/pages/setting_page.py" line="599"/>
       <source>已连接 v{} (商店安装)</source>
       <translation>Connecté v{} (installé depuis le Store)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="615"/>
+      <location filename="../../view/pages/setting_page.py" line="618"/>
       <source>选择导出路径</source>
       <translation>Sélectionner le chemin d'exportation</translation>
     </message>
@@ -6052,18 +6068,18 @@ Réglages Système &gt; Confidentialité et sécurité &gt; Accès complet au di
       <translation>En attente de vérification</translation>
     </message>
     <message>
-      <location filename="../../../features/bittorrent_pack/android.py" line="42"/>
-      <location filename="../../../features/ed2k_pack/android.py" line="47"/>
+      <location filename="../../../features/bittorrent_pack/android.py" line="51"/>
+      <location filename="../../../features/ed2k_pack/android.py" line="63"/>
       <source>做种中</source>
       <translation>En partage</translation>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/android.py" line="110"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="164"/>
       <source>等待中</source>
       <translation>En attente</translation>
     </message>
     <message>
-      <location filename="../../../features/m3u8_pack/android.py" line="110"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="164"/>
       <source>录制中</source>
       <translation>Enregistrement</translation>
     </message>
@@ -6169,27 +6185,32 @@ Réglages Système &gt; Confidentialité et sécurité &gt; Accès complet au di
     <name>TrackBar</name>
     <message>
       <location filename="../../view/components/track_bar.py" line="96"/>
-      <location filename="../../../features/bili_pack/android.py" line="128"/>
-      <location filename="../../../features/m3u8_pack/android.py" line="40"/>
-      <location filename="../../../features/yt_dlp_pack/android.py" line="50"/>
+      <location filename="../../../features/bili_pack/android.py" line="134"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="104"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="93"/>
       <source>视频</source>
       <translation>Télécharger la vidéo</translation>
     </message>
     <message>
       <location filename="../../view/components/track_bar.py" line="98"/>
-      <location filename="../../../features/bili_pack/android.py" line="135"/>
-      <location filename="../../../features/m3u8_pack/android.py" line="51"/>
-      <location filename="../../../features/yt_dlp_pack/android.py" line="57"/>
+      <location filename="../../../features/bili_pack/android.py" line="141"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="112"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="100"/>
       <source>音频</source>
       <translation>Télécharger l'audio</translation>
     </message>
     <message>
       <location filename="../../view/components/track_bar.py" line="100"/>
+      <location filename="../../../features/bili_pack/android.py" line="158"/>
+      <location filename="../../../features/m3u8_pack/android.py" line="122"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="119"/>
       <source>字幕</source>
       <translation>Télécharger les sous-titres</translation>
     </message>
     <message>
       <location filename="../../view/components/track_bar.py" line="102"/>
+      <location filename="../../../features/bili_pack/android.py" line="167"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="128"/>
       <source>封面</source>
       <translation>Télécharger la miniature</translation>
     </message>
@@ -6374,7 +6395,7 @@ Les prochaines étapes vous aideront à effectuer la configuration de base.</tra
   <context>
     <name>YouTubePack</name>
     <message>
-      <location filename="../../../features/yt_dlp_pack/pack.py" line="88"/>
+      <location filename="../../../features/yt_dlp_pack/pack.py" line="85"/>
       <source>YouTube 视频</source>
       <translation>Vidéos YouTube</translation>
     </message>
@@ -6448,39 +6469,43 @@ Les prochaines étapes vous aideront à effectuer la configuration de base.</tra
       <translation>Intégrer les marqueurs de chapitres dans le fichier après le téléchargement</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="23"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="30"/>
+      <source>安装浏览器扩展后，下载 YouTube 视频时会自动携带登录信息，无需手动操作。
+如需手动导入，支持粘贴 Netscape 格式 cookies.txt（推荐在无痕窗口登录 YouTube，访问 youtube.com/robots.txt 后导出并立即关闭无痕窗口），或在 F12 Network 中复制 youtube.com 请求的 Cookie 请求头。</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="61"/>
+      <source>Cookie 无效</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="79"/>
       <source>YouTube Cookie</source>
       <translation>Cookie YouTube</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="28"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="84"/>
       <source>导入</source>
       <translation>Importer</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="33"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="89"/>
       <source>清除 Cookie</source>
       <translation>Effacer le cookie</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="52"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="108"/>
       <source>已导入</source>
       <translation>Importé</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="53"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="109"/>
       <source>下载需要登录的内容时需要 Cookie，推荐通过浏览器扩展自动导入</source>
       <translation>Un cookie est requis pour télécharger du contenu nécessitant un compte. Il est recommandé de l'importer automatiquement via l'extension du navigateur.</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="76"/>
-      <source>安装浏览器扩展后，下载 YouTube 视频时会自动携带登录信息，无需手动操作。
-如需手动导入：打开 YouTube 并登录，按 F12 打开开发者工具，在 Network 标签中找到任意请求，复制其 Cookie 请求头的值并粘贴到下方。</source>
-      <translation>Après avoir installé l'extension du navigateur, les informations de connexion seront automatiquement incluses lors du téléchargement de vidéos YouTube, sans aucune manipulation manuelle.
-Pour un import manuel : ouvrez YouTube et connectez-vous, appuyez sur F12 pour ouvrir les outils de développement, allez dans l'onglet Réseau, trouvez n'importe quelle requête, copiez la valeur de l'en-tête de requête Cookie et collez-la ci-dessous.</translation>
-    </message>
-    <message>
-      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="71"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="26"/>
       <source>导入 YouTube Cookie</source>
       <translation>Importer le cookie YouTube</translation>
     </message>
@@ -6494,29 +6519,35 @@ Pour un import manuel : ouvrez YouTube et connectez-vous, appuyez sur F12 pour o
       <source>嵌入元数据</source>
       <translation>Intégrer les métadonnées</translation>
     </message>
+    <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="283"/>
+      <location filename="../../../features/yt_dlp_pack/setting_cards.py" line="62"/>
+      <source>未检测到有效的 YouTube 登录态（需包含 LOGIN_INFO 与 SAPISID），请重新复制后粘贴</source>
+      <translation type="unfinished"/>
+    </message>
   </context>
   <context>
     <name>YtDlpDraftCard</name>
     <message>
-      <location filename="../../../features/yt_dlp_pack/android.py" line="64"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="110"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="249"/>
       <source>音频语言</source>
       <translation>Langue audio</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/android.py" line="29"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="76"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="260"/>
       <source>最佳画质</source>
       <translation>Meilleure qualité</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/android.py" line="30"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="77"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="261"/>
       <source>最佳音质</source>
       <translation>Meilleure qualité</translation>
     </message>
     <message>
-      <location filename="../../../features/yt_dlp_pack/android.py" line="73"/>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="121"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="434"/>
       <source>自动</source>
       <translation>auto</translation>
@@ -6527,6 +6558,7 @@ Pour un import manuel : ouvrez YouTube et connectez-vous, appuyez sur F12 pour o
       <translation>Découper le média</translation>
     </message>
     <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="40"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="288"/>
       <source>选择视频</source>
       <translation>Sélectionner des vidéos</translation>
@@ -6555,26 +6587,31 @@ Pour un import manuel : ouvrez YouTube et connectez-vous, appuyez sur F12 pour o
       <translation>{0} vidéos · {1}</translation>
     </message>
     <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="28"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="38"/>
       <source>提取信息</source>
       <translation>Extraction des métadonnées</translation>
     </message>
     <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="30"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="40"/>
       <source>下载视频</source>
       <translation>Téléchargement de la piste vidéo</translation>
     </message>
     <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="30"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="40"/>
       <source>下载音频</source>
       <translation>Téléchargement de la piste audio</translation>
     </message>
     <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="32"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="42"/>
       <source>合并</source>
       <translation>Multiplexage</translation>
     </message>
     <message>
+      <location filename="../../../features/yt_dlp_pack/android.py" line="34"/>
       <location filename="../../../features/yt_dlp_pack/cards.py" line="44"/>
       <source>下载字幕</source>
       <translation>Téléchargement des sous-titres</translation>

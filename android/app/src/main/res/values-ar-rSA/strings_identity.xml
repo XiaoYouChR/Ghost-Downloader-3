@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">حفظ</string>
     <string name="settings_action_create">إنشاء</string>
     <!-- 分类管理 -->
@@ -38,17 +37,11 @@
     <string name="category_icon_game">لُعْبَة</string>
     <string name="category_icon_link">رابط</string>
     <string name="category_icon_dataset">مجموعة بيانات</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">ملف تعريف العميل الافتراضي</string>
     <string name="identity_profile_auto">تلقائي</string>
     <string name="identity_profile_raw">بلا تمويه</string>
-    <string name="identity_rules">قواعد الهوية</string>
-    <string name="identity_rules_desc">تُطبَّق أول قاعدة مفعّلة مطابقة بالترتيب، وتحدد ملف تعريف العميل وUser-Agent</string>
-    <string name="identity_rule_add">إضافة إعداد مسبق</string>
-    <string name="identity_rule_edit">تعديل القاعدة</string>
     <string name="identity_rule_name">الاسم</string>
-    <string name="identity_rule_remove_title">حذف الإعداد المسبق</string>
-    <string name="identity_rule_remove_message">هل تريد حذف القاعدة \"%1$s\"؟</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">اتركه فارغًا لاستخدام User-Agent الخاص بملف تعريف العميل</string>
     <string name="identity_hosts">النطاقات المطابقة</string>

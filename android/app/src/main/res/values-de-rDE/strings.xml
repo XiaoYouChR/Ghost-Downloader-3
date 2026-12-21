@@ -67,7 +67,6 @@
     <string name="action_resume">Fortsetzen</string>
     <string name="action_delete">Löschen</string>
     <string name="notification_preparing">Wird vorbereitet…</string>
-    <string name="notification_downloading">%1$d Aufgaben, %2$s</string>
     <string name="action_back">Zurück</string>
     <string name="value_auto">Automatisch</string>
     <string name="value_unlimited">Unbegrenzt</string>
@@ -152,7 +151,6 @@
     <string name="ytdlp_cookie_imported">Importiert</string>
     <string name="ytdlp_cookie_clear">Cookie löschen</string>
     <string name="ytdlp_cookie_import">Cookie importieren</string>
-    <string name="ytdlp_cookie_hint">YouTube öffnen und anmelden, F12 drücken, um die Entwicklertools zu öffnen, im Tab „Netzwerk“ eine beliebige Anfrage suchen, den Wert des Cookie-Anfrageheaders kopieren und unten einfügen.</string>
     <string name="github_enabled">GitHub-Beschleunigung aktivieren</string>
     <string name="github_enabled_desc">GitHub-Dateien über die ausgewählte Proxysite herunterladen; bei Nichtverfügbarkeit automatisch auf andere Sites oder Direktverbindung ausweichen</string>
     <string name="huggingface_enabled">HuggingFace-Beschleunigung aktivieren</string>
@@ -203,8 +201,6 @@
     <string name="task_upload_time">Hochgeladen: %1$s</string>
     <string name="task_file_count">%1$d Dateien</string>
     <string name="task_detail_name">Dateiname</string>
-    <string name="task_detail_url">Link</string>
-    <string name="task_detail_output_path">Ausgabepfad</string>
     <string name="task_detail_created">Erstellt</string>
     <string name="task_detail_category">Kategorie</string>
     <string name="task_detail_info">Info</string>
@@ -260,7 +256,6 @@
     <string name="file_name">Dateiname</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Status: Nicht angemeldet</string>
-    <string name="bili_logged_in">Angemeldet: %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Cookie importieren</string>
     <string name="bili_cookie_set">Festgelegt</string>
     <string name="bili_cookie_empty">Nicht festgelegt</string>
@@ -419,5 +414,4 @@
     <string name="bootstrap_custom_desc">Eine pro Zeile, wird bei Abo-Updates nicht überschrieben</string>
     <string name="bootstrap_save">Speichern und aktualisieren</string>
     <string name="notice_restart_required">Wird nach Neustart der App wirksam</string>
-    <string name="draft_conflict">Im Download-Verzeichnis existiert bereits eine Datei mit demselben Namen; wird beim Download gemäß den Einstellungen behandelt</string>
 </resources>

@@ -10,9 +10,6 @@
     <string name="settings_move_up">Subir</string>
     <string name="settings_move_down">Bajar</string>
     <string name="settings_undo">Deshacer</string>
-    <string name="identity_rules_summary">%1$d reglas, %2$d habilitadas</string>
-    <string name="identity_headers_summary">En uso: %1$s, %2$d cabeceras</string>
-    <string name="identity_rules_empty">Aún no hay reglas de sitio. Añade una para especificar una identidad de cliente para dominios concretos.</string>
     <string name="identity_enabled_for">Habilitar %1$s</string>
     <string name="identity_delete_active">Al eliminar se pasará a usar «%1$s».</string>
     <string name="identity_profile_custom">Cliente especificado</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">Editar proxy</string>
     <string name="proxy_protocol">Protocolo</string>
     <string name="proxy_host">Dirección del servidor</string>
-    <string name="proxy_host_help">El motor actual admite IPv4 y dominios; no incluyas protocolo ni ruta.</string>
-    <string name="proxy_host_invalid">Introduce una IPv4 o un dominio admitido por el motor (sufijo de dominio de 2 a 6 letras).</string>
     <string name="proxy_port">Puerto</string>
     <string name="proxy_port_invalid">Introduce un puerto entre 1 y 65535</string>
     <string name="proxy_auth">Autenticación (opcional)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">Contraseña</string>
     <string name="proxy_show_password">Mostrar contraseña</string>
     <string name="proxy_hide_password">Ocultar contraseña</string>
-    <string name="proxy_auth_invalid">Introduce usuario y contraseña juntos. El motor actual no admite espacios, dos puntos ni algunos caracteres especiales.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="task_bar_speed">إجمالي سرعة التنزيل %1$s</string>
-    <string name="task_bar_start_all">بدء الكل</string>
     <string name="task_bar_start_selected">ابدأ المحدد (%1$d)</string>
-    <string name="task_bar_pause_all">إيقاف الكل مؤقتًا</string>
-    <string name="task_bar_pause_selected">إيقاف المحدد مؤقتًا (%1$d)</string>
     <string name="task_bar_speed_limited">إجمالي سرعة التنزيل %1$s، الحد الأقصى %2$s</string>
     <string name="task_bar_edit_speed_limit">تعديل حد السرعة</string>
 </resources>

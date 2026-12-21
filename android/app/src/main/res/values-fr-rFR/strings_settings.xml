@@ -2,20 +2,14 @@
 <resources>
     <string name="settings_search_hint">Rechercher dans les paramètres…</string>
     <string name="settings_search_empty">Aucun paramètre correspondant trouvé</string>
-    <string name="settings_section_identity">Profil client</string>
     <string name="settings_packs_empty">Aucun plugin de téléchargement chargé</string>
     <string name="settings_pack_info">Détails du pack de fonctionnalités</string>
     <string name="settings_group_download">Téléchargements et connexion</string>
     <string name="settings_group_app">Application</string>
-    <string name="settings_summary_download">Emplacement d\'enregistrement, tâches simultanées et vitesse</string>
     <string name="settings_summary_category">Classer les fichiers dans des dossiers selon leur type</string>
-    <string name="settings_summary_network">Connexion proxy et vérification des certificats</string>
     <string name="settings_summary_runtimes">Installer et mettre à jour les outils requis</string>
     <string name="settings_summary_service">Extension de navigateur et invocation à distance</string>
     <string name="settings_summary_permissions">Stockage, notifications et activité en arrière-plan</string>
     <string name="settings_summary_about">Version de l\'application et projet open source</string>
     <string name="settings_search_clear">Effacer la recherche</string>
-    <string name="settings_feedback">Envoyer des commentaires</string>
-    <string name="settings_author">À propos de l\'auteur</string>
-    <string name="settings_author_desc">Ouvrir le profil de l\'auteur</string>
 </resources>

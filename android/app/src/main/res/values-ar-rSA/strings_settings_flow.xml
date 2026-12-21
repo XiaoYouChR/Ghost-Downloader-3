@@ -10,9 +10,6 @@
     <string name="settings_move_up">نقل لأعلى</string>
     <string name="settings_move_down">نقل لأسفل</string>
     <string name="settings_undo">تراجع</string>
-    <string name="identity_rules_summary">%1$d قاعدة، منها %2$d مفعّلة</string>
-    <string name="identity_headers_summary">المستخدم حاليًا: %1$s، %2$d من رؤوس الطلبات</string>
-    <string name="identity_rules_empty">لا توجد قواعد للمواقع بعد. أضف قاعدة لتحديد هوية العميل لنطاقات معينة.</string>
     <string name="identity_enabled_for">تفعيل %1$s</string>
     <string name="identity_delete_active">بعد الحذف سيتم استخدام \"%1$s\".</string>
     <string name="identity_profile_custom">عميل مخصص</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">تعديل الوكيل</string>
     <string name="proxy_protocol">البروتوكول</string>
     <string name="proxy_host">عنوان الخادم</string>
-    <string name="proxy_host_help">يدعم المحرك الحالي عناوين IPv4 وأسماء النطاقات، دون بروتوكول أو مسار.</string>
-    <string name="proxy_host_invalid">أدخل عنوان IPv4 أو اسم نطاق يدعمه المحرك (امتداد النطاق من 2 إلى 6 أحرف).</string>
     <string name="proxy_port">المنفذ</string>
     <string name="proxy_port_invalid">أدخل رقم منفذ من 1 إلى 65535</string>
     <string name="proxy_auth">بيانات المصادقة (اختيارية)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">كلمة المرور</string>
     <string name="proxy_show_password">إظهار كلمة المرور</string>
     <string name="proxy_hide_password">إخفاء كلمة المرور</string>
-    <string name="proxy_auth_invalid">يرجى إدخال اسم المستخدم وكلمة المرور معًا. لا يدعم المحرك الحالي المسافات والنقطتين الرأسيتين وبعض الأحرف الخاصة.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

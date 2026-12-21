@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">저장</string>
     <string name="settings_action_create">만들기</string>
     <!-- 分类管理 -->
@@ -38,17 +37,11 @@
     <string name="category_icon_game">게임</string>
     <string name="category_icon_link">링크</string>
     <string name="category_icon_dataset">데이터 세트</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">기본 클라이언트 프로필</string>
     <string name="identity_profile_auto">자동</string>
     <string name="identity_profile_raw">시뮬레이션 안 함</string>
-    <string name="identity_rules">신원 규칙</string>
-    <string name="identity_rules_desc">순서대로 처음 일치하는 활성화된 규칙을 사용하여 클라이언트 프로필과 User-Agent를 적용합니다</string>
-    <string name="identity_rule_add">프리셋 추가</string>
-    <string name="identity_rule_edit">규칙 편집</string>
     <string name="identity_rule_name">이름</string>
-    <string name="identity_rule_remove_title">프리셋 삭제</string>
-    <string name="identity_rule_remove_message">규칙 \"%1$s\"을(를) 삭제하시겠습니까?</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">비워 두면 클라이언트 프로필에 내장된 User-Agent를 사용합니다</string>
     <string name="identity_hosts">일치 도메인</string>

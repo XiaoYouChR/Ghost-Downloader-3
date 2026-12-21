@@ -69,7 +69,6 @@
     <string name="action_resume">Tiếp tục</string>
     <string name="action_delete">Xóa</string>
     <string name="notification_preparing">Đang chuẩn bị…</string>
-    <string name="notification_downloading">%1$d tác vụ, %2$s</string>
     <string name="action_back">Quay lại</string>
     <string name="value_auto">Tự động</string>
     <string name="value_unlimited">Không giới hạn</string>
@@ -177,7 +176,6 @@
     <string name="ytdlp_cookie_imported">Đã nhập</string>
     <string name="ytdlp_cookie_clear">Xóa Cookie</string>
     <string name="ytdlp_cookie_import">Nhập Cookie</string>
-    <string name="ytdlp_cookie_hint">Mở YouTube và đăng nhập, nhấn F12 để mở Công cụ cho nhà phát triển, tìm một yêu cầu bất kỳ trong thẻ Network, sao chép giá trị của header Cookie rồi dán vào bên dưới.</string>
     <string name="github_enabled">Bật tăng tốc GitHub</string>
     <string name="github_enabled_desc">Tải tệp GitHub qua trang proxy, tự chuyển sang trang khác hoặc tải trực tiếp nếu trang đó lỗi</string>
     <string name="huggingface_enabled">Bật tăng tốc HuggingFace</string>
@@ -228,8 +226,6 @@
     <string name="task_upload_time">Đã tải lên %1$s</string>
     <string name="task_file_count">%1$d tệp</string>
     <string name="task_detail_name">Tên tệp</string>
-    <string name="task_detail_url">Liên kết</string>
-    <string name="task_detail_output_path">Đường dẫn lưu</string>
     <string name="task_detail_created">Thời gian tạo</string>
     <string name="task_detail_category">Danh mục</string>
     <string name="task_detail_info">Thông tin</string>
@@ -287,7 +283,6 @@
     <string name="file_name">Tên tệp</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Trạng thái: Chưa đăng nhập</string>
-    <string name="bili_logged_in">Đã đăng nhập: %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Nhập Cookie</string>
     <string name="bili_cookie_set">Đã đặt</string>
     <string name="bili_cookie_empty">Chưa đặt</string>
@@ -422,8 +417,8 @@
         <item quantity="other">Đã tải xong %1$d tệp</item>
     </plurals>
     <string name="name_conflict_title">Đã có \"%1$s\" trong thư mục tải xuống</string>
-    <string name="name_conflict_existing_file">Tệp hiện có: %1$s, sửa đổi %2$s</string>
-    <string name="name_conflict_existing_folder">Thư mục hiện có: sửa đổi %1$s</string>
+    <string name="name_conflict_existing_file">Tệp hiện có: %1$s · sửa đổi %2$s</string>
+    <string name="name_conflict_existing_folder">Thư mục hiện có · sửa đổi %1$s</string>
     <string name="name_conflict_new_file">Tệp mới: %1$s</string>
     <string name="name_conflict_unknown_size">Không rõ kích thước</string>
     <string name="name_conflict_overwrite_hint">Ghi đè sẽ xóa vĩnh viễn tệp cũ.</string>
@@ -459,5 +454,4 @@
     <string name="bootstrap_custom_desc">Mỗi dòng một mục; sẽ không bị ghi đè khi cập nhật nguồn đăng ký</string>
     <string name="bootstrap_save">Lưu và cập nhật</string>
     <string name="notice_restart_required">Khởi động lại ứng dụng để áp dụng</string>
-    <string name="draft_conflict">Trong thư mục tải xuống đã có tệp trùng tên, sẽ xử lý theo cài đặt khi tải</string>
 </resources>

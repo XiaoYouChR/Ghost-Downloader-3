@@ -109,10 +109,12 @@
     <string name="engine_taskerrors_4cc297f7" formatted="false">No permission to write output file; change the download directory or run as administrator and try again</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">Интерфейс QR-кода вернул неполные данные</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">Не найден установочный пакет N_m3u8DL-RE, подходящий для {target}</string>
+    <string name="engine_taskerrors_4dfe8b7f" formatted="false">FTP server returned an error ({code})</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">Не удалось запустить {name}: {detail}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">Выходной файл не найден: {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">Этот торрент уже загружается</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Произошла непредвиденная ошибка: {detail}</string>
+    <string name="engine_taskerrors_5c8d0116" formatted="false">No downloadable regular files found in this FTP directory</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Недействительная eD2k-ссылка</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">HuggingFace Access Token недействителен или истёк, обновите его в настройках</string>
     <string name="engine_taskerrors_636feb01" formatted="false">Connection interrupted; downloaded content has been preserved ({detail})</string>
@@ -123,6 +125,7 @@
     <string name="engine_taskerrors_65a55fae" formatted="false">Нет доступа к папке загрузки: {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">Сервер отклонил запрос диапазона, код состояния: {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">Не удалось получить {name}/{branch}/{path}</string>
+    <string name="engine_taskerrors_682a6a57" formatted="false">The current FTP path is neither a regular file nor a directory</string>
     <string name="engine_taskerrors_68a16484" formatted="false">Одноклавишная установка FFmpeg пока не поддерживается на текущей платформе: {platform}</string>
     <string name="engine_taskerrors_705c6f86" formatted="false">Порт {port} занят, выберите другой</string>
     <string name="engine_taskerrors_71562d81" formatted="false">Не удалось получить код подтверждения</string>
@@ -141,6 +144,7 @@
     <string name="engine_taskerrors_9e1a1dae" formatted="false">Запрошенный формат недоступен. Пожалуйста, обновите yt-dlp в настройках и попробуйте снова ({detail})</string>
     <string name="engine_taskerrors_a279a5e4" formatted="false">Не удалось прослушать порт {port}, подробности в журнале</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">Файл не является корректным медиаформатом, возможно, защищён DRM или загружен не полностью: {name}</string>
+    <string name="engine_taskerrors_ab8e2ea4" formatted="false">FTP path does not exist or access is denied</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">Ошибка входа</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">Неподдерживаемый формат архива: {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">The stream is encrypted; enter the decryption key in Edit Task Options and try again</string>
@@ -151,6 +155,7 @@
     <string name="engine_taskerrors_c719c0e3" formatted="false">Загруженный файл не найден: {path}</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">Не удалось разрешить домен, проверьте сетевое подключение ({detail})</string>
     <string name="engine_taskerrors_c8f157ae" formatted="false">Срок действия cookie-файла YouTube истек или он заблокирован. Пожалуйста, удалите или повторно импортируйте cookie-файл в настройках ({detail})</string>
+    <string name="engine_taskerrors_cb78d2b2" formatted="false">FTP login authentication failed</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">Ошибка проверки SHA256: ожидалось {expected}, получено {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">YouTube требует проверку капчей. Загружайте через расширение браузера или импортируйте Cookie в настройках ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">Версия {name} устарела, обновите в настройках</string>
@@ -158,6 +163,7 @@
     <string name="engine_taskerrors_d331cd3d" formatted="false">Не найдено доступных видеоформатов</string>
     <string name="engine_taskerrors_d494d8ef" formatted="false">Не удалось выполнить запись в папку {folder}: {reason}</string>
     <string name="engine_taskerrors_d5a83dc8" formatted="false">Процесс аварийно завершился ({code}): {detail}</string>
+    <string name="engine_taskerrors_d6e17917" formatted="false">FTP connection timed out</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">QuickJS runtime error; please reinstall yt-dlp in Settings ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Видео для участников, требуется Cookie аккаунта с подпиской. Загружайте через расширение браузера или импортируйте Cookie в настройках ({detail})</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Вход выполнен, но не удалось извлечь корректный Cookie</string>
@@ -171,6 +177,7 @@
     <string name="engine_taskerrors_ea45adb6" formatted="false">Содержимое новой ссылки отличается от исходной задачи, добавьте задачу заново</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">Сервер вернул неполные данные</string>
     <string name="engine_taskerrors_f5662126" formatted="false">Видео с возрастным ограничением, требуется вход. Загружайте через расширение браузера или импортируйте Cookie в настройках ({detail})</string>
+    <string name="engine_taskerrors_f6fca4f3" formatted="false">FTP error: {detail}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">macOS заблокировал доступ к папке загрузки, добавьте Ghost Downloader в Системные настройки &gt; Конфиденциальность и безопасность &gt; Полный доступ к диску</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">Не удалось получить QR-код</string>
     <string name="engine_taskerrors_fc373444" formatted="false">Server returned an invalid range response</string>
@@ -195,6 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">Highest</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">auto</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (Compatibility First)</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">Авто</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">Язык аудио</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">Лучшее качество звука</string>

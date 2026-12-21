@@ -12,5 +12,4 @@
     <string name="settings_reassign_size">Минимальный размер перераспределения</string>
     <string name="settings_preserve_modified">Сохранять время изменения файла</string>
     <string name="settings_preserve_modified_desc">Использовать Last-Modified с сервера после загрузки</string>
-    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
 </resources>

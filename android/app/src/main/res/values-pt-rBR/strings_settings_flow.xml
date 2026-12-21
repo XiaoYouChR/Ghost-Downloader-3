@@ -10,9 +10,6 @@
     <string name="settings_move_up">Mover para cima</string>
     <string name="settings_move_down">Mover para baixo</string>
     <string name="settings_undo">Desfazer</string>
-    <string name="identity_rules_summary">%1$d regras, %2$d habilitadas</string>
-    <string name="identity_headers_summary">Em uso: %1$s, %2$d cabeçalhos</string>
-    <string name="identity_rules_empty">Ainda não há regras de site. Adicione para especificar identidade de cliente para domínios específicos.</string>
     <string name="identity_enabled_for">Habilitar %1$s</string>
     <string name="identity_delete_active">Após excluir, será usado \"%1$s\".</string>
     <string name="identity_profile_custom">Cliente específico</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">Editar proxy</string>
     <string name="proxy_protocol">Protocolo</string>
     <string name="proxy_host">Endereço do servidor</string>
-    <string name="proxy_host_help">O mecanismo atual suporta IPv4 e domínio; não inclua protocolo ou caminho.</string>
-    <string name="proxy_host_invalid">Insira um IPv4 ou domínio suportado pelo mecanismo (sufixo de domínio com 2–6 letras).</string>
     <string name="proxy_port">Porta</string>
     <string name="proxy_port_invalid">Insira uma porta entre 1 e 65535</string>
     <string name="proxy_auth">Informações de autenticação (opcional)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">Senha</string>
     <string name="proxy_show_password">Mostrar senha</string>
     <string name="proxy_hide_password">Ocultar senha</string>
-    <string name="proxy_auth_invalid">Preencha nome de usuário e senha juntos. O mecanismo atual não suporta espaços, dois-pontos e alguns caracteres especiais.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

@@ -10,9 +10,6 @@
     <string name="settings_move_up">上移</string>
     <string name="settings_move_down">下移</string>
     <string name="settings_undo">復原</string>
-    <string name="identity_rules_summary">%1$d 條規則，%2$d 條已啟用</string>
-    <string name="identity_headers_summary">目前使用：%1$s，%2$d 個請求標頭</string>
-    <string name="identity_rules_empty">還沒有站點規則。新增後可為特定網域指定用戶端身分。</string>
     <string name="identity_enabled_for">啟用 %1$s</string>
     <string name="identity_delete_active">刪除後將改用\"%1$s\"。</string>
     <string name="identity_profile_custom">指定用戶端</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">編輯代理</string>
     <string name="proxy_protocol">協定</string>
     <string name="proxy_host">伺服器位址</string>
-    <string name="proxy_host_help">IPv4 或網域，不含通訊協定和路徑</string>
-    <string name="proxy_host_invalid">請輸入有效的 IPv4 或網域</string>
     <string name="proxy_port">連接埠</string>
     <string name="proxy_port_invalid">請輸入 1–65535 的連接埠</string>
     <string name="proxy_auth">驗證資訊（選用）</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">密碼</string>
     <string name="proxy_show_password">顯示密碼</string>
     <string name="proxy_hide_password">隱藏密碼</string>
-    <string name="proxy_auth_invalid">請同時填寫有效的使用者名稱與密碼</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

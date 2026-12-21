@@ -408,6 +408,8 @@ internal val engineStrings: Map<String, Int> = mapOf(
     "自动" to R.string.engine_ytdlpconfig_4afad877,
     "YtDlpConfig:H.264（兼容优先）" to R.string.engine_ytdlpconfig_d0136568,
     "H.264（兼容优先）" to R.string.engine_ytdlpconfig_d0136568,
+    "YtDlpConfig:未检测到有效的 YouTube 登录态（需包含 LOGIN_INFO 与 SAPISID），请重新复制后粘贴" to R.string.engine_ytdlpconfig_d693d01b,
+    "未检测到有效的 YouTube 登录态（需包含 LOGIN_INFO 与 SAPISID），请重新复制后粘贴" to R.string.engine_ytdlpconfig_d693d01b,
     "YtDlpDraftCard:自动" to R.string.engine_ytdlpdraftcard_4afad877,
     "自动" to R.string.engine_ytdlpdraftcard_4afad877,
     "YtDlpDraftCard:音频语言" to R.string.engine_ytdlpdraftcard_569b0c47,

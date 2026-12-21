@@ -15,7 +15,6 @@
     <string name="settings_external_task">Quando si riceve un\'attività esterna</string>
     <string name="settings_external_task_desc">Agisce sulle attività inviate dalle estensioni del browser, Aria2 RPC o altre applicazioni</string>
     <string name="settings_external_task_start">Inizia a scaricare direttamente</string>
-    <string name="settings_external_task_edit">La finestra popup di conferma prima del download</string>
     <string name="settings_use_last_folder">Ricorda l\'ultimo percorso download usato</string>
     <string name="settings_use_last_folder_desc">Le nuove attività usano l\'ultima cartella usata per impostazione predefinita e usano il percorso download predefinito quando non è presente alcun record</string>
 </resources>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <!-- 分类管理 -->
-    <!-- 身份模拟 -->
-    <string name="identity_rule_add">Tambah Pratetap</string>
-    <string name="identity_rule_remove_title">Padam Pratetap</string>
+    <!-- 身份预设 -->
 </resources>

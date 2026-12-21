@@ -67,7 +67,6 @@
     <string name="action_resume">Продолжить</string>
     <string name="action_delete">Удалить</string>
     <string name="notification_preparing">Подготовка…</string>
-    <string name="notification_downloading">%1$d задач, %2$s</string>
     <string name="action_back">Назад</string>
     <string name="value_auto">Авто</string>
     <string name="value_unlimited">Без лимита</string>
@@ -152,7 +151,6 @@
     <string name="ytdlp_cookie_imported">Импортировано</string>
     <string name="ytdlp_cookie_clear">Очистить cookie</string>
     <string name="ytdlp_cookie_import">Импортировать cookie</string>
-    <string name="ytdlp_cookie_hint">Откройте YouTube и войдите, нажмите F12, на вкладке Network найдите любой запрос, скопируйте значение заголовка Cookie и вставьте ниже.</string>
     <string name="github_enabled">Включить ускорение GitHub</string>
     <string name="github_enabled_desc">Сначала выбранный прокси-сайт, при недоступности — другие или прямое подключение</string>
     <string name="huggingface_enabled">Включить ускорение HuggingFace</string>
@@ -203,8 +201,6 @@
     <string name="task_upload_time">Отдано %1$s</string>
     <string name="task_file_count">Файлов: %1$d</string>
     <string name="task_detail_name">Имя файла</string>
-    <string name="task_detail_url">Ссылка</string>
-    <string name="task_detail_output_path">Путь вывода</string>
     <string name="task_detail_created">Создано</string>
     <string name="task_detail_category">Категория</string>
     <string name="task_detail_info">Информация</string>
@@ -260,7 +256,6 @@
     <string name="file_name">Имя файла</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Статус: не в системе</string>
-    <string name="bili_logged_in">В системе: %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Импортировать cookie</string>
     <string name="bili_cookie_set">Задано</string>
     <string name="bili_cookie_empty">Не задано</string>
@@ -382,8 +377,8 @@
     <string name="notice_retry">Повторить</string>
     <string name="notice_view">Просмотр</string>
     <string name="name_conflict_title">«%1$s» уже есть в папке загрузок</string>
-    <string name="name_conflict_existing_file">Существующий файл: %1$s, изменён %2$s</string>
-    <string name="name_conflict_existing_folder">Существующая папка: изменена %1$s</string>
+    <string name="name_conflict_existing_file">Существующий файл: %1$s · изменён %2$s</string>
+    <string name="name_conflict_existing_folder">Существующая папка · изменена %1$s</string>
     <string name="name_conflict_new_file">Новый файл: %1$s</string>
     <string name="name_conflict_unknown_size">Размер неизвестен</string>
     <string name="name_conflict_overwrite_hint">При замене старый файл удаляется безвозвратно.</string>
@@ -419,5 +414,4 @@
     <string name="bootstrap_custom_desc">По одной на строку; обновление подписок их не перезаписывает</string>
     <string name="bootstrap_save">Сохранить и обновить</string>
     <string name="notice_restart_required">Вступит в силу после перезапуска приложения</string>
-    <string name="draft_conflict">В папке загрузки уже есть файл с таким именем, при загрузке он будет обработан согласно настройкам</string>
 </resources>

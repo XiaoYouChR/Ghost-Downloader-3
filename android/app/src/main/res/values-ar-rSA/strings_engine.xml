@@ -109,10 +109,12 @@
     <string name="engine_taskerrors_4cc297f7" formatted="false">لا توجد صلاحية لكتابة الملف النهائي، غيّر مجلد التنزيل أو شغّل البرنامج كمسؤول ثم أعد المحاولة</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">أعادت واجهة رمز QR بيانات غير مكتملة</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">لم يتم العثور على حزمة تثبيت N_m3u8DL-RE المتوافقة مع {target}</string>
+    <string name="engine_taskerrors_4dfe8b7f" formatted="false">FTP server returned an error ({code})</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">فشل بدء {name}: {detail}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">لم يتم العثور على ملف الإخراج: {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">هذا التورنت قيد التنزيل بالفعل</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">حدث خطأ غير متوقع: {detail}</string>
+    <string name="engine_taskerrors_5c8d0116" formatted="false">No downloadable regular files found in this FTP directory</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">ليس رابط eD2k صالحًا</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">‏HuggingFace Access Token غير صالح أو منتهي الصلاحية، يرجى تحديثه في الإعدادات</string>
     <string name="engine_taskerrors_636feb01" formatted="false">انقطع الاتصال، وتم الاحتفاظ بما نُزّل ({detail})</string>
@@ -123,6 +125,7 @@
     <string name="engine_taskerrors_65a55fae" formatted="false">لا توجد صلاحية للوصول إلى مجلد التنزيلات: {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">رفض الخادم طلب النطاق، رمز الحالة: {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">تعذّر جلب {name}/{branch}/{path}</string>
+    <string name="engine_taskerrors_682a6a57" formatted="false">The current FTP path is neither a regular file nor a directory</string>
     <string name="engine_taskerrors_68a16484" formatted="false">المنصة الحالية لا تدعم التثبيت بنقرة واحدة لـ FFmpeg: {platform}</string>
     <string name="engine_taskerrors_705c6f86" formatted="false">المنفذ {port} مشغول، يرجى تغيير المنفذ</string>
     <string name="engine_taskerrors_71562d81" formatted="false">فشل الحصول على رمز التحقق</string>
@@ -141,6 +144,7 @@
     <string name="engine_taskerrors_9e1a1dae" formatted="false">الصيغة المطلوبة غير متاحة، حدّث yt-dlp من الإعدادات ثم أعد المحاولة ({detail})</string>
     <string name="engine_taskerrors_a279a5e4" formatted="false">تعذّر الاستماع على المنفذ {port}، راجع السجلات للتفاصيل</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">الملف ليس بتنسيق وسائط صالح، قد يكون محميًا بـ DRM أو التنزيل غير مكتمل: {name}</string>
+    <string name="engine_taskerrors_ab8e2ea4" formatted="false">FTP path does not exist or access is denied</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">فشل تسجيل الدخول</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">تنسيق ضغط غير مدعوم: {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">المحتوى مشفّر، أدخل مفتاح فك التشفير في معاملات تعديل المهمة ثم أعد المحاولة</string>
@@ -151,6 +155,7 @@
     <string name="engine_taskerrors_c719c0e3" formatted="false">لم يتم العثور على الملف الذي تم تنزيله: {path}</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">تعذّر تحليل اسم النطاق، يرجى التحقق من اتصال الشبكة ({detail})</string>
     <string name="engine_taskerrors_c8f157ae" formatted="false">ملفات Cookie الخاصة بـ YouTube انتهت صلاحيتها أو مقيّدة، امسحها أو أعد استيرادها من الإعدادات ({detail})</string>
+    <string name="engine_taskerrors_cb78d2b2" formatted="false">FTP login authentication failed</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">فشل التحقق من SHA256: المتوقع {expected}، الفعلي {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">يتطلب YouTube التحقق من أنك لست روبوتًا. يرجى التنزيل عبر إضافة المتصفح أو استيراد ملف تعريف الارتباط يدويًا من الإعدادات ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">إصدار {name} قديم، يرجى تحديثه من الإعدادات</string>
@@ -158,6 +163,7 @@
     <string name="engine_taskerrors_d331cd3d" formatted="false">لم يتم العثور على تنسيق فيديو متاح</string>
     <string name="engine_taskerrors_d494d8ef" formatted="false">تعذّرت الكتابة في المجلد {folder}: {reason}</string>
     <string name="engine_taskerrors_d5a83dc8" formatted="false">خرجت العملية بشكل غير طبيعي ({code}): {detail}</string>
+    <string name="engine_taskerrors_d6e17917" formatted="false">FTP connection timed out</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">بيئة تشغيل QuickJS بها مشكلة، أعد تثبيت yt-dlp من الإعدادات ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">فيديو مخصص للأعضاء، يتطلب ملف تعريف ارتباط لحساب عضو. يرجى التنزيل عبر إضافة المتصفح أو استيراد ملف تعريف الارتباط يدويًا من الإعدادات ({detail})</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">تم تسجيل الدخول بنجاح، ولكن تعذّر استخراج ملف تعريف ارتباط صالح</string>
@@ -171,6 +177,7 @@
     <string name="engine_taskerrors_ea45adb6" formatted="false">محتوى الرابط الجديد يختلف عن المهمة الأصلية، يرجى إعادة إضافة المهمة</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">البيانات التي أعادها الخادم غير مكتملة</string>
     <string name="engine_taskerrors_f5662126" formatted="false">فيديو مقيّد بالعمر، يتطلب تسجيل الدخول. يرجى التنزيل عبر إضافة المتصفح أو استيراد ملف تعريف الارتباط يدويًا من الإعدادات ({detail})</string>
+    <string name="engine_taskerrors_f6fca4f3" formatted="false">FTP error: {detail}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">منع macOS الوصول إلى مجلد التنزيلات، يرجى إضافة Ghost Downloader في ‏إعدادات النظام &gt; الخصوصية والأمان &gt; الوصول الكامل إلى القرص</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">فشل الحصول على رمز QR</string>
     <string name="engine_taskerrors_fc373444" formatted="false">أعاد الخادم استجابة نطاق غير متوقعة</string>
@@ -195,6 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">الأعلى</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">تلقائي</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (أفضل توافق)</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">تلقائي</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">لغة الصوت</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">أفضل صوت</string>

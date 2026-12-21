@@ -10,9 +10,6 @@
     <string name="settings_move_up">Вверх</string>
     <string name="settings_move_down">Вниз</string>
     <string name="settings_undo">Отменить</string>
-    <string name="identity_rules_summary">Правил: %1$d, включено: %2$d</string>
-    <string name="identity_headers_summary">Сейчас: %1$s, заголовков: %2$d</string>
-    <string name="identity_rules_empty">Правил для сайтов пока нет. Добавьте, чтобы задать клиент для определённых доменов.</string>
     <string name="identity_enabled_for">Включить %1$s</string>
     <string name="identity_delete_active">После удаления будет использоваться «%1$s».</string>
     <string name="identity_profile_custom">Указать клиент</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">Изменить прокси</string>
     <string name="proxy_protocol">Протокол</string>
     <string name="proxy_host">Адрес сервера</string>
-    <string name="proxy_host_help">Текущий движок поддерживает IPv4 и домены; без протокола и пути.</string>
-    <string name="proxy_host_invalid">Введите IPv4 или домен (домен с окончанием 2–6 букв).</string>
     <string name="proxy_port">Порт</string>
     <string name="proxy_port_invalid">Введите порт 1–65535</string>
     <string name="proxy_auth">Данные авторизации (необязательно)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">Пароль</string>
     <string name="proxy_show_password">Показать пароль</string>
     <string name="proxy_hide_password">Скрыть пароль</string>
-    <string name="proxy_auth_invalid">Заполните имя пользователя и пароль. Текущий движок не поддерживает пробелы, двоеточия и некоторые спецсимволы.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>
