@@ -276,7 +276,7 @@ class Config(QConfig):
     shouldAutoSelectBrowserPort = ConfigItem("Browser", "AutoSelectPort", True, BoolValidator())
     browserExtensionPort = RangeConfigItem("Browser", "Port", 14370, RangeValidator(1024, 65535))
     shouldDraftTakenDownload = OptionsConfigItem(
-        "Browser", "EnableRaiseWindowWhenReceiveMsg", False, OptionsValidator([False, True])
+        "Browser", "EnableRaiseWindowWhenReceiveMsg", True, OptionsValidator([False, True])
     )
     isUrlSchemeRegistered = ConfigItem("Browser", "UrlSchemeRegistered", True, BoolValidator())
 

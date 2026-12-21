@@ -265,7 +265,7 @@ class AndroidConfig:
     categoryRules = ConfigItem("Category", "CategoryRules", [], CategoryListValidator())
 
     shouldDraftTakenDownload = ConfigItem(
-        "Browser", "EnableRaiseWindowWhenReceiveMsg", False, BoolValidator())
+        "Browser", "EnableRaiseWindowWhenReceiveMsg", True, BoolValidator())
     # 桌面默认开；Android 默认关，因为开着意味着一条永不消失的前台通知
     isBrowserExtensionEnabled = ConfigItem(
         "Browser", "EnableBrowserExtension", False, BoolValidator())

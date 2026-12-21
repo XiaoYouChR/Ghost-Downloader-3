@@ -14,7 +14,7 @@ data class Settings(
     val autoSpeedUp: Boolean = true,
     val maxReassignSize: Int = 512,
     val shouldPreserveLastModified: Boolean = false,
-    val shouldDraftTakenDownload: Boolean = false,
+    val shouldDraftTakenDownload: Boolean = true,
     val isSpeedLimitEnabled: Boolean = false,
     val speedLimitation: Int = 4194304,
     val shouldDeleteFilesOnRemove: Boolean = false,

@@ -68,6 +68,7 @@ def startBrowser(startEngine):
                 "browserExtensionPairToken": TOKEN,
                 "browserExtensionPort": probeFreePort(),
                 "isBrowserExtensionEnabled": True,
+                "shouldDraftTakenDownload": False,
             },
         )
         await waitUntil(lambda: engine.browserService.listenState.status == ListenStatus.LISTENING)

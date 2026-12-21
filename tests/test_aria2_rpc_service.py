@@ -56,7 +56,11 @@ class Aria2Client:
 
 @pytest.fixture
 def engine(startEngine):
-    return startEngine(settings={"aria2RpcPort": probeFreePort(), "isAria2RpcEnabled": True})
+    return startEngine(settings={
+        "aria2RpcPort": probeFreePort(),
+        "isAria2RpcEnabled": True,
+        "shouldDraftTakenDownload": False,
+    })
 
 
 @pytest.fixture
