@@ -57,6 +57,7 @@ class KeepAliveService : Service() {
     private var scope: CoroutineScope? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockAcquiredAt = 0L
+    private var lastStartId = 0
     private var lastState = KeepAlive(reason = "starting")
 
     private val openApp by lazy {
@@ -76,6 +77,7 @@ class KeepAliveService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         isRunning = true
+        lastStartId = startId
         ServiceCompat.startForeground(
             this, NOTIF_ID_KEEP_ALIVE,
             buildNotification(lastState),
@@ -98,7 +100,7 @@ class KeepAliveService : Service() {
                 isRunning = false
                 lastState = KeepAlive(reason = "starting")
                 setWakeLock(false)
-                stopSelf()
+                stopSelf(lastStartId)
                 return@collect
             }
             lastState = state

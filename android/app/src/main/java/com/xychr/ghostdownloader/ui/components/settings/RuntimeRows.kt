@@ -21,6 +21,7 @@ import com.xychr.ghostdownloader.i18n.engineText
 import com.xychr.ghostdownloader.model.TaskError
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -47,9 +48,8 @@ class RuntimesViewModel : ViewModel() {
 
     val runtimes: StateFlow<List<RuntimeUiState>> =
         bridge.observe<List<RuntimeUiState>>("runtimes")
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    init { refresh() }
+            .onStart { refresh() }
+            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     fun install(id: String) {
         viewModelScope.launch { bridge.invoke("installRuntime", id) }

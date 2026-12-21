@@ -171,7 +171,10 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 val loadedTasks = async { taskViewModel.state.first { it.hasLoaded } }
                 val loaded = settingsViewModel.settings.filterNotNull().first()
-                if (loaded.hasCompletedOobe) loadedTasks.await() else showOobe = true
+                if (loaded.hasCompletedOobe) loadedTasks.await() else {
+                    loadedTasks.cancel()
+                    showOobe = true
+                }
                 isStartupReady = true
             }
         }

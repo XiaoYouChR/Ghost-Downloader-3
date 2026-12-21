@@ -79,6 +79,7 @@ import com.xychr.ghostdownloader.ui.pages.settings.ClientProfiles
 import com.xychr.ghostdownloader.ui.pages.settings.IdentityState
 import com.xychr.ghostdownloader.ui.platform.rememberFolderPicker
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -155,19 +156,20 @@ class TaskEditViewModel(
             return
         }
         mutableState.update { it.copy(isSaving = true, error = null) }
-        lateinit var job: Job
-        job = viewModelScope.launch {
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val current = coroutineContext[Job]
             try {
                 send(submission)
                 mutableState.update { it.copy(isSaving = false, isDone = true) }
             } catch (error: CancellationException) {
-                if (saveJob === job) mutableState.update { it.copy(isSaving = false) }
+                if (saveJob === current) mutableState.update { it.copy(isSaving = false) }
                 throw error
             } catch (error: Exception) {
-                if (saveJob === job) mutableState.update { it.copy(isSaving = false, error = error.toTaskError()) }
+                if (saveJob === current) mutableState.update { it.copy(isSaving = false, error = error.toTaskError()) }
             }
         }
         saveJob = job
+        job.start()
     }
 
     fun cancelSave() {
