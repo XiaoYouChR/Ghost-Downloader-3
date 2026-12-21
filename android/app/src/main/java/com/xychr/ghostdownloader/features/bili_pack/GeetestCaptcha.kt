@@ -43,6 +43,7 @@ fun GeetestCaptcha(
     onFailure: (CaptchaFailure) -> Unit,
 ) {
     var isReady by remember { mutableStateOf(false) }
+    val hasFinished = remember { booleanArrayOf(false) }
 
     Box(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)),
@@ -52,12 +53,11 @@ fun GeetestCaptcha(
             modifier = Modifier.fillMaxSize(),
             factory = { context ->
                 val webView = WebView(context)
-                var hasFinished = false
 
                 fun finish(action: () -> Unit) {
                     webView.post {
-                        if (hasFinished) return@post
-                        hasFinished = true
+                        if (hasFinished[0]) return@post
+                        hasFinished[0] = true
                         action()
                     }
                 }
@@ -78,7 +78,7 @@ fun GeetestCaptcha(
 
                             @JavascriptInterface
                             fun onReady() {
-                                post { isReady = true }
+                                post { if (!hasFinished[0]) isReady = true }
                             }
 
                             @JavascriptInterface
@@ -106,6 +106,7 @@ fun GeetestCaptcha(
                 }
             },
             onRelease = { view ->
+                hasFinished[0] = true
                 view.stopLoading()
                 view.removeJavascriptInterface(BRIDGE)
                 view.destroy()
@@ -158,14 +159,14 @@ window.onload = function () {
     width: "300px",
     lang: ${quote(language)},
     https: true,
-    onError: function (e) { CaptchaBridge.onFailed((e && e.msg) || 'init'); }
+    onError: function () { CaptchaBridge.onFailed('init'); }
   }, function (captcha) {
     captcha.onReady(function () { CaptchaBridge.onReady(); captcha.verify(); });
     captcha.onSuccess(function () {
       var r = captcha.getValidate();
       if (r) CaptchaBridge.onResult(r.geetest_challenge, r.geetest_validate, r.geetest_seccode);
     });
-    captcha.onError(function (e) { CaptchaBridge.onFailed((e && e.msg) || 'verify'); });
+    captcha.onError(function () { CaptchaBridge.onFailed('verify'); });
     captcha.onClose(function () { CaptchaBridge.onClosed(); });
   });
 };

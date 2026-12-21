@@ -265,13 +265,13 @@ private fun Ed2kSourceTab(
     onCopy: (String) -> Unit,
     contentPadding: PaddingValues,
 ) {
+    var sort by rememberSaveable(taskId) { mutableStateOf(Ed2kSourceSort.DEFAULT) }
     if (sources.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyRow(stringResource(R.string.task_detail_running_only))
         }
         return
     }
-    var sort by rememberSaveable(taskId) { mutableStateOf(Ed2kSourceSort.DEFAULT) }
     val sorted = remember(sources, sort) {
         sortSources(sources, sort).toUniqueKeys(Ed2kSource::address)
     }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -29,6 +30,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.xychr.ghostdownloader.App
 import com.xychr.ghostdownloader.R
 import com.xychr.ghostdownloader.bridge.bridge
 import com.xychr.ghostdownloader.i18n.engineText
@@ -39,6 +41,7 @@ import com.xychr.ghostdownloader.ui.components.settings.ActionSettingRow
 import com.xychr.ghostdownloader.ui.components.settings.SettingSection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -116,6 +119,7 @@ class BilibiliAccountViewModel(
     private val submitSmsCode: suspend (Int, String, CaptchaResult) -> Unit,
     accountFlow: Flow<BiliAccount>,
     qrFlow: Flow<BiliQr>,
+    private val onCancelQr: () -> Unit = {},
 ) : ViewModel() {
 
     val account: StateFlow<BiliAccount> =
@@ -133,13 +137,35 @@ class BilibiliAccountViewModel(
     private val mutableLogoutError = MutableStateFlow<TaskError?>(null)
     val logoutError: StateFlow<TaskError?> = mutableLogoutError.asStateFlow()
 
+    private var qrJob: Job? = null
+    private var isQrActive = false
+
     fun startQrLogin() {
         mutableLogoutError.value = null
-        viewModelScope.launch { send("startQrLogin", emptyList()) }
+        isQrActive = true
+        val previous = qrJob
+        qrJob = viewModelScope.launch {
+            previous?.join()
+            send("startQrLogin", emptyList())
+        }
     }
 
     fun cancelQrLogin() {
-        viewModelScope.launch { send("cancelQrLogin", emptyList()) }
+        if (!isQrActive) return
+        isQrActive = false
+        val previous = qrJob
+        qrJob = viewModelScope.launch {
+            previous?.join()
+            send("cancelQrLogin", emptyList())
+        }
+    }
+
+    override fun onCleared() {
+        if (isQrActive || qrJob?.isActive == true) {
+            isQrActive = false
+            onCancelQr()
+        }
+        super.onCleared()
     }
 
     fun setCookie(cookie: String) {
@@ -217,28 +243,32 @@ class BilibiliAccountViewModel(
 
 @Composable
 fun BilibiliLoginRows(
-    viewModel: BilibiliAccountViewModel = viewModel {
-        val packId = BilibiliUi.packId
-        BilibiliAccountViewModel(
-            send = { action, args ->
-                bridge.invoke("requestPack", packId, action, *args.toTypedArray())
-            },
-            fetchCaptcha = { bridge.query("requestPack", packId, "fetchCaptcha") },
-            fetchCountries = { bridge.query("requestPack", packId, "fetchCountries") },
-            submitSmsCode = { cid, tel, captcha ->
-                bridge.invoke(
-                    "requestPack", packId, "sendSmsCode", cid, tel, bridge.encode(captcha),
-                )
-            },
-            accountFlow = bridge.observe("pack:$packId:accountState"),
-            qrFlow = bridge.observe("pack:$packId:qrState"),
-        )
+    viewModel: BilibiliAccountViewModel = run {
+        val appScope = (LocalContext.current.applicationContext as App).scope
+        viewModel {
+            val packId = BilibiliUi.packId
+            BilibiliAccountViewModel(
+                send = { action, args ->
+                    bridge.invoke("requestPack", packId, action, *args.toTypedArray())
+                },
+                fetchCaptcha = { bridge.query("requestPack", packId, "fetchCaptcha") },
+                fetchCountries = { bridge.query("requestPack", packId, "fetchCountries") },
+                submitSmsCode = { cid, tel, captcha ->
+                    bridge.invoke(
+                        "requestPack", packId, "sendSmsCode", cid, tel, bridge.encode(captcha),
+                    )
+                },
+                accountFlow = bridge.observe("pack:$packId:accountState"),
+                qrFlow = bridge.observe("pack:$packId:qrState"),
+                onCancelQr = { appScope.launch { bridge.invoke("requestPack", packId, "cancelQrLogin") } },
+            )
+        }
     },
 ) {
     val account by viewModel.account.collectAsStateWithLifecycle()
     val isLoggingOut by viewModel.isLoggingOut.collectAsStateWithLifecycle()
     val logoutError by viewModel.logoutError.collectAsStateWithLifecycle()
-    var isLoggingIn by remember { mutableStateOf(false) }
+    var isLoggingIn by rememberSaveable { mutableStateOf(false) }
     var isEditingCookie by rememberSaveable { mutableStateOf(false) }
 
     SettingSection {
@@ -246,7 +276,12 @@ fun BilibiliLoginRows(
             title = stringResource(R.string.bili_login),
             subtitle = when {
                 isLoggingOut -> stringResource(R.string.bili_logging_out)
-                account.isLoggedIn -> stringResource(R.string.bili_logged_in, account.username, account.mid, account.vip)
+                account.isLoggedIn -> stringResource(
+                    R.string.bili_logged_in,
+                    account.username.ifEmpty { "-" },
+                    account.mid.ifEmpty { "-" },
+                    account.vip.ifEmpty { "-" },
+                )
                 else -> stringResource(R.string.bili_logged_out)
             },
             isEnabled = !isLoggingOut,
@@ -271,7 +306,7 @@ fun BilibiliLoginRows(
     }
 
     if (isLoggingIn) {
-        LoginSheet(viewModel) { viewModel.cancelQrLogin(); isLoggingIn = false }
+        LoginSheet(viewModel) { isLoggingIn = false }
     }
 
     if (isEditingCookie) {

@@ -361,13 +361,13 @@ private fun BtTrackerTab(
     onCopy: (String) -> Unit,
     contentPadding: PaddingValues,
 ) {
+    var sort by rememberSaveable(taskId) { mutableStateOf(BtTrackerSort.DEFAULT) }
     if (trackers.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyRow(stringResource(R.string.task_detail_running_only))
         }
         return
     }
-    var sort by rememberSaveable(taskId) { mutableStateOf(BtTrackerSort.DEFAULT) }
     val sorted = remember(trackers, sort) {
         sortTrackers(trackers, sort).toUniqueKeys(BtTracker::url)
     }
@@ -422,13 +422,13 @@ private fun BtPeerTab(
     onCopy: (String) -> Unit,
     contentPadding: PaddingValues,
 ) {
+    var sort by rememberSaveable(taskId) { mutableStateOf(BtPeerSort.DOWNLOAD) }
     if (peers.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyRow(stringResource(R.string.task_detail_running_only))
         }
         return
     }
-    var sort by rememberSaveable(taskId) { mutableStateOf(BtPeerSort.DOWNLOAD) }
     val sorted = remember(peers, sort) {
         sortPeers(peers, sort).toUniqueKeys { "${it.host}:${it.port}" }
     }

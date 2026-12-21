@@ -1,7 +1,5 @@
 package com.xychr.ghostdownloader.features.bili_pack
 
-import android.content.Intent
-import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xychr.ghostdownloader.R
 import com.xychr.ghostdownloader.i18n.engineText
 import com.xychr.ghostdownloader.ui.components.ChoiceField
+import com.xychr.ghostdownloader.ui.platform.openUrl
 import kotlinx.coroutines.delay
 
 private enum class LoginMode(@StringRes val label: Int) {
@@ -63,10 +62,10 @@ private enum class LoginMode(@StringRes val label: Int) {
 fun LoginSheet(viewModel: BilibiliAccountViewModel, onDismiss: () -> Unit) {
     val account by viewModel.account.collectAsStateWithLifecycle()
     var mode by rememberSaveable { mutableStateOf(LoginMode.Qr) }
-    val wasLoggedIn = remember { account.isLoggedIn }
+    val initialCookie = rememberSaveable { account.cookie }
 
-    LaunchedEffect(account.isLoggedIn) {
-        if (!wasLoggedIn && account.isLoggedIn) {
+    LaunchedEffect(account.cookie) {
+        if (account.cookie.isNotEmpty() && account.cookie != initialCookie) {
             delay(600)
             onDismiss()
         }
@@ -136,7 +135,7 @@ private fun QrSection(viewModel: BilibiliAccountViewModel) {
                 Text(stringResource(R.string.bili_qr_refresh))
             }
             TextButton(
-                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(qr.url))) },
+                onClick = { context.openUrl(qr.url) },
                 enabled = qr.url.isNotEmpty(),
             ) { Text(stringResource(R.string.bili_qr_open)) }
         }
