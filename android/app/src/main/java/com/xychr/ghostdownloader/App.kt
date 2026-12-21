@@ -5,6 +5,7 @@ import android.system.Os
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import com.xychr.ghostdownloader.bridge.BridgeFlows
@@ -15,6 +16,7 @@ import com.xychr.ghostdownloader.packs.PackRegistry
 import com.xychr.ghostdownloader.service.KeepAlive
 import com.xychr.ghostdownloader.service.Notices
 import com.xychr.ghostdownloader.service.startKeepAlive
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,16 +34,25 @@ class App : Application() {
         setupNativeLibraryPath()
 
         val flows = BridgeFlows()
-
-        Python.start(AndroidPlatform(this))
-        val module = Python.getInstance().getModule("bridge")
-        val packUiJson = module.callAttr("start", flows, installExtensionCrx().absolutePath).toString()
-        PackRegistry.load(packUiJson)
-        val python = module.get("_bridge")!!
-        SettingRanges.load(python.callAttr("request", "settingRanges").toString())
+        val python = CompletableDeferred<PyObject>()
         createBridge(python, flows)
-
         notices.start()
+
+        scope.launch(Dispatchers.IO) {
+            try {
+                Python.start(AndroidPlatform(this@App))
+                val module = Python.getInstance().getModule("bridge")
+                val packUiJson = module.callAttr("start", flows, installExtensionCrx().absolutePath).toString()
+                PackRegistry.load(packUiJson)
+                val py = module.get("_bridge")!!
+                SettingRanges.load(py.callAttr("request", "settingRanges").toString())
+                py.callAttr("request", "activate")
+                python.complete(py)
+            } catch (e: Throwable) {
+                python.completeExceptionally(e)
+                throw e
+            }
+        }
 
         var isKeepAliveNeeded = false
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -50,7 +61,7 @@ class App : Application() {
             }
 
             override fun onStop(owner: LifecycleOwner) {
-                scope.launch(Dispatchers.IO) { bridge.invoke("flush") }
+                if (python.isCompleted) scope.launch { bridge.invoke("flush") }
             }
         })
 
@@ -79,8 +90,10 @@ class App : Application() {
         val target = File(nativeDir, "libssl_python.so")
         if (target.exists()) {
             val link = File(shimDir, "libssl.so")
-            link.delete()
-            Os.symlink(target.absolutePath, link.absolutePath)
+            if (runCatching { Os.readlink(link.absolutePath) }.getOrNull() != target.absolutePath) {
+                link.delete()
+                Os.symlink(target.absolutePath, link.absolutePath)
+            }
         }
         Os.setenv("LD_LIBRARY_PATH", "${shimDir.absolutePath}:$nativeDir", true)
     }

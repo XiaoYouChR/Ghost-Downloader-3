@@ -1,6 +1,7 @@
 package com.xychr.ghostdownloader.bridge
 
 import com.chaquo.python.PyObject
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
@@ -15,20 +16,20 @@ value class Encoded(@PublishedApi internal val value: String)
 lateinit var bridge: Bridge
     private set
 
-fun createBridge(python: PyObject, flows: BridgeFlows): Bridge {
+fun createBridge(python: Deferred<PyObject>, flows: BridgeFlows): Bridge {
     bridge = Bridge(python, flows)
     return bridge
 }
 
 class Bridge(
-    private val python: PyObject,
+    private val python: Deferred<PyObject>,
     @PublishedApi internal val flows: BridgeFlows,
 ) {
     @PublishedApi internal val json = Json { ignoreUnknownKeys = true }
 
     @PublishedApi internal suspend fun request(name: String, vararg args: Any?): String? {
         val unwrapped = Array(args.size) { i -> val a = args[i]; if (a is Encoded) a.value else a }
-        return withContext(Dispatchers.IO) { python.callAttr("request", name, *unwrapped)?.toString() }
+        return withContext(Dispatchers.IO) { python.await().callAttr("request", name, *unwrapped)?.toString() }
     }
 
     suspend inline fun <reified T> query(name: String, vararg args: Any?): T =

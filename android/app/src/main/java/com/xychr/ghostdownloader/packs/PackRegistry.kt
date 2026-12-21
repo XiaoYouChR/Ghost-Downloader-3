@@ -9,20 +9,23 @@ object PackRegistry {
 
     data class PackEntry(val packUi: PackUi, val configClass: String?)
 
-    private val entries = mutableMapOf<String, PackEntry>()
+    @Volatile
+    private var entries: Map<String, PackEntry> = emptyMap()
 
     fun load(json: String) {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(json).jsonObject
-        for ((packId, value) in root) {
-            val obj = value.jsonObject
-            val uiClass = obj["uiClass"]?.jsonPrimitive?.content ?: continue
-            val configClass = obj["configClass"]?.jsonPrimitive?.content
-            try {
-                val clazz = Class.forName(uiClass)
-                val packUi = clazz.getDeclaredField("INSTANCE").get(null) as? PackUi ?: continue
-                entries[packId] = PackEntry(packUi, configClass)
-            } catch (e: Exception) {
-                Log.w("PackRegistry", "Failed to load PackUi for $packId: $uiClass", e)
+        entries = buildMap {
+            for ((packId, value) in root) {
+                val obj = value.jsonObject
+                val uiClass = obj["uiClass"]?.jsonPrimitive?.content ?: continue
+                val configClass = obj["configClass"]?.jsonPrimitive?.content
+                try {
+                    val clazz = Class.forName(uiClass)
+                    val packUi = clazz.getDeclaredField("INSTANCE").get(null) as? PackUi ?: continue
+                    put(packId, PackEntry(packUi, configClass))
+                } catch (e: Exception) {
+                    Log.w("PackRegistry", "Failed to load PackUi for $packId: $uiClass", e)
+                }
             }
         }
     }

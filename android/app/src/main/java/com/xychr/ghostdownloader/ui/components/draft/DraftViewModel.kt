@@ -44,6 +44,7 @@ class DraftViewModel(
     draftFlow: Flow<DraftProjection>,
     categoriesFlow: Flow<CategoryState>,
     val draftId: String = "main",
+    private val confirmDraft: suspend (Boolean, String) -> List<String> = { _, _ -> emptyList() },
     private val matchUrls: suspend (String) -> List<String> = { emptyList() },
 ) : ViewModel() {
     val categories: StateFlow<CategoryState> = categoriesFlow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CategoryState())
@@ -185,19 +186,21 @@ class DraftViewModel(
     catch (error: Exception) { mutableState.value = state.value.copy(error = error.toTaskError()); false }
 
     suspend fun confirm(autoStart: Boolean = true): Boolean {
-        val submitted = runWorking {
+        var isConfirmed = false
+        runWorking {
             inputJob?.cancel()
             parseInput()
-            send("confirmDraft", listOf(autoStart, draftId))
-            val failedUrls = state.value.items.filter { it.error != null }.map { it.url }
-            if (failedUrls.isEmpty()) stop()
-            else {
-                val remaining = failedUrls.joinToString("\n")
-                parsedUrls = remaining
-                mutableState.value = state.value.copy(urls = remaining)
+            val remaining = confirmDraft(autoStart, draftId)
+            if (remaining.isEmpty()) {
+                stop()
+                isConfirmed = true
+            } else {
+                val text = remaining.joinToString("\n")
+                parsedUrls = text
+                mutableState.value = state.value.copy(urls = text)
             }
         }
-        return submitted && state.value.items.none { it.error != null }
+        return isConfirmed
     }
     suspend fun cancel(): Boolean = runWorking { inputJob?.cancel(); send("clearDraft", listOf(draftId)); stop() }
 

@@ -127,6 +127,7 @@ class MainActivity : ComponentActivity() {
                 send = { name, args -> bridge.invoke(name, *args.toTypedArray()) },
                 draftFlow = bridge.observe("draftState"),
                 categoriesFlow = bridge.observe("categoryState"),
+                confirmDraft = { autoStart, id -> bridge.query("confirmDraft", autoStart, id) },
                 matchUrls = { bridge.query("matchUrls", it) },
             )
         } }

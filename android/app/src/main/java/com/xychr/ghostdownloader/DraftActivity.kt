@@ -72,8 +72,6 @@ import com.xychr.ghostdownloader.ui.platform.rememberFolderPicker
 import com.xychr.ghostdownloader.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
-private const val KEY_SHEET_VISIBLE = "sheet_visible"
-
 class DraftActivity : ComponentActivity() {
     private val draft by viewModels<DraftViewModel> {
         viewModelFactory { initializer {
@@ -82,6 +80,7 @@ class DraftActivity : ComponentActivity() {
                 draftFlow = bridge.observe("draftOverlay"),
                 categoriesFlow = bridge.observe("categoryState"),
                 draftId = "overlay",
+                confirmDraft = { autoStart, id -> bridge.query("confirmDraft", autoStart, id) },
             )
         } }
     }
@@ -94,9 +93,15 @@ class DraftActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            onIntent(intent)
+        } else if (draft.state.value.items.isEmpty()) {
+            finishAndRemoveTask()
+            return
+        } else {
+            isSheetVisible = true
+        }
         enableEdgeToEdge()
-        if (savedInstanceState == null) onIntent(intent)
-        else isSheetVisible = savedInstanceState.getBoolean(KEY_SHEET_VISIBLE, false)
         setContent {
             val themeMode = remember { loadThemeMode(this) }
             val isDarkTheme = when (themeMode) {
@@ -140,11 +145,6 @@ class DraftActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_SHEET_VISIBLE, isSheetVisible)
     }
 
     override fun onNewIntent(intent: Intent) {

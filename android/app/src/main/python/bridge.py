@@ -61,6 +61,7 @@ class Bridge:
             deleteRecoverably=deletePermanently,
         )
         self._isTasksPending = False
+        self._missingTaskIds: set[str] = set()
         self._categoryService = self._engine.categoryService
         self._speedMeter = self._engine.speedMeter
         self._taskService = self._engine.taskService
@@ -89,7 +90,6 @@ class Bridge:
         self._pendingTasks: set[asyncio.Task] = set()
         self._editTasks: dict[str, asyncio.Task] = {}
 
-        cfg.index()
         cfg.load(f"{APP_DATA_DIR}/UserConfig.json")
 
         self._drafts = {
@@ -109,8 +109,6 @@ class Bridge:
         self._aria2RpcService.listenStateChanged.connect(self._emitKeepAlive)
 
         self._coroutineRunner.start()
-        self.request("_activate")
-        logger.info("Engine started, dataDir={}", APP_DATA_DIR)
 
     def request(self, name: str, *args):
         return asyncio.run_coroutine_threadsafe(self._run(name, args), self._loop).result()
@@ -137,13 +135,19 @@ class Bridge:
     def _draftById(self, draftId: str = "main") -> DraftAdapter:
         return self._drafts[draftId]
 
-    def _activate(self):
+    def activate(self):
         from app.config.paths import APP_DATA_DIR
 
         self._engine.start()
         self._setupFlows()
         self._emitBrowserExtension()
         self._emitAria2Rpc()
+        self._loop.call_later(2.0, self._runStartupChecks)
+        logger.info("Engine started, dataDir={}", APP_DATA_DIR)
+
+    def _runStartupChecks(self):
+        from app.config.paths import APP_DATA_DIR
+
         for path in (APP_DATA_DIR / "cache").glob("*.apk"):
             path.unlink(missing_ok=True)
         if cfg.shouldCheckUpdateAtStartup.value:
@@ -152,7 +156,24 @@ class Bridge:
                 if runtime.canInstall and runtime.isAppManaged():
                     self._runtimeStatusService.refreshStatus(runtime)
 
+    def _onFileDisappeared(self, task):
+        self._missingTaskIds.add(task.taskId)
+
+    def _clearMissing(self, task):
+        self._missingTaskIds.discard(task.taskId)
+
     def _setupFlows(self):
+        from app.models.task import TaskStatus
+
+        self._missingTaskIds = {
+            t.taskId for t in self._taskService.tasks
+            if t.status == TaskStatus.COMPLETED and t.hasOutputFile and not isExisting(t.outputPath)
+        }
+        self._taskService.fileDisappeared.connect(self._onFileDisappeared)
+        self._taskService.taskRemoved.connect(self._missingTaskIds.discard)
+        self._taskService.taskStarted.connect(self._clearMissing)
+        self._taskService.taskCompleted.connect(self._clearMissing)
+
         for signal in (
             self._taskService.taskAdded,
             self._taskService.taskRemoved,
@@ -349,7 +370,7 @@ class Bridge:
             except Exception as e:
                 logger.opt(exception=e).error("加载 FeaturePack 失败: {}", manifest.name)
 
-    def _taskFields(self, task: Task, *, checkMissing: bool = True) -> dict:
+    def _taskFields(self, task: Task) -> dict:
         from app.models.task import TaskStatus
         return {
             "id": task.taskId,
@@ -360,8 +381,8 @@ class Bridge:
             "outputFolder": str(task.outputFolder),
             "hasOutputFile": task.hasOutputFile,
             "isOutputFolder": task.isOutputFolder,
-            "isFileMissing": (checkMissing and task.status == TaskStatus.COMPLETED and task.hasOutputFile
-                              and not isExisting(task.outputPath)),
+            "isFileMissing": (task.taskId in self._missingTaskIds
+                              and task.status == TaskStatus.COMPLETED and task.hasOutputFile),
             "name": task.name,
             "url": task.url,
             "status": task.status.name,
@@ -375,9 +396,9 @@ class Bridge:
             "isSeeding": task.isSeeding,
         }
 
-    def _allFields(self, task: Task, *, checkMissing: bool = True) -> dict:
+    def _allFields(self, task: Task) -> dict:
         progress, speed, received = task.currentSnapshot()
-        fields = self._taskFields(task, checkMissing=checkMissing)
+        fields = self._taskFields(task)
         fields["progress"] = progress
         fields["speed"] = speed
         fields["received"] = received
@@ -388,8 +409,8 @@ class Bridge:
     def _queueOrder(self) -> dict:
         return {taskId: i for i, taskId in enumerate(self._taskService.waitingOrder())}
 
-    def _listFields(self, task: Task, *, checkMissing: bool = True) -> dict:
-        fields = self._allFields(task, checkMissing=checkMissing)
+    def _listFields(self, task: Task) -> dict:
+        fields = self._allFields(task)
         fields["fileCount"] = len(task.files) if task.files else 0
         fields["selectedFileCount"] = sum(f.selected for f in task.files) if task.files else 0
         return fields
@@ -406,7 +427,7 @@ class Bridge:
     def taskProgress(self) -> dict[str, dict]:
         from app.models.task import TaskStatus
         return {
-            t.taskId: self._listFields(t, checkMissing=False)
+            t.taskId: self._listFields(t)
             for t in self._taskService.tasks
             if t.status == TaskStatus.RUNNING or t.isSeeding or self._taskService.checksumProgress(t) is not None
         }
@@ -478,9 +499,16 @@ class Bridge:
         ]
 
     def taskDetail(self, taskId: str) -> dict:
+        from app.models.task import TaskStatus
+
         task = self._taskService.taskById(taskId)
         if task is None:
             return {}
+        if task.status == TaskStatus.COMPLETED and task.hasOutputFile:
+            isMissing = not isExisting(task.outputPath)
+            if isMissing != (task.taskId in self._missingTaskIds):
+                self._missingTaskIds.add(task.taskId) if isMissing else self._missingTaskIds.discard(task.taskId)
+                self._onTasksChanged()
         return {
             "task": self._listFields(task),
             "files": self._taskFiles(task),
@@ -872,16 +900,15 @@ class Bridge:
         target.options["subworkerCount"] = count
         target.draft.setBaseOptions(target.options)
 
-    def confirmDraft(self, autoStart=True, draftId: str = "main") -> bool:
+    def confirmDraft(self, autoStart=True, draftId: str = "main") -> list[str]:
         target = self._draftById(draftId)
-        if not target.draft.canConfirm():
-            return True
-        target.draft.confirm(autoStart=autoStart)
-        if target.draft.urls():
-            return False
-        target.options.clear()
-        target.draft.setBaseOptions({})
-        return True
+        if target.draft.canConfirm():
+            target.draft.confirm(autoStart=autoStart)
+        remaining = target.draft.urls()
+        if not remaining:
+            target.options.clear()
+            target.draft.setBaseOptions({})
+        return remaining
 
     def clearDraft(self, draftId: str = "main"):
         target = self._draftById(draftId)
@@ -1177,7 +1204,11 @@ class Bridge:
         if any(s.listenState.status == ListenStatus.LISTENING
                for s in (self._aria2RpcService, self._browserService)):
             return {"reason": "serving"}
-        if self._pendingTasks:
+        if (
+            self._pendingTasks
+            or (cfg.isBrowserExtensionEnabled.value and self._browserService.listenState.status == ListenStatus.OFF)
+            or (cfg.isAria2RpcEnabled.value and self._aria2RpcService.listenState.status == ListenStatus.OFF)
+        ):
             return {"reason": "starting"}
         return {"reason": ""}
 

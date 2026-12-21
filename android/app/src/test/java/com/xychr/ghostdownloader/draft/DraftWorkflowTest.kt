@@ -30,6 +30,10 @@ class DraftWorkflowTest {
             send = { name, args -> calls.add(name to args) },
             draftFlow = MutableStateFlow(DraftProjection(subworkerCount = 8)),
             categoriesFlow = emptyFlow(),
+            confirmDraft = { autoStart, id ->
+                calls.add("confirmDraft" to listOf(autoStart, id))
+                emptyList()
+            },
         )
         store.put("draft", draft)
         try {
@@ -49,14 +53,51 @@ class DraftWorkflowTest {
         )
         val store = ViewModelStore()
         val draft = DraftViewModel(
-            send = { name, _ -> if (name == "confirmDraft") flow.value = DraftProjection(items = listOf(failed)) },
+            send = { _, _ -> },
             draftFlow = flow,
             categoriesFlow = emptyFlow(),
+            confirmDraft = { _, _ ->
+                flow.value = DraftProjection(items = listOf(failed))
+                listOf(failed.url)
+            },
         )
         store.put("draft", draft)
         try {
             assertFalse(draft.confirm())
             assertEquals("https://example.test/bad", draft.state.value.urls)
+        } finally { store.clear() }
+    }
+
+    @Test fun confirmStaysOpenWhenRemainingUrlsArriveBeforeProjection() = runBlocking {
+        val store = ViewModelStore()
+        val draft = DraftViewModel(
+            send = { _, _ -> },
+            draftFlow = MutableStateFlow(DraftProjection()),
+            categoriesFlow = emptyFlow(),
+            confirmDraft = { _, _ -> listOf("https://example.test/add-failed") },
+        )
+        store.put("draft", draft)
+        try {
+            draft.setUrls("https://example.test/add-failed")
+            assertFalse(draft.confirm())
+            assertEquals("https://example.test/add-failed", draft.state.value.urls)
+        } finally { store.clear() }
+    }
+
+    @Test fun confirmClosesWhenEngineClearsDespiteStaleFailedItemInState() = runBlocking {
+        val staleFailed = DraftItem(url = "https://example.test/old-bad", isParsing = false, error = TaskError("fail"))
+        val store = ViewModelStore()
+        val draft = DraftViewModel(
+            send = { _, _ -> },
+            draftFlow = MutableStateFlow(DraftProjection(items = listOf(staleFailed))),
+            categoriesFlow = emptyFlow(),
+            confirmDraft = { _, _ -> emptyList() },
+        )
+        store.put("draft", draft)
+        try {
+            draft.setUrls("https://example.test/valid")
+            assertTrue(draft.confirm())
+            assertEquals("", draft.state.value.urls)
         } finally { store.clear() }
     }
 
@@ -66,12 +107,14 @@ class DraftWorkflowTest {
         val calls = mutableListOf<Pair<String, List<Any?>>>()
         val store = ViewModelStore()
         val draft = DraftViewModel(
-            send = { name, args ->
-                calls.add(name to args)
-                if (name == "confirmDraft") flow.tryEmit(DraftProjection(subworkerCount = 8))
-            },
+            send = { name, args -> calls.add(name to args) },
             draftFlow = flow,
             categoriesFlow = emptyFlow(),
+            confirmDraft = { autoStart, id ->
+                calls.add("confirmDraft" to listOf(autoStart, id))
+                flow.tryEmit(DraftProjection(subworkerCount = 8))
+                emptyList()
+            },
         )
         store.put("draft", draft)
         try {
@@ -189,6 +232,10 @@ class DraftWorkflowTest {
             send = { name, args -> calls.add(name to args) },
             draftFlow = flow,
             categoriesFlow = emptyFlow(),
+            confirmDraft = { autoStart, id ->
+                calls.add("confirmDraft" to listOf(autoStart, id))
+                emptyList()
+            },
         )
         store.put("draft", draft)
         try {
@@ -323,6 +370,10 @@ class DraftWorkflowTest {
             draftFlow = MutableStateFlow(DraftProjection(subworkerCount = 8)),
             categoriesFlow = emptyFlow(),
             draftId = "overlay",
+            confirmDraft = { autoStart, id ->
+                calls.add("confirmDraft" to listOf(autoStart, id))
+                emptyList()
+            },
         )
         store.put("overlay", draft)
         try {
@@ -364,11 +415,13 @@ class DraftWorkflowTest {
         val flow = MutableStateFlow(DraftProjection(outputFolder = "/downloads", subworkerCount = 8))
         val store = ViewModelStore()
         val draft = DraftViewModel(
-            send = { name, _ ->
-                if (name == "confirmDraft") flow.value = DraftProjection(outputFolder = "/recent", subworkerCount = 16)
-            },
+            send = { _, _ -> },
             draftFlow = flow,
             categoriesFlow = emptyFlow(),
+            confirmDraft = { _, _ ->
+                flow.value = DraftProjection(outputFolder = "/recent", subworkerCount = 16)
+                emptyList()
+            },
         )
         store.put("draft", draft)
         try {

@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 
 object SettingRanges {
 
+    @Volatile
     private lateinit var ranges: Map<String, IntRange>
 
     fun load(json: String) {
