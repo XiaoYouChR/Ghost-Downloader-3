@@ -351,6 +351,8 @@
     <string name="notification_seeding">Seeding %1$d tasks</string>
     <string name="settings_section_local_service">Local service</string>
     <string name="settings_background_running">Background running</string>
+    <string name="settings_exclude_from_recents">Hide from recents</string>
+    <string name="settings_exclude_from_recents_desc">Prevent accidental swipe-to-clear; when enabled, you can return via the home screen icon or notification shade</string>
     <string name="settings_background_app_details">System app background settings</string>
     <string name="settings_background_app_details_desc">Allow autostart, set battery to unrestricted, and lock the app in recents if your ROM freezes background apps</string>
     <string name="settings_background_guide">Device keep-alive guide</string>
@@ -441,8 +443,8 @@
         <item quantity="other">Downloaded %1$d files</item>
     </plurals>
     <string name="name_conflict_title">\"%1$s\" already exists in the download folder</string>
-    <string name="name_conflict_existing_file">Existing file: %1$s, modified %2$s</string>
-    <string name="name_conflict_existing_folder">Existing folder: modified %1$s</string>
+    <string name="name_conflict_existing_file">Existing file: %1$s · modified %2$s</string>
+    <string name="name_conflict_existing_folder">Existing folder · modified %1$s</string>
     <string name="name_conflict_new_file">New file: %1$s</string>
     <string name="name_conflict_unknown_size">Unknown size</string>
     <string name="name_conflict_overwrite_hint">Overwriting permanently deletes the old file.</string>

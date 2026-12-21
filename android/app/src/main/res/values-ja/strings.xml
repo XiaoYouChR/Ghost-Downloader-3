@@ -67,7 +67,6 @@
     <string name="action_resume">再開</string>
     <string name="action_delete">削除</string>
     <string name="notification_preparing">準備中…</string>
-    <string name="notification_downloading">%1$d 個のタスク、%2$s</string>
     <string name="action_back">戻る</string>
     <string name="value_auto">自動</string>
     <string name="value_unlimited">制限なし</string>
@@ -152,7 +151,6 @@
     <string name="ytdlp_cookie_imported">インポート済み</string>
     <string name="ytdlp_cookie_clear">Cookie を消去</string>
     <string name="ytdlp_cookie_import">Cookie をインポート</string>
-    <string name="ytdlp_cookie_hint">YouTube を開いてログインし、F12 で開発者ツールを開き、Network タブで任意のリクエストを見つけ、その Cookie リクエストヘッダーの値をコピーして下に貼り付けてください。</string>
     <string name="github_enabled">GitHub アクセラレーションを有効にする</string>
     <string name="github_enabled_desc">選択したプロキシサイトを優先的に使用し、利用できない場合は自動的に他のサイトまたは直接接続に切り替えます</string>
     <string name="huggingface_enabled">HuggingFace アクセラレーションを有効にする</string>
@@ -203,8 +201,6 @@
     <string name="task_upload_time">アップロード済み %1$s</string>
     <string name="task_file_count">%1$d 個のファイル</string>
     <string name="task_detail_name">ファイル名</string>
-    <string name="task_detail_url">リンク</string>
-    <string name="task_detail_output_path">出力パス</string>
     <string name="task_detail_created">作成日時</string>
     <string name="task_detail_category">カテゴリ</string>
     <string name="task_detail_info">情報</string>
@@ -260,7 +256,6 @@
     <string name="file_name">ファイル名</string>
     <string name="pack_bilibili">ビリビリ</string>
     <string name="bili_logged_out">状態：未ログイン</string>
-    <string name="bili_logged_in">ログイン済み：%1$s、UID %2$s、%3$s</string>
     <string name="bili_import_cookie">Cookie をインポート</string>
     <string name="bili_cookie_set">設定済み</string>
     <string name="bili_cookie_empty">未設定</string>
@@ -382,8 +377,8 @@
     <string name="notice_retry">再試行</string>
     <string name="notice_view">表示</string>
     <string name="name_conflict_title">ダウンロードフォルダーに「%1$s」が既にあります</string>
-    <string name="name_conflict_existing_file">既存のファイル：%1$s、%2$s に更新</string>
-    <string name="name_conflict_existing_folder">既存のフォルダー：%1$s に更新</string>
+    <string name="name_conflict_existing_file">既存のファイル：%1$s · %2$s に更新</string>
+    <string name="name_conflict_existing_folder">既存のフォルダー · %1$s に更新</string>
     <string name="name_conflict_new_file">新しいファイル：%1$s</string>
     <string name="name_conflict_unknown_size">サイズ不明</string>
     <string name="name_conflict_overwrite_hint">上書きすると古いファイルは完全に削除されます。</string>
@@ -419,5 +414,4 @@
     <string name="bootstrap_custom_desc">1行に1つ。サブスクリプションの更新で上書きされません</string>
     <string name="bootstrap_save">保存して更新</string>
     <string name="notice_restart_required">アプリの再起動後に有効になります</string>
-    <string name="draft_conflict">ダウンロードディレクトリに同名ファイルが存在します。ダウンロード時に設定に従って処理されます</string>
 </resources>

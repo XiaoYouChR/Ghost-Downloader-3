@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">Save</string>
     <string name="settings_action_create">Create</string>
     <!-- 分类管理 -->
@@ -38,7 +37,7 @@
     <string name="category_icon_game">Game</string>
     <string name="category_icon_link">Link</string>
     <string name="category_icon_dataset">Dataset</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">Default client profile</string>
     <string name="identity_profile_auto">Auto</string>
     <string name="identity_profile_raw">No simulation</string>

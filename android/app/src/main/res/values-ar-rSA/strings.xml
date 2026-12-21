@@ -69,7 +69,6 @@
     <string name="action_resume">متابعة</string>
     <string name="action_delete">حذف</string>
     <string name="notification_preparing">جارٍ التحضير…</string>
-    <string name="notification_downloading">%1$d من المهام، %2$s</string>
     <string name="action_back">رجوع</string>
     <string name="value_auto">تلقائي</string>
     <string name="value_unlimited">دون حد</string>
@@ -177,7 +176,6 @@
     <string name="ytdlp_cookie_imported">تم الاستيراد</string>
     <string name="ytdlp_cookie_clear">مسح ملف تعريف الارتباط</string>
     <string name="ytdlp_cookie_import">استيراد ملف تعريف الارتباط</string>
-    <string name="ytdlp_cookie_hint">افتح YouTube وسجّل الدخول، ثم اضغط F12 لفتح أدوات المطوّر، وابحث في تبويب Network عن أي طلب، وانسخ قيمة رأس الطلب Cookie والصقها أدناه.</string>
     <string name="github_enabled">تفعيل تسريع GitHub</string>
     <string name="github_enabled_desc">تنزيل ملفات GitHub عبر موقع وكيل، ويتم التبديل تلقائيًا إلى موقع آخر أو الاتصال المباشر إذا لم يتوفر</string>
     <string name="huggingface_enabled">تفعيل تسريع HuggingFace</string>
@@ -228,8 +226,6 @@
     <string name="task_upload_time">تم رفع %1$s</string>
     <string name="task_file_count">%1$d من الملفات</string>
     <string name="task_detail_name">اسم الملف</string>
-    <string name="task_detail_url">الرابط</string>
-    <string name="task_detail_output_path">مسار الإخراج</string>
     <string name="task_detail_created">وقت الإنشاء</string>
     <string name="task_detail_category">الفئة</string>
     <string name="task_detail_info">المعلومات</string>
@@ -287,7 +283,6 @@
     <string name="file_name">اسم الملف</string>
     <string name="pack_bilibili">بيلبيلي</string>
     <string name="bili_logged_out">الحالة: غير مسجّل الدخول</string>
-    <string name="bili_logged_in">مسجّل الدخول: %1$s، UID %2$s، %3$s</string>
     <string name="bili_import_cookie">استيراد ملف تعريف الارتباط</string>
     <string name="bili_cookie_set">معيّن</string>
     <string name="bili_cookie_empty">غير معيّن</string>
@@ -467,5 +462,4 @@
     <string name="bootstrap_custom_desc">عنصر واحد في كل سطر، ولن تُستبدل عند تحديث الاشتراكات</string>
     <string name="bootstrap_save">حفظ وتحديث</string>
     <string name="notice_restart_required">يسري بعد إعادة تشغيل التطبيق</string>
-    <string name="draft_conflict">يوجد ملف بنفس الاسم في مجلد التنزيل، وسيتم التعامل معه حسب الإعدادات عند التنزيل</string>
 </resources>

@@ -69,7 +69,6 @@
     <string name="action_resume">Continuar</string>
     <string name="action_delete">Excluir</string>
     <string name="notification_preparing">Preparando…</string>
-    <string name="notification_downloading">%1$d tarefas, %2$s</string>
     <string name="action_back">Voltar</string>
     <string name="value_auto">Automático</string>
     <string name="value_unlimited">Ilimitado</string>
@@ -177,7 +176,6 @@
     <string name="ytdlp_cookie_imported">Importado</string>
     <string name="ytdlp_cookie_clear">Limpar cookie</string>
     <string name="ytdlp_cookie_import">Importar cookie</string>
-    <string name="ytdlp_cookie_hint">Abra o YouTube e faça login, pressione F12 para abrir as ferramentas de desenvolvedor, na aba Network encontre qualquer solicitação e copie o valor do cabeçalho Cookie para colar abaixo.</string>
     <string name="github_enabled">Habilitar aceleração GitHub</string>
     <string name="github_enabled_desc">Usar site proxy selecionado primeiro; se indisponível, alternar automaticamente para outros sites ou conexão direta</string>
     <string name="huggingface_enabled">Habilitar aceleração HuggingFace</string>
@@ -228,8 +226,6 @@
     <string name="task_upload_time">Enviado %1$s</string>
     <string name="task_file_count">%1$d arquivos</string>
     <string name="task_detail_name">Nome do arquivo</string>
-    <string name="task_detail_url">Link</string>
-    <string name="task_detail_output_path">Caminho de saída</string>
     <string name="task_detail_created">Data de criação</string>
     <string name="task_detail_category">Categoria</string>
     <string name="task_detail_info">Informações</string>
@@ -287,7 +283,6 @@
     <string name="file_name">Nome do arquivo</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Status: não conectado</string>
-    <string name="bili_logged_in">Conectado: %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Importar cookie</string>
     <string name="bili_cookie_set">Definido</string>
     <string name="bili_cookie_empty">Não definido</string>
@@ -424,8 +419,8 @@
         <item quantity="other">%1$d arquivos foram baixados</item>
     </plurals>
     <string name="name_conflict_title">\"%1$s\" já existe na pasta de downloads</string>
-    <string name="name_conflict_existing_file">Arquivo existente: %1$s, modificado em %2$s</string>
-    <string name="name_conflict_existing_folder">Pasta existente: modificada em %1$s</string>
+    <string name="name_conflict_existing_file">Arquivo existente: %1$s · modificado em %2$s</string>
+    <string name="name_conflict_existing_folder">Pasta existente · modificada em %1$s</string>
     <string name="name_conflict_new_file">Novo arquivo: %1$s</string>
     <string name="name_conflict_unknown_size">Tamanho desconhecido</string>
     <string name="name_conflict_overwrite_hint">Substituir exclui o arquivo antigo permanentemente.</string>
@@ -461,5 +456,4 @@
     <string name="bootstrap_custom_desc">Um por linha; não serão sobrescritos pelas atualizações de assinatura</string>
     <string name="bootstrap_save">Salvar e atualizar</string>
     <string name="notice_restart_required">Entra em vigor após reiniciar o aplicativo</string>
-    <string name="draft_conflict">Já existe um arquivo com o mesmo nome no diretório de download; o download será tratado conforme as configurações</string>
 </resources>

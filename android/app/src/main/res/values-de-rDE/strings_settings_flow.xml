@@ -10,9 +10,6 @@
     <string name="settings_move_up">Nach oben</string>
     <string name="settings_move_down">Nach unten</string>
     <string name="settings_undo">Rückgängig</string>
-    <string name="identity_rules_summary">%1$d Regeln, %2$d aktiviert</string>
-    <string name="identity_headers_summary">Aktuell verwendet: %1$s, %2$d Anfrage-Header</string>
-    <string name="identity_rules_empty">Noch keine Website-Regeln. Nach dem Hinzufügen kann für bestimmte Domains eine Client-Identität festgelegt werden.</string>
     <string name="identity_enabled_for">%1$s aktivieren</string>
     <string name="identity_delete_active">Nach dem Löschen wird \"%1$s\" verwendet.</string>
     <string name="identity_profile_custom">Benutzerdefinierter Client</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">Proxy bearbeiten</string>
     <string name="proxy_protocol">Protokoll</string>
     <string name="proxy_host">Serveradresse</string>
-    <string name="proxy_host_help">Die aktuelle Engine unterstützt IPv4 und Domains; ohne Protokoll oder Pfad.</string>
-    <string name="proxy_host_invalid">Bitte geben Sie eine von der Engine unterstützte IPv4 oder Domain ein (Domain-Suffix mit 2–6 Buchstaben).</string>
     <string name="proxy_port">Port</string>
     <string name="proxy_port_invalid">Bitte geben Sie einen Port zwischen 1–65535 ein</string>
     <string name="proxy_auth">Authentifizierung (optional)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">Passwort</string>
     <string name="proxy_show_password">Passwort anzeigen</string>
     <string name="proxy_hide_password">Passwort verbergen</string>
-    <string name="proxy_auth_invalid">Bitte füllen Sie Benutzername und Passwort aus. Die aktuelle Engine unterstützt keine Leerzeichen, Doppelpunkte und einige Sonderzeichen.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

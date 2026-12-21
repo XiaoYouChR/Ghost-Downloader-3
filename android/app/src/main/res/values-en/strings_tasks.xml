@@ -93,7 +93,6 @@
     <string name="action_more">More</string>
     <string name="action_clear">Clear</string>
     <string name="action_choose_file">Choose file</string>
-
     <string name="task_detail_title">Task Details</string>
     <string name="task_detail_size">Size</string>
     <string name="task_detail_completed">Completed</string>
@@ -101,7 +100,6 @@
     <string name="task_detail_tab_files">Files</string>
     <string name="task_detail_running_only">Shown while task is running</string>
     <string name="task_detail_ratio_seeded">%1$s, seeded %2$s</string>
-
     <string name="task_edit_basic">Download Settings</string>
     <string name="task_edit_network">Network &amp; Identity</string>
     <string name="task_edit_url_reparse_hint">Changing the URL will re-parse on apply</string>
@@ -111,7 +109,6 @@
     <string name="headers_title">Request Headers</string>
     <string name="headers_apply_preset">Apply header preset</string>
     <string name="headers_preset_applied">Header preset applied</string>
-
     <string name="bt_detail_hash_v1">Info Hash v1</string>
     <string name="bt_detail_hash_v2">Info Hash v2</string>
     <string name="bt_detail_comment">Comment</string>
@@ -133,7 +130,6 @@
     <string name="bt_tracker_not_contacted">Not contacted</string>
     <string name="bt_tracker_error">Error</string>
     <string name="bt_tracker_disabled">Disabled</string>
-
     <string name="ed2k_detail_hash">File Hash</string>
     <string name="ed2k_detail_aich_hash">AICH Root Hash</string>
     <string name="ed2k_source_transferring">Transferring</string>
@@ -144,7 +140,6 @@
     <string name="ed2k_channel_server">Server</string>
     <string name="ed2k_channel_exchange">Source Exchange</string>
     <string name="ed2k_channel_incoming">Incoming</string>
-
     <string name="m3u8_video_track">Video track</string>
     <string name="m3u8_audio_track">Audio track</string>
     <string name="m3u8_subtitles">Subtitles</string>

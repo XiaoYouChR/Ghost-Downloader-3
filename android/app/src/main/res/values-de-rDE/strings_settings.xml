@@ -2,20 +2,14 @@
 <resources>
     <string name="settings_search_hint">Einstellungen suchen…</string>
     <string name="settings_search_empty">Keine passenden Einstellungen gefunden</string>
-    <string name="settings_section_identity">Client-Profil</string>
     <string name="settings_packs_empty">Keine Download-Plugins geladen</string>
     <string name="settings_pack_info">Details zum Funktionspaket</string>
     <string name="settings_group_download">Downloads &amp; Verbindung</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_summary_download">Speicherort, parallele Aufgaben &amp; Geschwindigkeit</string>
     <string name="settings_summary_category">Dateien nach Dateityp in verschiedene Verzeichnisse verteilen</string>
-    <string name="settings_summary_network">Proxy-Verbindung &amp; Zertifikatsprüfung</string>
     <string name="settings_summary_runtimes">Installation &amp; Aktualisierung der für Downloads benötigten Tools</string>
     <string name="settings_summary_service">Browser-Erweiterung &amp; Remote-Aufruf</string>
     <string name="settings_summary_permissions">Speicher, Benachrichtigungen &amp; Hintergrundausführung</string>
     <string name="settings_summary_about">App-Version &amp; Open-Source-Projekt</string>
     <string name="settings_search_clear">Suche löschen</string>
-    <string name="settings_feedback">Feedback geben</string>
-    <string name="settings_author">Über den Autor</string>
-    <string name="settings_author_desc">Autorenprofil öffnen</string>
 </resources>

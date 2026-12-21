@@ -2,20 +2,14 @@
 <resources>
     <string name="settings_search_hint">설정 검색…</string>
     <string name="settings_search_empty">일치하는 설정을 찾을 수 없습니다</string>
-    <string name="settings_section_identity">클라이언트 프로필</string>
     <string name="settings_packs_empty">로드된 다운로드 플러그인이 없습니다</string>
     <string name="settings_pack_info">기능 팩 세부 정보</string>
     <string name="settings_group_download">다운로드 및 연결</string>
     <string name="settings_group_app">앱</string>
-    <string name="settings_summary_download">저장 위치, 동시 작업 및 속도</string>
     <string name="settings_summary_category">파일 유형별로 다른 디렉터리로 분류</string>
-    <string name="settings_summary_network">프록시 연결 및 인증서 검증</string>
     <string name="settings_summary_runtimes">다운로드에 필요한 도구 설치 및 업데이트</string>
     <string name="settings_summary_service">브라우저 확장 프로그램 및 원격 호출</string>
     <string name="settings_summary_permissions">저장 공간, 알림 및 백그라운드 실행</string>
     <string name="settings_summary_about">앱 버전 및 오픈 소스 프로젝트</string>
     <string name="settings_search_clear">검색 지우기</string>
-    <string name="settings_feedback">피드백 보내기</string>
-    <string name="settings_author">개발자 알아보기</string>
-    <string name="settings_author_desc">개발자 프로필 열기</string>
 </resources>

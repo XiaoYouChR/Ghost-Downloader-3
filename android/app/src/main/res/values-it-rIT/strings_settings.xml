@@ -2,20 +2,14 @@
 <resources>
     <string name="settings_search_hint">Cerca impostazioni…</string>
     <string name="settings_search_empty">Nessuna impostazione corrispondente trovata</string>
-    <string name="settings_section_identity">Profilo client</string>
     <string name="settings_packs_empty">Nessun plugin di download caricato</string>
     <string name="settings_pack_info">Dettagli del pacchetto di funzionalità</string>
     <string name="settings_group_download">Download e connessione</string>
     <string name="settings_group_app">App</string>
-    <string name="settings_summary_download">Posizione di salvataggio, attività simultanee e velocità</string>
     <string name="settings_summary_category">Instrada i file in cartelle per tipo di file</string>
-    <string name="settings_summary_network">Connessione proxy e verifica dei certificati</string>
     <string name="settings_summary_runtimes">Installa e aggiorna gli strumenti necessari</string>
     <string name="settings_summary_service">Estensione del browser e invocazione remota</string>
     <string name="settings_summary_permissions">Archiviazione, notifiche e attività in background</string>
     <string name="settings_summary_about">Versione dell\'app e progetto open source</string>
     <string name="settings_search_clear">Cancella ricerca</string>
-    <string name="settings_feedback">Invia feedback</string>
-    <string name="settings_author">Informazioni sull\'autore</string>
-    <string name="settings_author_desc">Apri il profilo dell\'autore</string>
 </resources>

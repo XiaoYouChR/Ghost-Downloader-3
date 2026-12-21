@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="task_bar_speed">Kecepatan download total %1$s</string>
-    <string name="task_bar_start_all">Mulai semua</string>
     <string name="task_bar_start_selected">Mulai tugas yang dipilih (%1$d)</string>
-    <string name="task_bar_pause_all">Jeda semua</string>
-    <string name="task_bar_pause_selected">Jeda tugas terpilih (%1$d)</string>
     <string name="task_bar_speed_limited">Keceptan download total %1$s, dibatasi %2$s</string>
     <string name="task_bar_edit_speed_limit">Ubah batas kecepatan download</string>
 </resources>

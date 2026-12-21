@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">Lưu</string>
     <string name="settings_action_create">Tạo</string>
     <!-- 分类管理 -->
@@ -38,17 +37,11 @@
     <string name="category_icon_game">Trò chơi</string>
     <string name="category_icon_link">Liên kết</string>
     <string name="category_icon_dataset">Tập dữ liệu</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">Cấu hình máy khách mặc định</string>
     <string name="identity_profile_auto">Tự động</string>
     <string name="identity_profile_raw">Không giả lập</string>
-    <string name="identity_rules">Quy tắc danh tính</string>
-    <string name="identity_rules_desc">Áp dụng quy tắc đang bật đầu tiên khớp theo thứ tự, dùng cấu hình máy khách và User-Agent của quy tắc đó</string>
-    <string name="identity_rule_add">Thêm mẫu</string>
-    <string name="identity_rule_edit">Sửa quy tắc</string>
     <string name="identity_rule_name">Tên</string>
-    <string name="identity_rule_remove_title">Xóa mẫu</string>
-    <string name="identity_rule_remove_message">Xóa quy tắc \"%1$s\"?</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">Bỏ trống để dùng User-Agent mặc định của cấu hình máy khách</string>
     <string name="identity_hosts">Tên miền khớp</string>

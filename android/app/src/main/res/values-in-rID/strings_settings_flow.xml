@@ -10,9 +10,6 @@
     <string name="settings_move_up">Pindah ke atas</string>
     <string name="settings_move_down">Pindah ke bawah</string>
     <string name="settings_undo">Urungkan</string>
-    <string name="identity_rules_summary">%1$d aturan, %2$d diaktifkan</string>
-    <string name="identity_headers_summary">Saat ini menggunakan: %1$s, %2$d header</string>
-    <string name="identity_rules_empty">Belum ada aturan situs. Tambahkan untuk menentukan identitas klien untuk domain tertentu.</string>
     <string name="identity_enabled_for">Aktifkan %1$s</string>
     <string name="identity_delete_active">Setelah dihapus akan beralih ke \"%1$s\".</string>
     <string name="identity_profile_custom">Klien kustom</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">Edit proxy</string>
     <string name="proxy_protocol">Protokol</string>
     <string name="proxy_host">Alamat server</string>
-    <string name="proxy_host_help">Mesin saat ini mendukung IPv4 dan domain; tidak termasuk protokol atau path.</string>
-    <string name="proxy_host_invalid">Silakan masukkan IPv4 atau domain yang didukung mesin (sufiks domain 2–6 huruf).</string>
     <string name="proxy_port">Port</string>
     <string name="proxy_port_invalid">Silakan masukkan port antara 1–65535</string>
     <string name="proxy_auth">Autentikasi (opsional)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">Kata sandi</string>
     <string name="proxy_show_password">Tampilkan kata sandi</string>
     <string name="proxy_hide_password">Sembunyikan kata sandi</string>
-    <string name="proxy_auth_invalid">Harap isi nama pengguna dan kata sandi. Mesin saat ini tidak mendukung spasi, titik dua, dan beberapa karakter khusus.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

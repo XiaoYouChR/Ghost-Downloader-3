@@ -109,12 +109,14 @@
     <string name="engine_taskerrors_4cc297f7" formatted="false">Nessuna autorizzazione per scrivere il file completato, cambia la cartella download o esegui come amministratore e riprova</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">L\'API del codice QR ha restituito dati incompleti</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">Nessun pacchetto di installazione N_m3u8DL-RE trovato per {target}</string>
+    <string name="engine_taskerrors_4dfe8b7f" formatted="false">Il server FTP ha restituito un errore（{code}）</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">Avvio di {name} non riuscito: {detail}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">File destinazione non trovato: {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">Questo torrent è già in download</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Si è verificato un errore imprevisto: {detail}</string>
+    <string name="engine_taskerrors_5c8d0116" formatted="false">In questa cartella FTP non ci sono file normali disponibili per il download</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Link eD2k non valido</string>
-    <string name="engine_taskerrors_5f02ae55" formatted="false">HuggingFace Access Token non valido o scaduto; aggiornalo nelle Impostazioni</string>
+    <string name="engine_taskerrors_5f02ae55" formatted="false">Token di acecsso HuggingFace non valido o scaduto; aggiornalo nelle Impostazioni</string>
     <string name="engine_taskerrors_636feb01" formatted="false">La connessione è stata interrotta e il contenuto scaricato è stato conservato ({detail})</string>
     <string name="engine_taskerrors_6376ae74" formatted="false">I link racchiusi in più livelli non sono supportati</string>
     <string name="engine_taskerrors_63b90e6f" formatted="false">Non hai ancora accesso a questo repository; richiedilo prima su {url}; se è già stato approvato, verifica che il token di accesso abbia il permesso di leggere Gated Repo</string>
@@ -123,6 +125,7 @@
     <string name="engine_taskerrors_65a55fae" formatted="false">Nessuna autorizzazione per accedere alla cartella dei download: {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">Il server ha rifiutato la richiesta range, codice di stato: {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">Impossibile recuperare {name}/{branch}/{path}</string>
+    <string name="engine_taskerrors_682a6a57" formatted="false">Il percorso FTP attuale non è né un file ordinario né una cartella</string>
     <string name="engine_taskerrors_68a16484" formatted="false">Installazione automatica di FFmpeg non supportata su questa piattaforma: {platform}</string>
     <string name="engine_taskerrors_705c6f86" formatted="false">La porta {port} è occupata, cambia porta</string>
     <string name="engine_taskerrors_71562d81" formatted="false">Recupero del codice di verifica non riuscito</string>
@@ -141,6 +144,7 @@
     <string name="engine_taskerrors_9e1a1dae" formatted="false">Il formato richiesto non è disponibile, aggiorna yt-dlp nelle impostazioni e riprova ({detail})</string>
     <string name="engine_taskerrors_a279a5e4" formatted="false">Impossibile mettersi in ascolto sulla porta {port}, vedi il log per i dettagli</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">Il file non è un formato multimediale valido; potrebbe essere protetto da DRM o il download è incompleto: {name}</string>
+    <string name="engine_taskerrors_ab8e2ea4" formatted="false">Il percorso FTP non esiste o non è accessibile</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">Accesso non riuscito</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">Formato di archivio non supportato: {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">Lo stream è protetto dalla crittografia. Inserisci nei parametri dell\'attività di modifica la chiave di decrittazione e riprova.</string>
@@ -150,7 +154,8 @@
     <string name="engine_taskerrors_c37e9d1f" formatted="false">Impossibile analizzare questo link</string>
     <string name="engine_taskerrors_c719c0e3" formatted="false">File scaricato non trovato: {path}</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">Risoluzione del dominio non riuscita; controlla la connessione di rete ({detail})</string>
-    <string name="engine_taskerrors_c8f157ae" formatted="false">I cookie di YouTube sono scaduti o sono stati limitati, cancella o reimporta i cookie nelle impostazioni ({detail})</string>
+    <string name="engine_taskerrors_c8f157ae" formatted="false">I cookie YouTube sono scaduti o sono stati limitati, cancella o reimporta i cookie nelle impostazioni ({detail})</string>
+    <string name="engine_taskerrors_cb78d2b2" formatted="false">Autenticazione accesso FTP non riuscita</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">Verifica SHA256 non riuscita: atteso {expected}, effettivo {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">YouTube richiede una verifica umana. Scarica tramite l\'estensione del browser o importa i cookie manualmente nelle Impostazioni ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">{name} è obsoleto; aggiornalo nelle Impostazioni</string>
@@ -158,6 +163,7 @@
     <string name="engine_taskerrors_d331cd3d" formatted="false">Nessun formato video disponibile trovato</string>
     <string name="engine_taskerrors_d494d8ef" formatted="false">Impossibile scrivere nella cartella {folder}: {reason}</string>
     <string name="engine_taskerrors_d5a83dc8" formatted="false">Processo terminato in modo anomalo ({code}): {detail}</string>
+    <string name="engine_taskerrors_d6e17917" formatted="false">Timeout connessione FTP</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">L\'ambiente di esecuzione di QuickJS è anomalo, reinstalla yt-dlp nelle impostazioni ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Video riservato ai membri: sono necessari i cookie di un account membro. Scarica tramite l\'estensione del browser o importa i cookie manualmente nelle Impostazioni ({detail})</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Accesso riuscito, ma non sono stati trovati cookie validi</string>
@@ -171,6 +177,7 @@
     <string name="engine_taskerrors_ea45adb6" formatted="false">Il contenuto del nuovo collegamento è diverso dall\'attività originale; aggiungi una nuova attività</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">Il server ha restituito dati incompleti</string>
     <string name="engine_taskerrors_f5662126" formatted="false">Video con limiti di età: è necessario accedere. Scarica tramite l\'estensione del browser o importa i cookie manualmente nelle Impostazioni ({detail})</string>
+    <string name="engine_taskerrors_f6fca4f3" formatted="false">Errore FTP: {detail}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">macOS ha negato l\'accesso alla cartella salvataggio download; aggiungi Ghost Downloader in Impostazioni di Sistema &gt; Privacy e sicurezza &gt; Accesso completo al disco</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">Recupero del codice QR non riuscito</string>
     <string name="engine_taskerrors_fc373444" formatted="false">Il server ha restituito una risposta di intervallo non prevista</string>
@@ -193,8 +200,9 @@
     <string name="engine_wrappedlinkpack_df29e73e" formatted="false">Thunder</string>
     <string name="engine_youtubepack_70a0be3d" formatted="false">Video di YouTube</string>
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">Più alto</string>
-    <string name="engine_ytdlpconfig_4afad877" formatted="false">automatico</string>
+    <string name="engine_ytdlpconfig_4afad877" formatted="false">automatica</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (più compatibile)</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">auto</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">Lingua audio</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">Qualità migliore</string>

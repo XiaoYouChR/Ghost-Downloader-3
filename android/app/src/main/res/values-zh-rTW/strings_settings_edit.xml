@@ -12,5 +12,4 @@
     <string name="settings_reassign_size">最小重新配置大小</string>
     <string name="settings_preserve_modified">保留檔案修改時間</string>
     <string name="settings_preserve_modified_desc">下載完成後使用伺服器提供的 Last-Modified 時間</string>
-    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
 </resources>

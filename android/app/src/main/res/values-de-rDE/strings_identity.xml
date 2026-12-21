@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">Speichern</string>
     <string name="settings_action_create">Erstellen</string>
     <!-- 分类管理 -->
@@ -38,17 +37,11 @@
     <string name="category_icon_game">Spiel</string>
     <string name="category_icon_link">Link</string>
     <string name="category_icon_dataset">Datensatz</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">Standard-Client-Profil</string>
     <string name="identity_profile_auto">Automatisch</string>
     <string name="identity_profile_raw">Keine Simulation</string>
-    <string name="identity_rules">Identitätsregeln</string>
-    <string name="identity_rules_desc">Verwendet in Reihenfolge die erste passende aktivierte Regel und wendet das Client-Profil und den User-Agent an</string>
-    <string name="identity_rule_add">Preset hinzufügen</string>
-    <string name="identity_rule_edit">Regel bearbeiten</string>
     <string name="identity_rule_name">Name</string>
-    <string name="identity_rule_remove_title">Preset löschen</string>
-    <string name="identity_rule_remove_message">Regel \"%1$s\" löschen?</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">Leer lassen, um den integrierten User-Agent des Client-Profils zu verwenden</string>
     <string name="identity_hosts">Passende Domains</string>

@@ -12,5 +12,4 @@
     <string name="settings_reassign_size">最小再割り当てサイズ</string>
     <string name="settings_preserve_modified">ファイルの更新日時を保持</string>
     <string name="settings_preserve_modified_desc">ダウンロード完了後にサーバーが提供する Last-Modified 時刻を使用します</string>
-    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
 </resources>

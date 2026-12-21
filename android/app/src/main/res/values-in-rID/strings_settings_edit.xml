@@ -12,5 +12,4 @@
     <string name="settings_reassign_size">Ukuran realokasi minimum</string>
     <string name="settings_preserve_modified">Pertahankan waktu modifikasi file</string>
     <string name="settings_preserve_modified_desc">Gunakan waktu Last-Modified dari server setelah unduhan selesai</string>
-    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
 </resources>

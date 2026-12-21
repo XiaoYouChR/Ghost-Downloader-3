@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">保存</string>
     <string name="settings_action_create">作成</string>
     <!-- 分类管理 -->
@@ -38,17 +37,11 @@
     <string name="category_icon_game">ゲーム</string>
     <string name="category_icon_link">リンク</string>
     <string name="category_icon_dataset">データセット</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">デフォルトクライアント構成</string>
     <string name="identity_profile_auto">自動</string>
     <string name="identity_profile_raw">エミュレーションしない</string>
-    <string name="identity_rules">アイデンティティルール</string>
-    <string name="identity_rules_desc">最初に一致する有効なルールを順番に使用し、クライアント構成と User-Agent を適用します</string>
-    <string name="identity_rule_add">プリセットを追加</string>
-    <string name="identity_rule_edit">ルールを編集</string>
     <string name="identity_rule_name">名前</string>
-    <string name="identity_rule_remove_title">プリセットを削除</string>
-    <string name="identity_rule_remove_message">ルール\"%1$s\"を削除しますか？</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">空の場合はクライアント構成に含まれる User-Agent を使用します</string>
     <string name="identity_hosts">一致するドメイン</string>

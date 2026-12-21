@@ -12,5 +12,4 @@
     <string name="settings_reassign_size">최소 재할당 크기</string>
     <string name="settings_preserve_modified">파일 수정 시간 유지</string>
     <string name="settings_preserve_modified_desc">다운로드 완료 후 서버에서 제공한 Last-Modified 시간 사용</string>
-    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
 </resources>

@@ -67,7 +67,6 @@
     <string name="action_resume">繼續</string>
     <string name="action_delete">刪除</string>
     <string name="notification_preparing">準備中…</string>
-    <string name="notification_downloading">%1$d 個任務，%2$s</string>
     <string name="action_back">返回</string>
     <string name="value_auto">自動</string>
     <string name="value_unlimited">不限制</string>
@@ -152,7 +151,6 @@
     <string name="ytdlp_cookie_imported">已匯入</string>
     <string name="ytdlp_cookie_clear">清除 Cookie</string>
     <string name="ytdlp_cookie_import">匯入 Cookie</string>
-    <string name="ytdlp_cookie_hint">開啟 YouTube 並登入，按 F12 開啟開發者工具，在 Network 標籤裡找到任意請求，複製其 Cookie 請求頭的值貼到下方。</string>
     <string name="github_enabled">啟用 GitHub 加速</string>
     <string name="github_enabled_desc">優先使用所選代理站，不可用時自動切換其他站點或直連</string>
     <string name="huggingface_enabled">啟用 HuggingFace 加速</string>
@@ -203,8 +201,6 @@
     <string name="task_upload_time">已上傳 %1$s</string>
     <string name="task_file_count">%1$d 個檔案</string>
     <string name="task_detail_name">檔案名稱</string>
-    <string name="task_detail_url">連結</string>
-    <string name="task_detail_output_path">輸出路徑</string>
     <string name="task_detail_created">建立時間</string>
     <string name="task_detail_category">分類</string>
     <string name="task_detail_info">資訊</string>
@@ -260,7 +256,6 @@
     <string name="file_name">檔案名稱</string>
     <string name="pack_bilibili">嗶哩嗶哩</string>
     <string name="bili_logged_out">狀態：未登入</string>
-    <string name="bili_logged_in">已登入：%1$s，UID %2$s，%3$s</string>
     <string name="bili_import_cookie">匯入 Cookie</string>
     <string name="bili_cookie_set">已設定</string>
     <string name="bili_cookie_empty">未設定</string>
@@ -382,8 +377,8 @@
     <string name="notice_retry">重試</string>
     <string name="notice_view">查看</string>
     <string name="name_conflict_title">下載資料夾中已有 %1$s</string>
-    <string name="name_conflict_existing_file">現有檔案：%1$s，%2$s 修改</string>
-    <string name="name_conflict_existing_folder">現有資料夾：%1$s 修改</string>
+    <string name="name_conflict_existing_file">現有檔案：%1$s · %2$s 修改</string>
+    <string name="name_conflict_existing_folder">現有資料夾 · %1$s 修改</string>
     <string name="name_conflict_new_file">新檔案：%1$s</string>
     <string name="name_conflict_unknown_size">未知大小</string>
     <string name="name_conflict_overwrite_hint">覆寫會永久刪除舊檔案。</string>
@@ -419,5 +414,4 @@
     <string name="bootstrap_custom_desc">每行一個，不會被訂閱更新覆蓋</string>
     <string name="bootstrap_save">儲存並更新</string>
     <string name="notice_restart_required">重啟應用程式後生效</string>
-    <string name="draft_conflict">下載目錄中已有同名檔案，下載時按設定處理</string>
 </resources>

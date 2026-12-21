@@ -10,9 +10,6 @@
     <string name="settings_move_up">Déplacer vers le haut</string>
     <string name="settings_move_down">Déplacer vers le bas</string>
     <string name="settings_undo">Annuler</string>
-    <string name="identity_rules_summary">%1$d règles, %2$d activées</string>
-    <string name="identity_headers_summary">Actuellement utilisé : %1$s, %2$d en-têtes</string>
-    <string name="identity_rules_empty">Aucune règle de site pour l\'instant. Ajoutez-en pour spécifier l\'identité du client pour des domaines précis.</string>
     <string name="identity_enabled_for">Activer %1$s</string>
     <string name="identity_delete_active">Après suppression, \"%1$s\" sera utilisé.</string>
     <string name="identity_profile_custom">Client personnalisé</string>
@@ -41,8 +38,6 @@
     <string name="proxy_edit">Modifier le proxy</string>
     <string name="proxy_protocol">Protocole</string>
     <string name="proxy_host">Adresse du serveur</string>
-    <string name="proxy_host_help">Le moteur actuel prend en charge l’IPv4 et les domaines ; sans protocole ni chemin.</string>
-    <string name="proxy_host_invalid">Veuillez saisir une IPv4 ou un domaine pris en charge par le moteur (suffixe de domaine de 2 à 6 lettres).</string>
     <string name="proxy_port">Port</string>
     <string name="proxy_port_invalid">Veuillez saisir un port entre 1 et 65535</string>
     <string name="proxy_auth">Authentification (facultative)</string>
@@ -50,6 +45,4 @@
     <string name="proxy_password">Mot de passe</string>
     <string name="proxy_show_password">Afficher le mot de passe</string>
     <string name="proxy_hide_password">Masquer le mot de passe</string>
-    <string name="proxy_auth_invalid">Veuillez renseigner à la fois le nom d’utilisateur et le mot de passe. Le moteur actuel ne prend pas en charge les espaces, les deux-points et certains caractères spéciaux.</string>
-    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

@@ -67,7 +67,6 @@
     <string name="action_resume">Lanjutkan</string>
     <string name="action_delete">Hapus</string>
     <string name="notification_preparing">Mempersiapkan…</string>
-    <string name="notification_downloading">%1$d tugas, %2$s</string>
     <string name="action_back">Kembali</string>
     <string name="value_auto">Otomatis</string>
     <string name="value_unlimited">Tanpa batas</string>
@@ -152,7 +151,6 @@
     <string name="ytdlp_cookie_imported">Diimpor</string>
     <string name="ytdlp_cookie_clear">Hapus Cookie</string>
     <string name="ytdlp_cookie_import">Impor Cookie</string>
-    <string name="ytdlp_cookie_hint">Buka YouTube dan masuk, tekan F12 untuk membuka alat pengembang, temukan permintaan apa pun di tab Network, salin nilai header Cookie dan tempel di bawah.</string>
     <string name="github_enabled">Aktifkan akselerator GitHub</string>
     <string name="github_enabled_desc">Unduh file GitHub melalui situs proksi, otomatis beralih ke situs lain atau koneksi langsung jika tidak tersedia</string>
     <string name="huggingface_enabled">Aktifkan akselerator HuggingFace</string>
@@ -203,8 +201,6 @@
     <string name="task_upload_time">Terunggah %1$s</string>
     <string name="task_file_count">%1$d file</string>
     <string name="task_detail_name">Nama file</string>
-    <string name="task_detail_url">Tautan</string>
-    <string name="task_detail_output_path">Jalur keluaran</string>
     <string name="task_detail_created">Waktu dibuat</string>
     <string name="task_detail_category">Kategori</string>
     <string name="task_detail_info">Info</string>
@@ -260,7 +256,6 @@
     <string name="file_name">Nama file</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Status: Belum masuk</string>
-    <string name="bili_logged_in">Sudah masuk: %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Impor cookie</string>
     <string name="bili_cookie_set">Sudah diatur</string>
     <string name="bili_cookie_empty">Belum diatur</string>
@@ -388,8 +383,8 @@
         <item quantity="other">%1$d file berhasil di-download</item>
     </plurals>
     <string name="name_conflict_title">%1$s sudah ada di folder unduhan</string>
-    <string name="name_conflict_existing_file">File yang ada: %1$s, diubah %2$s</string>
-    <string name="name_conflict_existing_folder">Folder yang ada: diubah %1$s</string>
+    <string name="name_conflict_existing_file">File yang ada: %1$s · diubah %2$s</string>
+    <string name="name_conflict_existing_folder">Folder yang ada · diubah %1$s</string>
     <string name="name_conflict_new_file">File baru: %1$s</string>
     <string name="name_conflict_unknown_size">Ukuran tidak diketahui</string>
     <string name="name_conflict_overwrite_hint">Menimpa akan menghapus file lama secara permanen.</string>
@@ -425,5 +420,4 @@
     <string name="bootstrap_custom_desc">Satu per baris; tidak akan ditimpa oleh pembaruan langganan</string>
     <string name="bootstrap_save">Simpan dan perbarui</string>
     <string name="notice_restart_required">Berlaku setelah aplikasi dimulai ulang</string>
-    <string name="draft_conflict">File dengan nama yang sama sudah ada di direktori unduhan; akan ditangani sesuai pengaturan saat mengunduh</string>
 </resources>

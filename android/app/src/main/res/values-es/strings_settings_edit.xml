@@ -12,5 +12,4 @@
     <string name="settings_reassign_size">Tamaño mínimo de reasignación</string>
     <string name="settings_preserve_modified">Conservar fecha de modificación del archivo</string>
     <string name="settings_preserve_modified_desc">Usa la hora Last-Modified proporcionada por el servidor al terminar la descarga</string>
-    <string name="settings_external_task_edit">Confirm in Popup Before Downloading</string>
 </resources>

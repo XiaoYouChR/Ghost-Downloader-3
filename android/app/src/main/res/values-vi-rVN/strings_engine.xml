@@ -109,10 +109,12 @@
     <string name="engine_taskerrors_4cc297f7" formatted="false">Không có quyền ghi vào tệp đầu ra; hãy thay đổi thư mục tải xuống hoặc chạy với quyền quản trị viên và thử lại</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">API mã QR trả về dữ liệu không đầy đủ</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">Không tìm thấy gói cài đặt N_m3u8DL-RE phù hợp với {target}</string>
+    <string name="engine_taskerrors_4dfe8b7f" formatted="false">Máy chủ FTP trả về lỗi ({code})</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">Khởi động {name} thất bại: {detail}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">Không tìm thấy tệp đầu ra: {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">Torrent này đang được tải xuống</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Đã xảy ra lỗi không mong muốn: {detail}</string>
+    <string name="engine_taskerrors_5c8d0116" formatted="false">Hiện không có tệp tin thông thường nào để tải xuống trong thư mục FTP này</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Liên kết eD2k không hợp lệ</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">Token truy cập HuggingFace không hợp lệ hoặc đã hết hạn, vui lòng cập nhật trong Cài đặt</string>
     <string name="engine_taskerrors_636feb01" formatted="false">Kết nối bị gián đoạn; nội dung đã tải xuống được lưu giữ ({detail})</string>
@@ -123,6 +125,7 @@
     <string name="engine_taskerrors_65a55fae" formatted="false">Không có quyền truy cập thư mục tải xuống: {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">Máy chủ từ chối yêu cầu Range, mã trạng thái: {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">Không thể lấy {name}/{branch}/{path}</string>
+    <string name="engine_taskerrors_682a6a57" formatted="false">Đường dẫn FTP hiện tại không phải là một tệp thông thường cũng không phải là một thư mục</string>
     <string name="engine_taskerrors_68a16484" formatted="false">Nền tảng hiện tại chưa hỗ trợ tự động cài đặt FFmpeg: {platform}</string>
     <string name="engine_taskerrors_705c6f86" formatted="false">Cổng {port} đang được dùng, vui lòng chọn cổng khác</string>
     <string name="engine_taskerrors_71562d81" formatted="false">Lấy mã xác minh thất bại</string>
@@ -141,6 +144,7 @@
     <string name="engine_taskerrors_9e1a1dae" formatted="false">Định dạng yêu cầu không khả dụng; vui lòng cập nhật yt-dlp trong cài đặt và thử lại ({detail})</string>
     <string name="engine_taskerrors_a279a5e4" formatted="false">Không thể lắng nghe trên cổng {port}, xem nhật ký để biết chi tiết</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">Tệp không phải định dạng đa phương tiện hợp lệ, có thể được bảo vệ DRM hoặc tải chưa hoàn chỉnh: {name}</string>
+    <string name="engine_taskerrors_ab8e2ea4" formatted="false">Đường dẫn FTP không tồn tại hoặc truy cập bị từ chối</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">Đăng nhập thất bại</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">Không hỗ trợ định dạng nén: {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">Luồng dữ liệu đã được mã hóa; hãy nhập khóa giải mã trong phần Chỉnh sửa Tùy chọn Tác vụ và thử lại</string>
@@ -151,6 +155,7 @@
     <string name="engine_taskerrors_c719c0e3" formatted="false">Không tìm thấy tệp đã tải: {path}</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">Không thể phân giải tên miền, vui lòng kiểm tra kết nối mạng ({detail})</string>
     <string name="engine_taskerrors_c8f157ae" formatted="false">YouTube Cookie đã hết hạn hoặc bị thu hồi; vui lòng xóa hoặc nhập lại cookies trong cài đặt ({detail})</string>
+    <string name="engine_taskerrors_cb78d2b2" formatted="false">Xác thực đăng nhập FTP thất bại</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">Kiểm tra SHA256 thất bại: mong đợi {expected}, thực tế {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">YouTube yêu cầu xác minh người dùng. Vui lòng tải qua tiện ích trình duyệt hoặc nhập Cookie thủ công trong Cài đặt ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">{name} đã lỗi thời, vui lòng cập nhật trong Cài đặt</string>
@@ -158,6 +163,7 @@
     <string name="engine_taskerrors_d331cd3d" formatted="false">Không tìm thấy định dạng video khả dụng</string>
     <string name="engine_taskerrors_d494d8ef" formatted="false">Không thể ghi vào thư mục {folder}: {reason}</string>
     <string name="engine_taskerrors_d5a83dc8" formatted="false">Tiến trình thoát bất thường ({code}): {detail}</string>
+    <string name="engine_taskerrors_d6e17917" formatted="false">Kết nối FTP hết thời gian chờ</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">Lỗi runtime QuickJS. Vui lòng cài đặt lại yt-dlp trong phần Cài Đặt ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Video dành cho hội viên cần Cookie của tài khoản hội viên. Vui lòng tải qua tiện ích trình duyệt hoặc nhập Cookie thủ công trong Cài đặt ({detail})</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Đăng nhập thành công nhưng không trích xuất được Cookie hợp lệ</string>
@@ -171,6 +177,7 @@
     <string name="engine_taskerrors_ea45adb6" formatted="false">Nội dung của liên kết mới khác với tác vụ ban đầu, vui lòng thêm tác vụ mới</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">Dữ liệu máy chủ trả về không đầy đủ</string>
     <string name="engine_taskerrors_f5662126" formatted="false">Video giới hạn độ tuổi yêu cầu đăng nhập. Vui lòng tải qua tiện ích trình duyệt hoặc nhập Cookie thủ công trong Cài đặt ({detail})</string>
+    <string name="engine_taskerrors_f6fca4f3" formatted="false">Lỗi FTP: {detail}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">macOS đã chặn quyền truy cập thư mục tải xuống, vui lòng thêm Ghost Downloader vào Cài đặt hệ thống &gt; Quyền riêng tư &amp; Bảo mật &gt; Quyền truy cập toàn bộ ổ đĩa</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">Lấy mã QR thất bại</string>
     <string name="engine_taskerrors_fc373444" formatted="false">Máy chủ trả về phản hồi phạm vi không hợp lệ</string>
@@ -195,6 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">Cao nhất</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">tự động</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (Ưu Tiên Khả Năng Tương Thích)</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">tự động</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">Ngôn ngữ âm thanh</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">Âm thanh tốt nhất</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 通用动作。带 settings_ 前缀是为了不和其他页面并行新增的 action_* 撞名 -->
     <string name="settings_action_save">Enregistrer</string>
     <string name="settings_action_create">Créer</string>
     <!-- 分类管理 -->
@@ -38,17 +37,11 @@
     <string name="category_icon_game">Jeu</string>
     <string name="category_icon_link">Lien</string>
     <string name="category_icon_dataset">Jeu de données</string>
-    <!-- 身份模拟 -->
+    <!-- 身份预设 -->
     <string name="identity_default_profile">Profil client par défaut</string>
     <string name="identity_profile_auto">Automatique</string>
     <string name="identity_profile_raw">Aucune simulation</string>
-    <string name="identity_rules">Règles d\'identité</string>
-    <string name="identity_rules_desc">Utiliser la première règle activée correspondante dans l\'ordre, en appliquant le profil client et le User-Agent</string>
-    <string name="identity_rule_add">Ajouter un préréglage</string>
-    <string name="identity_rule_edit">Modifier la règle</string>
     <string name="identity_rule_name">Nom</string>
-    <string name="identity_rule_remove_title">Supprimer le préréglage</string>
-    <string name="identity_rule_remove_message">Supprimer la règle \"%1$s\" ?</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">Laisser vide pour utiliser le User-Agent intégré du profil client</string>
     <string name="identity_hosts">Domaines correspondants</string>
