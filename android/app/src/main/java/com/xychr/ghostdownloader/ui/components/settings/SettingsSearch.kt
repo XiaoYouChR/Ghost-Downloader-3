@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xychr.ghostdownloader.R
@@ -117,8 +119,12 @@ val settingsIndex: List<SearchableItem> by lazy { buildList {
 
 @Composable
 fun rememberSearchResults(query: String): List<SearchableItem> {
-    val haystack = settingsIndex.map { item ->
-        item to (stringResource(item.titleRes) + " " + item.subtitleRes?.let { stringResource(it) }.orEmpty())
+    val configuration = LocalConfiguration.current
+    val resources = LocalContext.current.resources
+    val haystack = remember(configuration) {
+        settingsIndex.map { item ->
+            item to (resources.getString(item.titleRes) + " " + item.subtitleRes?.let(resources::getString).orEmpty())
+        }
     }
     return remember(query, haystack) {
         if (query.isBlank()) emptyList()

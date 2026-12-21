@@ -59,6 +59,7 @@ fun HeadersPresetEditPage(
         SettingsScaffold(stringResource(R.string.identity_headers_preset_edit), onBack, modifier) { LoadingRow() }
         return
     }
+    val targetIndex = rememberSaveable(index) { if (index < 0) state.headersPresets.size else index }
     val initial = existing ?: HeadersPreset(
         name = source?.let { stringResource(R.string.settings_copy_name, presetName(it.name)) }.orEmpty(),
         headers = source?.headers ?: state.headersPresets.getOrNull(state.currentHeadersPreset)?.headers.orEmpty(),
@@ -74,7 +75,7 @@ fun HeadersPresetEditPage(
             }
         },
         onBack = {
-            if (editState.isSaved) onSaved(if (index < 0) state.headersPresets.size else index)
+            if (editState.isSaved) onSaved(targetIndex)
             onBack()
         },
         modifier = modifier,

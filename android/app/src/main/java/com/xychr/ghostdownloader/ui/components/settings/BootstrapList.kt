@@ -228,12 +228,13 @@ private fun BootstrapListSheet(
     var error by remember { mutableStateOf<TaskError?>(null) }
 
     fun save() {
+        if (isSaving) return
         hasValidated = true
         val normalized = sources.map(String::trim).filter(String::isNotEmpty).distinct()
         if (normalized.any { !isSubscriptionUrl(it) }) return
+        isSaving = true
+        error = null
         scope.launch {
-            isSaving = true
-            error = null
             try {
                 onSave(normalized, customText?.lines()?.map(String::trim)?.filter(String::isNotEmpty)?.joinToString("\n"))
                 onDismiss()

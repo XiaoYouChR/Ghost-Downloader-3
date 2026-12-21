@@ -19,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.xychr.ghostdownloader.ui.components.settings.LocalSettingsAnchor
+import com.xychr.ghostdownloader.ui.components.settings.RuntimesViewModel
 import com.xychr.ghostdownloader.ui.pages.settings.AboutPage
 import com.xychr.ghostdownloader.ui.pages.settings.CategoryEditPage
 import com.xychr.ghostdownloader.ui.pages.settings.CategoryPage
@@ -62,6 +63,7 @@ internal fun SettingsNavHost(
     val settingsVM: SettingsViewModel = viewModel()
     val categoryVM: CategoryViewModel = viewModel()
     val identityVM: IdentityViewModel = viewModel()
+    val runtimesVM: RuntimesViewModel = viewModel()
 
     var searchAnchor by remember { mutableStateOf<String?>(null) }
     DisposableEffect(navController) {
@@ -113,7 +115,7 @@ internal fun SettingsNavHost(
             composable<ServiceSettingsRoute> { ServicePage(onNavigate = navigate, onBack = back, viewModel = settingsVM) }
             composable<PackInfoRoute> { PackInfoPage(onBack = back) }
             composable<LicensesRoute> { LicensesPage(onBack = back) }
-            composable<RuntimesSettingsRoute> { RuntimesPage(onBack = back) }
+            composable<RuntimesSettingsRoute> { RuntimesPage(onBack = back, viewModel = runtimesVM) }
             composable<PermissionsSettingsRoute> { PermissionsPage(onBack = back) }
             composable<AppearanceSettingsRoute> { AppearancePage(onBack = back) }
             composable<AboutSettingsRoute> {

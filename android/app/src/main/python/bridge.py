@@ -1032,8 +1032,11 @@ class Bridge:
 
     def removeHeadersPreset(self, index: int):
         presets = list(cfg.headersPresets.value)
-        if 0 <= index < len(presets):
+        if 0 <= index < len(presets) and len(presets) > 1:
             del presets[index]
+            current = cfg.currentHeadersPreset.value
+            adjusted = current - 1 if index < current else (0 if index == current else current)
+            cfg.set(cfg.currentHeadersPreset, adjusted, save=False)
             self.setSetting("headersPresets", presets)
 
     def runtimes(self) -> list[dict]:
@@ -1070,7 +1073,8 @@ class Bridge:
 
     def refreshRuntimes(self):
         for runtime in self._featureService.runtimes():
-            self._runtimeStatusService.refreshStatus(runtime)
+            if not self._runtimeStatusService.status(runtime).isInstalling:
+                self._runtimeStatusService.refreshStatus(runtime)
 
     def installRuntime(self, runtimeId: str):
         runtime = self._runtimeById(runtimeId)

@@ -102,11 +102,6 @@ class IdentityViewModel : ViewModel() {
         val current = identity.value ?: return@write
         if (current.headersPresets.size <= 1) return@write
         bridge.invoke("removeHeadersPreset", index)
-        bridge.invoke("setSetting", "currentHeadersPreset", when {
-            index < current.currentHeadersPreset -> current.currentHeadersPreset - 1
-            index == current.currentHeadersPreset -> 0
-            else -> current.currentHeadersPreset
-        })
     }
 
     private fun write(block: suspend () -> Unit) {

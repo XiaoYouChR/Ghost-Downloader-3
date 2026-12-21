@@ -35,7 +35,8 @@ import com.xychr.ghostdownloader.ui.components.settings.SettingsEditor
 import com.xychr.ghostdownloader.ui.components.settings.SettingsScaffold
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.net.URI
+
+private val PROXY_REGEX = Regex("""^([a-zA-Z0-9]+)://(?:([^:@]*):(.*)@)?([^:/@]+):(\d+)$""")
 
 enum class ProxyMode { OFF, AUTO, CUSTOM }
 
@@ -52,12 +53,16 @@ data class ProxyInput(
 fun parseProxy(value: String): ProxyInput {
     if (value == "Auto") return ProxyInput()
     if (value == "Off") return ProxyInput(mode = ProxyMode.OFF)
-    val uri = runCatching { URI(value) }.getOrNull()
-    val credentials = uri?.rawUserInfo.orEmpty()
+    val match = PROXY_REGEX.matchEntire(value)
+        ?: return ProxyInput(mode = ProxyMode.CUSTOM, host = value)
+    val (protocol, username, password, host, port) = match.destructured
     return ProxyInput(
-        mode = ProxyMode.CUSTOM, protocol = uri?.scheme ?: "http",
-        host = uri?.host ?: value, port = uri?.port?.takeIf { it >= 0 }?.toString().orEmpty(),
-        username = credentials.substringBefore(':'), password = credentials.substringAfter(':', ""),
+        mode = ProxyMode.CUSTOM,
+        protocol = protocol.lowercase(),
+        host = host,
+        port = port,
+        username = username,
+        password = password,
     )
 }
 

@@ -11,6 +11,8 @@ class ProxyInputTest {
             "Off", "Auto", "http://127.0.0.1:7890",
             "http://localhost:7890", "socks5://proxy.internal:1080",
             "socks5://alice:secret@proxy.example.network:1080",
+            "http://admin:p#1@127.0.0.1:7890",
+            "socks5://admin:a@b%c^d@proxy.example.com:1080",
         ).forEach {
             assertEquals(it, buildProxy(parseProxy(it)))
             assertTrue(it, isProxyValid(parseProxy(it)))
