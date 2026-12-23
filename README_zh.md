@@ -40,6 +40,14 @@
         <a href="https://ipstar.io/?referrer=ghost">立即体验 IPStar →</a>
       </td>
     </tr>
+    <tr>
+      <td align="center" valign="middle" width="346">
+        <a href="https://flewip.com/?utm_source=ghost-downloader-3&amp;utm_medium=referral&amp;utm_campaign=ghost-downloader-3"><img width="320" alt="FlewIP AD" src=".github/assets/ad/FlewIP_zh.webp" /></a>
+      </td>
+      <td valign="middle">
+        <a href="https://flewip.com/?utm_source=ghost-downloader-3&amp;utm_medium=referral&amp;utm_campaign=ghost-downloader-3">FlewIP</a> 提供覆盖全球 190+ 个国家和地区的海量代理 IP，住宅代理低至 $0.18/GB，静态 ISP 代理仅需 $5/IP/月。支持 IP 自动轮换与粘性会话，助力 Ghost Downloader 3 实现高速稳定下载，轻松降低下载成本。立即免费试用！
+      </td>
+    </tr>
   </tbody>
 </table>
 
