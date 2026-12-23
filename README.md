@@ -45,7 +45,7 @@
         <a href="https://flewip.com/?utm_source=ghost-downloader-3&amp;utm_medium=referral&amp;utm_campaign=ghost-downloader-3"><img width="320" alt="FlewIP AD" src=".github/assets/ad/FlewIP.webp" /></a>
       </td>
       <td valign="middle">
-        <a href="https://flewip.com/?utm_source=ghost-downloader-3&amp;utm_medium=referral&amp;utm_campaign=ghost-downloader-3">FlewIP</a> offers a vast pool of proxy IPs across 190+ countries and regions, with residential proxies starting at just $0.18/GB and static ISP proxies at only $5/IP/month. With automatic IP rotation and sticky sessions, FlewIP helps ensure stable, high-speed downloads at lower costs for Ghost Downloader 3 users. Try it for free!
+        <a href="https://flewip.com/?utm_source=ghost-downloader-3&amp;utm_medium=referral&amp;utm_campaign=ghost-downloader-3">FlewIP</a> offers a vast pool of proxy IPs across 190+ countries and regions, with residential proxies starting at just $0.18/GB and static ISP proxies at only $5/IP/month. With automatic IP rotation and sticky sessions, FlewIP helps ensure stable, high-speed downloads at lower costs for Ghost Downloader 3 users. <a href="https://flewip.com/?utm_source=ghost-downloader-3&amp;utm_medium=referral&amp;utm_campaign=ghost-downloader-3">Try it for free!</a>
       </td>
     </tr>
   </tbody>
