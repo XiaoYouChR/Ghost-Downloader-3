@@ -2,9 +2,11 @@ package com.xychr.ghostdownloader.ui.pages.settings
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Badge
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -183,6 +186,7 @@ fun SettingsHomePage(
                             subtitle = updateRuntime?.let { stringResource(R.string.settings_runtime_update, it) }
                                 ?: stringResource(R.string.settings_summary_runtimes),
                             iconRes = R.drawable.ic_runtimes,
+                            hasBadge = updateRuntime != null,
                         ) {
                             onNavigate(RuntimesSettingsRoute)
                         }
@@ -194,6 +198,7 @@ fun SettingsHomePage(
                             subtitle = updateVersion?.let { stringResource(R.string.settings_update_ready, it) }
                                 ?: stringResource(R.string.settings_summary_about),
                             iconRes = R.drawable.ic_about,
+                            hasBadge = updateVersion != null,
                         ) {
                             onNavigate(AboutSettingsRoute)
                         }
@@ -229,6 +234,7 @@ private fun HomeRow(
     @StringRes titleRes: Int,
     subtitle: String? = null,
     @DrawableRes iconRes: Int,
+    hasBadge: Boolean = false,
     onClick: () -> Unit,
 ) {
     ActionSettingRow(
@@ -242,6 +248,18 @@ private fun HomeRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        trailing = { ChevronIcon() },
+        trailing = {
+            if (hasBadge) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Badge()
+                    ChevronIcon()
+                }
+            } else {
+                ChevronIcon()
+            }
+        },
     )
 }
