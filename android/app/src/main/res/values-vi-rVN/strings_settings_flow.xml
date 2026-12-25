@@ -10,6 +10,9 @@
     <string name="settings_move_up">Di chuyển lên</string>
     <string name="settings_move_down">Di chuyển xuống</string>
     <string name="settings_undo">Hoàn tác</string>
+    <string name="identity_rules_summary">%1$d thiết lập sẵn, %2$d đã bật</string>
+    <string name="identity_headers_summary">Đang dùng: %1$s, %2$d header</string>
+    <string name="identity_rules_empty">Chưa có thiết lập sẵn danh tính nào. Sau khi thêm, bạn có thể chỉ định cấu hình máy khách theo tên miền.</string>
     <string name="identity_enabled_for">Bật %1$s</string>
     <string name="identity_delete_active">Sau khi xóa, sẽ chuyển sang dùng \"%1$s\".</string>
     <string name="identity_profile_custom">Cấu hình tùy chỉnh</string>
@@ -38,6 +41,8 @@
     <string name="proxy_edit">Chỉnh sửa proxy</string>
     <string name="proxy_protocol">Giao thức</string>
     <string name="proxy_host">Địa chỉ máy chủ</string>
+    <string name="proxy_host_help">Địa chỉ IPv4 hoặc tên miền, không kèm giao thức và đường dẫn</string>
+    <string name="proxy_host_invalid">Nhập địa chỉ IPv4 hoặc tên miền hợp lệ</string>
     <string name="proxy_port">Cổng</string>
     <string name="proxy_port_invalid">Vui lòng nhập cổng từ 1–65535</string>
     <string name="proxy_auth">Thông tin xác thực (tùy chọn)</string>
@@ -45,4 +50,6 @@
     <string name="proxy_password">Mật khẩu</string>
     <string name="proxy_show_password">Hiện mật khẩu</string>
     <string name="proxy_hide_password">Ẩn mật khẩu</string>
+    <string name="proxy_auth_invalid">Nhập cả tên người dùng và mật khẩu hợp lệ</string>
+    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

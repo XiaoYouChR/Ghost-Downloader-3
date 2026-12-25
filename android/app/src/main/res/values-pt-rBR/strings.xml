@@ -69,6 +69,7 @@
     <string name="action_resume">Continuar</string>
     <string name="action_delete">Excluir</string>
     <string name="notification_preparing">Preparando…</string>
+    <string name="notification_downloading">%1$d tarefas, %2$s</string>
     <string name="action_back">Voltar</string>
     <string name="value_auto">Automático</string>
     <string name="value_unlimited">Ilimitado</string>
@@ -90,6 +91,11 @@
     <string name="proxy_site_custom">Site personalizado</string>
     <string name="proxy_site_custom_desc">Não definido</string>
     <string name="proxy_site_unavailable">Indisponível</string>
+    <string name="proxy_site_timeout">Tempo esgotado</string>
+    <string name="proxy_site_refresh">Atraso de atualização</string>
+    <string name="github_proxy_site_desc">Selecione um site de proxy reverso do GitHub; a latência é apenas uma referência</string>
+    <string name="huggingface_mirror_site">Site espelho</string>
+    <string name="huggingface_mirror_site_desc">Selecione um site espelho do HuggingFace; a latência é apenas uma referência</string>
     <string name="huggingface_access_token_get">Obter token</string>
     <string name="bt_section_network">Rede</string>
     <string name="bt_section_tracker">Tracker</string>
@@ -112,6 +118,10 @@
     <string name="bt_enable_web_trackers_desc">Mesclar rastreadores adicionais configurados em novas tarefas BT</string>
     <string name="bt_auto_refresh_web_trackers">Atualizar rastreadores web ao criar nova tarefa</string>
     <string name="bt_tracker_list">Lista de trackers</string>
+    <string name="bt_stop">Parar sessão do BitTorrent</string>
+    <string name="bt_stop_action">Parar</string>
+    <string name="bt_stop_idle">Para automaticamente após 5 minutos de inatividade e inicia automaticamente ao começar uma tarefa</string>
+    <string name="bt_stop_busy">Há tarefas BT baixando ou semeando; só é possível parar depois que terminarem</string>
     <string name="bt_sequential_download">Download sequencial</string>
     <string name="bt_sequential_download_desc">Baixa em ordem de arquivo, adequado para assistir enquanto baixa, mas geralmente reduz a eficiência geral</string>
     <string name="bt_storage_mode">Modo de alocação de arquivo</string>
@@ -176,6 +186,7 @@
     <string name="ytdlp_cookie_imported">Importado</string>
     <string name="ytdlp_cookie_clear">Limpar cookie</string>
     <string name="ytdlp_cookie_import">Importar cookie</string>
+    <string name="ytdlp_cookie_hint">É possível colar um cookies.txt no formato Netscape ou copiar, na aba Network do navegador (F12), o cabeçalho de requisição Cookie de uma requisição para [youtube.com](http://youtube.com/) (deve incluir LOGIN_INFO e SAPISID).</string>
     <string name="github_enabled">Habilitar aceleração GitHub</string>
     <string name="github_enabled_desc">Usar site proxy selecionado primeiro; se indisponível, alternar automaticamente para outros sites ou conexão direta</string>
     <string name="huggingface_enabled">Habilitar aceleração HuggingFace</string>
@@ -226,6 +237,8 @@
     <string name="task_upload_time">Enviado %1$s</string>
     <string name="task_file_count">%1$d arquivos</string>
     <string name="task_detail_name">Nome do arquivo</string>
+    <string name="task_detail_url">Link de download</string>
+    <string name="task_detail_output_path">Local de salvamento</string>
     <string name="task_detail_created">Data de criação</string>
     <string name="task_detail_category">Categoria</string>
     <string name="task_detail_info">Informações</string>
@@ -258,9 +271,17 @@
     <string name="draft_preview_failed">Falha ao carregar pré-visualização; ainda é possível definir o tempo de corte.</string>
     <string name="draft_start">Iniciar</string>
     <string name="draft_later">Baixar mais tarde</string>
+    <string name="draft_full_edit">Edição completa</string>
+    <plurals name="draft_direct_added">
+        <item quantity="one">%1$d tarefa de download adicionada</item>
+        <item quantity="other">%1$d tarefas de download adicionadas</item>
+    </plurals>
     <string name="draft_paste">Colar</string>
+    <string name="draft_import_files">Importar arquivo</string>
+    <string name="draft_import_failed">O arquivo selecionado não é suportado</string>
     <string name="draft_clipboard_empty">A área de transferência está vazia</string>
     <string name="draft_url_hint">Cole os links de download aqui, um por linha</string>
+    <string name="draft_empty_hint">Analisa automaticamente após inserir o link ou importar o arquivo</string>
     <string name="draft_files_selected">%1$d/%2$d arquivos selecionados</string>
     <string name="draft_select_files">Selecionar arquivos</string>
     <string name="draft_control_off">Não baixar</string>
@@ -283,11 +304,13 @@
     <string name="file_name">Nome do arquivo</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Status: não conectado</string>
+    <string name="bili_logged_in">Conectado: %1$s, UID %2$s, %3$s</string>
     <string name="bili_import_cookie">Importar cookie</string>
     <string name="bili_cookie_set">Definido</string>
     <string name="bili_cookie_empty">Não definido</string>
     <string name="bili_cookie_hint">Cole o cookie completo exportado do navegador; deixe vazio para limpar ao salvar</string>
     <string name="bili_logout">Sair</string>
+    <string name="bili_logging_out">Saindo…</string>
     <string name="bili_qr_loading">Obtendo código QR…</string>
     <string name="bili_qr_ready">Escaneie com o aplicativo Bilibili ou toque em \"Abrir link de login\" para confirmar neste dispositivo</string>
     <string name="bili_qr_unscanned">Aguardando escaneamento</string>
@@ -404,6 +427,7 @@
     <string name="notice_open_file">Abrir arquivo</string>
     <string name="notice_open_folder">Abrir pasta</string>
     <string name="notice_failed">Falha ao baixar \"%1$s\"</string>
+    <string name="notice_edit_failed">Falha ao modificar \"%1$s\"</string>
     <string name="notice_disk_space">Espaço em disco insuficiente</string>
     <string name="notice_disk_space_desc">Restam %1$s, são necessários %2$s, a tarefa não iniciou automaticamente</string>
     <string name="notice_draft_taken">O navegador enviou uma nova tarefa</string>
@@ -455,5 +479,7 @@
     <string name="bootstrap_custom">Itens personalizados</string>
     <string name="bootstrap_custom_desc">Um por linha; não serão sobrescritos pelas atualizações de assinatura</string>
     <string name="bootstrap_save">Salvar e atualizar</string>
+    <string name="bootstrap_refresh">Atualizar agora</string>
     <string name="notice_restart_required">Entra em vigor após reiniciar o aplicativo</string>
+    <string name="draft_conflict">Já existe um arquivo com o mesmo nome no diretório de download, trate-o conforme a configuração ao baixar</string>
 </resources>

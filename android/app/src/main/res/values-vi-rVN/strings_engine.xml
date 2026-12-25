@@ -55,8 +55,8 @@
     <string name="engine_httppack_3ade2ad4" formatted="false">Liên kết tệp trực tiếp (video, âm thanh, tệp nén, bộ cài đặt, ảnh đĩa, tài liệu)</string>
     <string name="engine_huggingfacepack_216a0cfe" formatted="false">Tệp mô hình và tập dữ liệu Hugging Face</string>
     <string name="engine_m3u8draftcard_249a2559" formatted="false">Trực Tiếp</string>
-    <string name="engine_m3u8draftcard_c4918942" formatted="false">Tất Cả Các Bản Nhạc</string>
-    <string name="engine_m3u8draftcard_f546fc8f" formatted="false">Bản Nhạc Tốt Nhất</string>
+    <string name="engine_m3u8draftcard_c4918942" formatted="false">Tất Cả Các Luồng Âm Thanh</string>
+    <string name="engine_m3u8draftcard_f546fc8f" formatted="false">Luồng Âm Thanh Tốt Nhất</string>
     <string name="engine_m3u8draftcard_ff6c7b3a" formatted="false">Chất Lượng Tốt Nhất</string>
     <string name="engine_m3u8livetaskcard_1f96e179" formatted="false">Đã kết thúc ghi</string>
     <string name="engine_m3u8pack_47fc8825" formatted="false">Luồng M3U8 / DASH</string>
@@ -202,7 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">Cao nhất</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">tự động</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (Ưu Tiên Khả Năng Tương Thích)</string>
-    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">Không tìm thấy thông tin đăng nhập YouTube hợp lệ (phải bao gồm LOGIN_INFO và SAPISID). Vui lòng sao chép và dán lại</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">tự động</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">Ngôn ngữ âm thanh</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">Âm thanh tốt nhất</string>

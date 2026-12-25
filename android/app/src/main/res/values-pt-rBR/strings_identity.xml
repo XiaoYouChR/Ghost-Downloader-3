@@ -41,7 +41,13 @@
     <string name="identity_default_profile">Perfil de cliente padrão</string>
     <string name="identity_profile_auto">Automático</string>
     <string name="identity_profile_raw">Não simular</string>
+    <string name="identity_rules">Predefinição de identidade</string>
+    <string name="identity_rules_desc">Combine a primeira predefinição ativada na ordem, aplicando a configuração do cliente e o User-Agent</string>
+    <string name="identity_rule_add">Adicionar predefinição</string>
+    <string name="identity_rule_edit">Editar predefinição</string>
     <string name="identity_rule_name">Nome</string>
+    <string name="identity_rule_remove_title">Excluir predefinição</string>
+    <string name="identity_rule_remove_message">Tem certeza de que deseja excluir a predefinição \"%1$s\"?</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">Deixe vazio para usar o User-Agent do perfil do cliente</string>
     <string name="identity_hosts">Domínios correspondentes</string>

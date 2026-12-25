@@ -68,6 +68,7 @@
     <string name="action_pause">Pause</string>
     <string name="action_resume">Resume</string>
     <string name="action_delete">Delete</string>
+    <string name="action_remove">Remove</string>
     <string name="notification_preparing">Preparing…</string>
     <string name="notification_downloading">%1$d tasks, %2$s</string>
     <string name="action_back">Back</string>
@@ -289,6 +290,9 @@
     <string name="draft_control_more">%1$s +%2$d</string>
     <string name="draft_parse_failed">%1$d items failed to parse</string>
     <string name="draft_count">%1$d tasks</string>
+    <string name="draft_add_failed">Failed to add task</string>
+    <string name="draft_grant_storage">Grant access</string>
+    <string name="draft_change_folder">Change folder</string>
     <string name="file_select_search">Search files</string>
     <string name="file_select_shown">Showing %1$d of %2$d files</string>
     <string name="file_select_empty">No matching files</string>
@@ -442,6 +446,7 @@
         <item quantity="one">Downloaded %1$d file</item>
         <item quantity="other">Downloaded %1$d files</item>
     </plurals>
+    <string name="notice_name_conflict">A file with the same name already exists</string>
     <string name="name_conflict_title">\"%1$s\" already exists in the download folder</string>
     <string name="name_conflict_existing_file">Existing file: %1$s · modified %2$s</string>
     <string name="name_conflict_existing_folder">Existing folder · modified %1$s</string>

@@ -9,6 +9,7 @@
     <string name="action_more">More</string>
     <string name="action_ok">OK</string>
     <string name="action_pause">Pause</string>
+    <string name="action_remove">Remove</string>
     <string name="action_resume">Resume</string>
     <string name="action_search">Search</string>
     <string name="arxiv_download_bibtex">Download BibTeX by default</string>
@@ -161,8 +162,10 @@
     <string name="category_reset_message">Will discard all custom categories and restore built-in ones, this cannot be undone.</string>
     <string name="category_subfolder">Subfolder</string>
     <string name="category_subfolder_desc">Leave empty to download directly to download directory</string>
+    <string name="draft_add_failed">Failed to add task</string>
     <string name="draft_apply">Apply</string>
     <string name="draft_category_multiple">Multi-file tasks are not auto-categorized, can manually select.</string>
+    <string name="draft_change_folder">Change folder</string>
     <string name="draft_clipboard_empty">Clipboard is empty</string>
     <string name="draft_conflict">A file with the same name already exists in the download directory; will be handled according to settings</string>
     <string name="draft_control_auto">Auto</string>
@@ -179,6 +182,7 @@
     <string name="draft_files_selected">Selected %1$d/%2$d files</string>
     <string name="draft_folder_absolute">Please enter full path starting with /</string>
     <string name="draft_full_edit">Full editor</string>
+    <string name="draft_grant_storage">Grant access</string>
     <string name="draft_import_failed">Selected files are not supported</string>
     <string name="draft_import_files">Import files</string>
     <string name="draft_invalid_range">Please enter valid time, start must be before end and within video duration.</string>
@@ -408,6 +412,7 @@
     <string name="notice_edit_failed">Failed to edit \"%1$s\"</string>
     <string name="notice_extension_updated">Browser extension updated to v%1$s</string>
     <string name="notice_failed">\"%1$s\" download failed</string>
+    <string name="notice_name_conflict">A file with the same name already exists</string>
     <string name="notice_open_file">Open file</string>
     <string name="notice_open_folder">Open folder</string>
     <string name="notice_overwrite_failed">Couldn\'t delete the old file. The new file was saved as \"%1$s\"</string>

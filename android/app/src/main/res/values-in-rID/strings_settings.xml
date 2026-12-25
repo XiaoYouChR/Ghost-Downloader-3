@@ -8,6 +8,7 @@
     <string name="settings_group_app">Aplikasi</string>
     <string name="settings_summary_category">Atur file ke folder berbeda berdasarkan jenisnya</string>
     <string name="settings_summary_runtimes">Instalasi dan update alat yang dibutuhkan untuk download</string>
+    <string name="settings_runtime_update">%s Versi Baru Tersedia</string>
     <string name="settings_summary_service">Ekstensi browser &amp; pemanggilan jarak jauh</string>
     <string name="settings_summary_permissions">Penyimpanan, notifikasi, dan berjalan di latar belakang</string>
     <string name="settings_summary_about">Versi aplikasi &amp; proyek open-source</string>

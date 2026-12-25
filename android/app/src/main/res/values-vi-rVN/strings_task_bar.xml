@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="task_bar_speed">Tổng tốc độ tải %1$s</string>
+    <string name="task_bar_start_all">Bắt đầu tất cả</string>
     <string name="task_bar_start_selected">Bắt đầu mục đã chọn (%1$d)</string>
+    <string name="task_bar_pause_all">Tạm dừng tất cả</string>
+    <string name="task_bar_pause_selected">Tạm dừng mục đã chọn (%1$d)</string>
     <string name="task_bar_speed_limited">Tổng tốc độ tải %1$s, giới hạn %2$s</string>
     <string name="task_bar_edit_speed_limit">Sửa giới hạn tốc độ</string>
 </resources>

@@ -15,6 +15,7 @@
     <string name="settings_external_task">Khi nhận tác vụ từ bên ngoài</string>
     <string name="settings_external_task_desc">Áp dụng cho các tác vụ từ tiện ích mở rộng trình duyệt, Aria2 RPC hoặc các ứng dụng khác</string>
     <string name="settings_external_task_start">Bắt đầu tải xuống ngay lập tức</string>
+    <string name="settings_external_task_edit">Xác Nhận trong Cửa Sổ Bật Lên Trước Khi Tải Xuống</string>
     <string name="settings_use_last_folder">Nhớ vị trí tải xuống gần nhất</string>
     <string name="settings_use_last_folder_desc">Tác vụ mới sẽ dùng thư mục tải xuống gần nhất lầm mặc định; sử dụng đươngf dẫn mặc định nếu không có bản ghi</string>
 </resources>

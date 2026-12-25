@@ -91,4 +91,5 @@
     <string name="action_search">Cari</string>
     <string name="action_more">Lainnya</string>
     <string name="action_clear">Hapus</string>
+    <string name="task_edit_url_required">Masukkan tautan unduhan</string>
 </resources>

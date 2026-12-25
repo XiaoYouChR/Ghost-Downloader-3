@@ -202,7 +202,7 @@
     <string name="engine_ytdlpconfig_2cd489b0" formatted="false">Máxima</string>
     <string name="engine_ytdlpconfig_4afad877" formatted="false">Automático</string>
     <string name="engine_ytdlpconfig_d0136568" formatted="false">H.264 (prioridade à compatibilidade)</string>
-    <string name="engine_ytdlpconfig_d693d01b" formatted="false">No valid YouTube login state detected (must include LOGIN_INFO and SAPISID), please copy and paste it again.</string>
+    <string name="engine_ytdlpconfig_d693d01b" formatted="false">Não foi detectado um estado de login válido do YouTube (deve incluir LOGIN_INFO e SAPISID), por favor copie e cole novamente</string>
     <string name="engine_ytdlpdraftcard_4afad877" formatted="false">Automático</string>
     <string name="engine_ytdlpdraftcard_569b0c47" formatted="false">Idioma do áudio</string>
     <string name="engine_ytdlpdraftcard_598dd738" formatted="false">Melhor áudio</string>
