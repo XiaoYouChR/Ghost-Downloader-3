@@ -41,7 +41,13 @@
     <string name="identity_default_profile">Cấu hình máy khách mặc định</string>
     <string name="identity_profile_auto">Tự động</string>
     <string name="identity_profile_raw">Không giả lập</string>
+    <string name="identity_rules">Thiết lập sẵn danh tính</string>
+    <string name="identity_rules_desc">Áp dụng thiết lập sẵn đang bật đầu tiên khớp theo thứ tự, dùng cấu hình máy khách và User-Agent</string>
+    <string name="identity_rule_add">Thêm thiết lập sẵn</string>
+    <string name="identity_rule_edit">Sửa thiết lập sẵn</string>
     <string name="identity_rule_name">Tên</string>
+    <string name="identity_rule_remove_title">Xóa thiết lập sẵn</string>
+    <string name="identity_rule_remove_message">Xác nhận xóa thiết lập sẵn \"%1$s\"?</string>
     <string name="identity_user_agent">User-Agent</string>
     <string name="identity_user_agent_desc">Bỏ trống để dùng User-Agent mặc định của cấu hình máy khách</string>
     <string name="identity_hosts">Tên miền khớp</string>

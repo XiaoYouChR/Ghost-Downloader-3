@@ -67,6 +67,7 @@
     <string name="action_resume">Lanjutkan</string>
     <string name="action_delete">Hapus</string>
     <string name="notification_preparing">Mempersiapkan…</string>
+    <string name="notification_downloading">%1$d tugas, %2$s</string>
     <string name="action_back">Kembali</string>
     <string name="value_auto">Otomatis</string>
     <string name="value_unlimited">Tanpa batas</string>
@@ -88,6 +89,7 @@
     <string name="proxy_site_custom">Situs kustom</string>
     <string name="proxy_site_custom_desc">Belum diatur</string>
     <string name="proxy_site_unavailable">Tidak tersedia</string>
+    <string name="proxy_site_timeout">Waktu habis</string>
     <string name="huggingface_access_token_get">Dapatkan Token</string>
     <string name="bt_section_network">Jaringan</string>
     <string name="bt_section_tracker">Tracker</string>
@@ -128,6 +130,7 @@
     <string name="m3u8_output_format">Kontainer keluaran</string>
     <string name="m3u8_subtitle_format">Format subtitel</string>
     <string name="m3u8_omit_date_info">Abaikan info tanggal</string>
+    <string name="m3u8_default_audio_selection">Trek Audio Default</string>
     <string name="m3u8_ad_keyword">Filter iklan</string>
     <string name="m3u8_ad_keyword_desc">Tidak diatur, regex untuk mencocokkan URL segmen iklan</string>
     <string name="m3u8_thread_count">Thread segmen</string>
@@ -300,6 +303,7 @@
     <string name="notification_serving">Layanan lokal siaga</string>
     <string name="notification_seeding">%1$d tugas melakukan seeding</string>
     <string name="settings_section_local_service">Layanan lokal</string>
+    <string name="settings_background_guide">Panduan menjaga aplikasi tetap aktif di latar belakang pada device</string>
     <string name="settings_aria2_rpc">Kompatibel Aria2 RPC</string>
     <string name="settings_aria2_rpc_desc">Terima tautan unduhan dari ekstensi browser dan alat eksternal di perangkat ini</string>
     <string name="settings_aria2_rpc_port">Port mendengarkan</string>
@@ -420,4 +424,5 @@
     <string name="bootstrap_custom_desc">Satu per baris; tidak akan ditimpa oleh pembaruan langganan</string>
     <string name="bootstrap_save">Simpan dan perbarui</string>
     <string name="notice_restart_required">Berlaku setelah aplikasi dimulai ulang</string>
+    <string name="draft_conflict">File dengan nama yang sama di direktori unduhan akan ditangani sesuai pengaturan saat proses pengunduhan</string>
 </resources>

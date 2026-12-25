@@ -1435,18 +1435,18 @@ Anda dapat menyesuaikan semua opsi di Pengaturan kapan saja.</translation>
   <context>
     <name>DraftCard</name>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="70"/>
+      <location filename="../../view/cards/draft_cards.py" line="71"/>
       <source>编辑任务参数</source>
       <translation>Edit Parameter Tugas</translation>
     </message>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="74"/>
+      <location filename="../../view/cards/draft_cards.py" line="75"/>
       <source>下载目录中已有同名文件，下载时按设置处理</source>
       <translation>File dengan nama yang sama sudah ada di direktori unduhan; akan ditangani sesuai pengaturan saat mengunduh</translation>
     </message>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="133"/>
-      <location filename="../../view/cards/draft_cards.py" line="138"/>
+      <location filename="../../view/cards/draft_cards.py" line="146"/>
+      <location filename="../../view/cards/draft_cards.py" line="151"/>
       <source>未分类</source>
       <translation>Tidak Dikategorikan</translation>
     </message>
@@ -1959,7 +1959,7 @@ Anda dapat menyesuaikan semua opsi di Pengaturan kapan saja.</translation>
   <context>
     <name>FailedDraftCard</name>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="233"/>
+      <location filename="../../view/cards/draft_cards.py" line="246"/>
       <source>重试</source>
       <translation>Coba Lagi</translation>
     </message>
@@ -3055,7 +3055,7 @@ pilih Tanpa Emulasi agar dikirim apa adanya</translation>
       <translation>Traktir Kopi untuk Penulis</translation>
     </message>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="158"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="151"/>
       <source>浏览器扩展已更新</source>
       <translation type="unfinished"/>
     </message>
@@ -3099,12 +3099,12 @@ pilih Tanpa Emulasi agar dikirim apa adanya</translation>
   <context>
     <name>MultiFileDraftCard</name>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="174"/>
+      <location filename="../../view/cards/draft_cards.py" line="187"/>
       <source>选择文件</source>
       <translation>Pilih File</translation>
     </message>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="203"/>
+      <location filename="../../view/cards/draft_cards.py" line="216"/>
       <source>{0}/{1} 个文件 · {2}</source>
       <translation>{0}/{1} File · {2}</translation>
     </message>
@@ -3587,7 +3587,7 @@ Wildcard: *.pcs.baidu.com (cocok untuk semua subdomain)</translation>
       <translation>Default</translation>
     </message>
     <message>
-      <location filename="../../config/cfg.py" line="353"/>
+      <location filename="../../config/cfg.py" line="356"/>
       <source>百度网盘客户端</source>
       <translation>Klien Baidu Netdisk</translation>
     </message>
@@ -4031,13 +4031,13 @@ Wildcard: *.pcs.baidu.com (cocok untuk semua subdomain)</translation>
       <translation>Personalisasi</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="394"/>
+      <location filename="../../view/pages/setting_page.py" line="400"/>
       <source>应用</source>
       <translation>Aplikasi</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="465"/>
-      <location filename="../../view/pages/setting_page.py" line="479"/>
+      <location filename="../../view/pages/setting_page.py" line="471"/>
+      <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>关于</source>
       <translation>Tentang</translation>
     </message>
@@ -4105,7 +4105,7 @@ saat sebuah thread selesai atau Peningkatan Otomatis diaktifkan</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="235"/>
-      <location filename="../../view/pages/setting_page.py" line="589"/>
+      <location filename="../../view/pages/setting_page.py" line="595"/>
       <source>接收来自浏览器的下载信息，请安装浏览器扩展后使用</source>
       <translation>Terima unduhan dari browser - diperlukan pemasangan ekstensi</translation>
     </message>
@@ -4278,7 +4278,7 @@ saat sebuah thread selesai atau Peningkatan Otomatis diaktifkan</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="314"/>
-      <location filename="../../view/pages/setting_page.py" line="607"/>
+      <location filename="../../view/pages/setting_page.py" line="613"/>
       <source>兼容 Aria2 JSON-RPC 协议，可接收外部工具发送的下载链接</source>
       <translation>Aktifkan dukungan protokol Aria2 JSON-RPC, izinkan menerima tautan unduhan dari alat eksternal</translation>
     </message>
@@ -4444,267 +4444,277 @@ disebabkan oleh operasi file atau kemungkinan disk terputus</translation>
       <translation>Tampilkan kecepatan unduhan saat ini di samping ikon bilah menu</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="386"/>
+      <location filename="../../view/pages/setting_page.py" line="387"/>
+      <source>显示系统托盘图标</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="388"/>
+      <source>关闭后可重新启动程序再次打开主窗口</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="392"/>
       <source>语言</source>
       <translation>Bahasa</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="387"/>
+      <location filename="../../view/pages/setting_page.py" line="393"/>
       <source>设置界面的首选语言</source>
       <translation>Atur bahasa yang diinginkan untuk antarmuka</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="388"/>
+      <location filename="../../view/pages/setting_page.py" line="394"/>
       <source>使用系统设置</source>
       <translation>Gunakan Pengaturan Sistem</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="403"/>
+      <location filename="../../view/pages/setting_page.py" line="409"/>
       <source>切换到用户模式</source>
       <translation>Beralih ke Mode Pengguna</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="404"/>
       <location filename="../../view/pages/setting_page.py" line="410"/>
+      <location filename="../../view/pages/setting_page.py" line="416"/>
       <source>数据存储模式</source>
       <translation>Mode Penyimpanan Data Konfigurasi</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="405"/>
+      <location filename="../../view/pages/setting_page.py" line="411"/>
       <source>当前为 Portable 模式，数据保存在程序旁: {0}</source>
       <translation>Saat ini berjalan dalam mode Portable, konfigurasi disimpan di samping aplikasi:
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="409"/>
+      <location filename="../../view/pages/setting_page.py" line="415"/>
       <source>切换到 Portable 模式</source>
       <translation>Beralih ke Mode Portable</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="411"/>
+      <location filename="../../view/pages/setting_page.py" line="417"/>
       <source>当前为用户模式，数据保存在: {0}</source>
       <translation>Saat ini berjalan dalam mode Pengguna, konfigurasi disimpan di:
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="422"/>
+      <location filename="../../view/pages/setting_page.py" line="428"/>
       <source>命令行工具</source>
       <translation>Alat Baris Perintah</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="423"/>
+      <location filename="../../view/pages/setting_page.py" line="429"/>
       <source>安装后可在终端中使用 ghd 命令添加和管理任务</source>
       <translation>Setelah dipasang, gunakan perintah ghd di terminal untuk menambah dan mengelola tugas</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="441"/>
+      <location filename="../../view/pages/setting_page.py" line="447"/>
       <source>下载完成提示音</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <location filename="../../view/pages/setting_page.py" line="448"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="484"/>
+      <location filename="../../view/pages/setting_page.py" line="490"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Periksa Pembaruan Saat Mulai</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="485"/>
+      <location filename="../../view/pages/setting_page.py" line="491"/>
       <source>新版本将更稳定，并具有更多功能</source>
       <translation>Dapatkan lebih banyak fitur dan stabilitas yang lebih baik dengan versi baru</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="431"/>
+      <location filename="../../view/pages/setting_page.py" line="437"/>
       <source>关闭主窗口时</source>
       <translation>Perilaku Saat Menutup Jendela Utama</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="432"/>
+      <location filename="../../view/pages/setting_page.py" line="438"/>
       <source>设置关闭主窗口后程序继续在后台运行还是退出</source>
       <translation>Pilih apakah tetap berjalan di latar belakang atau keluar saat menutup jendela utama</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>关闭时询问</source>
       <translation>Tanya saat menutup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>继续在后台运行</source>
       <translation>Tetap berjalan di latar belakang</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>退出程序</source>
       <translation>Keluar dari Aplikasi</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="469"/>
+      <location filename="../../view/pages/setting_page.py" line="475"/>
       <source>通过提供反馈来帮助我们改进 Ghost Downloader，也可查看日志排查问题</source>
       <translation>Bantu tingkatkan Ghost Downloader dengan memberikan masukan,
 atau lihat log untuk memecahkan masalah</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="475"/>
+      <location filename="../../view/pages/setting_page.py" line="481"/>
       <source>查看详情</source>
       <translation>Detail</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="475"/>
+      <location filename="../../view/pages/setting_page.py" line="481"/>
       <source>功能包</source>
       <translation>Paket Fitur</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="476"/>
+      <location filename="../../view/pages/setting_page.py" line="482"/>
       <source>管理已安装的功能包</source>
       <translation>Kelola paket fitur yang terpasang</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="611"/>
+      <location filename="../../view/pages/setting_page.py" line="617"/>
       <source>正在端口 {} 上监听</source>
       <translation>Mendengarkan di port {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="438"/>
+      <location filename="../../view/pages/setting_page.py" line="444"/>
       <source>系统通知</source>
       <translation>Notifikasi sistem</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="415"/>
+      <location filename="../../view/pages/setting_page.py" line="421"/>
       <source>新建任务的下载进度</source>
       <translation>Progres Unduhan untuk Tugas Baru</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="416"/>
+      <location filename="../../view/pages/setting_page.py" line="422"/>
       <source>选择新建任务下载进度的显示方式</source>
       <translation>Pilih cara menampilkan progres unduhan untuk tugas baru</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>不显示</source>
       <translation>Tersembunyi</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>通过弹窗显示</source>
       <translation>Tampilkan dalam popup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>显示于任务栏</source>
       <translation>Tampilkan di taskbar</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="436"/>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
       <source>通知方式</source>
       <translation>Gaya Notifikasi</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="437"/>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
       <source>下载完成、磁盘空间不足等提示的显示方式</source>
       <translation>Cara menampilkan pemberitahuan seperti unduhan selesai atau ruang disk tidak cukup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="438"/>
+      <location filename="../../view/pages/setting_page.py" line="444"/>
       <source>弹窗</source>
       <translation>Popup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="445"/>
       <source>关闭</source>
       <translation>Nonaktif</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="448"/>
+      <location filename="../../view/pages/setting_page.py" line="454"/>
       <source>复制链接后先询问</source>
       <translation>Tanya saat Menyalin Tautan</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="449"/>
+      <location filename="../../view/pages/setting_page.py" line="455"/>
       <source>主窗口关闭或最小化时，开启则先弹出窗口询问是否下载，关闭则直接打开主窗口。</source>
       <translation>Jika diaktifkan, saat jendela utama ditutup atau diminimalkan, tampilkan popup yang menanyakan apakah akan mengunduh;
  jika tidak, buka jendela aplikasi utama secara langsung</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="597"/>
+      <location filename="../../view/pages/setting_page.py" line="603"/>
       <source>已连接 (桌面端自管理)</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="599"/>
+      <location filename="../../view/pages/setting_page.py" line="605"/>
       <source>已连接 (商店安装)</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="601"/>
+      <location filename="../../view/pages/setting_page.py" line="607"/>
       <source>已连接 v{}</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="601"/>
+      <location filename="../../view/pages/setting_page.py" line="607"/>
       <source>已连接</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="641"/>
+      <location filename="../../view/pages/setting_page.py" line="647"/>
       <source>卸载</source>
       <translation>Copot</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="641"/>
+      <location filename="../../view/pages/setting_page.py" line="647"/>
       <source>安装</source>
       <translation>Pasang</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="653"/>
+      <location filename="../../view/pages/setting_page.py" line="659"/>
       <source>已卸载命令行工具</source>
       <translation>Alat baris perintah dicopot</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="656"/>
+      <location filename="../../view/pages/setting_page.py" line="662"/>
       <source>新打开的终端即可使用 ghd</source>
       <translation>ghd tersedia di terminal yang baru dibuka</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="658"/>
+      <location filename="../../view/pages/setting_page.py" line="664"/>
       <source>新打开的终端即可使用 ghd；若提示找不到命令，请将 ~/.local/bin 添加到 PATH</source>
       <translation>ghd tersedia di terminal yang baru dibuka; jika perintah tidak ditemukan, tambahkan ~/.local/bin ke PATH</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="659"/>
+      <location filename="../../view/pages/setting_page.py" line="665"/>
       <source>已安装命令行工具</source>
       <translation>Alat baris perintah dipasang</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="665"/>
+      <location filename="../../view/pages/setting_page.py" line="671"/>
       <source>卸载命令行工具失败</source>
       <translation>Gagal mencopot alat baris perintah</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="665"/>
+      <location filename="../../view/pages/setting_page.py" line="671"/>
       <source>安装命令行工具失败</source>
       <translation>Gagal memasang alat baris perintah</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="673"/>
+      <location filename="../../view/pages/setting_page.py" line="679"/>
       <source>用户模式</source>
       <translation>Mode Pengguna</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="673"/>
+      <location filename="../../view/pages/setting_page.py" line="679"/>
       <source>Portable 模式</source>
       <translation>Mode Portable</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="675"/>
+      <location filename="../../view/pages/setting_page.py" line="681"/>
       <source>切换数据存储模式</source>
       <translation>Beralih Mode Penyimpanan Data</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="676"/>
+      <location filename="../../view/pages/setting_page.py" line="682"/>
       <source>确定要切换到{0}吗？
 
 数据将被复制到新位置，程序随后退出。请手动重新打开。</source>
@@ -4713,58 +4723,58 @@ atau lihat log untuk memecahkan masalah</translation>
 Data akan disalin ke lokasi baru dan aplikasi akan keluar. Harap luncurkan ulang aplikasi secara manual.</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="696"/>
+      <location filename="../../view/pages/setting_page.py" line="702"/>
       <source>正在检查更新...</source>
       <translation>Memeriksa pembaruan...</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="708"/>
+      <location filename="../../view/pages/setting_page.py" line="714"/>
       <source>当前已是最新版本</source>
       <translation>Anda sudah menggunakan versi terbaru</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="705"/>
+      <location filename="../../view/pages/setting_page.py" line="711"/>
       <source>检查更新失败</source>
       <translation>Gagal memeriksa pembaruan</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="705"/>
+      <location filename="../../view/pages/setting_page.py" line="711"/>
       <source>无法获取最新版本信息</source>
       <translation>Tidak dapat memperoleh informasi versi terbaru</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="721"/>
+      <location filename="../../view/pages/setting_page.py" line="727"/>
       <source>搜索设置</source>
       <translation>Cari Pengaturan</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="396"/>
+      <location filename="../../view/pages/setting_page.py" line="402"/>
       <source>开机启动</source>
       <translation>Mulai saat Boot</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="397"/>
+      <location filename="../../view/pages/setting_page.py" line="403"/>
       <source>在系统启动时静默运行 Ghost Downloader</source>
       <translation>Jalankan Ghost Downloader secara senyap saat sistem startup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="490"/>
+      <location filename="../../view/pages/setting_page.py" line="496"/>
       <source>打开作者的个人空间</source>
       <translation>Buka Profil Penulis</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="497"/>
       <source>了解作者</source>
       <translation>Tentang Penulis</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="497"/>
       <source>发现更多 {} 的作品</source>
       <translation>Temukan lebih banyak karya {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="467"/>
-      <location filename="../../view/pages/setting_page.py" line="468"/>
+      <location filename="../../view/pages/setting_page.py" line="473"/>
+      <location filename="../../view/pages/setting_page.py" line="474"/>
       <source>提供反馈</source>
       <translation>Berikan Masukan</translation>
     </message>
@@ -4774,63 +4784,63 @@ Data akan disalin ke lokasi baru dan aplikasi akan keluar. Harap luncurkan ulang
       <translation>Ukuran Redistribusi Minimum</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="471"/>
+      <location filename="../../view/pages/setting_page.py" line="477"/>
       <source>查看日志</source>
       <translation>Lihat Log</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="479"/>
-      <location filename="../../view/pages/setting_page.py" line="696"/>
+      <location filename="../../view/pages/setting_page.py" line="485"/>
+      <location filename="../../view/pages/setting_page.py" line="702"/>
       <source>检查更新</source>
       <translation>Periksa Pembaruan</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="553"/>
+      <location filename="../../view/pages/setting_page.py" line="559"/>
       <source>已配置</source>
       <translation>Konfigurasi Tersimpan</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="553"/>
+      <location filename="../../view/pages/setting_page.py" line="559"/>
       <source>重启软件后生效</source>
       <translation>Berlaku setelah aplikasi dimulai ulang</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="561"/>
+      <location filename="../../view/pages/setting_page.py" line="567"/>
       <source>已复制配对令牌</source>
       <translation>Token Disalin</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="567"/>
+      <location filename="../../view/pages/setting_page.py" line="573"/>
       <source>已重新生成配对令牌</source>
       <translation>Token Dibuat Ulang</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="567"/>
+      <location filename="../../view/pages/setting_page.py" line="573"/>
       <source>新令牌已复制到剪贴板</source>
       <translation>Token baru disalin ke clipboard</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="582"/>
+      <location filename="../../view/pages/setting_page.py" line="588"/>
       <source>解包失败</source>
       <translation>Gagal Mengekstrak</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="593"/>
+      <location filename="../../view/pages/setting_page.py" line="599"/>
       <source>未连接</source>
       <translation>Tidak Terhubung</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="597"/>
+      <location filename="../../view/pages/setting_page.py" line="603"/>
       <source>已连接 v{} (桌面端自管理)</source>
       <translation>Terhubung v{} (Dikelola desktop)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="599"/>
+      <location filename="../../view/pages/setting_page.py" line="605"/>
       <source>已连接 v{} (商店安装)</source>
       <translation>Terhubung v{} (Instalasi toko)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="618"/>
+      <location filename="../../view/pages/setting_page.py" line="624"/>
       <source>选择导出路径</source>
       <translation>Pilih Path Ekspor</translation>
     </message>
@@ -4838,7 +4848,7 @@ Data akan disalin ke lokasi baru dan aplikasi akan keluar. Harap luncurkan ulang
   <context>
     <name>Shutdown</name>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="307"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="301"/>
       <source>正在保存任务进度</source>
       <translation type="unfinished"/>
     </message>
@@ -4854,6 +4864,21 @@ Data akan disalin ke lokasi baru dan aplikasi akan keluar. Harap luncurkan ulang
       <location filename="../../../features/arxiv_pack/cards.py" line="64"/>
       <source>TeX 源码</source>
       <translation>Sumber TeX</translation>
+    </message>
+  </context>
+  <context>
+    <name>StandaloneWrapper</name>
+    <message>
+      <location filename="../../view/dialogs/task_draft.py" line="80"/>
+      <location filename="../../view/dialogs/task_draft.py" line="95"/>
+      <source>取消置顶</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/task_draft.py" line="80"/>
+      <location filename="../../view/dialogs/task_draft.py" line="95"/>
+      <source>置顶</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -5158,58 +5183,58 @@ Data akan disalin ke lokasi baru dan aplikasi akan keluar. Harap luncurkan ulang
   <context>
     <name>TaskDraftDialog</name>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="87"/>
+      <location filename="../../view/dialogs/task_draft.py" line="142"/>
       <source>添加任务</source>
       <translation>Tambah Tugas</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="92"/>
+      <location filename="../../view/dialogs/task_draft.py" line="147"/>
       <source>批量添加</source>
       <translation>Tambah Massal</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="93"/>
-      <location filename="../../view/dialogs/task_draft.py" line="395"/>
+      <location filename="../../view/dialogs/task_draft.py" line="148"/>
+      <location filename="../../view/dialogs/task_draft.py" line="451"/>
       <source>导入文件</source>
       <translation>Impor File</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="108"/>
+      <location filename="../../view/dialogs/task_draft.py" line="163"/>
       <source>添加多个下载链接时，请确保每行只有一个下载链接</source>
       <translation>Saat menambahkan beberapa tautan unduhan, pastikan setiap baris hanya berisi satu tautan unduhan</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="118"/>
+      <location filename="../../view/dialogs/task_draft.py" line="173"/>
       <source>下载</source>
       <translation>Unduh</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="120"/>
+      <location filename="../../view/dialogs/task_draft.py" line="175"/>
       <source>稍后下载</source>
       <translation>Unduh Nanti</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="126"/>
+      <location filename="../../view/dialogs/task_draft.py" line="181"/>
       <source>取消</source>
       <translation>Batal</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="332"/>
+      <location filename="../../view/dialogs/task_draft.py" line="389"/>
       <source>无法添加任务</source>
       <translation>Tidak dapat menambahkan tugas</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="341"/>
+      <location filename="../../view/dialogs/task_draft.py" line="398"/>
       <source>更改默认文件夹</source>
       <translation>Ubah Folder Default</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="347"/>
+      <location filename="../../view/dialogs/task_draft.py" line="404"/>
       <source>选择默认下载文件夹</source>
       <translation>Pilih Folder Unduhan Default</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="390"/>
+      <location filename="../../view/dialogs/task_draft.py" line="446"/>
       <source>所有可导入文件 ({0})</source>
       <translation>Semua Format yang Didukung ({0})</translation>
     </message>

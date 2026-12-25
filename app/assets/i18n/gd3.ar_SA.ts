@@ -1435,18 +1435,18 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>DraftCard</name>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="70"/>
+      <location filename="../../view/cards/draft_cards.py" line="71"/>
       <source>编辑任务参数</source>
       <translation>تعديل معلمات المهمة</translation>
     </message>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="74"/>
+      <location filename="../../view/cards/draft_cards.py" line="75"/>
       <source>下载目录中已有同名文件，下载时按设置处理</source>
       <translation>يوجد ملف بنفس الاسم في مجلد التنزيل، وسيتم التعامل معه حسب الإعدادات عند التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="133"/>
-      <location filename="../../view/cards/draft_cards.py" line="138"/>
+      <location filename="../../view/cards/draft_cards.py" line="146"/>
+      <location filename="../../view/cards/draft_cards.py" line="151"/>
       <source>未分类</source>
       <translation>غير مصنف</translation>
     </message>
@@ -1959,7 +1959,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>FailedDraftCard</name>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="233"/>
+      <location filename="../../view/cards/draft_cards.py" line="246"/>
       <source>重试</source>
       <translation>إعادة المحاولة</translation>
     </message>
@@ -3055,7 +3055,7 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>اشترِ للمؤلف فنجان قهوة</translation>
     </message>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="158"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="151"/>
       <source>浏览器扩展已更新</source>
       <translation>تم تحديث إضافة المتصفح</translation>
     </message>
@@ -3099,12 +3099,12 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>MultiFileDraftCard</name>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="174"/>
+      <location filename="../../view/cards/draft_cards.py" line="187"/>
       <source>选择文件</source>
       <translation>اختيار الملفات</translation>
     </message>
     <message>
-      <location filename="../../view/cards/draft_cards.py" line="203"/>
+      <location filename="../../view/cards/draft_cards.py" line="216"/>
       <source>{0}/{1} 个文件 · {2}</source>
       <translation>{0}/{1} ملف · {2}</translation>
     </message>
@@ -3587,7 +3587,7 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>افتراضي</translation>
     </message>
     <message>
-      <location filename="../../config/cfg.py" line="353"/>
+      <location filename="../../config/cfg.py" line="356"/>
       <source>百度网盘客户端</source>
       <translation>عميل Baidu Netdisk</translation>
     </message>
@@ -4031,13 +4031,13 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>التخصيص</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="394"/>
+      <location filename="../../view/pages/setting_page.py" line="400"/>
       <source>应用</source>
       <translation>التطبيق</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="465"/>
-      <location filename="../../view/pages/setting_page.py" line="479"/>
+      <location filename="../../view/pages/setting_page.py" line="471"/>
+      <location filename="../../view/pages/setting_page.py" line="485"/>
       <source>关于</source>
       <translation>حول</translation>
     </message>
@@ -4103,7 +4103,7 @@ http://example.com/{mp4,mkv}/video</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="235"/>
-      <location filename="../../view/pages/setting_page.py" line="589"/>
+      <location filename="../../view/pages/setting_page.py" line="595"/>
       <source>接收来自浏览器的下载信息，请安装浏览器扩展后使用</source>
       <translation>استقبال معلومات التنزيل من المتصفح، يرجى تثبيت إضافة المتصفح ثم الاستخدام</translation>
     </message>
@@ -4276,7 +4276,7 @@ http://example.com/{mp4,mkv}/video</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="314"/>
-      <location filename="../../view/pages/setting_page.py" line="607"/>
+      <location filename="../../view/pages/setting_page.py" line="613"/>
       <source>兼容 Aria2 JSON-RPC 协议，可接收外部工具发送的下载链接</source>
       <translation>متوافق مع بروتوكول Aria2 JSON-RPC، ويمكنه استقبال روابط التنزيل المرسلة من أدوات خارجية</translation>
     </message>
@@ -4441,263 +4441,273 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>عرض السرعة الحالية بجانب أيقونة شريط القوائم أثناء التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="386"/>
+      <location filename="../../view/pages/setting_page.py" line="387"/>
+      <source>显示系统托盘图标</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="388"/>
+      <source>关闭后可重新启动程序再次打开主窗口</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="392"/>
       <source>语言</source>
       <translation>اللغة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="387"/>
+      <location filename="../../view/pages/setting_page.py" line="393"/>
       <source>设置界面的首选语言</source>
       <translation>اللغة المفضلة للواجهة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="388"/>
+      <location filename="../../view/pages/setting_page.py" line="394"/>
       <source>使用系统设置</source>
       <translation>استخدام إعدادات النظام</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="403"/>
+      <location filename="../../view/pages/setting_page.py" line="409"/>
       <source>切换到用户模式</source>
       <translation>التبديل إلى وضع المستخدم</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="404"/>
       <location filename="../../view/pages/setting_page.py" line="410"/>
+      <location filename="../../view/pages/setting_page.py" line="416"/>
       <source>数据存储模式</source>
       <translation>وضع تخزين البيانات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="405"/>
+      <location filename="../../view/pages/setting_page.py" line="411"/>
       <source>当前为 Portable 模式，数据保存在程序旁: {0}</source>
       <translation>الوضع الحالي هو Portable، وتُحفظ البيانات بجانب البرنامج: {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="409"/>
+      <location filename="../../view/pages/setting_page.py" line="415"/>
       <source>切换到 Portable 模式</source>
       <translation>التبديل إلى وضع Portable</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="411"/>
+      <location filename="../../view/pages/setting_page.py" line="417"/>
       <source>当前为用户模式，数据保存在: {0}</source>
       <translation>الوضع الحالي هو وضع المستخدم، وتُحفظ البيانات في: {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="422"/>
+      <location filename="../../view/pages/setting_page.py" line="428"/>
       <source>命令行工具</source>
       <translation>أداة سطر الأوامر</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="423"/>
+      <location filename="../../view/pages/setting_page.py" line="429"/>
       <source>安装后可在终端中使用 ghd 命令添加和管理任务</source>
       <translation>بعد التثبيت يمكنك استخدام أمر ghd في الطرفية لإضافة المهام وإدارتها</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="441"/>
+      <location filename="../../view/pages/setting_page.py" line="447"/>
       <source>下载完成提示音</source>
       <translation>صوت تنبيه اكتمال التنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <location filename="../../view/pages/setting_page.py" line="448"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
       <translation>تشغيل صوت عند اكتمال التنزيل، ويعمل حتى عند إيقاف الإشعارات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="484"/>
+      <location filename="../../view/pages/setting_page.py" line="490"/>
       <source>在应用程序启动时检查更新</source>
       <translation>التحقق من التحديثات عند تشغيل التطبيق</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="485"/>
+      <location filename="../../view/pages/setting_page.py" line="491"/>
       <source>新版本将更稳定，并具有更多功能</source>
       <translation>الإصدارات الجديدة أكثر استقرارًا وتحتوي على ميزات أكثر</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="431"/>
+      <location filename="../../view/pages/setting_page.py" line="437"/>
       <source>关闭主窗口时</source>
       <translation>عند إغلاق النافذة الرئيسية</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="432"/>
+      <location filename="../../view/pages/setting_page.py" line="438"/>
       <source>设置关闭主窗口后程序继续在后台运行还是退出</source>
       <translation>تحديد ما إذا كان البرنامج يستمر في العمل في الخلفية أو يخرج عند إغلاق النافذة الرئيسية</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>关闭时询问</source>
       <translation>السؤال عند الإغلاق</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>继续在后台运行</source>
       <translation>الاستمرار في الخلفية</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="433"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>退出程序</source>
       <translation>الخروج من البرنامج</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="469"/>
+      <location filename="../../view/pages/setting_page.py" line="475"/>
       <source>通过提供反馈来帮助我们改进 Ghost Downloader，也可查看日志排查问题</source>
       <translation>ساعدنا في تحسين Ghost Downloader بتقديم الملاحظات، ويمكنك أيضًا عرض السجلات لتشخيص المشكلات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="475"/>
+      <location filename="../../view/pages/setting_page.py" line="481"/>
       <source>查看详情</source>
       <translation>عرض التفاصيل</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="475"/>
+      <location filename="../../view/pages/setting_page.py" line="481"/>
       <source>功能包</source>
       <translation>حزم الميزات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="476"/>
+      <location filename="../../view/pages/setting_page.py" line="482"/>
       <source>管理已安装的功能包</source>
       <translation>إدارة حزم الميزات المثبتة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="611"/>
+      <location filename="../../view/pages/setting_page.py" line="617"/>
       <source>正在端口 {} 上监听</source>
       <translation>جارٍ الاستماع على المنفذ {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="438"/>
+      <location filename="../../view/pages/setting_page.py" line="444"/>
       <source>系统通知</source>
       <translation>إشعارات النظام</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="415"/>
+      <location filename="../../view/pages/setting_page.py" line="421"/>
       <source>新建任务的下载进度</source>
       <translation>تقدم تنزيل المهام الجديدة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="416"/>
+      <location filename="../../view/pages/setting_page.py" line="422"/>
       <source>选择新建任务下载进度的显示方式</source>
       <translation>اختر طريقة عرض تقدم تنزيل المهام الجديدة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>不显示</source>
       <translation>عدم العرض</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>通过弹窗显示</source>
       <translation>العرض عبر نافذة منبثقة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="423"/>
       <source>显示于任务栏</source>
       <translation>العرض في شريط المهام</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="436"/>
+      <location filename="../../view/pages/setting_page.py" line="442"/>
       <source>通知方式</source>
       <translation>طريقة الإشعار</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="437"/>
+      <location filename="../../view/pages/setting_page.py" line="443"/>
       <source>下载完成、磁盘空间不足等提示的显示方式</source>
       <translation>طريقة عرض التنبيهات مثل اكتمال التنزيل ونفاد مساحة القرص</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="438"/>
+      <location filename="../../view/pages/setting_page.py" line="444"/>
       <source>弹窗</source>
       <translation>نافذة منبثقة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="445"/>
       <source>关闭</source>
       <translation>إيقاف</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="448"/>
+      <location filename="../../view/pages/setting_page.py" line="454"/>
       <source>复制链接后先询问</source>
       <translation>السؤال أولًا بعد نسخ الرابط</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="449"/>
+      <location filename="../../view/pages/setting_page.py" line="455"/>
       <source>主窗口关闭或最小化时，开启则先弹出窗口询问是否下载，关闭则直接打开主窗口。</source>
       <translation>عند إغلاق النافذة الرئيسية أو تصغيرها: عند التفعيل تظهر نافذة تسأل أولًا عما إذا كان سيتم التنزيل، وعند الإيقاف تُفتح النافذة الرئيسية مباشرة.</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="597"/>
+      <location filename="../../view/pages/setting_page.py" line="603"/>
       <source>已连接 (桌面端自管理)</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="599"/>
+      <location filename="../../view/pages/setting_page.py" line="605"/>
       <source>已连接 (商店安装)</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="601"/>
+      <location filename="../../view/pages/setting_page.py" line="607"/>
       <source>已连接 v{}</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="601"/>
+      <location filename="../../view/pages/setting_page.py" line="607"/>
       <source>已连接</source>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="641"/>
+      <location filename="../../view/pages/setting_page.py" line="647"/>
       <source>卸载</source>
       <translation>إلغاء التثبيت</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="641"/>
+      <location filename="../../view/pages/setting_page.py" line="647"/>
       <source>安装</source>
       <translation>تثبيت</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="653"/>
+      <location filename="../../view/pages/setting_page.py" line="659"/>
       <source>已卸载命令行工具</source>
       <translation>تم إلغاء تثبيت أداة سطر الأوامر</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="656"/>
+      <location filename="../../view/pages/setting_page.py" line="662"/>
       <source>新打开的终端即可使用 ghd</source>
       <translation>يمكنك استخدام ghd في أي طرفية تُفتح حديثًا</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="658"/>
+      <location filename="../../view/pages/setting_page.py" line="664"/>
       <source>新打开的终端即可使用 ghd；若提示找不到命令，请将 ~/.local/bin 添加到 PATH</source>
       <translation>يمكنك استخدام ghd في أي طرفية تُفتح حديثًا؛ إذا ظهرت رسالة "الأمر غير موجود"، فأضف ~/.local/bin إلى PATH</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="659"/>
+      <location filename="../../view/pages/setting_page.py" line="665"/>
       <source>已安装命令行工具</source>
       <translation>تم تثبيت أداة سطر الأوامر</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="665"/>
+      <location filename="../../view/pages/setting_page.py" line="671"/>
       <source>卸载命令行工具失败</source>
       <translation>فشل إلغاء تثبيت أداة سطر الأوامر</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="665"/>
+      <location filename="../../view/pages/setting_page.py" line="671"/>
       <source>安装命令行工具失败</source>
       <translation>فشل تثبيت أداة سطر الأوامر</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="673"/>
+      <location filename="../../view/pages/setting_page.py" line="679"/>
       <source>用户模式</source>
       <translation>وضع المستخدم</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="673"/>
+      <location filename="../../view/pages/setting_page.py" line="679"/>
       <source>Portable 模式</source>
       <translation>وضع Portable</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="675"/>
+      <location filename="../../view/pages/setting_page.py" line="681"/>
       <source>切换数据存储模式</source>
       <translation>تبديل وضع تخزين البيانات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="676"/>
+      <location filename="../../view/pages/setting_page.py" line="682"/>
       <source>确定要切换到{0}吗？
 
 数据将被复制到新位置，程序随后退出。请手动重新打开。</source>
@@ -4706,58 +4716,58 @@ http://example.com/{mp4,mkv}/video</translation>
 ستُنسخ البيانات إلى الموقع الجديد، ثم يخرج البرنامج. يرجى إعادة فتحه يدويًا.</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="696"/>
+      <location filename="../../view/pages/setting_page.py" line="702"/>
       <source>正在检查更新...</source>
       <translation>جارٍ التحقق من التحديثات...</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="708"/>
+      <location filename="../../view/pages/setting_page.py" line="714"/>
       <source>当前已是最新版本</source>
       <translation>أنت تستخدم أحدث إصدار بالفعل</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="705"/>
+      <location filename="../../view/pages/setting_page.py" line="711"/>
       <source>检查更新失败</source>
       <translation>فشل التحقق من التحديثات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="705"/>
+      <location filename="../../view/pages/setting_page.py" line="711"/>
       <source>无法获取最新版本信息</source>
       <translation>تعذّر الحصول على معلومات أحدث إصدار</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="721"/>
+      <location filename="../../view/pages/setting_page.py" line="727"/>
       <source>搜索设置</source>
       <translation>البحث في الإعدادات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="396"/>
+      <location filename="../../view/pages/setting_page.py" line="402"/>
       <source>开机启动</source>
       <translation>التشغيل عند بدء النظام</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="397"/>
+      <location filename="../../view/pages/setting_page.py" line="403"/>
       <source>在系统启动时静默运行 Ghost Downloader</source>
       <translation>تشغيل Ghost Downloader بصمت عند بدء النظام</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="490"/>
+      <location filename="../../view/pages/setting_page.py" line="496"/>
       <source>打开作者的个人空间</source>
       <translation>فتح المساحة الشخصية للمؤلف</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="497"/>
       <source>了解作者</source>
       <translation>التعرّف على المؤلف</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="497"/>
       <source>发现更多 {} 的作品</source>
       <translation>اكتشف المزيد من أعمال {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="467"/>
-      <location filename="../../view/pages/setting_page.py" line="468"/>
+      <location filename="../../view/pages/setting_page.py" line="473"/>
+      <location filename="../../view/pages/setting_page.py" line="474"/>
       <source>提供反馈</source>
       <translation>تقديم ملاحظات</translation>
     </message>
@@ -4767,63 +4777,63 @@ http://example.com/{mp4,mkv}/video</translation>
       <translation>أدنى حجم لإعادة التوزيع</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="471"/>
+      <location filename="../../view/pages/setting_page.py" line="477"/>
       <source>查看日志</source>
       <translation>عرض السجلات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="479"/>
-      <location filename="../../view/pages/setting_page.py" line="696"/>
+      <location filename="../../view/pages/setting_page.py" line="485"/>
+      <location filename="../../view/pages/setting_page.py" line="702"/>
       <source>检查更新</source>
       <translation>التحقق من التحديثات</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="553"/>
+      <location filename="../../view/pages/setting_page.py" line="559"/>
       <source>已配置</source>
       <translation>تم الإعداد</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="553"/>
+      <location filename="../../view/pages/setting_page.py" line="559"/>
       <source>重启软件后生效</source>
       <translation>يسري بعد إعادة تشغيل البرنامج</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="561"/>
+      <location filename="../../view/pages/setting_page.py" line="567"/>
       <source>已复制配对令牌</source>
       <translation>تم نسخ رمز الاقتران</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="567"/>
+      <location filename="../../view/pages/setting_page.py" line="573"/>
       <source>已重新生成配对令牌</source>
       <translation>تمت إعادة إنشاء رمز الاقتران</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="567"/>
+      <location filename="../../view/pages/setting_page.py" line="573"/>
       <source>新令牌已复制到剪贴板</source>
       <translation>تم نسخ الرمز الجديد إلى الحافظة</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="582"/>
+      <location filename="../../view/pages/setting_page.py" line="588"/>
       <source>解包失败</source>
       <translation>فشل فك الضغط</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="593"/>
+      <location filename="../../view/pages/setting_page.py" line="599"/>
       <source>未连接</source>
       <translation>غير متصل</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="597"/>
+      <location filename="../../view/pages/setting_page.py" line="603"/>
       <source>已连接 v{} (桌面端自管理)</source>
       <translation>متصل v{} (يُدار من تطبيق سطح المكتب)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="599"/>
+      <location filename="../../view/pages/setting_page.py" line="605"/>
       <source>已连接 v{} (商店安装)</source>
       <translation>متصل v{} (مثبّت من المتجر)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="618"/>
+      <location filename="../../view/pages/setting_page.py" line="624"/>
       <source>选择导出路径</source>
       <translation>اختيار مسار التصدير</translation>
     </message>
@@ -4831,7 +4841,7 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>Shutdown</name>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="307"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="301"/>
       <source>正在保存任务进度</source>
       <translation>جارٍ حفظ تقدم المهام</translation>
     </message>
@@ -4847,6 +4857,21 @@ http://example.com/{mp4,mkv}/video</translation>
       <location filename="../../../features/arxiv_pack/cards.py" line="64"/>
       <source>TeX 源码</source>
       <translation>مصدر TeX</translation>
+    </message>
+  </context>
+  <context>
+    <name>StandaloneWrapper</name>
+    <message>
+      <location filename="../../view/dialogs/task_draft.py" line="80"/>
+      <location filename="../../view/dialogs/task_draft.py" line="95"/>
+      <source>取消置顶</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/task_draft.py" line="80"/>
+      <location filename="../../view/dialogs/task_draft.py" line="95"/>
+      <source>置顶</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -5151,58 +5176,58 @@ http://example.com/{mp4,mkv}/video</translation>
   <context>
     <name>TaskDraftDialog</name>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="87"/>
+      <location filename="../../view/dialogs/task_draft.py" line="142"/>
       <source>添加任务</source>
       <translation>إضافة مهمة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="92"/>
+      <location filename="../../view/dialogs/task_draft.py" line="147"/>
       <source>批量添加</source>
       <translation>إضافة دفعة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="93"/>
-      <location filename="../../view/dialogs/task_draft.py" line="395"/>
+      <location filename="../../view/dialogs/task_draft.py" line="148"/>
+      <location filename="../../view/dialogs/task_draft.py" line="451"/>
       <source>导入文件</source>
       <translation>استيراد ملف</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="108"/>
+      <location filename="../../view/dialogs/task_draft.py" line="163"/>
       <source>添加多个下载链接时，请确保每行只有一个下载链接</source>
       <translation>عند إضافة عدة روابط تنزيل، تأكد من وجود رابط واحد فقط في كل سطر</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="118"/>
+      <location filename="../../view/dialogs/task_draft.py" line="173"/>
       <source>下载</source>
       <translation>تنزيل</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="120"/>
+      <location filename="../../view/dialogs/task_draft.py" line="175"/>
       <source>稍后下载</source>
       <translation>التنزيل لاحقًا</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="126"/>
+      <location filename="../../view/dialogs/task_draft.py" line="181"/>
       <source>取消</source>
       <translation>إلغاء</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="332"/>
+      <location filename="../../view/dialogs/task_draft.py" line="389"/>
       <source>无法添加任务</source>
       <translation>تعذّر إضافة المهمة</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="341"/>
+      <location filename="../../view/dialogs/task_draft.py" line="398"/>
       <source>更改默认文件夹</source>
       <translation>تغيير المجلد الافتراضي</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="347"/>
+      <location filename="../../view/dialogs/task_draft.py" line="404"/>
       <source>选择默认下载文件夹</source>
       <translation>اختيار مجلد التنزيل الافتراضي</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/task_draft.py" line="390"/>
+      <location filename="../../view/dialogs/task_draft.py" line="446"/>
       <source>所有可导入文件 ({0})</source>
       <translation>جميع الملفات القابلة للاستيراد ({0})</translation>
     </message>

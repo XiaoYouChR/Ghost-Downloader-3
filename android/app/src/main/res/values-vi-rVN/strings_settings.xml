@@ -2,12 +2,27 @@
 <resources>
     <string name="settings_search_hint">Tìm kiếm cài đặt…</string>
     <string name="settings_search_empty">Không tìm thấy cài đặt phù hợp</string>
+    <string name="settings_section_identity">Giả lập danh tính</string>
     <string name="settings_packs_empty">Chưa có plugin tải xuống nào</string>
     <string name="settings_pack_info">Chi tiết gói tính năng</string>
+    <string name="settings_pack_helpers">Thành phần hỗ trợ</string>
     <string name="settings_group_download">Tải xuống và Kết nối</string>
     <string name="settings_group_app">Ứng dụng</string>
+    <string name="settings_download_files">Lưu trữ và hành vi</string>
+    <string name="settings_download_speed">Kết nối và tốc độ</string>
+    <string name="settings_enabled">Đã bật</string>
+    <string name="settings_feedback">Gửi phản hồi</string>
+    <string name="settings_author">Thông tin tác giả</string>
+    <string name="settings_author_desc">Mở trang cá nhân của tác giả</string>
+    <string name="settings_licenses">Giấy phép mã nguồn mở</string>
+    <string name="settings_licenses_app">Giấy phép ứng dụng</string>
+    <string name="settings_licenses_bundled">Tuyên bố đính kèm</string>
+    <string name="settings_licenses_libraries">Thành phần mã nguồn mở</string>
+    <string name="settings_summary_download">Vị trí lưu, phân loại, kết nối đồng thời và giới hạn tốc độ</string>
     <string name="settings_summary_category">Phân loại tệp vào các thư mục theo loại tệp</string>
+    <string name="settings_summary_network">Proxy, chứng chỉ và danh tính</string>
     <string name="settings_summary_runtimes">Cài đặt và cập nhật công cụ cần thiết</string>
+    <string name="settings_runtime_update">%s có phiên bản mới</string>
     <string name="settings_summary_service">Tiện ích trình duyệt và gọi từ xa</string>
     <string name="settings_summary_permissions">Bộ nhớ, thông báo và chạy nền</string>
     <string name="settings_summary_about">Phiên bản ứng dụng và mã nguồn mở</string>

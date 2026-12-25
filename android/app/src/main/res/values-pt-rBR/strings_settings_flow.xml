@@ -10,6 +10,9 @@
     <string name="settings_move_up">Mover para cima</string>
     <string name="settings_move_down">Mover para baixo</string>
     <string name="settings_undo">Desfazer</string>
+    <string name="identity_rules_summary">%1$d predefinições, %2$d ativadas</string>
+    <string name="identity_headers_summary">Atualmente usado: %1$s, %2$d cabeçalhos de solicitação</string>
+    <string name="identity_rules_empty">Não há predefinições de identidade no momento. Após adicionar, você pode especificar a configuração do cliente por domínio.</string>
     <string name="identity_enabled_for">Habilitar %1$s</string>
     <string name="identity_delete_active">Após excluir, será usado \"%1$s\".</string>
     <string name="identity_profile_custom">Cliente específico</string>
@@ -38,6 +41,8 @@
     <string name="proxy_edit">Editar proxy</string>
     <string name="proxy_protocol">Protocolo</string>
     <string name="proxy_host">Endereço do servidor</string>
+    <string name="proxy_host_help">IPv4 ou nome de domínio, sem protocolo e caminho</string>
+    <string name="proxy_host_invalid">Por favor, insira um IPv4 ou nome de domínio válido</string>
     <string name="proxy_port">Porta</string>
     <string name="proxy_port_invalid">Insira uma porta entre 1 e 65535</string>
     <string name="proxy_auth">Informações de autenticação (opcional)</string>
@@ -45,4 +50,6 @@
     <string name="proxy_password">Senha</string>
     <string name="proxy_show_password">Mostrar senha</string>
     <string name="proxy_hide_password">Ocultar senha</string>
+    <string name="proxy_auth_invalid">Por favor, insira um nome de usuário e senha válidos ao mesmo tempo</string>
+    <string name="proxy_summary_custom">%1$s %2$s:%3$s</string>
 </resources>

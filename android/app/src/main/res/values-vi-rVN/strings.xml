@@ -69,6 +69,7 @@
     <string name="action_resume">Tiếp tục</string>
     <string name="action_delete">Xóa</string>
     <string name="notification_preparing">Đang chuẩn bị…</string>
+    <string name="notification_downloading">%1$d tác vụ，%2$s</string>
     <string name="action_back">Quay lại</string>
     <string name="value_auto">Tự động</string>
     <string name="value_unlimited">Không giới hạn</string>
@@ -90,6 +91,11 @@
     <string name="proxy_site_custom">Trang tùy chỉnh</string>
     <string name="proxy_site_custom_desc">Chưa đặt</string>
     <string name="proxy_site_unavailable">Không khả dụng</string>
+    <string name="proxy_site_timeout">Hết giờ</string>
+    <string name="proxy_site_refresh">Độ trễ làm mới</string>
+    <string name="github_proxy_site_desc">Chọn trang proxy ngược GitHub, độ trễ chỉ mang tính tham khảo</string>
+    <string name="huggingface_mirror_site">Trang nhân bản</string>
+    <string name="huggingface_mirror_site_desc">Chọn trang nhân bản HuggingFace; độ trễ chỉ mang tính tham khảo</string>
     <string name="huggingface_access_token_get">Lấy Token</string>
     <string name="bt_section_network">Mạng</string>
     <string name="bt_section_tracker">Tracker</string>
@@ -112,6 +118,10 @@
     <string name="bt_enable_web_trackers_desc">Gộp danh sách Tracker đã cấu hình vào các tác vụ BT mới</string>
     <string name="bt_auto_refresh_web_trackers">Tự động cập nhật Tracker khi tạo tác vụ</string>
     <string name="bt_tracker_list">Danh sách Tracker</string>
+    <string name="bt_stop">Dừng phiên BitTorrent</string>
+    <string name="bt_stop_action">Dừng</string>
+    <string name="bt_stop_idle">Tự động dừng sau 5 phút không hoạt động; tự động khởi chạy lại khi có tác vụ bắt đầu</string>
+    <string name="bt_stop_busy">Đang có các tác vụ BT đang tải xuống hoặc chia sẻ dữ liệu; chỉ dừng lại sau khi hoàn tất</string>
     <string name="bt_sequential_download">Tải tuần tự</string>
     <string name="bt_sequential_download_desc">Tải theo thứ tự tệp, phù hợp để vừa tải vừa xem nhưng có thể giảm tốc độ tổng thể</string>
     <string name="bt_storage_mode">Chế độ phân bổ tệp</string>
@@ -134,9 +144,9 @@
     <string name="m3u8_omit_date_info">Không ghi thông tin ngày</string>
     <string name="m3u8_allow_hls_multi_ext_map">Cho phép nhiều phân đoạn khởi tạo HLS</string>
     <string name="m3u8_allow_hls_multi_ext_map_desc">Cho phép HLS chứa nhiều thẻ EXT-X-MAP, có thể tiềm ẩn rủi ro</string>
-    <string name="m3u8_default_audio_selection">Bản nhạc âm thanh mặc định</string>
-    <string name="m3u8_audio_all">Tất cả các bản nhạc</string>
-    <string name="m3u8_audio_best">Bản nhạc tốt nhất</string>
+    <string name="m3u8_default_audio_selection">Luồng âm thanh mặc định</string>
+    <string name="m3u8_audio_all">Tất cả các luồng âm thanh</string>
+    <string name="m3u8_audio_best">Luồng âm thanh tốt nhất</string>
     <string name="m3u8_subtitle_languages">Ngôn ngữ phụ đề mặc định</string>
     <string name="m3u8_subtitle_languages_desc">Các tiền tố mã ngôn ngữ được phân tách bằng dấu phẩy; để trống nếu muốn mặc định không chọn phụ đề</string>
     <string name="m3u8_ad_keyword">Lọc quảng cáo</string>
@@ -176,6 +186,7 @@
     <string name="ytdlp_cookie_imported">Đã nhập</string>
     <string name="ytdlp_cookie_clear">Xóa Cookie</string>
     <string name="ytdlp_cookie_import">Nhập Cookie</string>
+    <string name="ytdlp_cookie_hint">Hỗ trợ dán cookies.txt định dạng Netscape, hoặc sao chép tiêu đề yêu cầu Cookie của yêu cầu youtube.com trong tab Network F12 của trình duyệt (phải bao gồm LOGIN_INFO và SAPISID).</string>
     <string name="github_enabled">Bật tăng tốc GitHub</string>
     <string name="github_enabled_desc">Tải tệp GitHub qua trang proxy, tự chuyển sang trang khác hoặc tải trực tiếp nếu trang đó lỗi</string>
     <string name="huggingface_enabled">Bật tăng tốc HuggingFace</string>
@@ -226,6 +237,8 @@
     <string name="task_upload_time">Đã tải lên %1$s</string>
     <string name="task_file_count">%1$d tệp</string>
     <string name="task_detail_name">Tên tệp</string>
+    <string name="task_detail_url">Liên kết tải xuống</string>
+    <string name="task_detail_output_path">Vị trí lưu</string>
     <string name="task_detail_created">Thời gian tạo</string>
     <string name="task_detail_category">Danh mục</string>
     <string name="task_detail_info">Thông tin</string>
@@ -258,9 +271,16 @@
     <string name="draft_preview_failed">Không thể tải bản xem trước, bạn vẫn có thể đặt thời gian cắt.</string>
     <string name="draft_start">Bắt đầu</string>
     <string name="draft_later">Tải sau</string>
+    <string name="draft_full_edit">Chỉnh sửa đầy đủ</string>
+    <plurals name="draft_direct_added">
+        <item quantity="other">Đã thêm %1$d tác vụ tải xuống</item>
+    </plurals>
     <string name="draft_paste">Dán</string>
+    <string name="draft_import_files">Nhập tệp</string>
+    <string name="draft_import_failed">Tệp đã chọn không được hỗ trợ</string>
     <string name="draft_clipboard_empty">Bảng nhớ tạm trống</string>
     <string name="draft_url_hint">Dán liên kết tải xuống tại đây, mỗi dòng một liên kết</string>
+    <string name="draft_empty_hint">Tự động phân tích sau khi nhập liên kết hoặc nhập tệp</string>
     <string name="draft_files_selected">Đã chọn %1$d/%2$d tệp</string>
     <string name="draft_select_files">Chọn tệp</string>
     <string name="draft_control_off">Không tải</string>
@@ -283,11 +303,13 @@
     <string name="file_name">Tên tệp</string>
     <string name="pack_bilibili">Bilibili</string>
     <string name="bili_logged_out">Trạng thái: Chưa đăng nhập</string>
+    <string name="bili_logged_in">Đã đăng nhập: %1$s，UID %2$s，%3$s</string>
     <string name="bili_import_cookie">Nhập Cookie</string>
     <string name="bili_cookie_set">Đã đặt</string>
     <string name="bili_cookie_empty">Chưa đặt</string>
     <string name="bili_cookie_hint">Dán đầy đủ Cookie xuất từ trình duyệt, để trống khi lưu để xóa</string>
     <string name="bili_logout">Đăng xuất</string>
+    <string name="bili_logging_out">Đang đăng xuất...</string>
     <string name="bili_qr_loading">Đang lấy mã QR…</string>
     <string name="bili_qr_ready">Quét mã QR bằng ứng dụng Bilibili, hoặc nhấn \"Mở liên kết đăng nhập\" để xác nhận trên thiết bị này</string>
     <string name="bili_qr_unscanned">Đang chờ quét mã</string>
@@ -404,6 +426,7 @@
     <string name="notice_open_file">Mở tệp</string>
     <string name="notice_open_folder">Mở thư mục</string>
     <string name="notice_failed">Tải \"%1$s\" thất bại</string>
+    <string name="notice_edit_failed">Chỉnh sửa \"%1$s\" thất bại</string>
     <string name="notice_disk_space">Không đủ dung lượng lưu trữ</string>
     <string name="notice_disk_space_desc">Còn %1$s, cần %2$s, tác vụ chưa tự động bắt đầu</string>
     <string name="notice_draft_taken">Đã nhận tác vụ mới từ trình duyệt</string>
@@ -453,5 +476,7 @@
     <string name="bootstrap_custom">Mục tùy chỉnh</string>
     <string name="bootstrap_custom_desc">Mỗi dòng một mục; sẽ không bị ghi đè khi cập nhật nguồn đăng ký</string>
     <string name="bootstrap_save">Lưu và cập nhật</string>
+    <string name="bootstrap_refresh">Cập nhật ngay</string>
     <string name="notice_restart_required">Khởi động lại ứng dụng để áp dụng</string>
+    <string name="draft_conflict">Thư mục tải xuống đã có tệp trùng tên; sẽ xử lý theo cài đặt</string>
 </resources>

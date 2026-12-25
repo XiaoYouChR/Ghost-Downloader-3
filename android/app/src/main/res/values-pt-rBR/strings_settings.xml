@@ -2,12 +2,27 @@
 <resources>
     <string name="settings_search_hint">Pesquisar configurações…</string>
     <string name="settings_search_empty">Nenhuma configuração correspondente encontrada</string>
+    <string name="settings_section_identity">Simular identidade</string>
     <string name="settings_packs_empty">Nenhum plugin de download carregado</string>
     <string name="settings_pack_info">Detalhes do pacote de recursos</string>
+    <string name="settings_pack_helpers">Componentes auxiliares</string>
     <string name="settings_group_download">Downloads e conexão</string>
     <string name="settings_group_app">Aplicativo</string>
+    <string name="settings_download_files">Salvar e comportamento</string>
+    <string name="settings_download_speed">Concorrência e velocidade</string>
+    <string name="settings_enabled">Ativado</string>
+    <string name="settings_feedback">Enviar feedback</string>
+    <string name="settings_author">Sobre o desenvolvedor</string>
+    <string name="settings_author_desc">Abrir o perfil do desenvolvedor</string>
+    <string name="settings_licenses">Licença de código aberto</string>
+    <string name="settings_licenses_app">Licença do aplicativo</string>
+    <string name="settings_licenses_bundled">Declaração anexa</string>
+    <string name="settings_licenses_libraries">Componentes de código aberto</string>
+    <string name="settings_summary_download">Local de salvamento, categoria, simultaneidade e limite de velocidade</string>
     <string name="settings_summary_category">Encaminha arquivos para pastas por tipo</string>
+    <string name="settings_summary_network">Agente, certificado e identidade</string>
     <string name="settings_summary_runtimes">Instalação e atualização das ferramentas necessárias</string>
+    <string name="settings_runtime_update">%s tem uma nova versão</string>
     <string name="settings_summary_service">Extensão do navegador e chamadas remotas</string>
     <string name="settings_summary_permissions">Armazenamento, notificações e execução em segundo plano</string>
     <string name="settings_summary_about">Versão do aplicativo e código-fonte</string>
