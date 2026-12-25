@@ -33,6 +33,7 @@ output/
 .playwright-mcp
 *.jks
 *.keystore
+/config/config.json
 /config/docs/research/
 
 # Marketing screenshot portable profile (scripts/marketing_shots.py)
