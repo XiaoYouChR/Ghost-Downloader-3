@@ -985,9 +985,9 @@ jobs:
 
       - name: Free disk space
         run: |
+          # 保留 hostedtoolcache 中的预装 JDK 与 Python，避免 setup-java 等步骤依赖外部 API 重新下载
           sudo rm -rf /usr/share/dotnet /opt/ghc \
-            /usr/local/share/boost /usr/local/share/powershell /opt/hostedtoolcache/CodeQL \
-            "${AGENT_TOOLSDIRECTORY:-/opt/hostedtoolcache}" || true
+            /usr/local/share/boost /usr/local/share/powershell /opt/hostedtoolcache/CodeQL || true
           sudo docker image prune -af || true
           df -h /
 
