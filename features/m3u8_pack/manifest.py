@@ -81,6 +81,7 @@ ISO_DURATION_RE = re.compile(
 )
 DASH_LANG_RE = re.compile(r"^[\w_\-\d]+$")
 AV1_10BIT_RE = re.compile(r"\bav01\.\d+\.\d+[mh]?\.10\b", re.IGNORECASE)
+BW_SELECTOR_RE = re.compile(r"(?:^|:)bwMin=\d+:bwMax=\d+(?=:|$)")
 
 ISO_UNIT_SECONDS = {
     "years": 365 * 86400,
@@ -147,6 +148,29 @@ def parseManifest(body: str, uri: str = "") -> Manifest:
     raise ValueError("不是流媒体清单")
 
 
+def toUniqueTracks(tracks: list[MediaTrack], *, shouldDropEmpty: bool = False) -> tuple[MediaTrack, ...]:
+    seen: set[str] = set()
+    result: list[MediaTrack] = []
+    for track in tracks:
+        if not track.selector:
+            if not shouldDropEmpty:
+                result.append(track)
+            continue
+        if track.selector in seen:
+            continue
+        seen.add(track.selector)
+        result.append(track)
+    return tuple(result)
+
+
+def toLiveTracks(tracks: tuple[MediaTrack, ...]) -> tuple[MediaTrack, ...]:
+    cleaned = [
+        replace(track, selector=BW_SELECTOR_RE.sub("", track.selector).strip(":"))
+        for track in tracks
+    ]
+    return toUniqueTracks(cleaned, shouldDropEmpty=True)
+
+
 def updateManifest(manifest: Manifest, mediaBody: str) -> Manifest:
     text = mediaBody.lstrip("\ufeff \t\r\n")
     if not isHlsText(text):
@@ -160,6 +184,8 @@ def updateManifest(manifest: Manifest, mediaBody: str) -> Manifest:
         manifest,
         isLive=media.isLive,
         duration=0 if media.isLive else media.duration,
+        videos=toLiveTracks(manifest.videos) if media.isLive else manifest.videos,
+        audios=toLiveTracks(manifest.audios) if media.isLive else manifest.audios,
         drm=drm,
     )
 
@@ -379,6 +405,8 @@ def collectHlsDrm(attrs: dict[str, str], systems: list[str], kids: list[str]) ->
 def buildResVideoTracks(
     candidates: list[VideoCandidate],
     disambiguateFields: tuple[tuple[str, str], ...] = (),
+    *,
+    isLive: bool = False,
 ) -> tuple[MediaTrack, ...]:
     ordered = sorted(
         candidates,
@@ -404,10 +432,15 @@ def buildResVideoTracks(
                 if len(remaining) > 1 and val and len({getattr(c, attr) for c in remaining}) > 1:
                     parts.append(eqSelector(key, val))
                     remaining = [c for c in remaining if getattr(c, attr) == val]
-            if len(remaining) > 1 and candidate.bandwidth > 0:
+            if (
+                not isLive
+                and len(remaining) > 1
+                and candidate.bandwidth > 0
+                and len({c.bandwidth for c in remaining}) > 1
+            ):
                 parts.append(bwSelector(candidate.bandwidth))
         if not parts:
-            if candidate.bandwidth > 0:
+            if not isLive and candidate.bandwidth > 0:
                 parts.append(bwSelector(candidate.bandwidth))
             elif candidate.repId:
                 parts.append(eqSelector("id", candidate.repId))
@@ -418,7 +451,7 @@ def buildResVideoTracks(
                 bandwidth=candidate.bandwidth,
             )
         )
-    return tuple(tracks)
+    return toUniqueTracks(tracks, shouldDropEmpty=isLive)
 
 
 def pickAudioSelector(
@@ -440,7 +473,12 @@ def pickAudioSelector(
             remaining = matching
             if len(remaining) == 1:
                 break
-    if len(remaining) > 1 and allowBandwidth and candidate.bandwidth > 0:
+    if (
+        len(remaining) > 1
+        and allowBandwidth
+        and candidate.bandwidth > 0
+        and len({c.bandwidth for c in remaining}) > 1
+    ):
         parts.append(bwSelector(candidate.bandwidth))
     if not parts:
         for key, attr in fields:
@@ -476,7 +514,7 @@ def buildHlsAudioTracks(candidates: list[AudioCandidate]) -> tuple[MediaTrack, .
                 bandwidth=candidate.bandwidth,
             )
         )
-    return tuple(tracks)
+    return toUniqueTracks(tracks)
 
 
 def parseHls(body: str, uri: str) -> Manifest:
@@ -645,6 +683,8 @@ def buildDashVideoSelector(
     candidate: VideoCandidate,
     allVideos: list[VideoCandidate],
     isMultiPeriod: bool,
+    *,
+    isLive: bool = False,
 ) -> str:
     if candidate.repId:
         parts = [eqSelector("id", candidate.repId)]
@@ -659,7 +699,12 @@ def buildDashVideoSelector(
         if candidate.repId and len({(v.width, v.height) for v in remaining}) > 1:
             parts.append(f'res="^{candidate.width}x{candidate.height}$"')
             remaining = [v for v in remaining if (v.width, v.height) == (candidate.width, candidate.height)]
-        if len(remaining) > 1 and candidate.bandwidth > 0:
+        if (
+            not isLive
+            and len(remaining) > 1
+            and candidate.bandwidth > 0
+            and len({v.bandwidth for v in remaining}) > 1
+        ):
             parts.append(bwSelector(candidate.bandwidth))
     return ":".join(parts)
 
@@ -668,6 +713,8 @@ def buildDashAudioSelector(
     candidate: AudioCandidate,
     allAudios: list[AudioCandidate],
     isMultiPeriod: bool,
+    *,
+    isLive: bool = False,
 ) -> str:
     if candidate.repId:
         parts = [eqSelector("id", candidate.repId)]
@@ -675,7 +722,7 @@ def buildDashAudioSelector(
     elif candidate.language:
         parts = [eqSelector("lang", candidate.language)]
         remaining = [a for a in allAudios if a.language == candidate.language]
-    elif candidate.bandwidth > 0:
+    elif not isLive and candidate.bandwidth > 0:
         bw = bwSelector(candidate.bandwidth)
         parts = [bw]
         remaining = [a for a in allAudios if a.bandwidth > 0 and bwSelector(a.bandwidth) == bw]
@@ -703,7 +750,13 @@ def buildDashAudioSelector(
         ):
             parts.append(eqSelector("role", candidate.role))
             remaining = [a for a in remaining if a.role == candidate.role]
-        if len(remaining) > 1 and candidate.bandwidth > 0 and not parts[0].startswith("bwMin="):
+        if (
+            not isLive
+            and len(remaining) > 1
+            and candidate.bandwidth > 0
+            and not parts[0].startswith("bwMin=")
+            and len({a.bandwidth for a in remaining}) > 1
+        ):
             parts.append(bwSelector(candidate.bandwidth))
     return ":".join(parts)
 
@@ -875,14 +928,17 @@ def parseDash(body: str) -> Manifest:
         key=lambda v: (v.height, v.width, v.bandwidth, v.frameRate or 0.0),
         reverse=True,
     )
-    videoTracks = tuple(
-        MediaTrack(
-            # Never put frame= or range= in DASH selectors (N_m3u8DL-RE leaves integer FrameRate and VideoRange null).
-            selector=buildDashVideoSelector(v, orderedVideos, isMultiVideoPeriod),
-            label=formatVideoLabel(v, isMultiPeriod=isMultiVideoPeriod),
-            bandwidth=v.bandwidth,
-        )
-        for v in orderedVideos
+    videoTracks = toUniqueTracks(
+        [
+            MediaTrack(
+                # Never put frame= or range= in DASH selectors (N_m3u8DL-RE leaves integer FrameRate and VideoRange null).
+                selector=buildDashVideoSelector(v, orderedVideos, isMultiVideoPeriod, isLive=isLive),
+                label=formatVideoLabel(v, isMultiPeriod=isMultiVideoPeriod),
+                bandwidth=v.bandwidth,
+            )
+            for v in orderedVideos
+        ],
+        shouldDropEmpty=isLive,
     )
 
     orderedAudios = sorted(
@@ -895,13 +951,16 @@ def parseDash(body: str) -> Manifest:
         ),
         reverse=True,
     )
-    audioTracks = tuple(
-        MediaTrack(
-            selector=buildDashAudioSelector(a, orderedAudios, isMultiAudioPeriod),
-            label=formatAudioLabel(a, isMultiPeriod=isMultiAudioPeriod),
-            bandwidth=a.bandwidth,
-        )
-        for a in orderedAudios
+    audioTracks = toUniqueTracks(
+        [
+            MediaTrack(
+                selector=buildDashAudioSelector(a, orderedAudios, isMultiAudioPeriod, isLive=isLive),
+                label=formatAudioLabel(a, isMultiPeriod=isMultiAudioPeriod),
+                bandwidth=a.bandwidth,
+            )
+            for a in orderedAudios
+        ],
+        shouldDropEmpty=isLive,
     )
 
     subtitleTracks: list[SubtitleTrack] = []
@@ -1025,19 +1084,22 @@ def parseSmooth(body: str) -> Manifest:
             subtitles.append(SubtitleTrack(language=language, name=subName, selector=selector))
 
     orderedAudios = sorted(audios, key=lambda a: (*channelSortKey(a.channels), a.bandwidth), reverse=True)
-    audioTracks = tuple(
-        MediaTrack(
-            selector=pickAudioSelector(a, orderedAudios, SMOOTH_AUDIO_FIELDS, allowBandwidth=True),
-            label=formatAudioLabel(a),
-            bandwidth=a.bandwidth,
-        )
-        for a in orderedAudios
+    audioTracks = toUniqueTracks(
+        [
+            MediaTrack(
+                selector=pickAudioSelector(a, orderedAudios, SMOOTH_AUDIO_FIELDS, allowBandwidth=not isLive),
+                label=formatAudioLabel(a),
+                bandwidth=a.bandwidth,
+            )
+            for a in orderedAudios
+        ],
+        shouldDropEmpty=isLive,
     )
 
     return Manifest(
         isLive=isLive,
         duration=duration,
-        videos=buildResVideoTracks(videos, (("id", "repId"),)),
+        videos=buildResVideoTracks(videos, (("id", "repId"),), isLive=isLive),
         audios=audioTracks,
         subtitles=tuple(subtitles),
         drm=DrmInfo(systems=tuple(drmSystems)),

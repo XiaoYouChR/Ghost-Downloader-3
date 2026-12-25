@@ -730,3 +730,71 @@ def test_parse_dash_label_only_audio_and_subtitle_avoid_name_selector():
         SubtitleTrack(language="", name="Closed Captions", selector='role="^caption$"'),
         SubtitleTrack(language="", name="Plain Label", selector=""),
     )
+
+
+def test_parse_hls_drops_duplicate_streams_without_bitrate_selector():
+    body = (
+        "#EXTM3U\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=999543,RESOLUTION=1920x1080,CODECS="avc1.4d4028,mp4a.40.2"\n'
+        "cdn1_1080.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=999543,RESOLUTION=1920x1080,CODECS="avc1.4d4028,mp4a.40.2"\n'
+        "cdn2_1080.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=465830,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2"\n'
+        "cdn1_720.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=465830,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2"\n'
+        "cdn2_720.m3u8\n"
+    )
+    manifest = parseManifest(body)
+
+    assert [v.selector for v in manifest.videos] == [
+        'res="^1920x1080$"',
+        'res="^1280x720$"',
+    ]
+
+
+def test_update_manifest_live_drops_bitrate_selectors_and_duplicates():
+    masterBody = (
+        "#EXTM3U\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=999543,RESOLUTION=1920x1080,CODECS="avc1.4d4028,mp4a.40.2"\n'
+        "cdn1_1080_hi.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=999543,RESOLUTION=1920x1080,CODECS="avc1.4d4028,mp4a.40.2"\n'
+        "cdn2_1080_hi.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=835273,RESOLUTION=1920x1080,CODECS="avc1.4d4028,mp4a.40.2"\n'
+        "cdn1_1080_lo.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=835273,RESOLUTION=1920x1080,CODECS="avc1.4d4028,mp4a.40.2"\n'
+        "cdn2_1080_lo.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=465830,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2"\n'
+        "cdn1_720.m3u8\n"
+        '#EXT-X-STREAM-INF:BANDWIDTH=465830,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2"\n'
+        "cdn2_720.m3u8\n"
+    )
+    liveMedia = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2.0,\nseg0.m4s\n"
+
+    master = parseManifest(masterBody, uri="https://api.live.bilibili.com/master/url")
+    updated = updateManifest(master, liveMedia)
+
+    assert updated.isLive
+    assert [v.selector for v in updated.videos] == [
+        'res="^1920x1080$"',
+        'res="^1280x720$"',
+    ]
+    assert [v.bandwidth for v in updated.videos] == [999543, 465830]
+
+
+def test_parse_dash_live_omits_bitrate_selectors():
+    body = """<MPD type="dynamic">
+      <Period>
+        <AdaptationSet contentType="video" mimeType="video/mp4">
+          <Representation width="1920" height="1080" bandwidth="6000000" codecs="avc1.640028"/>
+          <Representation width="1920" height="1080" bandwidth="4000000" codecs="avc1.640028"/>
+          <Representation width="1280" height="720" bandwidth="2000000" codecs="avc1.4d401f"/>
+        </AdaptationSet>
+      </Period>
+    </MPD>"""
+    manifest = parseManifest(body)
+
+    assert manifest.isLive
+    assert [v.selector for v in manifest.videos] == [
+        'res="^1920x1080$"',
+        'res="^1280x720$"',
+    ]

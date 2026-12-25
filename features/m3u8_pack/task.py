@@ -165,18 +165,31 @@ def parseError(output: str, returncode: int, *, hasDecryptionKey: bool = True) -
     )
 
 
-def parseDiagnostic(output: str) -> str:
-    last = ""
-    for level, body in parseLogs(output):
-        if level in {"WARN", "ERROR"}:
-            last = body
-    cut = last.find("Unhandled exception:")
+def toDiagnosticLine(raw: str) -> str:
+    cut = raw.find("Unhandled exception:")
     if cut > 0:
-        last = last[:cut].strip()
-    if last:
-        return last.splitlines()[0].strip()
-    m = UNHANDLED_PATTERN.search(output)
-    return m.group(1).strip() if m else ""
+        raw = raw[:cut].strip()
+    return raw.splitlines()[0].strip() if raw else ""
+
+
+def parseDiagnostic(output: str) -> str:
+    lastError = ""
+    lastWarn = ""
+    for level, body in parseLogs(output):
+        if level == "ERROR":
+            lastError = body
+        elif level == "WARN":
+            lastWarn = body
+
+    if detail := toDiagnosticLine(lastError):
+        return detail
+    match = UNHANDLED_PATTERN.search(output)
+    unhandled = match.group(1).strip() if match else ""
+    if unhandled and unhandled.lower() != "failed":
+        return unhandled
+    if detail := toDiagnosticLine(lastWarn):
+        return detail
+    return unhandled
 
 
 def findOutputFile(folder: Path, preferredSuffix: str = "") -> Path | None:

@@ -33,6 +33,12 @@ from m3u8_pack.task import decodeText, parseDiagnostic, parseError
         "21:47:26.125 INFO : Done",
         "Rename to output.mp4",
     ),
+    (
+        "14:07:52.536 WARN : 检测到Master列表，开始解析全部流信息\n"
+        "14:07:52.537 INFO : Vid 1920x1080 | 905 Kbps | avc1.4d4028,mp4a.40.2"
+        "Unhandled exception: System.Exception: 没有找到需要下载的流\n",
+        "没有找到需要下载的流",
+    ),
 ])
 def test_parse_diagnostic_extracts_root_line(output, expected):
     assert parseDiagnostic(output) == expected
