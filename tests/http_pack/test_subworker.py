@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 import gzip
 from pathlib import Path
 from struct import pack
@@ -131,15 +132,15 @@ async def test_run_falls_back_when_range_is_ignored(startServer, tmp_path):
 
 async def test_run_sends_user_agent_on_every_request(startServer, tmp_path):
     userAgents = []
-    content = buildFileContent(100)
-    handler = buildRangeHandler(content)
+    content = buildFileContent(40_000)
+    handler = buildSlowHandler(content)
 
     async def recording(request):
         userAgents.append(request.headers.get("User-Agent"))
         return await handler(request)
 
     url = await startServer(recording)
-    task, step = buildStep(url, tmp_path, fileSize=100, subworkerCount=2, userAgent="GhostTest/1.0")
+    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=2, userAgent="GhostTest/1.0")
 
     await runStep(step)
 
@@ -326,10 +327,10 @@ async def test_run_writes_original_bytes_when_range_total_disagrees(startServer,
 
 
 async def test_run_sends_one_request_per_subworker(startServer, tmp_path):
-    content = buildFileContent(1000)
+    content = buildFileContent(40_000)
     ranges = []
-    url = await startServer(buildRangeRecorder(buildRangeHandler(content), ranges))
-    task, step = buildStep(url, tmp_path, fileSize=1000, subworkerCount=4)
+    url = await startServer(buildRangeRecorder(buildSlowHandler(content), ranges))
+    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=4)
 
     await runStep(step)
 
@@ -837,3 +838,144 @@ async def test_run_strips_browser_ua_and_client_hints_when_profile_is_explicit(c
     assert not any(k.startswith("sec-ch-ua") for k in seen)
     assert seen["cookie"] == "sid=abc"
     assert seen["referer"] == "https://origin.example/"
+
+
+async def test_run_cancels_absorbed_subworker_without_waiting_for_slow_response(startServer, tmp_path):
+    content = buildFileContent(20_000)
+    fullBody = buildFullBodyHandler(content)
+    done = asyncio.Event()
+
+    async def slowSecondRange(request: web.Request) -> web.StreamResponse:
+        if "Range" not in request.headers:
+            return await fullBody(request)
+        with suppress(TimeoutError):
+            await asyncio.wait_for(done.wait(), timeout=10)
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(slowSecondRange)
+    task, step = buildStep(url, tmp_path, fileSize=len(content), subworkerCount=2)
+
+    try:
+        async with asyncio.timeout(2):
+            await runStep(step)
+    finally:
+        done.set()
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+
+
+async def test_run_splits_slower_range_by_eta(config, startServer, tmp_path):
+    size = 3_000_000
+    third = size // 3
+    content = buildFileContent(size)
+    reassignedStarts: list[int] = []
+    reassigned = asyncio.Event()
+
+    async def unequalRanges(request: web.Request) -> web.StreamResponse:
+        if "Range" not in request.headers:
+            response = web.StreamResponse(status=200, headers={"Content-Length": str(size)})
+            await response.prepare(request)
+            await response.write(content[:third - 100_000])
+            await asyncio.sleep(3.3)
+            with suppress(ConnectionResetError):
+                await response.write(content[third - 100_000:])
+            return response
+
+        start = int(request.headers["Range"].removeprefix("bytes=").partition("-")[0])
+        if start == third:
+            # 先快下 350 KB 使剩余量小于 #2，随后停滞满 2 秒，验证按 ETA 优先拆分它而非按剩余字节拆 #2
+            response = web.StreamResponse(status=206, headers={
+                "Content-Range": f"bytes {start}-{size - 1}/{size}",
+                "Content-Length": str(size - start),
+            })
+            await response.prepare(request)
+            await response.write(content[start:start + 350_000])
+            with suppress(TimeoutError):
+                await asyncio.wait_for(reassigned.wait(), timeout=6)
+            with suppress(ConnectionResetError):
+                await response.write(content[start + 350_000:])
+            return response
+        if start == 2 * third:
+            # 剩余量大于 #1，但保持稳定出流
+            await asyncio.sleep(1.8)
+            response = web.StreamResponse(status=206, headers={
+                "Content-Range": f"bytes {start}-{size - 1}/{size}",
+                "Content-Length": str(size - start),
+            })
+            await response.prepare(request)
+            offset = start
+            while offset < size and not reassigned.is_set():
+                end = min(offset + 100_000, size)
+                with suppress(ConnectionResetError):
+                    await response.write(content[offset:end])
+                offset = end
+                await asyncio.sleep(0.5)
+            if offset < size:
+                with suppress(ConnectionResetError):
+                    await response.write(content[offset:])
+            return response
+
+        reassignedStarts.append(start)
+        reassigned.set()
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(unequalRanges)
+    task, step = buildStep(url, tmp_path, fileSize=size, subworkerCount=3)
+
+    try:
+        async with asyncio.timeout(10):
+            await runStep(step)
+    finally:
+        reassigned.set()
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert reassignedStarts and third < reassignedStarts[0] < 2 * third
+
+
+async def test_run_takes_over_stalled_tail_subworker(config, startServer, tmp_path):
+    size = 900_000
+    half = size // 2
+    content = buildFileContent(size)
+    tailInitial = 32_768
+    takeoverRanges: list[str] = []
+    done = asyncio.Event()
+
+    async def stalledTail(request: web.Request) -> web.StreamResponse:
+        if "Range" not in request.headers:
+            response = web.StreamResponse(status=200, headers={"Content-Length": str(size)})
+            await response.prepare(request)
+            # 维持出流并等到右侧尾段停滞满 5 秒后收尾触发接管
+            for offset in range(0, half, 75_000):
+                await response.write(content[offset:min(offset + 75_000, half)])
+                await asyncio.sleep(1.0)
+            with suppress(ConnectionResetError):
+                await response.write(content[half:])
+            return response
+
+        rangeHeader = request.headers["Range"]
+        start = int(rangeHeader.removeprefix("bytes=").partition("-")[0])
+        if start == half:
+            response = web.StreamResponse(status=206, headers={
+                "Content-Range": f"bytes {start}-{size - 1}/{size}",
+                "Content-Length": str(size - start),
+            })
+            await response.prepare(request)
+            await response.write(content[start:start + tailInitial])
+            with suppress(TimeoutError):
+                await asyncio.wait_for(done.wait(), timeout=30)
+            return response
+
+        takeoverRanges.append(rangeHeader)
+        return await buildRangeHandler(content)(request)
+
+    url = await startServer(stalledTail)
+    task, step = buildStep(url, tmp_path, fileSize=size, subworkerCount=2)
+
+    try:
+        async with asyncio.timeout(12):
+            await runStep(step)
+    finally:
+        done.set()
+
+    assert (tmp_path / "test.bin").read_bytes() == content
+    assert takeoverRanges == [f"bytes={half + tailInitial}-{size - 1}"]
