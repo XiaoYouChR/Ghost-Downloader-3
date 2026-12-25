@@ -250,6 +250,8 @@ async def probePreview(task: BilibiliTask) -> dict:
         columns, rows = int(data.get("img_x_len") or 10), int(data.get("img_y_len") or 10)
         count = columns * rows
         timestamps = data.get("index") or []
+        if len(timestamps) > 1 and timestamps[0] == 0 and timestamps[1] == 0:
+            timestamps = timestamps[1:]
         return {"sheets": [
             {"url": "https:" + url if url.startswith("//") else url,
              "columns": columns, "rows": rows, "times": timestamps[index * count:(index + 1) * count]}

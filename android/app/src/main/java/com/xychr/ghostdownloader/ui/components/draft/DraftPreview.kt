@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +40,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -55,11 +58,18 @@ import com.xychr.ghostdownloader.ui.util.formatDuration
 import com.xychr.ghostdownloader.ui.util.parseDuration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.coroutines.coroutineContext
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Serializable
@@ -82,7 +92,9 @@ fun DraftPreview.frameAt(seconds: Int): PreviewFrame? {
     var result: PreviewFrame? = null
     sheets.forEachIndexed { sheetIndex, sheet ->
         sheet.times.forEachIndexed { index, time ->
-            if (time <= seconds && index < sheet.columns * sheet.rows) result = PreviewFrame(sheetIndex, index)
+            if (index < sheet.columns * sheet.rows && (result == null || time <= seconds)) {
+                result = PreviewFrame(sheetIndex, index)
+            }
         }
     }
     return result
@@ -93,6 +105,22 @@ fun parseTrimRange(startText: String, endText: String, duration: Int): Pair<Int,
     val end = parseDuration(endText) ?: return null
     if (start !in 0..<end || end > duration) return null
     return if (start == 0 && end == duration) 0 to 0 else start to end
+}
+
+internal fun resolvePreviewPosition(
+    rangeStart: Int,
+    rangeEnd: Int,
+    newStart: Float,
+    newEnd: Float,
+    current: Int,
+): Int {
+    val startDelta = abs(newStart - rangeStart)
+    val endDelta = abs(newEnd - rangeEnd)
+    return when {
+        startDelta > endDelta -> newStart.roundToInt()
+        endDelta > startDelta -> newEnd.roundToInt()
+        else -> current
+    }
 }
 
 @Composable
@@ -200,7 +228,7 @@ private fun DraftTrimSheet(
                 onValueChange = {
                     val from = it.start.roundToInt()
                     val to = it.endInclusive.roundToInt()
-                    position = if (from != rangeStart) from else to
+                    position = resolvePreviewPosition(rangeStart, rangeEnd, it.start, it.endInclusive, position)
                     startText = formatDuration(from.toLong())
                     endText = formatDuration(to.toLong())
                 },
@@ -228,76 +256,124 @@ fun DraftPreviewImage(
     modifier: Modifier = Modifier,
     fetchSheet: suspend (PreviewSheet, Map<String, String>) -> Bitmap = ::fetchPreviewSheet,
 ) {
+    val currentSeconds by rememberUpdatedState(seconds)
+    val currentFetch by rememberUpdatedState(fetchPreview)
+    val currentFetchSheet by rememberUpdatedState(fetchSheet)
     var preview by remember(url) { mutableStateOf<DraftPreview?>(null) }
-    var frame by remember(url) { mutableStateOf<Bitmap?>(null) }
+    var loadedSheet by remember(url) { mutableStateOf<Pair<Int, Bitmap>?>(null) }
+    var lastFrame by remember(url) { mutableStateOf<ImageBitmap?>(null) }
     var error by remember(url) { mutableStateOf<String?>(null) }
     var retry by remember(url) { mutableIntStateOf(0) }
     var isLoading by remember(url) { mutableStateOf(false) }
     val cache = remember(url) { linkedMapOf<String, Bitmap>() }
-    var loadedSheet by remember(url) { mutableStateOf<Pair<Int, Bitmap>?>(null) }
-    val currentFetch by rememberUpdatedState(fetchPreview)
-    val currentFetchSheet by rememberUpdatedState(fetchSheet)
+
     LaunchedEffect(url, retry) {
         isLoading = true
         error = null
-        try { preview = currentFetch(url) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (failure: Exception) { error = failure.message ?: failure.toString() }
-        finally { isLoading = false }
-    }
-    val address = preview?.frameAt(seconds)
-    LaunchedEffect(preview, address?.sheet, retry) {
-        val data = preview ?: return@LaunchedEffect
-        val target = address ?: return@LaunchedEffect
-        isLoading = true
-        error = null
-        try {
-            val sheet = data.sheets[target.sheet]
-            val bitmap = cache[sheet.url] ?: currentFetchSheet(sheet, data.headers).also {
-                cache[sheet.url] = it
-                if (cache.size > 2) cache.remove(cache.keys.first())
+        val data = try {
+            preview ?: currentFetch(url).also { preview = it }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            error = failure.message ?: failure.toString()
+            isLoading = false
+            return@LaunchedEffect
+        }
+        isLoading = false
+        snapshotFlow { data.frameAt(currentSeconds)?.sheet }
+            .distinctUntilChanged()
+            .collectLatest { sheetIndex ->
+                if (sheetIndex == null) return@collectLatest
+                val sheet = data.sheets[sheetIndex]
+                val cached = cache[sheet.url]
+                if (cached != null) {
+                    error = null
+                    loadedSheet = sheetIndex to cached
+                    return@collectLatest
+                }
+                if (loadedSheet != null) delay(120)
+                isLoading = true
+                error = null
+                try {
+                    val bitmap = currentFetchSheet(sheet, data.headers)
+                    cache[sheet.url] = bitmap
+                    if (cache.size > 6) cache.remove(cache.keys.first())
+                    loadedSheet = sheetIndex to bitmap
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    error = failure.message ?: failure.toString()
+                } finally {
+                    isLoading = false
+                }
             }
-            loadedSheet = target.sheet to bitmap
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (failure: Exception) { error = failure.message ?: failure.toString() }
-        finally { isLoading = false }
     }
-    LaunchedEffect(loadedSheet, address) {
-        val target = address ?: return@LaunchedEffect
-        val (index, bitmap) = loadedSheet ?: return@LaunchedEffect
-        if (index != target.sheet) return@LaunchedEffect
-        val sheet = preview!!.sheets[index]
-        if (sheet.columns <= 0 || sheet.rows <= 0) return@LaunchedEffect
-        val width = bitmap.width / sheet.columns
-        val height = bitmap.height / sheet.rows
-        if (width > 0 && height > 0) frame = Bitmap.createBitmap(bitmap,
-            target.index % sheet.columns * width, target.index / sheet.columns * height, width, height)
+
+    val address = preview?.frameAt(seconds)
+    val frame = remember(preview, loadedSheet, address) {
+        cropPreviewFrame(preview, loadedSheet, address)?.asImageBitmap()
     }
+    SideEffect { if (frame != null) lastFrame = frame }
+    val shownFrame = frame ?: lastFrame
+
     Column(modifier) {
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentAlignment = Alignment.Center) {
-                frame?.let { Image(it.asImageBitmap(), stringResource(R.string.draft_preview),
-                    Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                shownFrame?.let {
+                    Image(it, stringResource(R.string.draft_preview), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                }
                 if (isLoading) CircularProgressIndicator()
-                else if (frame == null && error == null) Text(stringResource(R.string.draft_preview_unavailable))
+                else if (shownFrame == null && error == null && preview?.sheets?.isEmpty() == true) {
+                    Text(stringResource(R.string.draft_preview_unavailable))
+                }
             }
         }
         if (error != null) {
             Text(stringResource(R.string.draft_preview_failed), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = { preview = null; retry++ }) { Text(stringResource(R.string.draft_retry)) }
+            TextButton(onClick = { retry++ }) { Text(stringResource(R.string.draft_retry)) }
         }
     }
+}
+
+private fun cropPreviewFrame(
+    preview: DraftPreview?,
+    loadedSheet: Pair<Int, Bitmap>?,
+    address: PreviewFrame?,
+): Bitmap? {
+    val data = preview ?: return null
+    val target = address ?: return null
+    val (index, bitmap) = loadedSheet ?: return null
+    if (index != target.sheet) return null
+    val sheet = data.sheets[index]
+    if (sheet.columns <= 0 || sheet.rows <= 0) return null
+    val width = bitmap.width / sheet.columns
+    val height = bitmap.height / sheet.rows
+    if (width <= 0 || height <= 0) return null
+    return Bitmap.createBitmap(
+        bitmap,
+        target.index % sheet.columns * width,
+        target.index / sheet.columns * height,
+        width,
+        height,
+    )
 }
 
 private suspend fun fetchPreviewSheet(sheet: PreviewSheet, headers: Map<String, String>): Bitmap =
     withContext(Dispatchers.IO) {
         val connection = URL(sheet.url).openConnection() as HttpURLConnection
+        val cancelHook = coroutineContext.job.invokeOnCompletion { if (it != null) connection.disconnect() }
         connection.connectTimeout = 15000
         connection.readTimeout = 15000
         headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
         try {
-            connection.inputStream.use { input ->
-                BitmapFactory.decodeStream(input) ?: error("Invalid preview image")
-            }
-        } finally { connection.disconnect() }
+            val bytes = connection.inputStream.use { it.readBytes() }
+            ensureActive()
+            val expected = connection.contentLengthLong
+            if (expected > 0 && bytes.size < expected) error("Incomplete preview image")
+            val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: error("Invalid preview image")
+        } finally {
+            cancelHook.dispose()
+            connection.disconnect()
+        }
     }

@@ -32,4 +32,11 @@ class DraftStateTest {
         assertEquals(PreviewFrame(1, 1), preview.frameAt(100))
         assertNull(DraftPreview().frameAt(0))
     }
+
+    @Test fun trimPreviewTracksActiveSliderThumbWithoutJumpingToEnd() {
+        assertEquals(10, resolvePreviewPosition(10, 200, 10.3f, 199.99998f, current = 180))
+        assertEquals(12, resolvePreviewPosition(10, 200, 12.1f, 200f, current = 10))
+        assertEquals(12, resolvePreviewPosition(12, 200, 12f, 200f, current = 12))
+        assertEquals(199, resolvePreviewPosition(12, 200, 12.00001f, 199.4f, current = 12))
+    }
 }
