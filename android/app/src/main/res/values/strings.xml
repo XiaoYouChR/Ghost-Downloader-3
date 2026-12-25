@@ -78,6 +78,7 @@
     <string name="action_pause">暂停</string>
     <string name="action_resume">继续</string>
     <string name="action_delete">删除</string>
+    <string name="action_remove">移除</string>
 
     <string name="notification_preparing">准备中…</string>
     <string name="notification_downloading">%1$d 个任务，%2$s</string>
@@ -305,6 +306,9 @@
     <string name="draft_control_more">%1$s +%2$d</string>
     <string name="draft_parse_failed">%1$d 项解析失败</string>
     <string name="draft_count">%1$d 个任务</string>
+    <string name="draft_add_failed">无法添加任务</string>
+    <string name="draft_grant_storage">前往授权</string>
+    <string name="draft_change_folder">更改文件夹</string>
     <string name="file_select_search">搜索文件</string>
     <string name="file_select_shown">显示 %1$d/%2$d 个文件</string>
     <string name="file_select_empty">没有匹配的文件</string>
@@ -460,6 +464,7 @@
     <plurals name="notice_done_summary">
         <item quantity="other">%1$d 个文件已下载完成</item>
     </plurals>
+    <string name="notice_name_conflict">存在同名文件</string>
     <string name="name_conflict_title">下载目录中已有 %1$s</string>
     <string name="name_conflict_existing_file">现有文件：%1$s，%2$s 修改</string>
     <string name="name_conflict_existing_folder">现有文件夹：%1$s 修改</string>

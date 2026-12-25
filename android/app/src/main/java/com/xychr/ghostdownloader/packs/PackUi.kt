@@ -84,6 +84,9 @@ interface PackUi {
     val detailTabs: List<PackDetailTab>
         get() = emptyList()
 
+    val draftCardChips: PackDraftCardExtra?
+        get() = null
+
     val draftCardExtra: PackDraftCardExtra?
         get() = null
 

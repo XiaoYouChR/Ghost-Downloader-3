@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -36,13 +33,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,16 +45,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.xychr.ghostdownloader.bridge.bridge
-import com.xychr.ghostdownloader.model.DraftItem
 import com.xychr.ghostdownloader.service.startKeepAlive
-import com.xychr.ghostdownloader.ui.components.ErrorText
-import com.xychr.ghostdownloader.ui.components.RenameDialog
-import com.xychr.ghostdownloader.ui.components.SubworkerSlider
-import com.xychr.ghostdownloader.ui.components.category.CategoryPicker
-import com.xychr.ghostdownloader.ui.components.draft.DraftCard
+import com.xychr.ghostdownloader.ui.components.draft.DraftList
 import com.xychr.ghostdownloader.ui.components.draft.DraftViewModel
-import com.xychr.ghostdownloader.ui.components.draft.FileSelectSheet
-import com.xychr.ghostdownloader.ui.components.settings.PathSettingRow
 import com.xychr.ghostdownloader.ui.navigation.DESTINATION_DRAFT
 import com.xychr.ghostdownloader.ui.navigation.EXTRA_DESTINATION
 import com.xychr.ghostdownloader.ui.navigation.toDraftEdit
@@ -68,7 +55,6 @@ import com.xychr.ghostdownloader.ui.platform.ThemeMode
 import com.xychr.ghostdownloader.ui.platform.buildLocalizedContext
 import com.xychr.ghostdownloader.ui.platform.loadThemeMode
 import com.xychr.ghostdownloader.ui.platform.parseIntent
-import com.xychr.ghostdownloader.ui.platform.rememberFolderPicker
 import com.xychr.ghostdownloader.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
@@ -198,7 +184,7 @@ class DraftActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DraftSheet(
     draft: DraftViewModel,
@@ -215,11 +201,6 @@ private fun DraftSheet(
         confirmValueChange = { !isWorking },
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    var categoryUrl by rememberSaveable { mutableStateOf<String?>(null) }
-    var renameUrl by rememberSaveable { mutableStateOf<String?>(null) }
-    var filesUrl by rememberSaveable { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    val folderPicker = rememberFolderPicker(draft::setGlobalFolder)
     val canOpenFull = !state.isWorking && state.items.none { it.isParsing }
 
     ModalBottomSheet(
@@ -235,71 +216,29 @@ private fun DraftSheet(
                 Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.draft_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (state.items.size > 1) {
-                        Text(
-                            stringResource(R.string.draft_count, state.items.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                Text(
+                    stringResource(R.string.draft_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 TextButton(onClick = onOpenDraft, enabled = canOpenFull) {
                     Text(stringResource(R.string.draft_full_edit))
                 }
             }
 
-            LazyColumn(
-                Modifier.fillMaxWidth().weight(1f, fill = false),
+            DraftList(
+                state = state,
+                draft = draft,
+                categories = categories,
+                onOpenEdit = onOpenEdit,
+                onRetryAdd = { onConfirm(true) },
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (state.isWorking) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                state.error?.let { item { ErrorText(it) } }
-                items(state.items, key = DraftItem::url) { item ->
-                    DraftCard(
-                        item = item,
-                        draftId = draft.draftId,
-                        onRename = { renameUrl = item.url },
-                        onOpenOptions = { onOpenEdit(item.url) },
-                        onCategorize = { categoryUrl = item.url },
-                        onRefresh = { scope.launch { draft.refresh(item.url) } },
-                        onSelectFiles = { filesUrl = item.url },
-                        onSelectControl = { id, value -> draft.setControl(item.url, id, value) },
-                        onPackAction = { action, args -> draft.sendPack(item.url, action, args) },
-                        modifier = Modifier.animateItem(),
-                        category = categories.categories.firstOrNull { it.categoryId == item.categoryId },
-                        isCategoryEnabled = categories.isEnabled,
-                        isEnabled = !state.isWorking,
-                    )
-                }
-                item {
-                    Column(
-                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.largeIncreased),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        PathSettingRow(
-                            title = stringResource(R.string.settings_download_folder),
-                            path = state.globalFolder,
-                            picker = folderPicker,
-                            isEnabled = !state.isWorking,
-                            error = if (state.isFolderValid) null else stringResource(R.string.draft_folder_absolute),
-                            onReset = categories.defaultFolder.takeIf(String::isNotEmpty)?.let { default ->
-                                { draft.setGlobalFolder(default) }
-                            },
-                        )
-                        if (state.subworkerCount > 0) {
-                            SubworkerSlider(state.subworkerCount, isEnabled = !state.isWorking, onChange = draft::setSubworkerCount)
-                        }
-                    }
-                }
-            }
+                headerBackground = BottomSheetDefaults.ContainerColor,
+                onRemove = { url -> if (state.items.size <= 1) onDismiss() else draft.remove(url) },
+            )
 
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -313,34 +252,5 @@ private fun DraftSheet(
                 }
             }
         }
-    }
-
-    val categoryItem = state.items.firstOrNull { it.url == categoryUrl }
-    if (categories.isEnabled && categoryItem != null) CategoryPicker(
-        title = stringResource(R.string.task_change_category),
-        categories = categories.categories,
-        selected = categoryItem.categoryChoice,
-        onSelect = { choice -> scope.launch { draft.setCategory(categoryItem.url, choice) } },
-        onDismiss = { categoryUrl = null },
-        hasAuto = true,
-        note = listOfNotNull(
-            categoryItem.name,
-            stringResource(R.string.draft_category_multiple).takeIf { categoryItem.files.size > 1 },
-        ).joinToString("\n"),
-    )
-
-    state.items.firstOrNull { it.url == renameUrl }?.let { renameItem ->
-        RenameDialog(renameItem.name, onDismiss = { renameUrl = null }, onConfirm = { draft.setName(renameItem.url, it) })
-    }
-
-    state.items.firstOrNull { it.url == filesUrl }?.takeIf { it.canSelectFiles && it.files.size > 1 }?.let { filesItem ->
-        FileSelectSheet(
-            packId = filesItem.packId,
-            files = filesItem.files,
-            canRename = filesItem.canRenameFiles,
-            categories = if (categories.isEnabled) categories.categories else emptyList(),
-            onApply = { initial, edited -> draft.updateFiles(filesItem.url, initial, edited) },
-            onDismiss = { filesUrl = null },
-        )
     }
 }

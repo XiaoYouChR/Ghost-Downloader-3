@@ -496,4 +496,79 @@ class DraftWorkflowTest {
             assertEquals(12, draft.state.value.subworkerCount)
         } finally { store.clear() }
     }
+
+    @Test fun addErrorFollowsProjectionAndClearsOnRecoveryOrCancel() = runBlocking {
+        val addError = TaskError("无法写入文件夹 {folder}：{reason}", mapOf("folder" to "/Download", "reason" to "Permission denied"))
+        val item = DraftItem(url = "https://example.test/a.apk", isParsing = false)
+        val flow = MutableStateFlow(DraftProjection(items = listOf(item)))
+        val store = ViewModelStore()
+        val draft = DraftViewModel(
+            send = { _, _ -> },
+            draftFlow = flow,
+            categoriesFlow = emptyFlow(),
+            confirmDraft = { _, _ ->
+                flow.value = DraftProjection(items = listOf(item), addError = addError)
+                listOf(item.url)
+            },
+        )
+        store.put("draft", draft)
+        try {
+            assertFalse(draft.confirm())
+            assertEquals(addError, draft.state.value.addError)
+
+            flow.value = DraftProjection(items = listOf(item), outputFolder = "/other", addError = null)
+            assertNull(draft.state.value.addError)
+
+            flow.value = DraftProjection(items = listOf(item), addError = addError)
+            assertEquals(addError, draft.state.value.addError)
+            assertTrue(draft.cancel())
+            assertNull(draft.state.value.addError)
+        } finally { store.clear() }
+    }
+
+    @Test fun removeDropsSingleUrlAndReparsesRemaining() = runBlocking {
+        val calls = mutableListOf<Pair<String, List<Any?>>>()
+        val store = ViewModelStore()
+        val draft = DraftViewModel(
+            send = { name, args -> calls.add(name to args) },
+            draftFlow = MutableStateFlow(
+                DraftProjection(
+                    items = listOf(
+                        DraftItem(url = "https://example.test/a", isParsing = false),
+                        DraftItem(url = "https://example.test/b", isParsing = false),
+                    ),
+                ),
+            ),
+            categoriesFlow = emptyFlow(),
+        )
+        store.put("draft", draft)
+        try {
+            draft.remove("https://example.test/a")
+            assertEquals("https://example.test/b", draft.state.value.urls)
+            assertEquals(listOf("parse" to listOf<Any?>("https://example.test/b", "main")), calls)
+        } finally { store.clear() }
+    }
+
+    @Test fun externalDraftConfirmClearsConfirmedUrlsWhileKeepingUnparsedInput() = runBlocking {
+        val flow = MutableStateFlow(
+            DraftProjection(items = listOf(DraftItem(url = "https://example.test/taken.apk", isParsing = false))),
+        )
+        val store = ViewModelStore()
+        val draft = DraftViewModel(
+            send = { _, _ -> },
+            draftFlow = flow,
+            categoriesFlow = emptyFlow(),
+        )
+        store.put("draft", draft)
+        try {
+            assertEquals("https://example.test/taken.apk", draft.state.value.urls)
+            flow.value = DraftProjection(items = emptyList())
+            assertEquals("", draft.state.value.urls)
+
+            flow.value = DraftProjection(items = listOf(DraftItem(url = "https://example.test/taken2.apk", isParsing = false)))
+            draft.setUrls("https://example.test/taken2.apk\nhttps://example.test/typing.apk")
+            flow.value = DraftProjection(items = emptyList())
+            assertEquals("https://example.test/typing.apk", draft.state.value.urls)
+        } finally { store.clear() }
+    }
 }

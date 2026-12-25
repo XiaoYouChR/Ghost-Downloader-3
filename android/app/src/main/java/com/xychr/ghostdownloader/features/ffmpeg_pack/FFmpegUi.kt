@@ -7,7 +7,7 @@ import com.xychr.ghostdownloader.ui.components.draft.DraftTrimChip
 object FFmpegUi : PackUi {
     override val packId = "ffmpeg"
 
-    override val draftCardExtra: PackDraftCardExtra = { item, draftId, isEnabled, _, onAction ->
+    override val draftCardChips: PackDraftCardExtra = { item, draftId, isEnabled, _, onAction ->
         DraftTrimChip(item.url, draftId, item.packFields, isEnabled, onAction)
     }
 }

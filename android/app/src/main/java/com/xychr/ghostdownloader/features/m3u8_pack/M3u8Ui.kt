@@ -1,8 +1,5 @@
 package com.xychr.ghostdownloader.features.m3u8_pack
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -25,7 +22,6 @@ import com.xychr.ghostdownloader.packs.PackDetailSection
 import com.xychr.ghostdownloader.packs.PackDraftCardExtra
 import com.xychr.ghostdownloader.packs.PackSettingsContent
 import com.xychr.ghostdownloader.packs.PackUi
-import com.xychr.ghostdownloader.packs.int
 import com.xychr.ghostdownloader.packs.optionList
 import com.xychr.ghostdownloader.packs.str
 import com.xychr.ghostdownloader.packs.strings
@@ -102,31 +98,24 @@ object M3u8Ui : PackUi {
     override val settingsContent: PackSettingsContent =
         { config, keys, set, _ -> M3U8Settings(config, keys, set) }
 
-    @OptIn(ExperimentalLayoutApi::class)
-    override val draftCardExtra: PackDraftCardExtra = { item, draftId, isEnabled, onOpenOptions, onAction ->
-        val hasTrim = item.packFields.int("duration") > 0
-        val isDrmMissing = item.packFields.str("drmStatus") == "missing"
-        if (hasTrim || isDrmMissing) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DraftTrimChip(item.url, draftId, item.packFields, isEnabled, onAction)
-                if (isDrmMissing) {
-                    val systems = item.packFields.strings("drmSystems").joinToString(" / ").ifEmpty { "DRM" }
-                    AssistChip(
-                        onClick = onOpenOptions,
-                        enabled = isEnabled,
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_info), null, Modifier.size(18.dp)) },
-                        label = { Text(stringResource(R.string.m3u8_drm_missing, systems)) },
-                        colors = AssistChipDefaults.assistChipColors(
-                            labelColor = MaterialTheme.colorScheme.error,
-                            leadingIconContentColor = MaterialTheme.colorScheme.error,
-                        ),
-                        border = AssistChipDefaults.assistChipBorder(
-                            enabled = isEnabled,
-                            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.5f),
-                        ),
-                    )
-                }
-            }
+    override val draftCardChips: PackDraftCardExtra = { item, draftId, isEnabled, onOpenOptions, onAction ->
+        DraftTrimChip(item.url, draftId, item.packFields, isEnabled, onAction)
+        if (item.packFields.str("drmStatus") == "missing") {
+            val systems = item.packFields.strings("drmSystems").joinToString(" / ").ifEmpty { "DRM" }
+            AssistChip(
+                onClick = onOpenOptions,
+                enabled = isEnabled,
+                leadingIcon = { Icon(painterResource(R.drawable.ic_info), null, Modifier.size(18.dp)) },
+                label = { Text(stringResource(R.string.m3u8_drm_missing, systems)) },
+                colors = AssistChipDefaults.assistChipColors(
+                    labelColor = MaterialTheme.colorScheme.error,
+                    leadingIconContentColor = MaterialTheme.colorScheme.error,
+                ),
+                border = AssistChipDefaults.assistChipBorder(
+                    enabled = isEnabled,
+                    borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.5f),
+                ),
+            )
         }
     }
 

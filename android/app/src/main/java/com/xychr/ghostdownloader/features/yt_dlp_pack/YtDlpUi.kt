@@ -65,8 +65,11 @@ object YtDlpUi : PackUi {
         }
     }
 
-    override val draftCardExtra: PackDraftCardExtra = { item, draftId, isEnabled, _, onAction ->
+    override val draftCardChips: PackDraftCardExtra = { item, draftId, isEnabled, _, onAction ->
         DraftTrimChip(item.url, draftId, item.packFields, isEnabled, onAction)
+    }
+
+    override val draftCardExtra: PackDraftCardExtra = { item, _, isEnabled, _, onAction ->
         YtDlpProbeBanner(item, isEnabled, onAction)
     }
 

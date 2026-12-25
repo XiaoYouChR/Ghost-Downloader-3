@@ -2,6 +2,7 @@ package com.xychr.ghostdownloader.service
 
 import android.app.Application
 import com.xychr.ghostdownloader.bridge.bridge
+import com.xychr.ghostdownloader.model.NameConflict
 import com.xychr.ghostdownloader.model.Notice
 import com.xychr.ghostdownloader.model.PairRequest
 import com.xychr.ghostdownloader.ui.platform.buildLocalizedContext
@@ -38,6 +39,11 @@ class Notices(private val app: Application) {
                 pair.takeIf { !foreground }
             }.collect { buildLocalizedContext(app).sendPair(it) }
         }
+        scope.launch {
+            combine(bridge.observe<NameConflict?>("nameConflict"), isForegroundFlow) { conflict, foreground ->
+                conflict.takeIf { !foreground }
+            }.collect { buildLocalizedContext(app).sendNameConflict(it) }
+        }
     }
 
     private suspend fun show(notice: Notice, isForeground: Boolean) {
@@ -52,6 +58,7 @@ class Notices(private val app: Application) {
             is Notice.TaskEditFailed,
             is Notice.DiskSpace,
             is Notice.DraftTaken,
+            is Notice.AddFailed,
             is Notice.ParseFailed -> if (isForeground) notices.emit(notice) else buildLocalizedContext(app).send(notice)
 
             is Notice.ExtensionUpdated,

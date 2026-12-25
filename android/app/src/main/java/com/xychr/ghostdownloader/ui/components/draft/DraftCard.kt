@@ -1,7 +1,7 @@
 package com.xychr.ghostdownloader.ui.components.draft
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +46,7 @@ import com.xychr.ghostdownloader.ui.util.formatSize
 fun DraftCard(
     item: DraftItem,
     draftId: String,
+    onRemove: () -> Unit,
     onRename: () -> Unit,
     onOpenOptions: () -> Unit,
     onCategorize: () -> Unit,
@@ -68,7 +69,7 @@ fun DraftCard(
         shape = MaterialTheme.shapes.largeIncreased,
         modifier = modifier.fillMaxWidth().animateContentSize(),
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val isFailed = item.error != null
                 Icon(
@@ -88,31 +89,23 @@ fun DraftCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                if (!item.isParsing && item.error == null) {
-                    IconButton(onClick = onRename, enabled = canInteract) {
-                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.task_detail_rename))
-                    }
-                    if (item.canEdit) {
-                        IconButton(onClick = onOpenOptions, enabled = canInteract) {
-                            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.task_edit_options))
-                        }
-                    }
-                }
-                if (isCategoryEnabled) {
-                    val catName = category?.let { engineText(it) } ?: stringResource(R.string.task_uncategorized)
-                    IconButton(onClick = onCategorize, enabled = isEnabled) {
-                        Icon(
-                            painterResource(category?.let { categoryIconRes(it.icon) } ?: R.drawable.ic_file),
-                            stringResource(R.string.task_category_action, catName),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                IconButton(onClick = onRemove, enabled = isEnabled) {
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        stringResource(R.string.action_remove),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
             when {
-                item.isParsing -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                item.error != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                item.isParsing -> LinearProgressIndicator(
+                    Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 8.dp),
+                )
+                item.error != null -> Row(
+                    Modifier.fillMaxWidth().padding(end = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         engineText(item.error),
                         style = MaterialTheme.typography.bodySmall,
@@ -124,62 +117,89 @@ fun DraftCard(
                     }
                 }
                 else -> {
-                    if (hasFiles || sizeSummary != null || item.hasConflict) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (hasFiles) {
-                                AssistChip(
-                                    onClick = onSelectFiles,
-                                    enabled = isEnabled,
-                                    label = {
-                                        Text(
-                                            stringResource(
-                                                R.string.draft_files_selected,
-                                                item.files.count { it.isSelected },
-                                                item.files.size,
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
-                            Spacer(Modifier.weight(1f))
-                            if (item.hasConflict) {
-                                TooltipBox(
-                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                        TooltipAnchorPosition.Above,
-                                    ),
-                                    tooltip = { PlainTooltip { Text(stringResource(R.string.draft_conflict)) } },
-                                    state = rememberTooltipState(),
-                                ) {
-                                    Icon(
-                                        painterResource(R.drawable.ic_info),
-                                        contentDescription = stringResource(R.string.draft_conflict),
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                            }
-                            if (sizeSummary != null) {
-                                Text(
-                                    sizeSummary,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                    if (controls.isNotEmpty()) {
+                    val packChips = packUi?.draftCardChips
+                    if (hasFiles || controls.isNotEmpty() || packChips != null) {
                         DraftControls(
                             controls = controls,
                             isEnabled = isEnabled,
                             onSelect = onSelectControl,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
+                            leading = if (hasFiles) {
+                                {
+                                    AssistChip(
+                                        onClick = onSelectFiles,
+                                        enabled = isEnabled,
+                                        label = {
+                                            Text(
+                                                stringResource(
+                                                    R.string.draft_files_selected,
+                                                    item.files.count { it.isSelected },
+                                                    item.files.size,
+                                                ),
+                                            )
+                                        },
+                                    )
+                                }
+                            } else null,
+                            trailing = packChips?.let { chips ->
+                                { chips(item, draftId, isEnabled, onOpenOptions, onPackAction) }
+                            },
                         )
                     }
-                    packUi?.draftCardExtra?.invoke(item, draftId, isEnabled, onOpenOptions, onPackAction)
+                    packUi?.draftCardExtra?.let { extra ->
+                        Box(Modifier.fillMaxWidth().padding(end = 12.dp)) {
+                            extra(item, draftId, isEnabled, onOpenOptions, onPackAction)
+                        }
+                    }
+
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (sizeSummary != null) {
+                            Text(
+                                sizeSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (item.hasConflict) {
+                            if (sizeSummary != null) Spacer(Modifier.width(8.dp))
+                            TooltipBox(
+                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                    TooltipAnchorPosition.Above,
+                                ),
+                                tooltip = { PlainTooltip { Text(stringResource(R.string.draft_conflict)) } },
+                                state = rememberTooltipState(),
+                            ) {
+                                Icon(
+                                    painterResource(R.drawable.ic_info),
+                                    contentDescription = stringResource(R.string.draft_conflict),
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        IconButton(onClick = onRename, enabled = canInteract) {
+                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.task_detail_rename))
+                        }
+                        if (item.canEdit) {
+                            IconButton(onClick = onOpenOptions, enabled = canInteract) {
+                                Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.task_edit_options))
+                            }
+                        }
+                        if (isCategoryEnabled) {
+                            val catName = category?.let { engineText(it) } ?: stringResource(R.string.task_uncategorized)
+                            IconButton(onClick = onCategorize, enabled = isEnabled) {
+                                Icon(
+                                    painterResource(category?.let { categoryIconRes(it.icon) } ?: R.drawable.ic_file),
+                                    stringResource(R.string.task_category_action, catName),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

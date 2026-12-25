@@ -27,6 +27,7 @@ data class DraftProjection(
     val items: List<DraftItem> = emptyList(),
     val outputFolder: String = "",
     val subworkerCount: Int = 0,
+    val addError: TaskError? = null,
 )
 
 @Immutable

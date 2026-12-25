@@ -45,7 +45,7 @@ object BilibiliUi : PackUi {
         }
     }
 
-    override val draftCardExtra: PackDraftCardExtra = { item, draftId, isEnabled, _, onAction ->
+    override val draftCardChips: PackDraftCardExtra = { item, draftId, isEnabled, _, onAction ->
         DraftTrimChip(item.url, draftId, item.packFields, isEnabled, onAction)
     }
 

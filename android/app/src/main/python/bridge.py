@@ -31,6 +31,7 @@ class DraftAdapter:
     parseIds: list[str] = field(default_factory=list)
     probes: dict[tuple[str, str], asyncio.Task] = field(default_factory=dict)
     probeErrors: dict[tuple[str, str], dict] = field(default_factory=dict)
+    addError: dict | None = None
 
 
 def deletePermanently(path: Path) -> bool:
@@ -89,6 +90,7 @@ class Bridge:
         self._checksumTickWorkId: str | None = None
         self._pendingTasks: set[asyncio.Task] = set()
         self._editTasks: dict[str, asyncio.Task] = {}
+        self._confirmingDraftId: str | None = None
 
         cfg.load(f"{APP_DATA_DIR}/UserConfig.json")
 
@@ -127,7 +129,7 @@ class Bridge:
 
         taskDraft = TaskDraft(self._coroutineRunner, self._featureService, self._taskService.add)
         adapter = DraftAdapter(flowKey=flowKey, draft=taskDraft)
-        taskDraft.addFailed.connect(self._onTaskDraftRequested)
+        taskDraft.addFailed.connect(partial(self._onDraftAddFailed, draftId=draftId))
         taskDraft.parseSucceeded.connect(partial(self._onDraftParseSucceeded, draftId=draftId))
         taskDraft.itemsCleared.connect(partial(self._onDraftCleared, draftId=draftId))
         return adapter
@@ -217,8 +219,10 @@ class Bridge:
             emit = partial(self._emitDraft, draftId)
             for signal in (adapter.draft.itemsChanged, adapter.draft.itemsCleared):
                 signal.connect(emit)
-            for item in (cfg.downloadFolder, cfg.shouldUseLastFolder, cfg.lastOutputFolder, cfg.preBlockNum):
-                item.valueChanged.connect(emit)
+            cfg.preBlockNum.valueChanged.connect(emit)
+            onFolderChanged = partial(self._onDraftDefaultFolderChanged, draftId)
+            for item in (cfg.downloadFolder, cfg.shouldUseLastFolder, cfg.lastOutputFolder):
+                item.valueChanged.connect(onFolderChanged)
 
         self._updateService.changed.connect(self._onUpdateChanged)
         cfg.ignoredUpdateVersion.valueChanged.connect(lambda _: self._emitUpdate())
@@ -283,9 +287,33 @@ class Bridge:
         else:
             self._nameConflictQueue.cancel(taskId)
 
+    def _onDraftDefaultFolderChanged(self, draftId: str, *_args):
+        target = self._draftById(draftId)
+        if "outputFolder" not in target.options:
+            folder = currentOutputFolder()
+            for item in target.draft.items():
+                if item.task is not None:
+                    item.task.setOptions({"outputFolder": folder})
+            target.addError = None
+        self._emitDraft(draftId)
+
     def _onTaskDraftRequested(self, tasks, error, draftId: str = "main"):
-        self._draftById(draftId).draft.addParsedTasks(tasks)
-        self._emitNotice("draftTaken", count=len(tasks))
+        target = self._draftById(draftId)
+        if error is not None:
+            target.addError = error.toDict()
+        target.draft.addParsedTasks(tasks)
+        if error is not None:
+            self._emitNotice("addFailed", count=len(tasks), **error.toDict())
+        else:
+            self._emitNotice("draftTaken", count=len(tasks), name=tasks[0].name if len(tasks) == 1 else "")
+
+    def _onDraftAddFailed(self, tasks, error, draftId: str = "main"):
+        if self._confirmingDraftId == draftId:
+            target = self._draftById(draftId)
+            target.addError = error.toDict()
+            target.draft.addParsedTasks(tasks)
+            return
+        self._onTaskDraftRequested(tasks, error, "main")
 
     def _onExtensionUpdated(self, version: str):
         self._emitNotice("extensionUpdated", version=version)
@@ -628,6 +656,8 @@ class Bridge:
     def parse(self, urls: str, draftId: str = "main"):
         target = self._draftById(draftId)
         urlList = [u.strip() for u in urls.splitlines() if u.strip()]
+        if target.addError is not None and urlList != target.draft.urls():
+            target.addError = None
         target.draft.setUrls(urlList)
         active = set(target.draft.urls())
         self._clearProbes(target, keep=active)
@@ -738,11 +768,13 @@ class Bridge:
             self._coroutineRunner.cancel(parseId)
         target.parseIds.clear()
         target.names.clear()
+        target.addError = None
         self._clearProbes(target)
 
     def moveDraft(self, fromId: str = "overlay", toId: str = "main"):
         src, dst = self._draftById(fromId), self._draftById(toId)
         options = src.options.copy()
+        addError = src.addError
         resolved = [(item.task, item.categoryOverride) for item in src.draft.items() if item.task is not None]
         unresolved = [
             (item.url, src.names.get(item.url, ""), item.categoryOverride)
@@ -753,6 +785,8 @@ class Bridge:
             if not work.done()
         ]
         self.clearDraft(fromId)
+        if addError is not None:
+            dst.addError = addError
         if options:
             dst.options.update(options)
             dst.draft.setBaseOptions(dst.options)
@@ -811,18 +845,21 @@ class Bridge:
             "items": result,
             "outputFolder": str(target.options.get("outputFolder") or currentOutputFolder()),
             "subworkerCount": target.options.get("subworkerCount", cfg.preBlockNum.value),
+            "addError": target.addError,
         }
 
     def setDraftOutputFolder(self, folder, draftId: str = "main"):
         target = self._draftById(draftId)
         folder = Path(folder)
-        if target.options.get("outputFolder") == folder:
+        if target.options.get("outputFolder") == folder and target.addError is None:
             return
+        target.addError = None
         target.options["outputFolder"] = folder
         target.draft.setBaseOptions(target.options)
 
     def setDraft(self, draftId: str, url: str, action: str, *args):
         target = self._draftById(draftId)
+        target.addError = None
 
         def mutate(task):
             if action == "setName":
@@ -900,8 +937,10 @@ class Bridge:
         return options
 
     def applyDraftEdit(self, url: str, values: str, draftId: str = "main"):
+        target = self._draftById(draftId)
+        target.addError = None
         options = toTaskOptionPayload(json.loads(values))
-        self._draftById(draftId).draft.update(url, lambda task: task.setOptions(options))
+        target.draft.update(url, lambda task: task.setOptions(options))
 
     def setDraftSubworkerCount(self, count, draftId: str = "main"):
         target = self._draftById(draftId)
@@ -911,14 +950,23 @@ class Bridge:
         target.options["subworkerCount"] = count
         target.draft.setBaseOptions(target.options)
 
-    def confirmDraft(self, autoStart=True, draftId: str = "main") -> list[str]:
+    def confirmDraft(self, autoStart=True, draftId: str = "main", shouldNotify: bool = False) -> list[str]:
         target = self._draftById(draftId)
-        if target.draft.canConfirm():
-            target.draft.confirm(autoStart=autoStart)
+        hadError = target.addError is not None
+        target.addError = None
+        if not shouldNotify:
+            self._confirmingDraftId = draftId
+        try:
+            if target.draft.canConfirm():
+                target.draft.confirm(autoStart=autoStart)
+        finally:
+            self._confirmingDraftId = None
         remaining = target.draft.urls()
         if not remaining:
             target.options.clear()
             target.draft.setBaseOptions({})
+        elif hadError and target.addError is None:
+            self._emitDraft(draftId)
         return remaining
 
     def clearDraft(self, draftId: str = "main"):

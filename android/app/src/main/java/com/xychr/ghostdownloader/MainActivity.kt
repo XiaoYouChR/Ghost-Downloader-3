@@ -73,6 +73,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.xychr.ghostdownloader.bridge.bridge
 import com.xychr.ghostdownloader.model.NameConflict
+import com.xychr.ghostdownloader.model.Notice
 import com.xychr.ghostdownloader.model.PairRequest
 import com.xychr.ghostdownloader.service.Notices
 import com.xychr.ghostdownloader.ui.components.draft.DraftViewModel
@@ -356,6 +357,10 @@ private fun AppRoot(
     LaunchedEffect(notices, lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             notices.inApp.collect { notice ->
+                if (notice is Notice.DraftTaken || notice is Notice.AddFailed) {
+                    navigateTo(DESTINATION_DRAFT)
+                    return@collect
+                }
                 val message = context.noticeMessage(notice)
                 val result = snackbar.showSnackbar(message.text, message.action, withDismissAction = true)
                 if (result == SnackbarResult.ActionPerformed) message.destination?.let(navigateTo)

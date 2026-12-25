@@ -38,6 +38,12 @@ fun Context.noticeMessage(notice: Notice): NoticeMessage = when (notice) {
         DESTINATION_DRAFT,
     )
 
+    is Notice.AddFailed -> NoticeMessage(
+        getString(R.string.draft_add_failed) + "：" + engineText(notice.message, notice.params),
+        getString(R.string.notice_view),
+        DESTINATION_DRAFT,
+    )
+
     is Notice.ExtensionUpdated -> NoticeMessage(
         getString(R.string.notice_extension_updated, notice.version), null, null,
     )

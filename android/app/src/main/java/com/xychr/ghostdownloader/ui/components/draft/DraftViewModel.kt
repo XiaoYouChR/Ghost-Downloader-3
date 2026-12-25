@@ -26,6 +26,7 @@ data class DraftState(
     val items: List<DraftItem> = emptyList(),
     val isWorking: Boolean = false,
     val error: TaskError? = null,
+    val addError: TaskError? = null,
     val globalFolder: String = "",
     val subworkerCount: Int = 0,
     val hasLoaded: Boolean = false,
@@ -70,16 +71,23 @@ class DraftViewModel(
         if (!state.value.isWorking) {
             val currentLines = state.value.urls.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
             val parsedSet = parsedUrls.lineSequence().map(String::trim).filter(String::isNotEmpty).toSet()
-            val added = projection.items.map { it.url }.filter { it !in parsedSet && it !in currentLines }
-            if (added.isNotEmpty()) {
-                val hasUnparsed = currentLines.any { it !in parsedSet }
-                val nextUrls = (currentLines + added).joinToString("\n")
-                parsedUrls = (parsedSet + added).joinToString("\n")
+            val projectionUrls = projection.items.map { it.url }
+            val removed = parsedSet - projectionUrls.toSet()
+            val added = projectionUrls.filter { it !in parsedSet && it !in currentLines }
+            if (added.isNotEmpty() || removed.isNotEmpty()) {
+                val remaining = currentLines.filterNot { it in removed }
+                val hasUnparsed = remaining.any { it !in parsedSet }
+                val nextUrls = (remaining + added).joinToString("\n")
+                parsedUrls = projectionUrls.joinToString("\n")
                 if (!hasUnparsed) inputJob?.cancel()
                 mutableState.value = state.value.copy(urls = nextUrls)
             }
         }
-        var next = state.value.copy(items = projection.items, hasLoaded = true)
+        var next = state.value.copy(
+            items = projection.items,
+            addError = projection.addError,
+            hasLoaded = true,
+        )
         if (!isFolderEdited) {
             val engineFolder = projection.outputFolder.ifEmpty {
                 projection.items.firstOrNull { it.error == null && !it.isParsing }?.outputFolder.orEmpty()
@@ -108,6 +116,21 @@ class DraftViewModel(
         mutableState.value = state.value.copy(urls = next)
         inputJob?.cancel()
         inputJob = viewModelScope.launch { parseInput() }
+    }
+
+    fun remove(url: String) {
+        if (state.value.isWorking) return
+        val next = state.value.urls.lineSequence()
+            .map(String::trim)
+            .filter { it.isNotEmpty() && it != url }
+            .joinToString("\n")
+        isClearing = false
+        mutableState.value = state.value.copy(urls = next)
+        inputJob?.cancel()
+        inputJob = viewModelScope.launch {
+            send("parse", listOf(next, draftId))
+            parsedUrls = next
+        }
     }
 
     private suspend fun parseInput() {

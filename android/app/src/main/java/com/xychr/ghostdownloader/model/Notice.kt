@@ -44,7 +44,15 @@ sealed interface Notice {
 
     @Serializable
     @SerialName("draftTaken")
-    data class DraftTaken(val count: Int) : Notice
+    data class DraftTaken(val count: Int, val name: String = "") : Notice
+
+    @Serializable
+    @SerialName("addFailed")
+    data class AddFailed(
+        val count: Int,
+        val message: String,
+        val params: Map<String, String> = emptyMap(),
+    ) : Notice
 
     @Serializable
     @SerialName("extensionUpdated")

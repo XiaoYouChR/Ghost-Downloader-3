@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.xychr.ghostdownloader.MainActivity
 import com.xychr.ghostdownloader.R
 import com.xychr.ghostdownloader.i18n.engineText
+import com.xychr.ghostdownloader.model.NameConflict
 import com.xychr.ghostdownloader.model.Notice
 import com.xychr.ghostdownloader.model.PairRequest
 import com.xychr.ghostdownloader.ui.components.category.categoryIconRes
@@ -33,6 +34,8 @@ const val NOTIF_ID_DRAFT = 3
 const val NOTIF_ID_DISK = 4
 const val NOTIF_ID_DONE_SUMMARY = 5
 const val NOTIF_ID_PARSE_FAILED = 6
+const val NOTIF_ID_ADD_FAILED = 7
+const val NOTIF_ID_NAME_CONFLICT = 8
 
 private const val GROUP_DONE = "done"
 
@@ -71,6 +74,7 @@ fun Context.send(notice: Notice) {
         is Notice.TaskEditFailed -> notifications.notify(taskNoticeId(notice.taskId), buildEditFailed(notice))
         is Notice.DiskSpace -> notifications.notify(NOTIF_ID_DISK, buildDiskSpace(notice))
         is Notice.DraftTaken -> notifications.notify(NOTIF_ID_DRAFT, buildDraftTaken(notice))
+        is Notice.AddFailed -> notifications.notify(NOTIF_ID_ADD_FAILED, buildAddFailed(notice))
         is Notice.ParseFailed -> notifications.notify(NOTIF_ID_PARSE_FAILED, buildParseFailed(notice))
         is Notice.ExtensionUpdated,
         is Notice.RestartRequired,
@@ -88,6 +92,18 @@ fun Context.sendPair(pair: PairRequest?) {
         return
     }
     if (notifications.areNotificationsEnabled()) notifications.notify(NOTIF_ID_PAIR, buildPair(pair))
+}
+
+@SuppressLint("MissingPermission")
+fun Context.sendNameConflict(conflict: NameConflict?) {
+    val notifications = NotificationManagerCompat.from(this)
+    if (conflict == null) {
+        notifications.cancel(NOTIF_ID_NAME_CONFLICT)
+        return
+    }
+    if (notifications.areNotificationsEnabled()) {
+        notifications.notify(NOTIF_ID_NAME_CONFLICT, buildNameConflict(conflict))
+    }
 }
 
 private fun Context.buildCompleted(notice: Notice.TaskCompleted): Notification {
@@ -164,12 +180,39 @@ private fun Context.buildDiskSpace(notice: Notice.DiskSpace): Notification =
         .setAutoCancel(true)
         .build()
 
-private fun Context.buildDraftTaken(notice: Notice.DraftTaken): Notification =
-    base(CHANNEL_CONFIRM)
+private fun Context.buildDraftTaken(notice: Notice.DraftTaken): Notification {
+    val body = if (notice.count == 1 && notice.name.isNotEmpty()) notice.name
+    else resources.getQuantityString(R.plurals.notice_draft_taken_desc, notice.count, notice.count)
+    return base(CHANNEL_CONFIRM)
         .setContentTitle(getString(R.string.notice_draft_taken))
-        .setContentText(resources.getQuantityString(R.plurals.notice_draft_taken_desc, notice.count, notice.count))
+        .setContentText(body)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setContentIntent(openApp(DESTINATION_DRAFT))
+        .addAction(0, getString(R.string.draft_start), confirmDraftAction(this))
+        .setAutoCancel(true)
+        .build()
+}
+
+private fun Context.buildAddFailed(notice: Notice.AddFailed): Notification {
+    val reason = engineText(notice.message, notice.params)
+    return base(CHANNEL_PROBLEM)
+        .setContentTitle(getString(R.string.draft_add_failed))
+        .setContentText(reason)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setContentIntent(openApp(DESTINATION_DRAFT))
+        .setAutoCancel(true)
+        .build()
+}
+
+private fun Context.buildNameConflict(conflict: NameConflict): Notification =
+    base(CHANNEL_CONFIRM)
+        .setContentTitle(getString(R.string.notice_name_conflict))
+        .setContentText(getString(R.string.name_conflict_title, conflict.name))
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setContentIntent(openApp())
+        .addAction(0, getString(R.string.name_conflict_keep_both), nameConflictAction(this, conflict.taskId, "keepBoth"))
+        .addAction(0, getString(R.string.name_conflict_overwrite), nameConflictAction(this, conflict.taskId, "overwrite"))
         .setAutoCancel(true)
         .build()
 
