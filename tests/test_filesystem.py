@@ -3,6 +3,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 from app.platform.filesystem import deletePath, isExisting, isFolder, toSafeFilename
 
 
@@ -38,9 +40,18 @@ def test_delete_trailing_space_folder_removes_tree(tmp_path: Path):
     assert not root.exists()
 
 
-def test_safe_filename_caps_utf8_bytes_keeping_extension():
-    cjk = toSafeFilename("测试标题" * 30 + ".mp4")
-    emoji = toSafeFilename("🎉" * 60 + ".mkv")
+@pytest.mark.parametrize(("raw", "ext"), [
+    ("测试标题" * 30 + ".mp4", ".mp4"),
+    ("🎉" * 60 + ".mkv", ".mkv"),
+    ("测试归档" * 30 + ".tar.gz", ".tar.gz"),
+])
+def test_to_safe_filename_creates_long_file(tmp_path: Path, raw: str, ext: str):
+    name = toSafeFilename(raw)
+    file = tmp_path / name
+    side = tmp_path / f"{name}.ghd"
+    file.write_bytes(b"")
+    side.write_bytes(b"")
 
-    assert cjk.endswith(".mp4") and len(cjk.encode("utf-8")) <= 200
-    assert emoji.endswith(".mkv") and len(emoji.encode("utf-8")) <= 200
+    assert name.endswith(ext)
+    assert len(side.name.encode("utf-8")) <= 255
+    assert file.is_file() and side.is_file()

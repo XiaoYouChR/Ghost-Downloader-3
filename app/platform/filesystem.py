@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 INVALID_FILENAME_PATTERN = re.compile(r'[\x00-\x1f\x7f<>:"/\\|?*]+')
+COMPOUND_EXT_TAILS = {"bz", "bz2", "gz", "lzma", "lzo", "xz", "z", "zst"}
 WINDOWS_RESERVED_FILENAMES = {
     "CON", "PRN", "AUX", "NUL",
     *(f"COM{i}" for i in range(1, 10)),
@@ -33,45 +34,39 @@ def isFolder(path: str | PathLike[str]) -> bool:
         return False
 
 
-def truncateUtf8(text: str, maxBytes: int) -> str:
-    encoded = text.encode("utf-8")
-    if len(encoded) <= maxBytes:
-        return text
-    return encoded[:maxBytes].decode("utf-8", "ignore")
-
-
-def toSafeFilename(name: str, fallback: str = "file", maxLength: int = 200) -> str:
-    candidate = str(name or "")
-    candidate = INVALID_FILENAME_PATTERN.sub("_", candidate).strip().rstrip(". ")
-
-    if not candidate or candidate in {".", ".."}:
+def toSafeFilename(name: str, fallback: str = "file", maxBytes: int = 200) -> str:
+    candidate = INVALID_FILENAME_PATTERN.sub("_", str(name or "")).strip().rstrip(". ")
+    if not candidate:
         return fallback
 
     root, _, _ = candidate.partition(".")
     if root.upper() in WINDOWS_RESERVED_FILENAMES:
         candidate = f"_{candidate}"
 
-    if 0 < maxLength < len(candidate.encode("utf-8")):
-        stem, dot, suffix = candidate.rpartition(".")
-        suffixBytes = len((dot + suffix).encode("utf-8"))
-        if stem and dot and suffixBytes < maxLength:
-            kept = truncateUtf8(stem, maxLength - suffixBytes).rstrip(". ")
-            candidate = f"{kept}{dot}{suffix}" if kept else truncateUtf8(candidate, maxLength).rstrip(". ")
-        else:
-            candidate = truncateUtf8(candidate, maxLength).rstrip(". ")
-        if not candidate or candidate in {".", ".."}:
-            return fallback
+    if maxBytes > 0 and len(candidate) * 4 > maxBytes:
+        encoded = candidate.encode("utf-8")
+        if len(encoded) > maxBytes:
+            _, ext = splitStemExt(candidate)
+            kept = ""
+            if ext:
+                extBytes = len(ext.encode("utf-8"))
+                if extBytes < maxBytes:
+                    kept = encoded[: maxBytes - extBytes].decode("utf-8", "ignore").rstrip(". ")
+            candidate = f"{kept}{ext}" if kept else encoded[:maxBytes].decode("utf-8", "ignore").rstrip(". ")
 
-    return candidate
+    return candidate or fallback
 
 
 def splitStemExt(name: str) -> tuple[str, str]:
-    m = re.search(r'\.[A-Za-z0-9]{1,4}\.(?:bz2?|gz|lzma|lzo|xz|z|zst)$', name, re.IGNORECASE)
-    if m:
-        return name[: m.start()], name[m.start():]
     dot = name.rfind(".")
     if dot <= 0:
         return name, ""
+    if name[dot + 1 :].lower() in COMPOUND_EXT_TAILS:
+        prev = name.rfind(".", 0, dot)
+        if prev > 0 and 1 <= dot - prev - 1 <= 4:
+            mid = name[prev + 1 : dot]
+            if mid.isascii() and mid.isalnum():
+                return name[:prev], name[prev:]
     return name[:dot], name[dot:]
 
 
