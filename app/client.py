@@ -3,12 +3,13 @@ from __future__ import annotations
 import re
 import sys
 from datetime import timedelta
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import certifi
 from loguru import logger
-from wreq import Client, Emulation, Http2Options, Proxy
+from wreq import CertStore, Client, Emulation, Http2Options, Proxy
 from wreq.dns import DnsOptions
 from wreq.emulation import Platform, Profile
 from wreq.http2 import PseudoId, PseudoOrder, SettingId, SettingsOrder, StreamDependency, StreamId
@@ -126,6 +127,12 @@ def matchIdentityPreset(host: str) -> dict | None:
     return None
 
 
+@cache
+def certStore() -> CertStore:
+    # wreq 内置的根证书跟着 wreq 发版才更新，eMudhra 私钥泄露（2026-10）时还信任被吊销的中间证书
+    return CertStore.from_pem_stack(Path(certifi.where()).read_bytes())
+
+
 def buildClient(
     *,
     emulation: tuple[Emulation, Http2Options | None] | None = ...,
@@ -140,9 +147,8 @@ def buildClient(
         emulation = toEmulation("")
     if shouldVerifySsl is None:
         shouldVerifySsl = cfg.shouldVerifySsl.value
-    # wreq 内置的根证书跟着 wreq 发版才更新，eMudhra 私钥泄露（2026-10）时还信任被吊销的中间证书
     config: ClientConfig = {
-        "tls_verify": Path(certifi.where()) if shouldVerifySsl else False,
+        "tls_verify": certStore() if shouldVerifySsl else False,
         "redirect": Policy.limited(10),
     }
     if cfg.shouldUseSystemDns.value:
