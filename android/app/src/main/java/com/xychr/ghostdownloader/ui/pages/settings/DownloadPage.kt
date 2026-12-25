@@ -80,16 +80,6 @@ fun DownloadPage(
                 checked = current.shouldRemoveMissingTasks,
                 onCheckedChange = { viewModel.set("shouldRemoveMissingTasks", it) },
             )
-            OptionsSettingRow(
-                title = stringResource(R.string.settings_external_task),
-                value = current.shouldDraftTakenDownload,
-                options = listOf(
-                    false to stringResource(R.string.settings_external_task_start),
-                    true to stringResource(R.string.settings_external_task_edit),
-                ),
-                onSelect = { viewModel.set("shouldDraftTakenDownload", it) },
-                description = stringResource(R.string.settings_external_task_desc),
-            )
         }
 
         SettingSection(title = stringResource(R.string.settings_download_speed)) {

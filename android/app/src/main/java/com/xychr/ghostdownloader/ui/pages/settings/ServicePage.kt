@@ -31,6 +31,7 @@ import com.xychr.ghostdownloader.ui.components.settings.ConfirmDialog
 import com.xychr.ghostdownloader.ui.components.settings.InfoSettingRow
 import com.xychr.ghostdownloader.ui.components.settings.LoadingRow
 import com.xychr.ghostdownloader.ui.components.settings.NumberSettingRow
+import com.xychr.ghostdownloader.ui.components.settings.OptionsSettingRow
 import com.xychr.ghostdownloader.ui.components.settings.SettingSection
 import com.xychr.ghostdownloader.ui.components.settings.SettingsScaffold
 import com.xychr.ghostdownloader.ui.components.settings.SwitchSettingRow
@@ -64,6 +65,19 @@ fun ServicePage(
             remember { bridge.observe<ListenState>("aria2Rpc") }
                 .collectAsStateWithLifecycle(ListenState()).value
         } else null
+
+        SettingSection {
+            OptionsSettingRow(
+                title = stringResource(R.string.settings_external_task),
+                value = current.shouldDraftTakenDownload,
+                options = listOf(
+                    false to stringResource(R.string.settings_external_task_start),
+                    true to stringResource(R.string.settings_external_task_edit),
+                ),
+                onSelect = { viewModel.set("shouldDraftTakenDownload", it) },
+                description = stringResource(R.string.settings_external_task_desc),
+            )
+        }
 
         SettingSection(title = stringResource(R.string.settings_browser_extension)) {
             SwitchSettingRow(

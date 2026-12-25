@@ -40,7 +40,6 @@ val settingsIndex: List<SearchableItem> by lazy { buildList {
             R.string.settings_name_conflict to null,
             R.string.settings_preserve_modified to R.string.settings_preserve_modified_desc,
             R.string.settings_remove_missing_tasks to R.string.settings_remove_missing_tasks_desc,
-            R.string.settings_external_task to R.string.settings_external_task_desc,
             R.string.settings_max_task_num to null,
             R.string.settings_pre_block_num to null,
             R.string.settings_auto_speed_up to R.string.settings_auto_speed_up_desc,
@@ -64,6 +63,7 @@ val settingsIndex: List<SearchableItem> by lazy { buildList {
     section(
         R.string.settings_section_local_service, ServiceSettingsRoute,
         listOf(
+            R.string.settings_external_task to R.string.settings_external_task_desc,
             R.string.settings_browser_extension to R.string.settings_browser_extension_desc,
             R.string.settings_browser_auto_port to R.string.settings_browser_auto_port_desc,
             R.string.settings_browser_port to null,
