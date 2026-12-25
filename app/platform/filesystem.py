@@ -33,6 +33,13 @@ def isFolder(path: str | PathLike[str]) -> bool:
         return False
 
 
+def truncateUtf8(text: str, maxBytes: int) -> str:
+    encoded = text.encode("utf-8")
+    if len(encoded) <= maxBytes:
+        return text
+    return encoded[:maxBytes].decode("utf-8", "ignore")
+
+
 def toSafeFilename(name: str, fallback: str = "file", maxLength: int = 200) -> str:
     candidate = str(name or "")
     candidate = INVALID_FILENAME_PATTERN.sub("_", candidate).strip().rstrip(". ")
@@ -44,13 +51,16 @@ def toSafeFilename(name: str, fallback: str = "file", maxLength: int = 200) -> s
     if root.upper() in WINDOWS_RESERVED_FILENAMES:
         candidate = f"_{candidate}"
 
-    if 0 < maxLength < len(candidate):
+    if 0 < maxLength < len(candidate.encode("utf-8")):
         stem, dot, suffix = candidate.rpartition(".")
-        if stem and dot:
-            keep = maxLength - len(dot + suffix)
-            candidate = f"{stem[:max(1, keep)]}{dot}{suffix}" if keep > 0 else candidate[:maxLength]
+        suffixBytes = len((dot + suffix).encode("utf-8"))
+        if stem and dot and suffixBytes < maxLength:
+            kept = truncateUtf8(stem, maxLength - suffixBytes).rstrip(". ")
+            candidate = f"{kept}{dot}{suffix}" if kept else truncateUtf8(candidate, maxLength).rstrip(". ")
         else:
-            candidate = candidate[:maxLength]
+            candidate = truncateUtf8(candidate, maxLength).rstrip(". ")
+        if not candidate or candidate in {".", ".."}:
+            return fallback
 
     return candidate
 

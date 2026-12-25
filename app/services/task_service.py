@@ -146,6 +146,7 @@ class TaskStore:
                 created.append(path)
                 deletePath(Path(f"{path}.ghd"))
         except OSError as e:
+            logger.warning("无法写入文件夹 {}: {}", task.outputFolder, e)
             for path in created:
                 deletePath(path)
             raise TaskError("无法写入文件夹 {folder}：{reason}",

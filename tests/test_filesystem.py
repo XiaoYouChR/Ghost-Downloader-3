@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from app.platform.filesystem import deletePath, isExisting, isFolder
+from app.platform.filesystem import deletePath, isExisting, isFolder, toSafeFilename
 
 
 def test_probe_unreadable_path_as_missing(tmp_path: Path):
@@ -36,3 +36,11 @@ def test_delete_trailing_space_folder_removes_tree(tmp_path: Path):
 
     deletePath(root)
     assert not root.exists()
+
+
+def test_safe_filename_caps_utf8_bytes_keeping_extension():
+    cjk = toSafeFilename("测试标题" * 30 + ".mp4")
+    emoji = toSafeFilename("🎉" * 60 + ".mkv")
+
+    assert cjk.endswith(".mp4") and len(cjk.encode("utf-8")) <= 200
+    assert emoji.endswith(".mkv") and len(emoji.encode("utf-8")) <= 200
