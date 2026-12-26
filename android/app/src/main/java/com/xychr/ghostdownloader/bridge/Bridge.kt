@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 
 @JvmInline
@@ -26,7 +27,12 @@ class Bridge(
     private val call: suspend (String, Array<out Any?>) -> String?,
     @PublishedApi internal val flows: BridgeFlows,
 ) {
-    @PublishedApi internal val json = Json { ignoreUnknownKeys = true }
+    @OptIn(ExperimentalSerializationApi::class)
+    @PublishedApi internal val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        explicitNulls = false
+    }
 
     @PublishedApi internal suspend fun request(name: String, vararg args: Any?): String? {
         val unwrapped = Array(args.size) { i -> val a = args[i]; if (a is Encoded) a.value else a }
