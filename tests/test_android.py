@@ -23,8 +23,13 @@ desktopCfg = importlib.import_module("app.config.cfg")
 # 主题与语言在 Android 走 SharedPreferences（见 android/CLAUDE.md「Config 按消费者分路」）
 DESKTOP_ONLY = {
     ("Browser", "UrlSchemeRegistered"),
+    ("FeaturePack", "DisabledPacks"),
     ("GeneralDownload", "HistoryDownloadFolder"),
     ("GeneralDownload", "RecentFolders"),
+    ("Market", "AutoUpdate"),
+    ("Market", "Registries"),
+    ("Market", "ShowInNav"),
+    ("Market", "UseGitHubMirror"),
     ("Notice", "TaskPopupPlace"),
     ("Notice", "SoundEnabled"),
     ("Notice", "Style"),

@@ -130,9 +130,7 @@ class StringListValidator(ConfigValidator):
         return isinstance(value, list) and all(isinstance(i, str) for i in value)
 
     def correct(self, value) -> list:
-        if not isinstance(value, list):
-            return []
-        return [i for i in value if isinstance(i, str)]
+        return [i for i in value if isinstance(i, str)] if isinstance(value, list) else []
 
 
 class CategoryListValidator(ConfigValidator):
@@ -190,9 +188,7 @@ class IdentityPresetListValidator(ConfigValidator):
         return isinstance(value, list) and all(self._isValidPreset(item) for item in value)
 
     def correct(self, value) -> list:
-        if not isinstance(value, list):
-            return []
-        return [item for item in value if self._isValidPreset(item)]
+        return [item for item in value if self._isValidPreset(item)] if isinstance(value, list) else []
 
 
 class HeadersValidator(ConfigValidator):
@@ -220,6 +216,23 @@ class HeadersPresetListValidator(ConfigValidator):
     def correct(self, value) -> list:
         presets = [i for i in value if self._isValid(i)] if isinstance(value, list) else []
         return presets or [{"name": N("Presets", "默认"), "headers": dict(BASE_HEADERS)}]
+
+
+class MarketRegistryListValidator(ConfigValidator):
+    def _isValid(self, item) -> bool:
+        return (
+            isinstance(item, dict)
+            and isinstance(item.get("id"), str) and bool(item["id"])
+            and isinstance(item.get("isEnabled", True), bool)
+            and isinstance(item.get("name", ""), str)
+            and isinstance(item.get("url", ""), str)
+        )
+
+    def validate(self, value) -> bool:
+        return isinstance(value, list) and all(self._isValid(item) for item in value)
+
+    def correct(self, value) -> list:
+        return [item for item in value if self._isValid(item)] if isinstance(value, list) else []
 
 
 class Config(QConfig):
@@ -357,6 +370,16 @@ class Config(QConfig):
           "userAgent": "pan.baidu.com", "hosts": ["*.pcs.baidu.com"],
           "isEnabled": True}],
         IdentityPresetListValidator(), JsonConfigSerializer(list, list),
+    )
+
+    # 功能包与市场
+    disabledPacks = ConfigItem("FeaturePack", "DisabledPacks", [], StringListValidator())
+    showMarketInNav = ConfigItem("Market", "ShowInNav", True, BoolValidator())
+    autoUpdateMarketPacks = ConfigItem("Market", "AutoUpdate", False, BoolValidator())
+    useMarketGitHubMirror = ConfigItem("Market", "UseGitHubMirror", True, BoolValidator())
+    marketRegistries = ConfigItem(
+        "Market", "Registries", [],
+        MarketRegistryListValidator(), JsonConfigSerializer(list, list),
     )
 
     def set(self, item, value, save=True, copy=True):

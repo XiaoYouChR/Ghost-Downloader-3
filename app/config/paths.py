@@ -21,15 +21,11 @@ EXECUTABLE_DIR = (
 
 APP_DIR = EXECUTABLE_DIR.parent.parent if sys.platform == "darwin" else EXECUTABLE_DIR
 
-APP_DATA_DIR = (
-    EXECUTABLE_DIR / "GhostDownloader"
-    if (EXECUTABLE_DIR / "GhostDownloader").is_dir()
-    else Path(QStandardPaths.writableLocation(
-        QStandardPaths.StandardLocation.GenericDataLocation
-    )) / "GhostDownloader"
-)
-
 PORTABLE_DIR = EXECUTABLE_DIR / "GhostDownloader"
+USER_DATA_DIR = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.GenericDataLocation
+)) / "GhostDownloader"
+APP_DATA_DIR = PORTABLE_DIR if PORTABLE_DIR.is_dir() else USER_DATA_DIR
 
 SEED_FEATURES_DIR = EXECUTABLE_DIR / "features"
 FEATURES_DIR = (
@@ -37,9 +33,8 @@ FEATURES_DIR = (
     if "__compiled__" not in globals()
     else APP_DATA_DIR / "features"
 )
-USER_DATA_DIR = Path(QStandardPaths.writableLocation(
-    QStandardPaths.StandardLocation.GenericDataLocation
-)) / "GhostDownloader"
+MARKET_FEATURES_DIR = APP_DATA_DIR / "market_features"
+MARKET_CACHE_DIR = APP_DATA_DIR / "cache" / "market"
 
 DOWNLOAD_DIR = Path(QStandardPaths.writableLocation(
     QStandardPaths.StandardLocation.DownloadLocation

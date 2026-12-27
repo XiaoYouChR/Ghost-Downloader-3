@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from app.config.cfg import cfg
+from app.config.paths import APP_DATA_DIR
 from app.models.task import Task, TaskFile, TaskStatus
-from tests.conftest import FakeStep
+from tests.conftest import FakeSeedingTask, FakeStep
 from tests.helpers import waitUntil
 
 
@@ -400,3 +402,37 @@ async def test_resume_waiting_task_keeps_running_ahead(engine, startEngine):
     assert restarted.taskService.taskById(second.taskId).status == TaskStatus.RUNNING
     assert restarted.taskService.taskById(first.taskId).status == TaskStatus.WAITING
     assert restarted.taskService.waitingOrder() == [first.taskId]
+
+
+async def test_resume_preserves_unknown_pack_task_records_on_flush(startEngine):
+    known = buildTask("known.zip")
+    unknownTaskLine = json.dumps({
+        "type": "missing_pack.task.MissingTask", "taskId": "tsk_missing_task",
+        "name": "secret.bin", "url": "http://example.com/secret.bin",
+        "packId": "missing", "status": "PAUSED", "customToken": "keep-me", "steps": [],
+    }, ensure_ascii=False)
+    unknownStepLine = json.dumps({
+        "taskId": "tsk_missing_step", "name": "step.bin", "url": "http://example.com/step.bin",
+        "packId": "missing", "status": "PAUSED",
+        "steps": [{"stepIndex": 0, "type": "missing_pack.task.MissingStep", "extra": 42}],
+    }, ensure_ascii=False)
+    legacyBareLine = json.dumps({
+        "type": "FakeSeedingTask", "taskId": "tsk_legacy_bare", "name": "legacy.bin",
+        "url": "http://test/legacy.bin", "packId": "test", "status": "PAUSED", "steps": [],
+    }, ensure_ascii=False)
+
+    tasksFile = APP_DATA_DIR / "tasks.jsonl"
+    tasksFile.write_text(
+        "\n".join([json.dumps(known.toDict(), ensure_ascii=False), unknownTaskLine, unknownStepLine, legacyBareLine]) + "\n",
+        encoding="utf-8",
+    )
+
+    restarted = startEngine()
+    assert {t.taskId for t in restarted.taskService.tasks} == {known.taskId, "tsk_legacy_bare"}
+    assert isinstance(restarted.taskService.taskById("tsk_legacy_bare"), FakeSeedingTask)
+
+    restarted.taskService.add(buildTask("second.zip"), autoStart=False)
+    restarted.taskService.flush()
+
+    savedLines = tasksFile.read_text(encoding="utf-8").splitlines()
+    assert unknownTaskLine in savedLines and unknownStepLine in savedLines

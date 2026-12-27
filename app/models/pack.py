@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
-
 from app.config.cfg import cfg, ConfigItem
 from app.install import deleteInstalled
 from app.platform.filesystem import findExecutable
@@ -97,24 +96,16 @@ class PackConfig:
         return []
 
     def isFileAssociationEnabled(self) -> bool:
-        if self.associateFileTypes is not None:
-            return self.associateFileTypes.value
-        return True
+        return self.associateFileTypes.value if self.associateFileTypes is not None else True
 
     def isUriSchemeAssociationEnabled(self) -> bool:
-        if self.associateUriSchemes is not None:
-            return self.associateUriSchemes.value
-        return True
+        return self.associateUriSchemes.value if self.associateUriSchemes is not None else True
 
     def fileAssociationToggle(self) -> SignalInstance | None:
-        if self.associateFileTypes is not None:
-            return self.associateFileTypes.valueChanged
-        return None
+        return self.associateFileTypes.valueChanged if self.associateFileTypes is not None else None
 
     def uriSchemeAssociationToggle(self) -> SignalInstance | None:
-        if self.associateUriSchemes is not None:
-            return self.associateUriSchemes.valueChanged
-        return None
+        return self.associateUriSchemes.valueChanged if self.associateUriSchemes is not None else None
 
     def tr(self, text: str) -> str:
         from PySide6.QtCore import QCoreApplication
@@ -205,19 +196,53 @@ class PackManifest:
     className: str
     entryPath: Path
     folder: Path
-    dependencies: tuple[str, ...]
-    version: str
-    gdMinVersion: str
+    dependencies: tuple[str, ...] = ()
+    version: str = ""
+    gdMinVersion: str = ""
+    label: str = ""
+    author: str = ""
+    summary: str = ""
+    tags: tuple[str, ...] = ()
+    homepage: str = ""
+    icon: str = ""
+
+    @classmethod
+    def build(
+        cls,
+        section: dict,
+        *,
+        name: str,
+        className: str,
+        entryPath: Path,
+        folder: Path,
+        dependencies: tuple[str, ...],
+    ) -> PackManifest:
+        rawTags = section.get("tags")
+        return cls(
+            name=name,
+            className=className,
+            entryPath=entryPath,
+            folder=folder,
+            dependencies=dependencies,
+            version=v if isinstance(v := section.get("version"), str) else "",
+            gdMinVersion=v if isinstance(v := section.get("gdMinVersion"), str) else "",
+            label=v if isinstance(v := section.get("name"), str) else "",
+            author=v if isinstance(v := section.get("author"), str) else "",
+            summary=v if isinstance(v := section.get("summary"), str) else "",
+            tags=tuple(t for t in rawTags if isinstance(t, str) and t) if isinstance(rawTags, list) else (),
+            homepage=v if isinstance(v := section.get("homepage"), str) else "",
+            icon=v if isinstance(v := section.get("icon"), str) else "",
+        )
 
     @classmethod
     def fromDir(cls, packDir: Path) -> PackManifest | None:
         manifestPath = packDir / "manifest.toml"
-        if not manifestPath.exists():
+        try:
+            with open(manifestPath, "rb") as f:
+                raw = tomllib.load(f)
+        except FileNotFoundError:
             logger.warning("FeaturePack 缺少 manifest.toml: {}", packDir)
             return None
-
-        try:
-            raw = tomllib.loads(manifestPath.read_text(encoding="utf-8"))
         except Exception as e:
             logger.warning("无法读取 manifest {}: {}", manifestPath, repr(e))
             return None
@@ -245,28 +270,17 @@ class PackManifest:
             return None
 
         deps = packSection.get("dependencies", [])
-        if not isinstance(deps, list) or any(
-            not isinstance(d, str) or not d for d in deps
-        ):
+        if not isinstance(deps, list) or any(not isinstance(d, str) or not d for d in deps):
             logger.warning("manifest dependencies 无效: {}", manifestPath)
             return None
 
-        version = packSection.get("version", "")
-        if not isinstance(version, str):
-            version = ""
-
-        gdMinVersion = packSection.get("gdMinVersion", "")
-        if not isinstance(gdMinVersion, str):
-            gdMinVersion = ""
-
-        return cls(
+        return cls.build(
+            packSection,
             name=packDir.name,
             className=className,
             entryPath=entryPath,
             folder=packDir,
             dependencies=tuple(deps),
-            version=version,
-            gdMinVersion=gdMinVersion,
         )
 
 

@@ -4,11 +4,10 @@ import asyncio
 import json
 import sys
 from pathlib import Path
-from shutil import disk_usage
+from shutil import disk_usage, move
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from shutil import move
 
 from loguru import logger
 
@@ -16,7 +15,7 @@ from app.config.cfg import cfg, saveLastOutputFolder
 from app.config.paths import APP_DATA_DIR
 from app.platform.filesystem import deletePath, isExisting, splitStemExt
 from app.checksum import toChecksum
-from app.models.task import Task, TaskError, TaskOptions, TaskStatus, deletePlaceholder
+from app.models.task import Task, TaskError, TaskOptions, TaskStatus, TaskStep, deletePlaceholder
 from app.signal import Signal
 from typing import TYPE_CHECKING
 
@@ -55,6 +54,7 @@ class Placeholders:
 class TaskStore:
     def __init__(self, deleteRecoverably: Callable[[Path], bool]):
         self._tasks: dict[str, Task] = {}
+        self._deferredLines: list[str] = []
         self._loaded = False
         self._path = APP_DATA_DIR / "tasks.jsonl"
         self._deleteRecoverably = deleteRecoverably
@@ -186,6 +186,7 @@ class TaskStore:
                 lines.append(json.dumps(task.toDict(), ensure_ascii=False) + "\n")
             except Exception as e:
                 logger.opt(exception=e).error("failed to serialize task {}", task.taskId)
+        lines.extend(self._deferredLines)
 
         tempFile = self._path.with_name(self._path.name + ".tmp")
         try:
@@ -197,11 +198,14 @@ class TaskStore:
             logger.opt(exception=e).error("failed to write tasks.jsonl")
 
     def loadSaved(self) -> list[Task]:
-
         tasks: list[Task] = []
+        self._deferredLines.clear()
         if not self._path.exists():
             self._loaded = True
             return tasks
+
+        knownTaskTypes = set(Task._registry) | {c.__name__ for c in Task._registry.values()}
+        knownStepTypes = set(TaskStep._registry) | {c.__name__ for c in TaskStep._registry.values()}
 
         with open(self._path, "r", encoding="utf-8") as f:
             for line in f:
@@ -209,7 +213,16 @@ class TaskStore:
                 if not line:
                     continue
                 try:
-                    task = Task.fromDict(json.loads(line))
+                    raw = json.loads(line)
+                    if isinstance(raw, dict):
+                        taskType = raw.get("type")
+                        if (isinstance(taskType, str) and taskType not in knownTaskTypes) or any(
+                            isinstance(step, dict) and isinstance(t := step.get("type"), str) and t not in knownStepTypes
+                            for step in (raw.get("steps") or ())
+                        ):
+                            self._deferredLines.append(line + "\n")
+                            continue
+                    task = Task.fromDict(raw)
                     self._tasks[task.taskId] = task
                     self._setPlaceholders(task)
                     tasks.append(task)
@@ -471,7 +484,6 @@ class TaskService:
         self._flushSoon()
 
     def updateSelection(self, task: Task, selectedIndexes: set[int]) -> None:
-
         selectedSet = set(selectedIndexes)
         wasCompleted = task.status == TaskStatus.COMPLETED
 
@@ -588,7 +600,6 @@ class TaskService:
         self._pump()
 
     def _dispatch(self, task: Task) -> None:
-
         task.setStatus(TaskStatus.RUNNING)
         workId = self._coroutineRunner.submit(
             task.run(self._speedMeter.addSpeed, self._speedMeter.waitForSpeedLimit),

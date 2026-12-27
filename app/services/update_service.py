@@ -76,18 +76,6 @@ async def extractDmg(dmgPath: Path, targetDir: Path) -> None:
         shutil.rmtree(mountPoint, ignore_errors=True)
 
 
-def installPendingPacks(featuresDir: Path) -> None:
-    if not featuresDir.exists():
-        return
-    for pending in featuresDir.glob("*_pending"):
-        packId = pending.name.removesuffix("_pending")
-        target = featuresDir / packId
-        if target.exists():
-            shutil.rmtree(target)
-        pending.rename(target)
-        logger.info("已应用 Pack 更新: {}", packId)
-
-
 class UpdateState(IntEnum):
     IDLE = auto()
     CHECKING = auto()

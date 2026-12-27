@@ -11,12 +11,14 @@ from app.config.cfg import cfg
 from app.config.paths import FEATURES_DIR
 from app.models.task import TaskError, TaskOptions, toHost, toScheme
 from app.platform import file_association
-from app.loader import loadPacks
+from app.loader import discoverManifests, loadPacks, relatedPacks
 from app.models.pack import PackConfig
 
 if TYPE_CHECKING:
+    from collections.abc import Collection, Sequence
+    from pathlib import Path
     from app.models.pack import (
-        BinaryRuntime, FeaturePack, FileType, PackPage, PackServices, TaskParser, UriScheme,
+        BinaryRuntime, FeaturePack, FileType, PackManifest, PackPage, PackServices, TaskParser, UriScheme,
     )
     from app.models.task import Task
     from app.services.category_service import CategoryService
@@ -47,6 +49,7 @@ class FeatureService:
         self._coroutineRunner = coroutineRunner
         self._runtimeStatusService = runtimeStatusService
         self._packs: list[FeaturePack] = []
+        self._manifests: list[PackManifest] = []
         self._parsers: list[TaskParser] = []
         self._packByPackId: dict[str, FeaturePack] = {}
         self._pagePackMap: dict[type[PackPage], FeaturePack] = {}
@@ -56,8 +59,28 @@ class FeatureService:
     def packs(self) -> list[FeaturePack]:
         return self._packs
 
-    def load(self, services: PackServices | None = None) -> None:
-        packs = loadPacks(FEATURES_DIR, services)
+    def manifests(self) -> list[PackManifest]:
+        return list(self._manifests)
+
+    def isLoaded(self, name: str) -> bool:
+        return any(pack.manifest is not None and pack.manifest.name == name for pack in self._packs)
+
+    def dependentsOf(self, name: str) -> list[str]:
+        return relatedPacks(self._manifests, name, reverse=True)
+
+    def dependenciesOf(self, name: str) -> list[str]:
+        return relatedPacks(self._manifests, name)
+
+    def load(
+        self,
+        services: PackServices | None = None,
+        *,
+        featuresDirs: Path | Sequence[Path] | None = None,
+        disabled: Collection[str] = (),
+    ) -> None:
+        dirs = (FEATURES_DIR,) if featuresDirs is None else featuresDirs
+        self._manifests = discoverManifests(dirs)
+        packs = loadPacks(dirs, services, disabled=disabled, manifests=self._manifests)
         # 先读配置再连接关联开关，读取时开关的变化不会触发注册
         PackConfig.load()
         for pack in packs:
@@ -76,6 +99,8 @@ class FeatureService:
     def register(self, pack: FeaturePack) -> None:
         self._packs.append(pack)
         self._packByPackId[pack.packId] = pack
+        if pack.manifest is not None and all(m.name != pack.manifest.name for m in self._manifests):
+            self._manifests.append(pack.manifest)
 
         pack.parse = self._parse
         pack.addTask = self._taskService.add
@@ -91,11 +116,9 @@ class FeatureService:
         if pack.config:
             pack.config.createRuntimeCard = self._createRuntimeCard
             pack.config.submit = self._coroutineRunner.submit
-            fileToggle = pack.config.fileAssociationToggle()
-            if fileToggle:
+            if fileToggle := pack.config.fileAssociationToggle():
                 fileToggle.connect(self._registerAssociations)
-            schemeToggle = pack.config.uriSchemeAssociationToggle()
-            if schemeToggle:
+            if schemeToggle := pack.config.uriSchemeAssociationToggle():
                 schemeToggle.connect(self._registerAssociations)
 
     async def parse(self, options: TaskOptions) -> Task:
@@ -186,35 +209,19 @@ class FeatureService:
         return pageClass(parent)
 
     def pages(self) -> list[type[PackPage]]:
-        result: list[type[PackPage]] = []
-        for pack in self._packs:
-            result.extend(pack.pages())
-        return result
+        return [page for pack in self._packs for page in pack.pages()]
 
     def settingGroups(self, parent: QWidget) -> list[CollapsibleSettingCardGroup]:
-        groups: list[CollapsibleSettingCardGroup] = []
-        for pack in self._packs:
-            if pack.config:
-                groups.extend(pack.config.settingGroups(parent))
-        return groups
+        return [g for pack in self._packs if pack.config for g in pack.config.settingGroups(parent)]
 
     def runtimes(self) -> list[BinaryRuntime]:
-        result: list[BinaryRuntime] = []
-        for pack in self._packs:
-            result.extend(pack.runtimes())
-        return result
+        return [rt for pack in self._packs for rt in pack.runtimes()]
 
     def fileTypes(self) -> list[FileType]:
-        types = []
-        for pack in self._packs:
-            types.extend(pack.fileTypes())
-        return types
+        return [ft for pack in self._packs for ft in pack.fileTypes()]
 
     def uriSchemes(self) -> list[UriScheme]:
-        schemes = []
-        for pack in self._packs:
-            schemes.extend(pack.uriSchemes())
-        return schemes
+        return [us for pack in self._packs for us in pack.uriSchemes()]
 
     def isFileAssociationEnabled(self) -> bool:
         return any(
