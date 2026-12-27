@@ -42,7 +42,7 @@ from app.view.components.markdown_viewer import (
     MarkdownViewer, decodeImageBytes, fetchImageBytes,
 )
 from app.view.components.scroll_area import FastScrollArea, PAGE_MARGIN, ScrollArea
-from app.view.components.setting_card_group import CollapsibleSettingCardGroup
+from app.view.components.setting_card_group import CollapsibleSettingCardGroup, LabelElideFilter
 from app.view.dialogs.pack_dialogs import (
     PackBadge, PackRiskDialog, RegistryDialog, SECONDARY_COLORS,
     addInsetSeparator, clearLayoutWidgets, createBareSwitch, createIconButton,
@@ -492,6 +492,9 @@ class MarketPackCard(CardWidget):
 
         self.iconWidget = PackIconWidget(size=40, parent=self)
         self.titleLabel = StrongBodyLabel(self.pack.name, self)
+        self.titleLabel.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+        self.titleLabel.setMinimumWidth(0)
+        self.titleLabel.installEventFilter(LabelElideFilter(self.titleLabel))
         self.versionBadge = PackBadge(f"v{self.pack.version}", "neutral", self)
         self.featuredBadge = PackBadge(QCoreApplication.translate("PackPage", "甄选"), "featured", self)
         self.featuredBadge.setVisible(self.pack.isFeatured)
@@ -677,6 +680,9 @@ class InstalledPackCard(InteractiveRow):
     def _initWidget(self) -> None:
         self.iconWidget = PackIconWidget(size=40, parent=self)
         self.titleLabel = StrongBodyLabel(self._displayName, self)
+        self.titleLabel.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+        self.titleLabel.setMinimumWidth(0)
+        self.titleLabel.installEventFilter(LabelElideFilter(self.titleLabel))
 
         self.versionBadge = PackBadge(f"v{self._manifest.version}" if self._manifest.version else "", "neutral", self)
         self.versionBadge.setVisible(bool(self._manifest.version))
