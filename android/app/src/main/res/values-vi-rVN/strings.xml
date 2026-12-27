@@ -68,6 +68,7 @@
     <string name="action_pause">Tạm dừng</string>
     <string name="action_resume">Tiếp tục</string>
     <string name="action_delete">Xóa</string>
+    <string name="action_remove">Xóa</string>
     <string name="notification_preparing">Đang chuẩn bị…</string>
     <string name="notification_downloading">%1$d tác vụ，%2$s</string>
     <string name="action_back">Quay lại</string>
@@ -288,6 +289,9 @@
     <string name="draft_control_more">%1$s +%2$d</string>
     <string name="draft_parse_failed">Phân tích thất bại %1$d mục</string>
     <string name="draft_count">%1$d tác vụ</string>
+    <string name="draft_add_failed">Thêm tác vụ thất bại</string>
+    <string name="draft_grant_storage">Cấp quyền</string>
+    <string name="draft_change_folder">Đổi thư mục</string>
     <string name="file_select_search">Tìm kiếm tệp</string>
     <string name="file_select_shown">Hiển thị %1$d/%2$d tệp</string>
     <string name="file_select_empty">Không có tệp phù hợp</string>
@@ -439,6 +443,7 @@
     <plurals name="notice_done_summary">
         <item quantity="other">Đã tải xong %1$d tệp</item>
     </plurals>
+    <string name="notice_name_conflict">Tệp có cùng tên đã tồn tại</string>
     <string name="name_conflict_title">Đã có \"%1$s\" trong thư mục tải xuống</string>
     <string name="name_conflict_existing_file">Tệp hiện có: %1$s · sửa đổi %2$s</string>
     <string name="name_conflict_existing_folder">Thư mục hiện có · sửa đổi %1$s</string>
