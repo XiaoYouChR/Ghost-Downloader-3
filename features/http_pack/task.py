@@ -114,6 +114,7 @@ class HttpTaskStep(TaskStep):
     filePath: str = ""
     isAccelerated: bool = False
     isFinishing: bool = field(default=False, init=False, repr=False)
+    isSingleSubworker: bool = False
     subworkers: list[HttpSubworker] = field(default_factory=list, repr=False)
 
     def rangeStep(self, start: int, end: int, path: Path) -> HttpTaskStep:
@@ -125,6 +126,7 @@ class HttpTaskStep(TaskStep):
             clientProfile=self.clientProfile,
             userAgent=self.userAgent,
             subworkerCount=1 if isSmall else self.subworkerCount,
+            isSingleSubworker=self.isSingleSubworker,
             canUseRangeRequests=True,
             httpByteOffset=start,
             fileSize=end - start,
@@ -148,7 +150,11 @@ class HttpTaskStep(TaskStep):
             self.clientProfile = options["clientProfile"]
         if "userAgent" in options:
             self.userAgent = options["userAgent"]
-        if "subworkerCount" in options:
+        if "isSingleSubworker" in options:
+            self.isSingleSubworker = options["isSingleSubworker"]
+        if self.isSingleSubworker:
+            self.subworkerCount = 1
+        elif "subworkerCount" in options:
             self.subworkerCount = options["subworkerCount"]
 
     @property
@@ -242,7 +248,7 @@ class HttpTaskStep(TaskStep):
                 future.cancel()
 
     def _reassignSubworker(self, callerSpeed: float) -> HttpSubworker | None:
-        if self.fileSize <= 0:
+        if self.isSingleSubworker or self.fileSize <= 0:
             return None
         if newSubworkers := self._splitSlowest(minSize=cfg.maxReassignSize.value * 1024):
             return newSubworkers[0]
@@ -265,7 +271,7 @@ class HttpTaskStep(TaskStep):
         return victim
 
     def _autoSpeedUp(self) -> None:
-        if self.isAccelerated or not cfg.autoSpeedUp.value:
+        if self.isSingleSubworker or self.isAccelerated or not cfg.autoSpeedUp.value:
             return
 
         self._speedHistory.append(self.speed)
@@ -535,7 +541,7 @@ class HttpTaskStep(TaskStep):
                                         else:
                                             raise Exception(f"服务器拒绝了范围请求，状态码：{status}")
                                     self._effectiveUrl = str(response.url)
-                                    if len(self.subworkers) == 1 and self.canUseRangeRequests:
+                                    if not self.isSingleSubworker and len(self.subworkers) == 1 and self.canUseRangeRequests:
                                         for newSw in self._splitSlowest(self.subworkerCount):
                                             self._startSubworker(newSw)
                                     async with response.stream() as streamer:
@@ -645,11 +651,15 @@ class HttpTaskStep(TaskStep):
                         try:
                             self._taskGroup = TaskGroup()
                             async with self._taskGroup:
-                                for subworker in list(self.subworkers):
-                                    self._startSubworker(subworker)
-                                if isResuming:
-                                    for newSw in self._splitSlowest(self.subworkerCount - len(self.subworkers) + 1):
-                                        self._startSubworker(newSw)
+                                if self.isSingleSubworker:
+                                    for subworker in self.subworkers:
+                                        await self._runSubworker(subworker, writer)
+                                else:
+                                    for subworker in list(self.subworkers):
+                                        self._startSubworker(subworker)
+                                    if isResuming:
+                                        for newSw in self._splitSlowest(self.subworkerCount - len(self.subworkers) + 1):
+                                            self._startSubworker(newSw)
                         finally:
                             if not supervisor.done():
                                 supervisor.cancel()
