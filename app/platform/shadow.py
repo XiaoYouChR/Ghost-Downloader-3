@@ -166,33 +166,34 @@ class RegistryListener(Structure):
     _fields_ = [("global_", GlobalListener), ("global_remove", GlobalRemoveListener)]
 
 
+def buildInterface(storage: list, name: bytes, version: int, methods: list[tuple[bytes, bytes, list]]) -> WlInterface:
+    messages = (WlMessage * len(methods))()
+    storage.append(messages)
+    for message, (methodName, signature, types) in zip(messages, methods):
+        typeArray = (c_void_p * max(len(types), 1))(*types)
+        storage.append(typeArray)
+        message.name, message.signature, message.types = methodName, signature, typeArray
+    return WlInterface(name, version, len(methods), messages, 0, None)
+
+
 # 协议定义见 https://invent.kde.org/libraries/plasma-wayland-protocols/-/blob/master/src/protocols/shadow.xml
 class Protocol:
     def __init__(self, wayland: CDLL):
         surfaceInterface = addressof(WlInterface.in_dll(wayland, "wl_surface_interface"))
         bufferInterface = addressof(WlInterface.in_dll(wayland, "wl_buffer_interface"))
         self._arrays = []  # 代理存活期间不能释放这些结构
-        self.shadow = self._buildInterface(b"org_kde_kwin_shadow", 2, [
+        self.shadow = buildInterface(self._arrays, b"org_kde_kwin_shadow", 2, [
             (b"commit", b"", []),
             *[(b"attach_" + side, b"o", [bufferInterface]) for side in (
                 b"left", b"top_left", b"top", b"top_right", b"right", b"bottom_right", b"bottom", b"bottom_left")],
             *[(b"set_" + side + b"_offset", b"f", [None]) for side in (b"left", b"top", b"right", b"bottom")],
             (b"destroy", b"2", []),
         ])
-        self.manager = self._buildInterface(b"org_kde_kwin_shadow_manager", 2, [
+        self.manager = buildInterface(self._arrays, b"org_kde_kwin_shadow_manager", 2, [
             (b"create", b"no", [addressof(self.shadow), surfaceInterface]),
             (b"unset", b"o", [surfaceInterface]),
             (b"destroy", b"2", []),
         ])
-
-    def _buildInterface(self, name: bytes, version: int, methods: list[tuple[bytes, bytes, list]]) -> WlInterface:
-        messages = (WlMessage * len(methods))()
-        self._arrays.append(messages)
-        for message, (methodName, signature, types) in zip(messages, methods):
-            typeArray = (c_void_p * max(len(types), 1))(*types)
-            self._arrays.append(typeArray)
-            message.name, message.signature, message.types = methodName, signature, typeArray
-        return WlInterface(name, version, len(methods), messages, 0, None)
 
 
 def marshal(wayland: CDLL, proxy: int, opcode: int, args: list, interface: WlInterface | None = None,
@@ -212,6 +213,70 @@ def marshal(wayland: CDLL, proxy: int, opcode: int, args: list, interface: WlInt
     return wayland.wl_proxy_marshal_array_flags(
         proxy, opcode, addressof(interface) if interface is not None else None, version, flags, array,
     )
+
+
+def destroyProxy(wayland: CDLL, proxy: int) -> None:
+    marshal(wayland, proxy, 0, [], flags=WL_MARSHAL_FLAG_DESTROY)
+
+
+def loadWayland() -> CDLL:
+    wayland = CDLL("libwayland-client.so.0")
+    wayland.wl_proxy_marshal_array_flags.restype = c_void_p
+    wayland.wl_proxy_marshal_array_flags.argtypes = [c_void_p, c_uint32, c_void_p, c_uint32, c_uint32, POINTER(WlArgument)]
+    wayland.wl_proxy_create_wrapper.restype = c_void_p
+    wayland.wl_display_create_queue.restype = c_void_p
+    for name in ("wl_proxy_get_version", "wl_proxy_create_wrapper", "wl_proxy_wrapper_destroy",
+                 "wl_proxy_destroy", "wl_display_flush", "wl_display_create_queue", "wl_event_queue_destroy"):
+        getattr(wayland, name).argtypes = [c_void_p]
+    for name in ("wl_proxy_set_queue", "wl_display_roundtrip_queue"):
+        getattr(wayland, name).argtypes = [c_void_p, c_void_p]
+    wayland.wl_proxy_get_id.argtypes = [c_void_p]
+    wayland.wl_proxy_get_id.restype = wayland.wl_proxy_get_version.restype = c_uint32
+    for name in ("wl_proxy_wrapper_destroy", "wl_proxy_destroy", "wl_proxy_set_queue", "wl_event_queue_destroy"):
+        getattr(wayland, name).restype = None
+    wayland.wl_proxy_add_listener.argtypes = [c_void_p, c_void_p, c_void_p]
+    return wayland
+
+
+def loadWaylandWindowInterface():
+    # Qt 没有获取 wl_surface 的公开接口，见 ADR 0030。
+    resolveInterface = CDLL("libQt6Gui.so.6")["_ZNK7QWindow16resolveInterfaceEPKci"]
+    qtWayland = CDLL("libQt6WaylandClient.so.6")
+    wlSurface = qtWayland["_ZNK15QtWaylandClient14QWaylandWindow9wlSurfaceEv"]
+    resolveInterface.restype, resolveInterface.argtypes = c_void_p, [c_void_p, c_char_p, c_int]
+    wlSurface.restype, wlSurface.argtypes = c_void_p, [c_void_p]
+    return resolveInterface, wlSurface, qtWayland
+
+
+def createWaylandBuffers(wayland: CDLL, shm: int, built: Tiles) -> list[int]:
+    def interface(name: str) -> WlInterface:
+        return WlInterface.in_dll(wayland, name)
+
+    tiles = (built.left, built.topLeft, built.top, built.topRight,
+             built.right, built.bottomRight, built.bottom, built.bottomLeft)
+    with os.fdopen(os.memfd_create("ghost-downloader-shadow"), "wb") as file:
+        for tile in tiles:
+            file.write(tile.pixels)
+        file.flush()
+        pool = marshal(wayland, shm, 0, [None, file.fileno(), file.tell()], interface("wl_shm_pool_interface"))
+    if not pool:
+        raise OSError("无法创建 wl_shm_pool")
+    buffers, offset = [], 0
+    try:
+        for tile in tiles:
+            buffer = marshal(wayland, pool, 0, [None, offset, tile.width, tile.height, tile.width * 4,
+                                              WL_SHM_FORMAT_ARGB8888], interface("wl_buffer_interface"))
+            if not buffer:
+                raise OSError("无法创建 wl_buffer")
+            buffers.append(buffer)
+            offset += len(tile.pixels)
+        return buffers
+    except OSError:
+        for buffer in reversed(buffers):
+            destroyProxy(wayland, buffer)
+        raise
+    finally:
+        marshal(wayland, pool, 1, [], flags=WL_MARSHAL_FLAG_DESTROY)
 
 
 class KwinShadow:
@@ -253,28 +318,12 @@ class KwinShadow:
 def createKwinShadow() -> KwinShadow | None:
     import shiboken6
 
-    # Qt 没有获取 wl_surface 的公开接口，见 ADR 0030
     try:
-        wayland = CDLL("libwayland-client.so.0")
-        resolveInterface = CDLL("libQt6Gui.so.6")["_ZNK7QWindow16resolveInterfaceEPKci"]
-        wlSurface = CDLL("libQt6WaylandClient.so.6")["_ZNK15QtWaylandClient14QWaylandWindow9wlSurfaceEv"]
-        wayland.wl_proxy_marshal_array_flags  # noqa: B018 libwayland 1.20 起提供
-    except (OSError, AttributeError) as e:
-        logger.warning("无法加载窗口阴影所需的符号: {}", e)
+        wayland = loadWayland()
+        resolveInterface, wlSurface, _ = loadWaylandWindowInterface()
+    except (OSError, AttributeError) as error:
+        logger.warning("无法加载窗口阴影所需的符号: {}", error)
         return None
-
-    resolveInterface.restype, resolveInterface.argtypes = c_void_p, [c_void_p, c_char_p, c_int]
-    wlSurface.restype, wlSurface.argtypes = c_void_p, [c_void_p]
-    wayland.wl_proxy_marshal_array_flags.restype = c_void_p
-    wayland.wl_proxy_marshal_array_flags.argtypes = [c_void_p, c_uint32, c_void_p, c_uint32, c_uint32, POINTER(WlArgument)]
-    wayland.wl_proxy_create_wrapper.restype = c_void_p
-    wayland.wl_display_create_queue.restype = c_void_p
-    for name in ("wl_proxy_get_version", "wl_proxy_create_wrapper", "wl_proxy_wrapper_destroy",
-                 "wl_proxy_destroy", "wl_display_flush", "wl_display_create_queue"):
-        getattr(wayland, name).argtypes = [c_void_p]
-    for name in ("wl_proxy_set_queue", "wl_display_roundtrip_queue"):
-        getattr(wayland, name).argtypes = [c_void_p, c_void_p]
-    wayland.wl_proxy_add_listener.argtypes = [c_void_p, c_void_p, c_void_p]
 
     def surfaceByWindow(window: QWindow) -> int | None:
         # 私有接口是 QWaylandWindow 的第一个基类，两者地址相同；接口名不含命名空间
@@ -313,23 +362,17 @@ def createKwinShadow() -> KwinShadow | None:
     shm, _ = bind(b"wl_shm", interface("wl_shm_interface"), 1)
     wayland.wl_proxy_destroy(registry)
 
-    built = buildTiles()
-    tiles = (built.left, built.topLeft, built.top, built.topRight,
-             built.right, built.bottomRight, built.bottom, built.bottomLeft)
-    fd = os.memfd_create("ghost-downloader-shadow")
     try:
-        for tile in tiles:
-            os.write(fd, tile.pixels)
-        pool = marshal(wayland, shm, 0, [None, fd, sum(len(tile.pixels) for tile in tiles)],
-                       interface("wl_shm_pool_interface"))
+        buffers = createWaylandBuffers(wayland, shm, buildTiles())
+    except OSError as error:
+        logger.warning("无法创建 KWin 阴影缓冲: {}", error)
+        if managerVersion >= 2:
+            marshal(wayland, manager, 2, [], flags=WL_MARSHAL_FLAG_DESTROY)
+        else:
+            wayland.wl_proxy_destroy(manager)
+        return None
     finally:
-        os.close(fd)
-    buffers, offset = [], 0
-    for tile in tiles:
-        buffers.append(marshal(wayland, pool, 0, [None, offset, tile.width, tile.height, tile.width * 4,
-                                                  WL_SHM_FORMAT_ARGB8888], interface("wl_buffer_interface")))
-        offset += len(tile.pixels)
-    marshal(wayland, pool, 1, [], flags=WL_MARSHAL_FLAG_DESTROY)
+        wayland.wl_proxy_destroy(shm)
     wayland.wl_display_flush(display)
     return KwinShadow(wayland, display, surfaceByWindow, protocol, manager, managerVersion, buffers)
 
