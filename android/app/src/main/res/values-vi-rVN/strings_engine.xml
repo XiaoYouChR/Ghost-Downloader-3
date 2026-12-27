@@ -94,7 +94,7 @@
     <string name="engine_taskerrors_2da7449d" formatted="false">Xác minh thất bại</string>
     <string name="engine_taskerrors_2ea1c599" formatted="false">Không tìm thấy tệp thực thi trong tệp nén: {name}</string>
     <string name="engine_taskerrors_31ca06a4" formatted="false">Không thể lấy thông tin phiên bản</string>
-    <string name="engine_taskerrors_33ecb26a" formatted="false">Missing dependency feature packs: {deps}</string>
+    <string name="engine_taskerrors_33ecb26a" formatted="false">Thiếu gói phụ thuộc: {deps}</string>
     <string name="engine_taskerrors_33ecddf3" formatted="false">Thành phần giải mã YouTube bị thiếu hoặc không khả dụng. Vui lòng cập nhật hoặc cài đặt lại yt-dlp ({detail}) trong cài đặt của bạn</string>
     <string name="engine_taskerrors_382bd6ca" formatted="false">Yêu cầu tải bị từ chối (403), liên kết có thể đã hết hạn ({detail})</string>
     <string name="engine_taskerrors_39f24d00" formatted="false">FFmpeg ghép nối thất bại ({code}): {detail}</string>
@@ -119,7 +119,7 @@
     <string name="engine_taskerrors_5801d9fb" formatted="false">Torrent này đang được tải xuống</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Đã xảy ra lỗi không mong muốn: {detail}</string>
     <string name="engine_taskerrors_5c8d0116" formatted="false">Hiện không có tệp tin thông thường nào để tải xuống trong thư mục FTP này</string>
-    <string name="engine_taskerrors_5cc0f9a3" formatted="false">No feature pack repository URL provided</string>
+    <string name="engine_taskerrors_5cc0f9a3" formatted="false">Không có URL kho lưu trữ gói tính năng nào được cung cấp</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Liên kết eD2k không hợp lệ</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">Token truy cập HuggingFace không hợp lệ hoặc đã hết hạn, vui lòng cập nhật trong Cài đặt</string>
     <string name="engine_taskerrors_636feb01" formatted="false">Kết nối bị gián đoạn; nội dung đã tải xuống được lưu giữ ({detail})</string>
@@ -182,7 +182,7 @@
     <string name="engine_taskerrors_d8f17794" formatted="false">Lỗi runtime QuickJS. Vui lòng cài đặt lại yt-dlp trong phần Cài Đặt ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Video dành cho hội viên cần Cookie của tài khoản hội viên. Vui lòng tải qua tiện ích trình duyệt hoặc nhập Cookie thủ công trong Cài đặt ({detail})</string>
     <string name="engine_taskerrors_db26caef" formatted="false">Invalid entry in manifest.toml</string>
-    <string name="engine_taskerrors_dc15e0c3" formatted="false">Unable to fetch feature pack description</string>
+    <string name="engine_taskerrors_dc15e0c3" formatted="false">Không thể tải mô tả gói tính năng</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Đăng nhập thành công nhưng không trích xuất được Cookie hợp lệ</string>
     <string name="engine_taskerrors_de89d887" formatted="false">manifest.toml is missing the [pack] section</string>
     <string name="engine_taskerrors_e04dcec5" formatted="false">Không thể lấy bản phát hành mới nhất của {name}</string>
