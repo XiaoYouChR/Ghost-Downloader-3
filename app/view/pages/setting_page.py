@@ -112,7 +112,18 @@ class LoadingPage(QWidget):
 
 class SettingPage(QWidget):
 
-    def __init__(self, featureService, browserService, aria2RpcService, coroutineRunner, categoryService, taskService, updateService, parent=None):
+    def __init__(
+        self,
+        featureService,
+        browserService,
+        aria2RpcService,
+        coroutineRunner,
+        categoryService,
+        taskService,
+        updateService,
+        onOpenPacks: Callable[[str], None] | None = None,
+        parent=None,
+    ):
         super().__init__(parent)
         self._featureService = featureService
         self._browserService = browserService
@@ -121,6 +132,7 @@ class SettingPage(QWidget):
         self._categoryService = categoryService
         self._taskService = taskService
         self._updateService = updateService
+        self._onOpenPacks = onOpenPacks
 
         self.scrollArea = FastScrollArea(self)
         self.container = QWidget(self.scrollArea)
@@ -388,6 +400,12 @@ class SettingPage(QWidget):
                                   self.tr("关闭后可重新启动程序再次打开主窗口"),
                                   cfg.shouldShowTrayIcon),
             )
+        self.showMarketInNavCard = SwitchSettingCard(
+            FluentIcon.APPLICATION, self.tr("在侧边栏显示功能包"),
+            self.tr("关闭后仍可在 关于 -> 功能包 中打开"),
+            cfg.showMarketInNav,
+        )
+        personalCards.append(self.showMarketInNavCard)
         personalCards.append(
             ComboBoxSettingCard(cfg.language, FluentIcon.LANGUAGE, self.tr("语言"),
                                 self.tr("设置界面的首选语言"),
@@ -478,8 +496,8 @@ class SettingPage(QWidget):
         addCardWidget(self.feedbackCard, self.openLogButton, spacing=8)
 
         self.packInfoCard = PrimaryPushSettingCard(
-            self.tr("查看详情"), FluentIcon.IOT, self.tr("功能包"),
-            self.tr("管理已安装的功能包"),
+            self.tr("管理功能包"), FluentIcon.IOT, self.tr("功能包"),
+            self.tr("查看、启用或卸载已安装的功能包"),
         )
         self.aboutCard = PrimaryPushSettingCard(
             self.tr("检查更新"), FluentIcon.INFO, self.tr("关于"),
@@ -539,7 +557,8 @@ class SettingPage(QWidget):
             self.urlSchemeCard.checkedChanged.connect(self._onUrlSchemeChanged)
         self.autoRunCard.checkedChanged.connect(self._onRunAtLoginChanged)
         self.commandLineToolCard.clicked.connect(self._onCommandLineToolClicked)
-        self.packInfoCard.clicked.connect(self._onPackInfoClicked)
+        if self._onOpenPacks is not None:
+            self.packInfoCard.clicked.connect(lambda: self._onOpenPacks("installed"))
         self.aboutCard.clicked.connect(self._onAboutCardClicked)
         self.feedbackCard.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(FEEDBACK_URL)))
         self.openLogButton.clicked.connect(self._onOpenLogClicked)
@@ -690,12 +709,6 @@ class SettingPage(QWidget):
         QApplication.instance().aboutToQuit.connect(lambda: migrate(target))
         QApplication.instance().quit()
 
-    def _onPackInfoClicked(self) -> None:
-        from app.view.dialogs.pack_info import PackInfoDialog
-        dialog = PackInfoDialog(self._featureService.packs, self._updateService, self.window())
-        dialog.exec()
-        dialog.deleteLater()
-
     def _onAboutCardClicked(self) -> None:
         from app.services.update_service import UpdateState
 
@@ -758,10 +771,12 @@ class SettingPage(QWidget):
 
 def createSettingPage(
     featureService, browserService, aria2RpcService,
-    coroutineRunner, categoryService, taskService, updateService, parent=None,
+    coroutineRunner, categoryService, taskService, updateService,
+    onOpenPacks: Callable[[str], None] | None = None, parent=None,
 ) -> QWidget:
     page = SettingPage(
         featureService, browserService, aria2RpcService,
         coroutineRunner, categoryService, taskService, updateService,
+        onOpenPacks=onOpenPacks,
     )
     return LoadingPage(page, page.buildSteps(), parent=parent)

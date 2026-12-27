@@ -5,11 +5,12 @@ from collections.abc import Callable
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QCoreApplication, QEvent, QRect, QUrl, QTimer, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QRect, QRectF, QUrl, QTimer, Qt
 from PySide6.QtGui import QColor, QIcon, QDesktopServices, QKeySequence, QPainter, QShortcut
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QVBoxLayout, QWidget
 from qfluentwidgets import (
-    MSFluentWindow, FluentIcon, NavigationItemPosition, MessageBox, Theme, InfoBar, InfoBarIcon, InfoBarPosition,
+    MSFluentWindow, FluentIcon, NavigationItemPosition, MessageBox, Theme, DotInfoBadge, InfoBadge,
+    InfoBar, InfoBarIcon, InfoBarPosition,
     SearchLineEdit, IconWidget, SubtitleLabel, isDarkTheme, CheckBox, PrimaryPushButton,
     PushButton, ToolTipFilter, TransparentToolButton, qconfig,
 )
@@ -24,7 +25,6 @@ from app.platform.desktop import raiseWindow, revealInFolder
 from app.services.task_draft import TaskDraft
 from app.i18n import toLocalizedError
 from app.models.task import TaskError, TaskOptions, TaskStatus
-from app.signal_bus import signalBus
 from app.services.update_service import UpdateState
 from app.view.components.labels import IconBodyLabel
 from app.view.pages.task_page import TaskPage
@@ -34,7 +34,6 @@ if sys.platform == "darwin":
     from qframelesswindow.utils.mac_utils import getNSWindow
 
 if TYPE_CHECKING:
-    from qfluentwidgets import FluentIconBase
     from app.models.task import Task
     from app.services.aria2_rpc import Aria2RpcService
     from app.services.browser_service import BrowserService, PairRequest
@@ -43,8 +42,9 @@ if TYPE_CHECKING:
     from app.services.plan import Plan
     from app.services.speed_meter import SpeedMeter
     from app.services.feature_service import FeatureService
+    from app.services.market_service import MarketService
     from app.services.task_service import TaskService
-    from app.services.update_service import UpdateInfo, UpdateService
+    from app.services.update_service import UpdateService
     from app.view.dialogs.task_draft import TaskDraftDialog
 
 
@@ -54,6 +54,7 @@ class DropOverlay(QWidget):
         super().__init__(parent)
         self._initWidget()
         self._initLayout()
+        self._bind()
 
     def _initWidget(self):
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -74,10 +75,38 @@ class DropOverlay(QWidget):
         layout.addSpacing(8)
         layout.addWidget(self._label, 0, Qt.AlignmentFlag.AlignCenter)
 
+    def _bind(self):
+        pass
+
     def paintEvent(self, event):
         painter = QPainter(self)
         bgColor = QColor(0, 0, 0, 128) if isDarkTheme() else QColor(255, 255, 255, 180)
         painter.fillRect(self.rect(), bgColor)
+
+
+class NavDotBadge(DotInfoBadge):
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._initWidget()
+        self._initLayout()
+        self._bind()
+
+    def _initWidget(self) -> None:
+        self.setFixedSize(8, 8)
+
+    def _initLayout(self) -> None:
+        pass
+
+    def _bind(self) -> None:
+        pass
+
+    def paintEvent(self, event) -> None:
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(self._backgroundColor())
+            painter.drawEllipse(QRectF(1, 1, 6, 6))
 
 
 class MainWindow(MSFluentWindow):
@@ -93,6 +122,7 @@ class MainWindow(MSFluentWindow):
         coroutineRunner: CoroutineRunner,
         plan: Plan,
         updateService: UpdateService | None = None,
+        marketService: MarketService | None = None,
         parent: QWidget | None = None,
     ) -> None:
         self._isGeometryRestored = False
@@ -109,6 +139,7 @@ class MainWindow(MSFluentWindow):
         self._coroutineRunner = coroutineRunner
         self._speedMeter = speedMeter
         self._updateService = updateService
+        self._marketService = marketService
         self._plan = plan
         self.setMicaEffectEnabled(False)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -116,6 +147,8 @@ class MainWindow(MSFluentWindow):
         self._pages: dict[str, QWidget] = {}
         self._searchTexts: dict[str, str] = {}
         self._progressToast = None
+        self._marketBadge: InfoBadge | None = None
+        self._marketBadgeState: tuple[int, bool] | None = None
         self._draft = TaskDraft(self._coroutineRunner, self._featureService, self._taskService.add)
         self.searchEdit = SearchLineEdit(self.titleBar)
 
@@ -149,6 +182,7 @@ class MainWindow(MSFluentWindow):
             routeKey="addTaskButton", icon=FluentIcon.ADD, text=self.tr("新建任务"),
             selectable=False, onClick=lambda: self.addUrls([]), position=NavigationItemPosition.TOP,
         )
+        self._updateMarketNav(cfg.showMarketInNav.value)
         self.navigationInterface.addItem(
             routeKey="SettingPage", icon=FluentIcon.SETTING, text=self.tr("设置"),
             onClick=self.showSettings, position=NavigationItemPosition.BOTTOM,
@@ -161,7 +195,7 @@ class MainWindow(MSFluentWindow):
             self.navigationInterface.addItem(
                 routeKey=routeKey, icon=PageClass.icon,
                 text=QCoreApplication.translate("PackPage", PageClass.title),
-                onClick=lambda cls=PageClass, key=routeKey: self._showPage(
+                onClick=lambda _=False, cls=PageClass, key=routeKey: self._showPage(
                     key, lambda: self._featureService.createPage(cls, parent=self),
                 ),
                 position=NavigationItemPosition.TOP,
@@ -173,13 +207,92 @@ class MainWindow(MSFluentWindow):
             self._categoryService, self._speedMeter, self._plan, parent=self,
         ))
 
+    def showPacks(self, tab: str | None = None) -> None:
+        if self._marketService is None:
+            return
+        from app.view.pages.pack_page import PackPage
+        self._showPage("PackPage", lambda: PackPage(
+            self._featureService, self._marketService, self._taskService,
+            self._coroutineRunner, updateService=self._updateService, parent=self,
+        ))
+        if tab is not None:
+            self._pages["PackPage"].showTab(tab)
+
     def showSettings(self) -> None:
         from app.view.pages.setting_page import createSettingPage
         self._showPage("SettingPage", lambda: createSettingPage(
             self._featureService, self._browserService, self._aria2RpcService,
             self._coroutineRunner, self._categoryService, self._taskService,
-            self._updateService, parent=self,
+            self._updateService, onOpenPacks=self.showPacks if self._marketService is not None else None,
+            parent=self,
         ))
+
+    def _updateMarketNav(self, isVisible: bool) -> None:
+        if self._marketService is None:
+            return
+        if isVisible:
+            if "PackPage" not in self.navigationInterface.items:
+                self.navigationInterface.insertItem(
+                    2, routeKey="PackPage", icon=FluentIcon.APPLICATION,
+                    text=self.tr("功能包"), onClick=lambda: self.showPacks(),
+                    position=NavigationItemPosition.TOP,
+                )
+            if self._pages.get("PackPage") is self.stackedWidget.currentWidget():
+                self.navigationInterface.setCurrentItem("PackPage")
+            self._refreshMarketBadge()
+            return
+        self._clearMarketBadge()
+        if "PackPage" in self.navigationInterface.items:
+            if self.navigationInterface._currentRouteKey == "PackPage":
+                self.navigationInterface.setCurrentItem("TaskPage")
+            self.navigationInterface.removeWidget("PackPage")
+
+    def _clearMarketBadge(self) -> None:
+        self._marketBadgeState = None
+        if self._marketBadge is not None:
+            self._marketBadge.hide()
+            self._marketBadge.deleteLater()
+            self._marketBadge = None
+
+    def _refreshMarketBadge(self, *_args) -> None:
+        if self._marketService is None or "PackPage" not in self.navigationInterface.items:
+            self._clearMarketBadge()
+            return
+        navItem = self.navigationInterface.widget("PackPage")
+        updateCount = len(self._marketService.availableUpdates())
+        hasPending = (
+            False if updateCount > 0
+            else self._marketService.hasPendingRestart(self._featureService, self._updateService)
+        )
+        state = (updateCount, hasPending)
+        hasBadge = updateCount > 0 or hasPending
+        if (
+            state == self._marketBadgeState
+            and (not hasBadge or (self._marketBadge is not None and self._marketBadge.parentWidget() is navItem))
+        ):
+            return
+        self._clearMarketBadge()
+        self._marketBadgeState = state
+        if updateCount > 0:
+            badge = InfoBadge.attension(str(updateCount), parent=navItem)
+            badge.adjustSize()
+            badge.move(max(0, navItem.width() - badge.width() - 5), 5)
+        elif hasPending:
+            badge = NavDotBadge(parent=navItem)
+            badge.move(38, 8)
+        else:
+            return
+        badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        badge.show()
+        self._marketBadge = badge
+
+    def _onCurrentInterfaceChanged(self, index: int) -> None:
+        widget = self.stackedWidget.widget(index)
+        routeKey = widget.objectName()
+        if routeKey in self.navigationInterface.items:
+            self.navigationInterface.setCurrentItem(routeKey)
+        qrouter.push(self.stackedWidget, routeKey)
+        self._updateStackedBackground()
 
     def _normalBackgroundColor(self):
         if sys.platform == "darwin" and cfg.backgroundEffect.value != "None":
@@ -205,7 +318,8 @@ class MainWindow(MSFluentWindow):
                 self.stackedWidget.currentChanged.connect(self._onCurrentInterfaceChanged)
                 qrouter.setDefaultRouteKey(self.stackedWidget, routeKey)
         self.switchTo(page)
-        self.navigationInterface.setCurrentItem(routeKey)
+        if routeKey in self.navigationInterface.items:
+            self.navigationInterface.setCurrentItem(routeKey)
         self._updateSearchTarget(page)
 
     def _onSearchTextChanged(self, text: str) -> None:
@@ -247,6 +361,11 @@ class MainWindow(MSFluentWindow):
 
         if self._updateService is not None:
             self._updateService.changed.connect(self._onUpdateChanged, owner=self)
+        if self._marketService is not None:
+            self._marketService.catalogChanged.connect(self._refreshMarketBadge, owner=self)
+            self._marketService.pendingChanged.connect(self._refreshMarketBadge, owner=self)
+            cfg.showMarketInNav.valueChanged.connect(self._updateMarketNav)
+            cfg.disabledPacks.valueChanged.connect(self._refreshMarketBadge)
 
         if sys.platform == "win32":
             cfg.backgroundEffect.valueChanged.connect(self._setBackgroundEffectWin)
@@ -390,6 +509,8 @@ class MainWindow(MSFluentWindow):
 
     def _onUpdateChanged(self, info) -> None:
         if info.targetId != "app":
+            if info.state == UpdateState.READY:
+                self._refreshMarketBadge()
             return
         if info.state not in (UpdateState.DOWNLOADING, UpdateState.READY, UpdateState.FAILED):
             return
@@ -406,7 +527,7 @@ class MainWindow(MSFluentWindow):
         from app.view.dialogs.release_info import ReleaseInfoDialog
 
         def onFetched(release):
-            dialog = ReleaseInfoDialog(release, self)
+            dialog = ReleaseInfoDialog(release, self, coroutineRunner=self._coroutineRunner)
 
             def onAccepted():
                 asset = dialog.selectedAsset()
@@ -728,13 +849,13 @@ if sys.platform == "win32":
         from qframelesswindow import AcrylicWindow, FramelessWindow, WindowEffect
         from qframelesswindow.windows.c_structures import ACCENT_STATE
 
-        def _resetAcrylicEffect(self, hWnd):
+        def resetAcrylicEffect(self, hWnd):
             hWnd = int(hWnd)
             self.accentPolicy.AccentState = ACCENT_STATE.ACCENT_ENABLE_TRANSPARENTGRADIENT.value
             self.winCompAttrData.Attribute = WINDOWCOMPOSITIONATTRIB.WCA_ACCENT_POLICY.value
             self.SetWindowCompositionAttribute(hWnd, pointer(self.winCompAttrData))
 
-        def _nativeEvent(self, eventType, message):
+        def win10NativeEvent(self, eventType, message):
             if eventType == "windows_generic_MSG":
                 msg = MSG.from_address(message.__int__())
 
@@ -754,6 +875,6 @@ if sys.platform == "win32":
             return FramelessWindow.nativeEvent(self, eventType, message)
 
 
-        WindowEffect.resetAcrylicEffect = _resetAcrylicEffect
+        WindowEffect.resetAcrylicEffect = resetAcrylicEffect
         MainWindow.updateFrameless = AcrylicWindow.updateFrameless
-        MainWindow.nativeEvent = _nativeEvent
+        MainWindow.nativeEvent = win10NativeEvent

@@ -6,13 +6,14 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
-    QApplication, QHBoxLayout, QLabel, QLayout,
+    QHBoxLayout, QLabel, QLayout,
     QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget,
 )
 from qfluentwidgets import (
     CardWidget, FluentIcon, FluentStyleSheet, ListWidget, SettingCard,
     StrongBodyLabel, TransparentToolButton, isDarkTheme,
 )
+from qfluentwidgets.common.style_sheet import updateDynamicStyle
 from qfluentwidgets.components.settings.expand_setting_card import (
     ExpandBorderWidget, ExpandButton, GroupSeparator, HeaderSettingCard,
 )
@@ -93,7 +94,7 @@ class CollapsibleSettingCard(QWidget):
             return
         self.isExpand = isExpand
         self.setProperty("isExpand", isExpand)
-        self.setStyle(QApplication.style())
+        updateDynamicStyle(self)
         self.card.expandButton.setExpand(isExpand)
         self._expandAnim.stop()
         self._expandAnim.setStartValue(self.view.height())
@@ -118,9 +119,21 @@ def isSearchMatch(card: SettingCard | CollapsibleSettingCard, text: str) -> bool
 class CollapsibleSettingCardGroup(CardWidget):
     orderChanged = Signal()
 
-    def __init__(self, title: str, key: str, parent=None):
+    def __init__(
+        self,
+        title: str,
+        key: str,
+        parent=None,
+        *,
+        reorderable: bool = True,
+        persistExpanded: bool = True,
+        defaultExpanded: bool = False,
+    ):
         super().__init__(parent)
         self.setObjectName(key)
+        self._reorderable = reorderable
+        self._persistExpanded = persistExpanded
+        self._defaultExpanded = defaultExpanded
 
         self.titleLabel = StrongBodyLabel(title, self)
         self.moveUpButton = TransparentToolButton(FluentIcon.UP, self)
@@ -152,9 +165,9 @@ class CollapsibleSettingCardGroup(CardWidget):
 
         FluentStyleSheet.SETTING_CARD_GROUP.apply(self)
 
-        self._collapsed = self.objectName() not in cfg.expandedSettingGroups.value
-        self.cardContainer.setMaximumHeight(0 if self._collapsed else QWIDGETSIZE_MAX)
-        self.expandButton.setAngle(0 if self._collapsed else 180)
+        self._isCollapsed = not self._isExpandedByDefault()
+        self.cardContainer.setMaximumHeight(0 if self._isCollapsed else QWIDGETSIZE_MAX)
+        self.expandButton.setAngle(0 if self._isCollapsed else 180)
 
     def _initLayout(self) -> None:
         self.headerLayout.setContentsMargins(16, 10, 8, 10)
@@ -213,7 +226,7 @@ class CollapsibleSettingCardGroup(CardWidget):
             card.setVisible(isMatch)
             hasMatch = hasMatch or isMatch
         self.setVisible(hasMatch or not text)
-        isExpand = (bool(text) and hasMatch) or self.objectName() in cfg.expandedSettingGroups.value
+        isExpand = (bool(text) and hasMatch) or self._isExpandedByDefault()
         self._setCollapsed(not isExpand)
 
     def mousePressEvent(self, event) -> None:
@@ -229,25 +242,32 @@ class CollapsibleSettingCardGroup(CardWidget):
 
     def enterEvent(self, event) -> None:
         super().enterEvent(event)
-        self.moveUpButton.setVisible(True)
-        self.moveDownButton.setVisible(True)
+        if self._reorderable:
+            self.moveUpButton.setVisible(True)
+            self.moveDownButton.setVisible(True)
 
     def leaveEvent(self, event) -> None:
         super().leaveEvent(event)
-        self.moveUpButton.setVisible(False)
-        self.moveDownButton.setVisible(False)
+        if self._reorderable:
+            self.moveUpButton.setVisible(False)
+            self.moveDownButton.setVisible(False)
 
     def _normalBackgroundColor(self):
         return QColor(255, 255, 255, 13 if isDarkTheme() else 170)
 
+    def _isExpandedByDefault(self) -> bool:
+        return self.objectName() in cfg.expandedSettingGroups.value if self._persistExpanded else self._defaultExpanded
+
     @property
     def isCollapsed(self) -> bool:
-        return self._collapsed
+        return self._isCollapsed
 
     def setCollapsed(self, isCollapsed: bool, *, animate: bool = True) -> None:
-        if isCollapsed == self._collapsed:
+        if isCollapsed == self._isCollapsed:
             return
         self._setCollapsed(isCollapsed, animate=animate)
+        if not self._persistExpanded:
+            return
         key = self.objectName()
         items = list(cfg.expandedSettingGroups.value)
         if not isCollapsed and key not in items:
@@ -257,23 +277,23 @@ class CollapsibleSettingCardGroup(CardWidget):
         cfg.set(cfg.expandedSettingGroups, items)
 
     def _onExpandClicked(self) -> None:
-        self.setCollapsed(not self._collapsed)
+        self.setCollapsed(not self._isCollapsed)
 
-    def _setCollapsed(self, collapsed: bool, *, animate: bool = True) -> None:
-        if collapsed == self._collapsed:
+    def _setCollapsed(self, isCollapsed: bool, *, animate: bool = True) -> None:
+        if isCollapsed == self._isCollapsed:
             return
-        self._collapsed = collapsed
-        self.expandButton.setExpand(not collapsed)
+        self._isCollapsed = isCollapsed
+        self.expandButton.setExpand(not isCollapsed)
         self._collapseAnim.stop()
         if not animate:
-            self.cardContainer.setMaximumHeight(0 if collapsed else QWIDGETSIZE_MAX)
+            self.cardContainer.setMaximumHeight(0 if isCollapsed else QWIDGETSIZE_MAX)
             return
         self._collapseAnim.setStartValue(self.cardContainer.height())
-        self._collapseAnim.setEndValue(0 if collapsed else self.cardContainer.sizeHint().height())
+        self._collapseAnim.setEndValue(0 if isCollapsed else self.cardContainer.sizeHint().height())
         self._collapseAnim.start()
 
     def _onCollapseFinished(self) -> None:
-        if not self._collapsed:
+        if not self._isCollapsed:
             self.cardContainer.setMaximumHeight(QWIDGETSIZE_MAX)
 
     def _reorder(self, offset: int) -> None:
