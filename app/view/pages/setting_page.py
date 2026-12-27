@@ -401,7 +401,7 @@ class SettingPage(QWidget):
                                   cfg.shouldShowTrayIcon),
             )
         self.showMarketInNavCard = SwitchSettingCard(
-            FluentIcon.APPLICATION, self.tr("在侧边栏显示功能包"),
+            FluentIcon.APPLICATION, self.tr("在侧边栏显示功能市场"),
             self.tr("关闭后仍可在 关于 -> 功能包 中打开"),
             cfg.showMarketInNav,
         )

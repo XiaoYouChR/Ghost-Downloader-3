@@ -2948,8 +2948,8 @@ select &quot;No Emulation&quot; to send as-is</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="237"/>
-      <source>功能包</source>
-      <translation>Feature Packs</translation>
+      <source>功能市场</source>
+      <translation>Market</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="419"/>
@@ -4964,8 +4964,8 @@ save location, file name, and other options</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="404"/>
-      <source>在侧边栏显示功能包</source>
-      <translation>Show Feature Packs in Sidebar</translation>
+      <source>在侧边栏显示功能市场</source>
+      <translation>Show Market in Sidebar</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="405"/>

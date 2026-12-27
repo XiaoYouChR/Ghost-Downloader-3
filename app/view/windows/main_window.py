@@ -234,7 +234,7 @@ class MainWindow(MSFluentWindow):
             if "PackPage" not in self.navigationInterface.items:
                 self.navigationInterface.insertItem(
                     2, routeKey="PackPage", icon=FluentIcon.APPLICATION,
-                    text=self.tr("功能包"), onClick=lambda: self.showPacks(),
+                    text=self.tr("功能市场"), onClick=lambda: self.showPacks(),
                     position=NavigationItemPosition.TOP,
                 )
             if self._pages.get("PackPage") is self.stackedWidget.currentWidget():
