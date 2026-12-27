@@ -1,85 +1,85 @@
 {
   "app": {
-    "version": "4.7.1",
+    "version": "4.7.2",
     "patches": {
       "Windows-x86_64": {
-        "from": "4.7.0",
-        "file": "patch-Windows-x86_64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "162d10922b61598f6c06ad552fc112619367db081c3a90d9ad3b5bb4a8f84978",
-        "size": 992907
+        "from": "4.7.1",
+        "file": "patch-Windows-x86_64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "2887a6c76c3117c9d666491a18fabf8b2a309dd73ff0a72a4bed85cce5c3bf1d",
+        "size": 2012550
       },
       "Windows-arm64": {
-        "from": "4.7.0",
-        "file": "patch-Windows-arm64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "e3b3c2496ea86885aaa8d60e2455d0843bcaf484fc7d1d8a1adc62522af6abfb",
-        "size": 819926
+        "from": "4.7.1",
+        "file": "patch-Windows-arm64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "6bd8ee82889453411589fd034a013987aee289e75d8092a7be5548a87314b4ab",
+        "size": 1847855
       },
       "macOS-arm64": {
-        "from": "4.7.0",
-        "file": "patch-macOS-arm64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "078dde5c6846be73840b48f2e6cc35455cc2b9c8b112b0c739f93b1a59ac0485",
-        "size": 1414545
+        "from": "4.7.1",
+        "file": "patch-macOS-arm64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "6db39cc1a8ba9975a69156369003ca3807fb500f25f75457034564aa3d80d512",
+        "size": 2565254
       },
       "macOS-x86_64": {
-        "from": "4.7.0",
-        "file": "patch-macOS-x86_64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "341750ee57f756d41bf21fec25362021236521b9d4ac0319d440525af40b9f29",
-        "size": 1435774
+        "from": "4.7.1",
+        "file": "patch-macOS-x86_64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "04015df972190e7bf348b1f5cdf91e1660caec571a8cabd2b9e37a1e0dca4ca5",
+        "size": 2568913
       },
       "Linux-x86_64": {
-        "from": "4.7.0",
-        "file": "patch-Linux-x86_64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "fd3e04a960761cee5945fe53099159caeb6d07a4813babc01c40fb0a6324f554",
-        "size": 1183936
+        "from": "4.7.1",
+        "file": "patch-Linux-x86_64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "8d32f8f9a28aff68528a1084c3a5d43223dbe3ec0a00fb9e962ef4590de9217e",
+        "size": 2819344
       },
       "Linux-arm64": {
-        "from": "4.7.0",
-        "file": "patch-Linux-arm64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "db43cc8688234a590f44b91ceac4169f6f7706ad8d961a28ad5c2c8e46d4e5cc",
-        "size": 1209169
+        "from": "4.7.1",
+        "file": "patch-Linux-arm64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "1ffeac3652fff552b389a57f4f07803f8784d7b2179fc8f963ad536224f7c2e4",
+        "size": 2709273
       },
       "Android-arm64": {
-        "from": "4.7.0",
-        "file": "patch-Android-arm64-4.7.0-to-4.7.1.hdiff",
-        "sha256": "29441b385150656e07b3cac74ff55e6f5dd304e6c9455b64f5c668ae1e9b1c5a",
-        "size": 2472180
+        "from": "4.7.1",
+        "file": "patch-Android-arm64-4.7.1-to-4.7.2.hdiff",
+        "sha256": "fefe1f3d86b15b7d1ca2c1f62ae6a497cc7b0455a26d4d5c1fa8fa8d1c4d7f46",
+        "size": 1901215
       }
     },
     "full": {
       "Windows-x86_64": {
-        "file": "Ghost-Downloader-v4.7.1-Windows-x86_64.zip",
-        "sha256": "a7c863126dce741d92a2c826af27b114d328c16c27fc93cfbe333d56fd9a076b",
-        "size": 39767880
+        "file": "Ghost-Downloader-v4.7.2-Windows-x86_64.zip",
+        "sha256": "aee2af745ea7efde54ded456b331f5d844e8210bce6f00923ee6b799799fcd5c",
+        "size": 40382904
       },
       "Windows-arm64": {
-        "file": "Ghost-Downloader-v4.7.1-Windows-arm64.zip",
-        "sha256": "4a69ba91cb1efb739ecd9524455a6e3ed94ddd52ae913879a6ea3e05be1572ab",
-        "size": 34283514
+        "file": "Ghost-Downloader-v4.7.2-Windows-arm64.zip",
+        "sha256": "a371800335f91c8384545fce45bf92dc0963f30b8438ca98d52bededfa57dbf5",
+        "size": 34756094
       },
       "macOS-arm64": {
-        "file": "Ghost-Downloader-v4.7.1-macOS-arm64.dmg",
-        "sha256": "3254bd26c3d4f352d73d94a8dc28624c1ad5d1b3f7951722bbfe84379a6f1f18",
-        "size": 54641394
+        "file": "Ghost-Downloader-v4.7.2-macOS-arm64.dmg",
+        "sha256": "204c2d406d7a41f03df1591b4fba89ea1eefa0b933d4b12a33985d2ecaf4cead",
+        "size": 55763146
       },
       "macOS-x86_64": {
-        "file": "Ghost-Downloader-v4.7.1-macOS-x86_64.dmg",
-        "sha256": "9fc98fc71c58e5fe4c9014d168b15c59edf06ac0180cbd62dc9e5e3971eeae4c",
-        "size": 58591507
+        "file": "Ghost-Downloader-v4.7.2-macOS-x86_64.dmg",
+        "sha256": "4c52503c5f3543a4d7f8da55465bd5c69d1f05fb19a50f5bfc870fd83be7b5ea",
+        "size": 59825283
       },
       "Linux-x86_64": {
-        "file": "Ghost-Downloader-v4.7.1-Linux-x86_64.tar.xz",
-        "sha256": "5b3b756d5754e82eec704d7887c6fb8047b81aecf87c745600fa16a3b2d077ce",
-        "size": 60857652
+        "file": "Ghost-Downloader-v4.7.2-Linux-x86_64.tar.xz",
+        "sha256": "7f79b8d72f7cc356e30fc5795dbad5f44a1dd868e282077fb6b2bf9c61498f1d",
+        "size": 61904860
       },
       "Linux-arm64": {
-        "file": "Ghost-Downloader-v4.7.1-Linux-arm64.tar.xz",
-        "sha256": "54ac74737039514bdc1c3eec4ef3274e67a4e11ed316e360d5e6246624f8162f",
-        "size": 56772128
+        "file": "Ghost-Downloader-v4.7.2-Linux-arm64.tar.xz",
+        "sha256": "a6a13ac9c913387922ff1ab44b85523359f3e7c23f7bbb0f3c35536766ef426d",
+        "size": 57616552
       },
       "Android-arm64": {
-        "file": "Ghost-Downloader-v4.7.1-Android-arm64-v8a.apk",
-        "sha256": "76b20759f384b4fd11a4657b0fa8ba69930cb88a94fc823312076c2f2bb395a6",
-        "size": 47897656
+        "file": "Ghost-Downloader-v4.7.2-Android-arm64-v8a.apk",
+        "sha256": "1880ecc7a01185ec497f2a9ff74bc2aedc18bcde32da0decadf99c8f1bd46d3b",
+        "size": 47973056
       }
     }
   },
