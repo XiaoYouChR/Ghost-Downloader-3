@@ -76,6 +76,7 @@
     <string name="engine_taskerrors_003f09ce" formatted="false">Aucun .app trouvé dans le DMG</string>
     <string name="engine_taskerrors_00a03c90" formatted="false">L\'installation automatique de N_m3u8DL-RE n\'est pas prise en charge sur cette plateforme : {platform}</string>
     <string name="engine_taskerrors_03787752" formatted="false">Autorisation administrateur non accordée</string>
+    <string name="engine_taskerrors_05d3b68d" formatted="false">Archive cannot contain symbolic links: {path}</string>
     <string name="engine_taskerrors_0d6855ac" formatted="false">Au moins un fichier doit être sélectionné</string>
     <string name="engine_taskerrors_0f898cca" formatted="false">Connexion refusée, veuillez vérifier votre connexion réseau ({detail})</string>
     <string name="engine_taskerrors_11e7e853" formatted="false">Échec du démarrage de la session BitTorrent : {detail}</string>
@@ -93,6 +94,7 @@
     <string name="engine_taskerrors_2da7449d" formatted="false">Échec de la vérification</string>
     <string name="engine_taskerrors_2ea1c599" formatted="false">Aucun exécutable trouvé après extraction : {name}</string>
     <string name="engine_taskerrors_31ca06a4" formatted="false">Impossible d\'obtenir les informations de version</string>
+    <string name="engine_taskerrors_33ecb26a" formatted="false">Missing dependency feature packs: {deps}</string>
     <string name="engine_taskerrors_33ecddf3" formatted="false">YouTube decryption component missing or unavailable; please update or reinstall yt-dlp in Settings ({detail})</string>
     <string name="engine_taskerrors_382bd6ca" formatted="false">Téléchargement refusé (403), le lien a peut-être expiré ({detail})</string>
     <string name="engine_taskerrors_39f24d00" formatted="false">Échec du multiplexage FFmpeg ({code}) : {detail}</string>
@@ -106,22 +108,27 @@
     <string name="engine_taskerrors_44cfde1a" formatted="false">Bilibili a bloqué la requête de danmaku (contrôle de débit 412), veuillez réessayer plus tard</string>
     <string name="engine_taskerrors_4530d579" formatted="false">Le contenu récupéré n\'est pas une liste de lecture valide, le lien a peut-être expiré ({detail})</string>
     <string name="engine_taskerrors_458e1c97" formatted="false">Erreur ED2k : {detail}</string>
+    <string name="engine_taskerrors_478d6da3" formatted="false">Invalid manifest.toml format: {detail}</string>
     <string name="engine_taskerrors_4cc297f7" formatted="false">No permission to write output file; change the download directory or run as administrator and try again</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">L\'interface du QR code a renvoyé des données incomplètes</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">Aucun paquet d\'installation N_m3u8DL-RE compatible avec {target} n\'a été trouvé</string>
     <string name="engine_taskerrors_4dfe8b7f" formatted="false">FTP server returned an error ({code})</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">Échec du démarrage de {name} : {detail}</string>
+    <string name="engine_taskerrors_4e9b7c24" formatted="false">Feature pack ID conflicts with an official feature pack: {packId}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">Fichier de sortie introuvable : {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">Ce torrent est déjà en cours de téléchargement</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Une erreur inattendue s\'est produite : {detail}</string>
     <string name="engine_taskerrors_5c8d0116" formatted="false">No downloadable regular files found in this FTP directory</string>
+    <string name="engine_taskerrors_5cc0f9a3" formatted="false">No feature pack repository URL provided</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Lien eD2k non valide</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">Le HuggingFace Access Token est invalide ou expiré, veuillez le mettre à jour dans les paramètres</string>
     <string name="engine_taskerrors_636feb01" formatted="false">Connection interrupted; downloaded content has been preserved ({detail})</string>
     <string name="engine_taskerrors_6376ae74" formatted="false">Les liens à plusieurs niveaux d\'encapsulation ne sont pas pris en charge</string>
     <string name="engine_taskerrors_63b90e6f" formatted="false">Vous n\'avez pas encore accès à ce dépôt, veuillez d\'abord faire une demande sur {url} ; si elle est déjà approuvée, vérifiez que votre Access Token dispose de l\'autorisation de lecture des Gated Repo</string>
     <string name="engine_taskerrors_644c1623" formatted="false">Échec de l\'envoi du code de vérification</string>
+    <string name="engine_taskerrors_650a37bd" formatted="false">Feature pack entry file does not exist: {entry}</string>
     <string name="engine_taskerrors_65100cb6" formatted="false">Délai de connexion dépassé, veuillez vérifier votre connexion réseau ({detail})</string>
+    <string name="engine_taskerrors_654fd5eb" formatted="false">Archive must contain manifest.toml at the root or within a single top-level directory</string>
     <string name="engine_taskerrors_65a55fae" formatted="false">Aucune autorisation d\'accéder au dossier de téléchargement : {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">Le serveur a refusé la requête de plage, code de statut : {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">Impossible de récupérer {name}/{branch}/{path}</string>
@@ -132,12 +139,16 @@
     <string name="engine_taskerrors_736ace6b" formatted="false">Le fichier cible est déjà utilisé</string>
     <string name="engine_taskerrors_759bd54d" formatted="false">Impossible d\'analyser le lien HuggingFace</string>
     <string name="engine_taskerrors_7c094a81" formatted="false">L\'archive contient un chemin non sécurisé : {path}</string>
+    <string name="engine_taskerrors_7d486bf9" formatted="false">manifest.toml is missing a valid class field</string>
     <string name="engine_taskerrors_7f009b78" formatted="false">Espace disque insuffisant</string>
     <string name="engine_taskerrors_7fc757ff" formatted="false">{name} n\'est pas installé, veuillez l\'installer dans les paramètres</string>
+    <string name="engine_taskerrors_805cbe0a" formatted="false">Official feature packs cannot be uninstalled</string>
     <string name="engine_taskerrors_83683bb0" formatted="false">{path} est déjà utilisé par un autre fichier</string>
+    <string name="engine_taskerrors_84e18773" formatted="false">Feature pack requires Ghost Downloader ≥ {version}</string>
     <string name="engine_taskerrors_87a20bae" formatted="false">Erreur BitTorrent : {detail}</string>
     <string name="engine_taskerrors_8d67ac9d" formatted="false">Ce lien ne peut pas être utilisé pour le remplacement</string>
     <string name="engine_taskerrors_8db7e35f" formatted="false">yt-dlp nightly not found</string>
+    <string name="engine_taskerrors_8e7c4b4f" formatted="false">Invalid ZIP archive: {detail}</string>
     <string name="engine_taskerrors_9a141688" formatted="false">Aucune autorisation pour écouter sur le port {port}, veuillez changer de port</string>
     <string name="engine_taskerrors_9d9faea0" formatted="false">Le serveur a refusé la requête (403), le lien a peut-être expiré ({detail})</string>
     <string name="engine_taskerrors_9de6fcba" formatted="false">Vidéo indisponible, elle a peut-être été supprimée ou rendue privée ({detail})</string>
@@ -145,17 +156,21 @@
     <string name="engine_taskerrors_a279a5e4" formatted="false">Impossible d\'écouter sur le port {port}, consultez le journal pour plus de détails</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">Le fichier n\'est pas un format multimédia valide, il est peut-être protégé par DRM ou le téléchargement est incomplet : {name}</string>
     <string name="engine_taskerrors_ab8e2ea4" formatted="false">FTP path does not exist or access is denied</string>
+    <string name="engine_taskerrors_ac0ea108" formatted="false">Archive is missing manifest.toml</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">Échec de la connexion</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">Format d\'archive non pris en charge : {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">The stream is encrypted; enter the decryption key in Edit Task Options and try again</string>
+    <string name="engine_taskerrors_b33e9ebb" formatted="false">This marketplace source already exists</string>
     <string name="engine_taskerrors_b38114ef" formatted="false">Impossible de télécharger {name}/{branch}/{path}</string>
     <string name="engine_taskerrors_b939736c" formatted="false">Adresse du flux vidéo introuvable</string>
     <string name="engine_taskerrors_be076a1c" formatted="false">Le serveur a renvoyé une erreur ({detail})</string>
     <string name="engine_taskerrors_c37e9d1f" formatted="false">Impossible d\'analyser ce lien</string>
     <string name="engine_taskerrors_c719c0e3" formatted="false">Fichier téléchargé introuvable : {path}</string>
+    <string name="engine_taskerrors_c8aa9037" formatted="false">Invalid dependencies in manifest.toml</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">Impossible de résoudre le nom de domaine, veuillez vérifier votre connexion réseau ({detail})</string>
     <string name="engine_taskerrors_c8f157ae" formatted="false">YouTube Cookie has expired or is restricted; please clear or re-import Cookies in Settings ({detail})</string>
     <string name="engine_taskerrors_cb78d2b2" formatted="false">FTP login authentication failed</string>
+    <string name="engine_taskerrors_cbe9dd44" formatted="false">Invalid marketplace source URL</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">Échec de la vérification SHA256 : attendu {expected}, obtenu {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">YouTube exige une vérification humaine. Téléchargez via l\'extension de navigateur ou importez les Cookies manuellement dans les paramètres ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">{name} est trop ancien, veuillez le mettre à jour dans les paramètres</string>
@@ -166,18 +181,24 @@
     <string name="engine_taskerrors_d6e17917" formatted="false">FTP connection timed out</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">QuickJS runtime error; please reinstall yt-dlp in Settings ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Vidéo réservée aux membres nécessitant les Cookies d\'un compte membre. Téléchargez via l\'extension de navigateur ou importez les Cookies manuellement dans les paramètres ({detail})</string>
+    <string name="engine_taskerrors_db26caef" formatted="false">Invalid entry in manifest.toml</string>
+    <string name="engine_taskerrors_dc15e0c3" formatted="false">Unable to fetch feature pack description</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Connexion réussie, mais aucun Cookie valide n\'a pu être extrait</string>
+    <string name="engine_taskerrors_de89d887" formatted="false">manifest.toml is missing the [pack] section</string>
     <string name="engine_taskerrors_e04dcec5" formatted="false">Impossible de récupérer la dernière version de {name}</string>
     <string name="engine_taskerrors_e073589e" formatted="false">Download failed ({detail})</string>
     <string name="engine_taskerrors_e17a3f49" formatted="false">Aucune mise à jour disponible pour la plateforme actuelle</string>
     <string name="engine_taskerrors_e1ebefaf" formatted="false">Impossible d\'accéder au dépôt {repo} ({status})</string>
     <string name="engine_taskerrors_e365462d" formatted="false">Cette vidéo n\'est pas disponible dans votre région, veuillez essayer de configurer un proxy ({detail})</string>
     <string name="engine_taskerrors_e446bb77" formatted="false">Impossible de lire le fichier : {detail}</string>
+    <string name="engine_taskerrors_e4d7cc92" formatted="false">Archive does not exist: {path}</string>
     <string name="engine_taskerrors_e8a336df" formatted="false">Impossible de lire/écrire le fichier : {detail}</string>
+    <string name="engine_taskerrors_e8f64a57" formatted="false">Archive is empty</string>
     <string name="engine_taskerrors_ea45adb6" formatted="false">Le contenu du nouveau lien diffère de la tâche d\'origine, veuillez ajouter une nouvelle tâche</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">Les données renvoyées par le serveur sont incomplètes</string>
     <string name="engine_taskerrors_f5662126" formatted="false">Vidéo soumise à une limite d\'âge nécessitant une connexion. Téléchargez via l\'extension de navigateur ou importez les Cookies manuellement dans les paramètres ({detail})</string>
     <string name="engine_taskerrors_f6fca4f3" formatted="false">FTP error: {detail}</string>
+    <string name="engine_taskerrors_f7b67b49" formatted="false">Invalid feature pack ID: {packId}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">macOS a bloqué l\'accès au dossier de téléchargement, veuillez ajouter Ghost Downloader dans Réglages Système &gt; Confidentialité et sécurité &gt; Accès complet au disque</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">Échec de l\'obtention du QR code</string>
     <string name="engine_taskerrors_fc373444" formatted="false">Server returned an invalid range response</string>

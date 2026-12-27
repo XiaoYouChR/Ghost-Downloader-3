@@ -68,6 +68,7 @@
     <string name="action_pause">Pausar</string>
     <string name="action_resume">Continuar</string>
     <string name="action_delete">Excluir</string>
+    <string name="action_remove">Remover</string>
     <string name="notification_preparing">Preparando…</string>
     <string name="notification_downloading">%1$d tarefas, %2$s</string>
     <string name="action_back">Voltar</string>
@@ -289,6 +290,9 @@
     <string name="draft_control_more">%1$s +%2$d</string>
     <string name="draft_parse_failed">Falha ao analisar %1$d itens</string>
     <string name="draft_count">%1$d tarefas</string>
+    <string name="draft_add_failed">Não foi possível adicionar a tarefa</string>
+    <string name="draft_grant_storage">Ir para a autorização</string>
+    <string name="draft_change_folder">Alterar pasta</string>
     <string name="file_select_search">Pesquisar arquivos</string>
     <string name="file_select_shown">Mostrando %1$d de %2$d arquivos</string>
     <string name="file_select_empty">Nenhum arquivo correspondente</string>
@@ -442,6 +446,7 @@
         <item quantity="one">%1$d arquivo foi baixado</item>
         <item quantity="other">%1$d arquivos foram baixados</item>
     </plurals>
+    <string name="notice_name_conflict">Já existe um arquivo com o mesmo nome</string>
     <string name="name_conflict_title">\"%1$s\" já existe na pasta de downloads</string>
     <string name="name_conflict_existing_file">Arquivo existente: %1$s · modificado em %2$s</string>
     <string name="name_conflict_existing_folder">Pasta existente · modificada em %1$s</string>

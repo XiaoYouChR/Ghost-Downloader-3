@@ -1473,7 +1473,7 @@ You can adjust options in Settings at any time.</translation>
   <context>
     <name>DropOverlay</name>
     <message>
-      <location filename="../../view/windows/main_window.py" line="65"/>
+      <location filename="../../view/windows/main_window.py" line="66"/>
       <source>松开以添加任务</source>
       <translation>Drop to add task</translation>
     </message>
@@ -2917,37 +2917,42 @@ select &quot;No Emulation&quot; to send as-is</translation>
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../view/windows/main_window.py" line="369"/>
+      <location filename="../../view/windows/main_window.py" line="488"/>
       <source>功能包更新</source>
       <translation>Feature Pack Update</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="370"/>
+      <location filename="../../view/windows/main_window.py" line="489"/>
       <source>{0} 将在下次启动时生效</source>
       <translation>{0} will take effect on next launch</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="436"/>
+      <location filename="../../view/windows/main_window.py" line="557"/>
       <source>程序发生异常</source>
       <translation>An exception occurred</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="145"/>
+      <location filename="../../view/windows/main_window.py" line="178"/>
       <source>下载任务</source>
       <translation>Tasks</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="149"/>
+      <location filename="../../view/windows/main_window.py" line="182"/>
       <source>新建任务</source>
       <translation>New Task</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="153"/>
+      <location filename="../../view/windows/main_window.py" line="187"/>
       <source>设置</source>
       <translation>Settings</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="300"/>
+      <location filename="../../view/windows/main_window.py" line="237"/>
+      <source>功能包</source>
+      <translation>Feature Packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/windows/main_window.py" line="419"/>
       <source>浏览器扩展正在请求连接到 Ghost Downloader。
 
 来源: {0}
@@ -2957,47 +2962,47 @@ select &quot;No Emulation&quot; to send as-is</translation>
       <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="303"/>
+      <location filename="../../view/windows/main_window.py" line="422"/>
       <source>未知</source>
       <translation>Unknown</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="305"/>
+      <location filename="../../view/windows/main_window.py" line="424"/>
       <source>浏览器扩展配对请求</source>
       <translation>Browser Extension Pairing Request</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="306"/>
+      <location filename="../../view/windows/main_window.py" line="425"/>
       <source>允许配对</source>
       <translation>Allow</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="307"/>
+      <location filename="../../view/windows/main_window.py" line="426"/>
       <source>拒绝</source>
       <translation>Decline</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="317"/>
+      <location filename="../../view/windows/main_window.py" line="436"/>
       <source>浏览器扩展服务无法启动</source>
       <translation>Unable to start browser extension service</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="320"/>
+      <location filename="../../view/windows/main_window.py" line="439"/>
       <source>Aria2 RPC 兼容服务无法启动</source>
       <translation>Unable to start Aria2 RPC service</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="333"/>
+      <location filename="../../view/windows/main_window.py" line="452"/>
       <source>前往设置</source>
       <translation>Open Settings</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="359"/>
+      <location filename="../../view/windows/main_window.py" line="478"/>
       <source>查看详情</source>
       <translation>View Details</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="437"/>
+      <location filename="../../view/windows/main_window.py" line="558"/>
       <source>点击&quot;确定&quot;后将复制错误信息并打开反馈页面。
 
 {0}</source>
@@ -3006,57 +3011,57 @@ select &quot;No Emulation&quot; to send as-is</translation>
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="444"/>
+      <location filename="../../view/windows/main_window.py" line="565"/>
       <source>查看日志</source>
       <translation>View Logs</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="531"/>
+      <location filename="../../view/windows/main_window.py" line="652"/>
       <source>是否完全退出程序？</source>
       <translation>Exit App Completely?</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="532"/>
+      <location filename="../../view/windows/main_window.py" line="653"/>
       <source>后台运行时可通过系统托盘图标重新打开。</source>
       <translation>While running in background, you may reopen the app from the system tray icon.</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="535"/>
+      <location filename="../../view/windows/main_window.py" line="656"/>
       <source>退出程序</source>
       <translation>Exit App</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="536"/>
+      <location filename="../../view/windows/main_window.py" line="657"/>
       <source>继续在后台运行</source>
       <translation>Continue running in background</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="537"/>
+      <location filename="../../view/windows/main_window.py" line="658"/>
       <source>记住我的选择</source>
       <translation>Remember my choice</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="345"/>
+      <location filename="../../view/windows/main_window.py" line="464"/>
       <source>检测到新版本</source>
       <translation>New Version Available</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="346"/>
+      <location filename="../../view/windows/main_window.py" line="465"/>
       <source>最新版本: {0}</source>
       <translation>Latest version: {0}</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="353"/>
+      <location filename="../../view/windows/main_window.py" line="472"/>
       <source>立即下载</source>
       <translation>Download Now</translation>
     </message>
     <message>
-      <location filename="../../view/windows/main_window.py" line="362"/>
+      <location filename="../../view/windows/main_window.py" line="481"/>
       <source>请作者喝咖啡</source>
       <translation>Buy Author A Coffee</translation>
     </message>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="151"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="153"/>
       <source>浏览器扩展已更新</source>
       <translation>Browser Extension Updated</translation>
     </message>
@@ -3064,29 +3069,39 @@ select &quot;No Emulation&quot; to send as-is</translation>
   <context>
     <name>MarkdownViewer</name>
     <message>
-      <location filename="../../view/components/markdown_viewer.py" line="98"/>
+      <location filename="../../view/components/markdown_viewer.py" line="455"/>
       <source>Note</source>
       <translation>Note</translation>
     </message>
     <message>
-      <location filename="../../view/components/markdown_viewer.py" line="99"/>
+      <location filename="../../view/components/markdown_viewer.py" line="456"/>
       <source>Tip</source>
       <translation>Tip</translation>
     </message>
     <message>
-      <location filename="../../view/components/markdown_viewer.py" line="100"/>
+      <location filename="../../view/components/markdown_viewer.py" line="457"/>
       <source>Important</source>
       <translation>Important</translation>
     </message>
     <message>
-      <location filename="../../view/components/markdown_viewer.py" line="101"/>
+      <location filename="../../view/components/markdown_viewer.py" line="458"/>
       <source>Warning</source>
       <translation>Warning</translation>
     </message>
     <message>
-      <location filename="../../view/components/markdown_viewer.py" line="102"/>
+      <location filename="../../view/components/markdown_viewer.py" line="459"/>
       <source>Caution</source>
       <translation>Caution</translation>
+    </message>
+    <message>
+      <location filename="../../view/components/markdown_viewer.py" line="461"/>
+      <source>在浏览器中播放视频</source>
+      <translation>Play Video in Browser</translation>
+    </message>
+    <message>
+      <location filename="../../view/components/markdown_viewer.py" line="462"/>
+      <source>详情</source>
+      <translation>Details</translation>
     </message>
   </context>
   <context>
@@ -3324,57 +3339,488 @@ select &quot;No Emulation&quot; to send as-is</translation>
     </message>
   </context>
   <context>
-    <name>PackInfoDialog</name>
-    <message>
-      <location filename="../../view/dialogs/pack_info.py" line="100"/>
-      <source>功能包</source>
-      <translation>Feature Packs</translation>
-    </message>
-    <message>
-      <location filename="../../view/dialogs/pack_info.py" line="101"/>
-      <source>功能包已更新</source>
-      <translation>Feature Pack updated</translation>
-    </message>
-    <message>
-      <location filename="../../view/dialogs/pack_info.py" line="101"/>
-      <source>重启软件后生效</source>
-      <translation>Restart required to take effect</translation>
-    </message>
-    <message>
-      <location filename="../../view/dialogs/pack_info.py" line="120"/>
-      <source>辅助组件</source>
-      <translation>Helper Components</translation>
-    </message>
-    <message>
-      <location filename="../../view/dialogs/pack_info.py" line="97"/>
-      <source>关闭</source>
-      <translation>Close</translation>
-    </message>
-  </context>
-  <context>
     <name>PackPage</name>
     <message>
       <location filename="../../../features/jack_yao/pack.py" line="52"/>
       <source>资源下载</source>
       <translation>Resources</translation>
     </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="351"/>
+      <location filename="../../view/pages/pack_page.py" line="1892"/>
+      <source>Ghost Downloader 社区市场</source>
+      <translation>Ghost Downloader Community Marketplace</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="223"/>
+      <location filename="../../view/pages/pack_page.py" line="803"/>
+      <source>待重启生效</source>
+      <translation>Restart Required</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="227"/>
+      <location filename="../../view/pages/pack_page.py" line="805"/>
+      <source>待重启卸载</source>
+      <translation>Uninstall on Restart</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="233"/>
+      <location filename="../../view/pages/pack_page.py" line="235"/>
+      <location filename="../../view/pages/pack_page.py" line="2220"/>
+      <source>安装失败</source>
+      <translation>Installation Failed</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="238"/>
+      <location filename="../../view/pages/pack_page.py" line="960"/>
+      <source>重试</source>
+      <translation>Retry</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="240"/>
+      <location filename="../../view/pages/pack_page.py" line="517"/>
+      <location filename="../../view/pages/pack_page.py" line="694"/>
+      <location filename="../../view/pages/pack_page.py" line="1099"/>
+      <source>更新</source>
+      <translation>Update</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="243"/>
+      <location filename="../../view/pages/pack_page.py" line="1739"/>
+      <source>已安装</source>
+      <translation>Installed</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="248"/>
+      <source>不兼容</source>
+      <translation>Incompatible</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="251"/>
+      <location filename="../../view/pages/pack_page.py" line="518"/>
+      <location filename="../../view/pages/pack_page.py" line="927"/>
+      <location filename="../../view/pages/pack_page.py" line="1100"/>
+      <source>安装</source>
+      <translation>Install</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="496"/>
+      <location filename="../../view/pages/pack_page.py" line="912"/>
+      <source>甄选</source>
+      <translation>Featured</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="507"/>
+      <location filename="../../view/pages/pack_page.py" line="1134"/>
+      <source>需 GD &gt;= {0}</source>
+      <translation>Requires GD &gt;= {0}</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="698"/>
+      <location filename="../../view/pages/pack_page.py" line="931"/>
+      <location filename="../../view/pages/pack_page.py" line="1321"/>
+      <source>打开目录</source>
+      <translation>Open Folder</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="701"/>
+      <location filename="../../view/pages/pack_page.py" line="934"/>
+      <location filename="../../view/pages/pack_page.py" line="2304"/>
+      <source>卸载</source>
+      <translation>Uninstall</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="777"/>
+      <source>更新中…</source>
+      <translation>Updating...</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="780"/>
+      <source>重启后生效</source>
+      <translation>Applies After Restart</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="784"/>
+      <source>更新失败</source>
+      <translation>Update Failed</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="796"/>
+      <source>更新中 {0}%</source>
+      <translation>Updating {0}%</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="808"/>
+      <source>操作失败</source>
+      <translation>Operation Failed</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="810"/>
+      <source>重试更新</source>
+      <translation>Retry Update</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="814"/>
+      <source>已禁用</source>
+      <translation>Disabled</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="817"/>
+      <source>更新至 v{0}</source>
+      <translation>Update to v{0}</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="904"/>
+      <source>返回</source>
+      <translation>Back</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="937"/>
+      <source>在浏览器中打开仓库</source>
+      <translation>Open Repository in Browser</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="951"/>
+      <source>正在加载介绍…</source>
+      <translation>Loading description...</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="957"/>
+      <location filename="../../view/pages/pack_page.py" line="1277"/>
+      <source>暂无介绍</source>
+      <translation>No description</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="965"/>
+      <source>暂无更新日志</source>
+      <translation>No changelog</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="971"/>
+      <source>介绍</source>
+      <translation>Description</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="972"/>
+      <source>更新日志</source>
+      <translation>Changelog</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="973"/>
+      <source>信息与依赖</source>
+      <translation>Info &amp; Dependencies</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1120"/>
+      <source>功能包</source>
+      <translation>Feature Pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1254"/>
+      <source>无法加载介绍页面</source>
+      <translation>Unable to load description page</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1284"/>
+      <source>已复制到剪贴板</source>
+      <translation>Copied to Clipboard</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1309"/>
+      <source>基本信息</source>
+      <translation>Basic Info</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1311"/>
+      <source>复制</source>
+      <translation>Copy</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1313"/>
+      <source>功能包 ID</source>
+      <translation>Feature Pack ID</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1314"/>
+      <source>版本</source>
+      <translation>Version</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1314"/>
+      <location filename="../../view/pages/pack_page.py" line="1318"/>
+      <source>未知</source>
+      <translation>Unknown</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1317"/>
+      <source>兼容版本</source>
+      <translation>Compatible Version</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1318"/>
+      <source>来源</source>
+      <translation>Source</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1321"/>
+      <source>安装目录</source>
+      <translation>Install Location</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1361"/>
+      <source>此功能包依赖</source>
+      <translation>Depends On</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1362"/>
+      <source>依赖此功能包</source>
+      <translation>Required By</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1369"/>
+      <source>依赖关系</source>
+      <translation>Dependencies</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1562"/>
+      <source>功能包变更将在重启后生效</source>
+      <translation>Feature pack changes will take effect after restart</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1598"/>
+      <source>向社区市场提交 Pull Request，或在市场设置中接入第三方源</source>
+      <translation>Submit a Pull Request to the Community Marketplace, or add a third-party source in Marketplace Settings</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1613"/>
+      <source>开发并贡献你的功能包</source>
+      <translation>Develop and contribute your own feature pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1616"/>
+      <source>社区市场</source>
+      <translation>Community Marketplace</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1621"/>
+      <source>前往仓库</source>
+      <translation>Go to Repository</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1739"/>
+      <source>市场</source>
+      <translation>Marketplace</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1744"/>
+      <source>全部更新</source>
+      <translation>Update All</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1747"/>
+      <source>刷新市场目录</source>
+      <translation>Refresh Marketplace Catalog</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1749"/>
+      <source>市场设置</source>
+      <translation>Marketplace Settings</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1750"/>
+      <location filename="../../view/pages/pack_page.py" line="1890"/>
+      <source>本地安装</source>
+      <translation>Install from File</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1760"/>
+      <location filename="../../view/pages/pack_page.py" line="1957"/>
+      <location filename="../../view/pages/pack_page.py" line="2059"/>
+      <source>未找到匹配的功能包</source>
+      <translation>No matching feature packs found</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1766"/>
+      <location filename="../../view/pages/pack_page.py" line="1957"/>
+      <source>暂未连接到市场源</source>
+      <translation>Not connected to a marketplace source</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1841"/>
+      <source>搜索功能包</source>
+      <translation>Search Feature Packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1881"/>
+      <source>全部更新 ({0})</source>
+      <translation>Update All ({0})</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1994"/>
+      <source>第三方功能包</source>
+      <translation>Third-Party Feature Packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="1995"/>
+      <source>官方功能包</source>
+      <translation>Official Feature Packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2059"/>
+      <source>暂无已安装的功能包</source>
+      <translation>No installed feature packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2135"/>
+      <source>官方</source>
+      <translation>Official</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2191"/>
+      <source>选择功能包压缩包</source>
+      <translation>Select Feature Pack Archive</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2191"/>
+      <source>功能包压缩包 (*.zip)</source>
+      <translation>Feature Pack Archive (*.zip)</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2199"/>
+      <source>无法安装功能包</source>
+      <translation>Unable to install feature pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2206"/>
+      <source>本地文件</source>
+      <translation>Local File</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2224"/>
+      <source>功能包已就绪</source>
+      <translation>Feature Pack Ready</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2225"/>
+      <source>{0} 将在重启后生效</source>
+      <translation>{0} will take effect after restart</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2276"/>
+      <source>以下依赖此功能包的组件也将一并禁用：{0}</source>
+      <translation>The following components that depend on this feature pack will also be disabled: {0}</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2279"/>
+      <source>当前有 {0} 个未完成任务属于这些功能包，禁用期间会保留任务记录并在重新启用后恢复。</source>
+      <translation>There are currently {0} incomplete task(s) belonging to these feature packs; task records will be kept while disabled and restored when re-enabled.</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2281"/>
+      <source>禁用功能包</source>
+      <translation>Disable Feature Pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2281"/>
+      <source>确定继续吗？</source>
+      <translation>Are you sure you want to continue?</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2288"/>
+      <source>启用该功能包需要同时启用其依赖：{0}。
+
+确定继续吗？</source>
+      <translation>Enabling this feature pack requires enabling its dependencies as well: {0}.
+
+Are you sure you want to continue?</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2289"/>
+      <source>启用功能包</source>
+      <translation>Enable Feature Pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2299"/>
+      <source>确定要卸载功能包 &quot;{0}&quot; 吗？变更将在重启后生效。</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2303"/>
+      <source>注意：以下功能包依赖此组件：{0}</source>
+      <translation>Note: The following feature packs depend on this component: {0}</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2304"/>
+      <source>卸载功能包</source>
+      <translation>Uninstall Feature Pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/pack_page.py" line="2309"/>
+      <source>卸载失败</source>
+      <translation>Uninstall Failed</translation>
+    </message>
   </context>
   <context>
-    <name>PackRow</name>
+    <name>PackRiskDialog</name>
     <message>
-      <location filename="../../view/dialogs/pack_info.py" line="64"/>
-      <source>更新中…</source>
-      <translation>Updating…</translation>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="208"/>
+      <source>信任并安装</source>
+      <translation>Trust &amp; Install</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/pack_info.py" line="65"/>
-      <source>重启后生效</source>
-      <translation>Applies after app restart</translation>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="209"/>
+      <source>取消</source>
+      <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/pack_info.py" line="66"/>
-      <source>更新失败</source>
-      <translation>Update failed</translation>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="211"/>
+      <source>安装第三方功能包</source>
+      <translation>Install Third-Party Feature Pack</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="214"/>
+      <source>安全提示</source>
+      <translation>Security Notice</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="214"/>
+      <source>高风险来源提示</source>
+      <translation>High-Risk Source Warning</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="216"/>
+      <source>第三方功能包不在沙盒中运行，拥有与 Ghost Downloader 相同的系统权限，请仅安装你信任的功能包。</source>
+      <translation>Third-party feature packs do not run in a sandbox and have the same system permissions as Ghost Downloader. Only install feature packs you trust.</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="218"/>
+      <source>该功能包来自自定义市场源或本地文件，未经社区市场审核，拥有与 Ghost Downloader 相同的系统权限。</source>
+      <translation>This feature pack comes from a custom marketplace source or local file, has not been reviewed by the Community Marketplace, and has the same system permissions as Ghost Downloader.</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="233"/>
+      <source>功能包 ID</source>
+      <translation>Feature Pack ID</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="234"/>
+      <source>作者</source>
+      <translation>Author</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="234"/>
+      <source>未知</source>
+      <translation>Unknown</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="235"/>
+      <source>来源</source>
+      <translation>Source</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="241"/>
+      <source>仓库地址</source>
+      <translation>Repository URL</translation>
     </message>
   </context>
   <context>
@@ -3583,12 +4029,12 @@ Wildcard: *.pcs.baidu.com (matches all subdomains)</translation>
   <context>
     <name>Presets</name>
     <message>
-      <location filename="../../config/cfg.py" line="222"/>
+      <location filename="../../config/cfg.py" line="218"/>
       <source>默认</source>
       <translation>Default</translation>
     </message>
     <message>
-      <location filename="../../config/cfg.py" line="356"/>
+      <location filename="../../config/cfg.py" line="369"/>
       <source>百度网盘客户端</source>
       <translation>Baidu Netdisk Client</translation>
     </message>
@@ -3695,44 +4141,102 @@ Wildcard: *.pcs.baidu.com (matches all subdomains)</translation>
     </message>
   </context>
   <context>
+    <name>RegistryDialog</name>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="356"/>
+      <source>内置中心市场源</source>
+      <translation>Built-in Central Marketplace Source</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="365"/>
+      <source>移除市场源</source>
+      <translation>Remove Marketplace Source</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="419"/>
+      <source>关闭</source>
+      <translation>Close</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="421"/>
+      <source>市场设置</source>
+      <translation>Marketplace Settings</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="424"/>
+      <source>自动下载第三方功能包更新</source>
+      <translation>Automatically Download Third-Party Feature Pack Updates</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="426"/>
+      <source>检测到新版本时在后台下载并暂存，重启后生效</source>
+      <translation>Download and stage new versions in the background when detected; applies after restart</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="433"/>
+      <source>使用 GitHub 加速</source>
+      <translation>Use GitHub Acceleration</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="435"/>
+      <source>拉取功能包、介绍与图片时与镜像站竞速</source>
+      <translation>Race mirror sites when fetching feature packs, descriptions, and images</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="442"/>
+      <source>市场源</source>
+      <translation>Marketplace Sources</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="445"/>
+      <source>输入自定义市场源 index.json 地址</source>
+      <translation>Enter custom marketplace source index.json URL</translation>
+    </message>
+    <message>
+      <location filename="../../view/dialogs/pack_dialogs.py" line="450"/>
+      <source>添加市场源</source>
+      <translation>Add Marketplace Source</translation>
+    </message>
+  </context>
+  <context>
     <name>ReleaseInfoDialog</name>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="31"/>
+      <location filename="../../view/dialogs/release_info.py" line="48"/>
       <source>⚠️ 预发布版本</source>
       <translation>⚠️ Prerelease</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="45"/>
+      <location filename="../../view/dialogs/release_info.py" line="43"/>
       <source>下载</source>
       <translation>Download</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="48"/>
+      <location filename="../../view/dialogs/release_info.py" line="51"/>
       <source>打开发布页</source>
       <translation>Open Release Page</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="50"/>
+      <location filename="../../view/dialogs/release_info.py" line="54"/>
       <source>赞助作者</source>
       <translation>Support the Developer</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="53"/>
+      <location filename="../../view/dialogs/release_info.py" line="63"/>
       <source>暂无更新说明</source>
       <translation>No release notes available</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="62"/>
+      <location filename="../../view/dialogs/release_info.py" line="74"/>
       <source>文件名</source>
       <translation>File Name</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="62"/>
+      <location filename="../../view/dialogs/release_info.py" line="74"/>
       <source>大小</source>
       <translation>Size</translation>
     </message>
     <message>
-      <location filename="../../view/dialogs/release_info.py" line="62"/>
+      <location filename="../../view/dialogs/release_info.py" line="74"/>
       <source>下载次数</source>
       <translation>Download Counts</translation>
     </message>
@@ -4022,704 +4526,714 @@ Wildcard: *.pcs.baidu.com (matches all subdomains)</translation>
   <context>
     <name>SettingPage</name>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="232"/>
+      <location filename="../../view/pages/setting_page.py" line="244"/>
       <source>浏览器扩展</source>
       <translation>Browser Extension</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="339"/>
+      <location filename="../../view/pages/setting_page.py" line="351"/>
       <source>个性化</source>
       <translation>Personalization</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="400"/>
+      <location filename="../../view/pages/setting_page.py" line="418"/>
       <source>应用</source>
       <translation>Application</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="471"/>
-      <location filename="../../view/pages/setting_page.py" line="485"/>
+      <location filename="../../view/pages/setting_page.py" line="489"/>
+      <location filename="../../view/pages/setting_page.py" line="503"/>
       <source>关于</source>
       <translation>About</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="187"/>
+      <location filename="../../view/pages/setting_page.py" line="199"/>
       <source>最大任务数</source>
       <translation>Maximum Concurrent Tasks</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="188"/>
+      <location filename="../../view/pages/setting_page.py" line="200"/>
       <source>最多能同时进行的任务数量</source>
       <translation>Maximum number of simultaneous transfers</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="189"/>
+      <location filename="../../view/pages/setting_page.py" line="201"/>
       <source>预分配线程数</source>
       <translation>Pre-allocated Threads</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="190"/>
+      <location filename="../../view/pages/setting_page.py" line="202"/>
       <source>线程越多，下载越快。线程数大于 64 时，有触发反爬导致文件损坏的风险</source>
       <translation>More threads speed up downloads
 Over 64 threads may trigger rate limiting and corrupt files</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="191"/>
+      <location filename="../../view/pages/setting_page.py" line="203"/>
       <source>自动提速</source>
       <translation>Auto Boost</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="192"/>
+      <location filename="../../view/pages/setting_page.py" line="204"/>
       <source>AI 实时检测各线程效率并自动增加线程数以提高下载速度</source>
       <translation>Intelligently monitor thread efficiencies and automatically
 increase the number of threads to boost download speed</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="195"/>
+      <location filename="../../view/pages/setting_page.py" line="207"/>
       <source>每线程剩余量大于此值时, 有线程完成或自动提速条件满足会触发重新分配</source>
       <translation>If threads&apos; workload exceeds this value, redistribution will trigger
 when a thread completes or Auto Boost is enabled</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="180"/>
+      <location filename="../../view/pages/setting_page.py" line="192"/>
       <source>下载限速</source>
       <translation>Download Speed Limit</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="181"/>
+      <location filename="../../view/pages/setting_page.py" line="193"/>
       <source>当下载任务界面限速开关开启时，所有任务将根据此值进行限速</source>
       <translation>When Speed Limit is enabled at the Tasks page, combined speed of all tasks
 will be limited to this value</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="223"/>
+      <location filename="../../view/pages/setting_page.py" line="235"/>
       <source>下载时验证 SSL 证书</source>
       <translation>Verify SSL Certificates</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="224"/>
+      <location filename="../../view/pages/setting_page.py" line="236"/>
       <source>文件无法下载时，可尝试关闭该选项</source>
       <translation>Try disabling if files fail to download</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="234"/>
+      <location filename="../../view/pages/setting_page.py" line="246"/>
       <source>启用浏览器扩展</source>
       <translation>Enable Browser Extension</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="235"/>
-      <location filename="../../view/pages/setting_page.py" line="595"/>
+      <location filename="../../view/pages/setting_page.py" line="247"/>
+      <location filename="../../view/pages/setting_page.py" line="614"/>
       <source>接收来自浏览器的下载信息，请安装浏览器扩展后使用</source>
       <translation>Receive downloads from browser - extension installation required</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="267"/>
+      <location filename="../../view/pages/setting_page.py" line="279"/>
       <source>复制令牌</source>
       <translation>Copy</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="267"/>
+      <location filename="../../view/pages/setting_page.py" line="279"/>
       <source>配对令牌</source>
       <translation>Pairing Token</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="271"/>
+      <location filename="../../view/pages/setting_page.py" line="283"/>
       <source>重新生成令牌</source>
       <translation>Regenerate</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="347"/>
+      <location filename="../../view/pages/setting_page.py" line="359"/>
       <source>应用主题</source>
       <translation>Application Theme</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="348"/>
+      <location filename="../../view/pages/setting_page.py" line="360"/>
       <source>更改应用程序的外观</source>
       <translation>Change application appearance</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="349"/>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
       <source>浅色</source>
       <translation>Light</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="349"/>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
       <source>深色</source>
       <translation>Dark</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="349"/>
+      <location filename="../../view/pages/setting_page.py" line="361"/>
       <source>跟随系统设置</source>
       <translation>Follow System Settings</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="354"/>
-      <location filename="../../view/pages/setting_page.py" line="361"/>
+      <location filename="../../view/pages/setting_page.py" line="366"/>
+      <location filename="../../view/pages/setting_page.py" line="373"/>
       <source>窗口背景透明材质</source>
       <translation>Window Background Transparency Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="355"/>
-      <location filename="../../view/pages/setting_page.py" line="362"/>
+      <location filename="../../view/pages/setting_page.py" line="367"/>
+      <location filename="../../view/pages/setting_page.py" line="374"/>
       <source>设置窗口背景透明效果和透明材质</source>
       <translation>Adjust transparency effects of windows&apos; background</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="341"/>
+      <location filename="../../view/pages/setting_page.py" line="353"/>
       <source>界面缩放</source>
       <translation>UI Scaling</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="312"/>
+      <location filename="../../view/pages/setting_page.py" line="324"/>
       <source>Aria2 RPC 兼容</source>
       <translation>Aria2 RPC Support</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="170"/>
+      <location filename="../../view/pages/setting_page.py" line="182"/>
       <source>下载路径</source>
       <translation>Download Path</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="170"/>
+      <location filename="../../view/pages/setting_page.py" line="182"/>
       <source>文件默认保存位置</source>
       <translation>Default file save location</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="198"/>
+      <location filename="../../view/pages/setting_page.py" line="210"/>
       <source>保留文件修改时间</source>
       <translation>Preserve File Modification Timestamp</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="199"/>
+      <location filename="../../view/pages/setting_page.py" line="211"/>
       <source>下载完成后将文件的修改时间设为服务器提供的 Last-Modified 值</source>
       <translation>Set file modification time to server&apos;s Last-Modified value after download</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="257"/>
+      <location filename="../../view/pages/setting_page.py" line="269"/>
       <source>Edge 商店</source>
       <translation>Edge Store</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="253"/>
+      <location filename="../../view/pages/setting_page.py" line="265"/>
       <source>从商店安装扩展</source>
       <translation>Install Extension From Web Stores</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="254"/>
+      <location filename="../../view/pages/setting_page.py" line="266"/>
       <source>商店版扩展需等待审核后才能获得更新</source>
       <translation>Store version updates may be delayed due to the review process</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="262"/>
+      <location filename="../../view/pages/setting_page.py" line="274"/>
       <source>Chrome 商店</source>
       <translation>Chrome Store</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="252"/>
+      <location filename="../../view/pages/setting_page.py" line="264"/>
       <source>Firefox 商店</source>
       <translation>Firefox Store</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="133"/>
+      <location filename="../../view/pages/setting_page.py" line="145"/>
       <source>未找到匹配的设置项</source>
       <translation>No matching settings found</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="220"/>
+      <location filename="../../view/pages/setting_page.py" line="232"/>
       <source>使用系统 DNS</source>
       <translation>Use System DNS</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="221"/>
+      <location filename="../../view/pages/setting_page.py" line="233"/>
       <source>使用操作系统的 DNS 解析，兼容 TUN、VPN 和代理等网络环境</source>
       <translation>Use the system DNS resolver for better compatibility with TUN/VPN/Proxies</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="240"/>
+      <location filename="../../view/pages/setting_page.py" line="252"/>
       <source>一键安装</source>
       <translation>Install</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="241"/>
+      <location filename="../../view/pages/setting_page.py" line="253"/>
       <source>安装到 Chromium 浏览器</source>
       <translation>Install to Chromium Browser</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="242"/>
+      <location filename="../../view/pages/setting_page.py" line="254"/>
       <source>自动解包扩展并引导加载（Chrome / Brave 等），扩展随桌面端更新自动升级</source>
       <translation>Unpack extension and display installation guide (Chrome/Brave etc.); extension updates automatically with the desktop client</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="245"/>
+      <location filename="../../view/pages/setting_page.py" line="257"/>
       <source>导出 CRX</source>
       <translation>Export CRX File</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="282"/>
+      <location filename="../../view/pages/setting_page.py" line="294"/>
       <source>服务端口</source>
       <translation>Service Port</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="283"/>
+      <location filename="../../view/pages/setting_page.py" line="295"/>
       <source>浏览器扩展连接使用的端口</source>
       <translation>Port used for browser extension connection</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="291"/>
+      <location filename="../../view/pages/setting_page.py" line="303"/>
       <source>允许浏览器扩展唤醒</source>
       <translation>Allow Launching From Browser Extension</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="292"/>
+      <location filename="../../view/pages/setting_page.py" line="304"/>
       <source>浏览器扩展可通过 ghostdownloader:// 协议启动桌面端</source>
       <translation>The browser extension may launch the app via ghostdownloader:// URL scheme</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="314"/>
+      <location filename="../../view/pages/setting_page.py" line="326"/>
       <source>启用 Aria2 RPC 兼容</source>
       <translation>Enable Aria2 RPC Support</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="314"/>
-      <location filename="../../view/pages/setting_page.py" line="613"/>
+      <location filename="../../view/pages/setting_page.py" line="326"/>
+      <location filename="../../view/pages/setting_page.py" line="632"/>
       <source>兼容 Aria2 JSON-RPC 协议，可接收外部工具发送的下载链接</source>
       <translation>Enable support for the Aria2 JSON-RPC protocol, allow receiving download links from external tools</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="319"/>
+      <location filename="../../view/pages/setting_page.py" line="331"/>
       <source>监听端口</source>
       <translation>Port</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="172"/>
+      <location filename="../../view/pages/setting_page.py" line="184"/>
       <source>系统默认</source>
       <translation>System Default</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="169"/>
+      <location filename="../../view/pages/setting_page.py" line="181"/>
       <source>下载设置</source>
       <translation>Download</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="216"/>
+      <location filename="../../view/pages/setting_page.py" line="228"/>
       <source>网络设置</source>
       <translation>Network</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="202"/>
+      <location filename="../../view/pages/setting_page.py" line="214"/>
       <source>记住上次使用的下载路径</source>
       <translation>Remember Last Used Download Path</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="203"/>
+      <location filename="../../view/pages/setting_page.py" line="215"/>
       <source>新建任务默认使用上次下载的文件夹，无记录时使用默认下载路径</source>
       <translation>New tasks use the last download folder by default; use the default download path if no record exists</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="206"/>
+      <location filename="../../view/pages/setting_page.py" line="218"/>
       <source>同名文件</source>
       <translation>Duplicate Files</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="207"/>
+      <location filename="../../view/pages/setting_page.py" line="219"/>
       <source>下载目录中已有同名文件时的处理方式</source>
       <translation>How to handle duplicate file names in the download directory</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="208"/>
+      <location filename="../../view/pages/setting_page.py" line="220"/>
       <source>保留两者</source>
       <translation>Keep Both</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="208"/>
+      <location filename="../../view/pages/setting_page.py" line="220"/>
       <source>覆盖</source>
       <translation>Overwrite</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="208"/>
+      <location filename="../../view/pages/setting_page.py" line="220"/>
       <source>询问</source>
       <translation>Ask</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="209"/>
+      <location filename="../../view/pages/setting_page.py" line="221"/>
       <source>自动移除缺失的任务</source>
       <translation>Automatically Remove Tasks With Missing Content</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="210"/>
+      <location filename="../../view/pages/setting_page.py" line="222"/>
       <source>文件被删除、移走或所在磁盘未连接时，自动从列表中移除已完成的任务</source>
       <translation>Automatically remove tasks whose contents are missing from the task list,
 caused by file operations or possible disk disconnections</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="276"/>
+      <location filename="../../view/pages/setting_page.py" line="288"/>
       <source>自动选择端口</source>
       <translation>Automatically Select Port</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="277"/>
+      <location filename="../../view/pages/setting_page.py" line="289"/>
       <source>端口冲突时自动切换至可用候选端口</source>
       <translation>Automatically switch to an available candidate port on port conflict</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="298"/>
+      <location filename="../../view/pages/setting_page.py" line="310"/>
       <source>收到外部任务时</source>
       <translation>When Receiving External Tasks</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="299"/>
+      <location filename="../../view/pages/setting_page.py" line="311"/>
       <source>浏览器扩展或 Aria2 RPC 发来任务时，按默认设置直接开始，或先弹窗修改保存位置、文件名等选项</source>
       <translation>When tasks are sent by the browser extension or Aria2 RPC,
 start immediately with default settings or show a popup to change
 save location, file name, and other options</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="300"/>
+      <location filename="../../view/pages/setting_page.py" line="312"/>
       <source>直接开始下载</source>
       <translation>Start Download Directly</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="300"/>
+      <location filename="../../view/pages/setting_page.py" line="312"/>
       <source>弹窗确认后再下载</source>
       <translation>Confirm in Popup Before Downloading</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="320"/>
+      <location filename="../../view/pages/setting_page.py" line="332"/>
       <source>Aria2 RPC 默认端口为 16800</source>
       <translation>Default Aria2 RPC port is 16800</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="324"/>
+      <location filename="../../view/pages/setting_page.py" line="336"/>
       <source>令牌</source>
       <translation>Authentication Token</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="325"/>
+      <location filename="../../view/pages/setting_page.py" line="337"/>
       <source>若设置，客户端需传入 token 才可创建任务</source>
       <translation>If set, clients must provide this token to create tasks</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="327"/>
+      <location filename="../../view/pages/setting_page.py" line="339"/>
       <source>可选</source>
       <translation>Optional</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="331"/>
+      <location filename="../../view/pages/setting_page.py" line="343"/>
       <source>模拟浏览器指纹</source>
       <translation>Spoof Browser Fingerprint</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="332"/>
+      <location filename="../../view/pages/setting_page.py" line="344"/>
       <source>为通过 Aria2 RPC 接收的任务附加浏览器 TLS 指纹与请求头</source>
       <translation>Attach Browser TLS Fingerprint and Request Headers to tasks received via Aria2 RPC</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="342"/>
+      <location filename="../../view/pages/setting_page.py" line="354"/>
       <source>改变应用程序界面的缩放比例, 0% 为自动</source>
       <translation>Adjust UI scaling (0% for auto)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="368"/>
+      <location filename="../../view/pages/setting_page.py" line="380"/>
       <source>在 Dock 栏中显示程序</source>
       <translation>Show App Icon in Dock</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="369"/>
+      <location filename="../../view/pages/setting_page.py" line="381"/>
       <source>关闭后可通过菜单栏图标继续使用程序</source>
       <translation>If disabled, use the menu bar item to open this window</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="373"/>
+      <location filename="../../view/pages/setting_page.py" line="385"/>
       <source>在 Dock 图标上显示实时速度</source>
       <translation>Show Real-time Speed on Dock Icon</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="374"/>
+      <location filename="../../view/pages/setting_page.py" line="386"/>
       <source>下载时在程序坞图标上叠加当前速度</source>
       <translation>Overlay current download speed on Dock icon</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="381"/>
+      <location filename="../../view/pages/setting_page.py" line="393"/>
       <source>在菜单栏显示实时速度</source>
       <translation>Show Real-time Speed in Menu Bar</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="382"/>
+      <location filename="../../view/pages/setting_page.py" line="394"/>
       <source>下载时在菜单栏图标旁显示当前速度</source>
       <translation>Show current download speed next to menu bar icon</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="387"/>
+      <location filename="../../view/pages/setting_page.py" line="399"/>
       <source>显示系统托盘图标</source>
       <translation>Show System Tray Icon</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="388"/>
+      <location filename="../../view/pages/setting_page.py" line="400"/>
       <source>关闭后可重新启动程序再次打开主窗口</source>
       <translation>If disabled, restart the app to reopen the main window</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="392"/>
+      <location filename="../../view/pages/setting_page.py" line="404"/>
+      <source>在侧边栏显示功能包</source>
+      <translation>Show Feature Packs in Sidebar</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="405"/>
+      <source>关闭后仍可在 关于 -&gt; 功能包 中打开</source>
+      <translation>If disabled, you can still open it in About -&gt; Feature Packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="410"/>
       <source>语言</source>
       <translation>Language</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="393"/>
+      <location filename="../../view/pages/setting_page.py" line="411"/>
       <source>设置界面的首选语言</source>
       <translation>Set the preferred language for the interface</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="394"/>
+      <location filename="../../view/pages/setting_page.py" line="412"/>
       <source>使用系统设置</source>
       <translation>Use System Settings</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="409"/>
+      <location filename="../../view/pages/setting_page.py" line="427"/>
       <source>切换到用户模式</source>
       <translation>Switch to User Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="410"/>
-      <location filename="../../view/pages/setting_page.py" line="416"/>
+      <location filename="../../view/pages/setting_page.py" line="428"/>
+      <location filename="../../view/pages/setting_page.py" line="434"/>
       <source>数据存储模式</source>
       <translation>Configuration Data Storage Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="411"/>
+      <location filename="../../view/pages/setting_page.py" line="429"/>
       <source>当前为 Portable 模式，数据保存在程序旁: {0}</source>
       <translation>Currently running in Portable mode, configuration stored next to the app:
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="415"/>
+      <location filename="../../view/pages/setting_page.py" line="433"/>
       <source>切换到 Portable 模式</source>
       <translation>Switch to Portable Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="417"/>
+      <location filename="../../view/pages/setting_page.py" line="435"/>
       <source>当前为用户模式，数据保存在: {0}</source>
       <translation>Currently running in User mode, configuration stored at:
 {0}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="428"/>
+      <location filename="../../view/pages/setting_page.py" line="446"/>
       <source>命令行工具</source>
       <translation>Command Line Tool</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="429"/>
+      <location filename="../../view/pages/setting_page.py" line="447"/>
       <source>安装后可在终端中使用 ghd 命令添加和管理任务</source>
       <translation>After installing, use the ghd command in a terminal to add and manage tasks</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="447"/>
+      <location filename="../../view/pages/setting_page.py" line="465"/>
       <source>下载完成提示音</source>
       <translation>Download Completion Sound</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="448"/>
+      <location filename="../../view/pages/setting_page.py" line="466"/>
       <source>下载完成时播放提示音，关闭通知方式时同样生效</source>
       <translation>Play a sound on download completion; applies even when Notification Style is Disabled</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="490"/>
+      <location filename="../../view/pages/setting_page.py" line="499"/>
+      <source>管理功能包</source>
+      <translation>Manage Feature Packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="500"/>
+      <source>查看、启用或卸载已安装的功能包</source>
+      <translation>View, enable, or uninstall installed feature packs</translation>
+    </message>
+    <message>
+      <location filename="../../view/pages/setting_page.py" line="508"/>
       <source>在应用程序启动时检查更新</source>
       <translation>Check For Updates on Startup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="509"/>
       <source>新版本将更稳定，并具有更多功能</source>
       <translation>Get more features and improved stability with new versions</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="437"/>
+      <location filename="../../view/pages/setting_page.py" line="455"/>
       <source>关闭主窗口时</source>
       <translation>Main Window Closing Behavior</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="438"/>
+      <location filename="../../view/pages/setting_page.py" line="456"/>
       <source>设置关闭主窗口后程序继续在后台运行还是退出</source>
       <translation>Choose whether to continue running in background or exit when closing the main window</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="457"/>
       <source>关闭时询问</source>
       <translation>Ask when closing</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="457"/>
       <source>继续在后台运行</source>
       <translation>Continue running in background</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="439"/>
+      <location filename="../../view/pages/setting_page.py" line="457"/>
       <source>退出程序</source>
       <translation>Exit App</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="475"/>
+      <location filename="../../view/pages/setting_page.py" line="493"/>
       <source>通过提供反馈来帮助我们改进 Ghost Downloader，也可查看日志排查问题</source>
       <translation>Help improve Ghost Downloader by providing feedback,
 or view logs to troubleshoot issues</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="481"/>
-      <source>查看详情</source>
-      <translation>Details</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="481"/>
+      <location filename="../../view/pages/setting_page.py" line="499"/>
       <source>功能包</source>
       <translation>Feature Packs</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="482"/>
-      <source>管理已安装的功能包</source>
-      <translation>Manage currently installed feature packs</translation>
-    </message>
-    <message>
-      <location filename="../../view/pages/setting_page.py" line="617"/>
+      <location filename="../../view/pages/setting_page.py" line="636"/>
       <source>正在端口 {} 上监听</source>
       <translation>Listening on port {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="444"/>
+      <location filename="../../view/pages/setting_page.py" line="462"/>
       <source>系统通知</source>
       <translation>System notification</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="421"/>
+      <location filename="../../view/pages/setting_page.py" line="439"/>
       <source>新建任务的下载进度</source>
       <translation>Download Progress for New Tasks</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="422"/>
+      <location filename="../../view/pages/setting_page.py" line="440"/>
       <source>选择新建任务下载进度的显示方式</source>
       <translation>Choose how download progress for new tasks is shown</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="423"/>
+      <location filename="../../view/pages/setting_page.py" line="441"/>
       <source>不显示</source>
       <translation>Hidden</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="423"/>
+      <location filename="../../view/pages/setting_page.py" line="441"/>
       <source>通过弹窗显示</source>
       <translation>Show in popup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="423"/>
+      <location filename="../../view/pages/setting_page.py" line="441"/>
       <source>显示于任务栏</source>
       <translation>Show in taskbar</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="442"/>
+      <location filename="../../view/pages/setting_page.py" line="460"/>
       <source>通知方式</source>
       <translation>Notification Style</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="443"/>
+      <location filename="../../view/pages/setting_page.py" line="461"/>
       <source>下载完成、磁盘空间不足等提示的显示方式</source>
       <translation>How notices such as download complete or insufficient disk space are shown</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="444"/>
+      <location filename="../../view/pages/setting_page.py" line="462"/>
       <source>弹窗</source>
       <translation>Popup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="445"/>
+      <location filename="../../view/pages/setting_page.py" line="463"/>
       <source>关闭</source>
       <translation>Disabled</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="454"/>
+      <location filename="../../view/pages/setting_page.py" line="472"/>
       <source>复制链接后先询问</source>
       <translation>Prompt on Link Copy</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="455"/>
+      <location filename="../../view/pages/setting_page.py" line="473"/>
       <source>主窗口关闭或最小化时，开启则先弹出窗口询问是否下载，关闭则直接打开主窗口。</source>
       <translation>If enabled, when the main window is closed or minimized, show a popup prompting for download;
 otherwise, open the main app window directly</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="603"/>
+      <location filename="../../view/pages/setting_page.py" line="622"/>
       <source>已连接 (桌面端自管理)</source>
       <translation>Connected (Desktop-managed)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="605"/>
+      <location filename="../../view/pages/setting_page.py" line="624"/>
       <source>已连接 (商店安装)</source>
       <translation>Connected (Store-installed)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="607"/>
+      <location filename="../../view/pages/setting_page.py" line="626"/>
       <source>已连接 v{}</source>
       <translation>Connected v{}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="607"/>
+      <location filename="../../view/pages/setting_page.py" line="626"/>
       <source>已连接</source>
       <translation>Connected</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="647"/>
+      <location filename="../../view/pages/setting_page.py" line="666"/>
       <source>卸载</source>
       <translation>Uninstall</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="647"/>
+      <location filename="../../view/pages/setting_page.py" line="666"/>
       <source>安装</source>
       <translation>Install</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="659"/>
+      <location filename="../../view/pages/setting_page.py" line="678"/>
       <source>已卸载命令行工具</source>
       <translation>Command line tool uninstalled</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="662"/>
+      <location filename="../../view/pages/setting_page.py" line="681"/>
       <source>新打开的终端即可使用 ghd</source>
       <translation>ghd is available in newly opened terminals</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="664"/>
+      <location filename="../../view/pages/setting_page.py" line="683"/>
       <source>新打开的终端即可使用 ghd；若提示找不到命令，请将 ~/.local/bin 添加到 PATH</source>
       <translation>ghd is available in newly opened terminals; if the command is not found, add ~/.local/bin to PATH</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="665"/>
+      <location filename="../../view/pages/setting_page.py" line="684"/>
       <source>已安装命令行工具</source>
       <translation>Command line tool installed</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="671"/>
+      <location filename="../../view/pages/setting_page.py" line="690"/>
       <source>卸载命令行工具失败</source>
       <translation>Failed to uninstall command line tool</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="671"/>
+      <location filename="../../view/pages/setting_page.py" line="690"/>
       <source>安装命令行工具失败</source>
       <translation>Failed to install command line tool</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="679"/>
+      <location filename="../../view/pages/setting_page.py" line="698"/>
       <source>用户模式</source>
       <translation>User Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="679"/>
+      <location filename="../../view/pages/setting_page.py" line="698"/>
       <source>Portable 模式</source>
       <translation>Portable Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="681"/>
+      <location filename="../../view/pages/setting_page.py" line="700"/>
       <source>切换数据存储模式</source>
       <translation>Switch Data Storage Mode</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="682"/>
+      <location filename="../../view/pages/setting_page.py" line="701"/>
       <source>确定要切换到{0}吗？
 
 数据将被复制到新位置，程序随后退出。请手动重新打开。</source>
@@ -4728,124 +5242,124 @@ otherwise, open the main app window directly</translation>
 Data will be copied to new location and the app will then exit. Please manually launch the app again.</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="702"/>
+      <location filename="../../view/pages/setting_page.py" line="715"/>
       <source>正在检查更新...</source>
       <translation>Checking for updates...</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="714"/>
+      <location filename="../../view/pages/setting_page.py" line="727"/>
       <source>当前已是最新版本</source>
       <translation>You&apos;re running the latest version</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="711"/>
+      <location filename="../../view/pages/setting_page.py" line="724"/>
       <source>检查更新失败</source>
       <translation>Failed to check update</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="711"/>
+      <location filename="../../view/pages/setting_page.py" line="724"/>
       <source>无法获取最新版本信息</source>
       <translation>Unable to get the latest version information</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="727"/>
+      <location filename="../../view/pages/setting_page.py" line="740"/>
       <source>搜索设置</source>
       <translation>Search Settings</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="402"/>
+      <location filename="../../view/pages/setting_page.py" line="420"/>
       <source>开机启动</source>
       <translation>Start on Boot</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="403"/>
+      <location filename="../../view/pages/setting_page.py" line="421"/>
       <source>在系统启动时静默运行 Ghost Downloader</source>
       <translation>Start Ghost Downloader minimized on system startup</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="496"/>
+      <location filename="../../view/pages/setting_page.py" line="514"/>
       <source>打开作者的个人空间</source>
       <translation>Open Author&apos;s Profile</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="497"/>
+      <location filename="../../view/pages/setting_page.py" line="515"/>
       <source>了解作者</source>
       <translation>About the Author</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="497"/>
+      <location filename="../../view/pages/setting_page.py" line="515"/>
       <source>发现更多 {} 的作品</source>
       <translation>Discover more works by {}</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="473"/>
-      <location filename="../../view/pages/setting_page.py" line="474"/>
+      <location filename="../../view/pages/setting_page.py" line="491"/>
+      <location filename="../../view/pages/setting_page.py" line="492"/>
       <source>提供反馈</source>
       <translation>Provide Feedback</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="194"/>
+      <location filename="../../view/pages/setting_page.py" line="206"/>
       <source>最小再分配大小</source>
       <translation>Minimum Redistribution Size</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="477"/>
+      <location filename="../../view/pages/setting_page.py" line="495"/>
       <source>查看日志</source>
       <translation>View Logs</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="485"/>
-      <location filename="../../view/pages/setting_page.py" line="702"/>
+      <location filename="../../view/pages/setting_page.py" line="503"/>
+      <location filename="../../view/pages/setting_page.py" line="715"/>
       <source>检查更新</source>
       <translation>Check For Updates</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="559"/>
+      <location filename="../../view/pages/setting_page.py" line="578"/>
       <source>已配置</source>
       <translation>Configuration Saved</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="559"/>
+      <location filename="../../view/pages/setting_page.py" line="578"/>
       <source>重启软件后生效</source>
       <translation>Restart required to take effect</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="567"/>
+      <location filename="../../view/pages/setting_page.py" line="586"/>
       <source>已复制配对令牌</source>
       <translation>Token Copied</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="573"/>
+      <location filename="../../view/pages/setting_page.py" line="592"/>
       <source>已重新生成配对令牌</source>
       <translation>Token Regenerated</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="573"/>
+      <location filename="../../view/pages/setting_page.py" line="592"/>
       <source>新令牌已复制到剪贴板</source>
       <translation>Copied new token to clipboard</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="588"/>
+      <location filename="../../view/pages/setting_page.py" line="607"/>
       <source>解包失败</source>
       <translation>Unpack failed</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="599"/>
+      <location filename="../../view/pages/setting_page.py" line="618"/>
       <source>未连接</source>
       <translation>Not Connected</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="603"/>
+      <location filename="../../view/pages/setting_page.py" line="622"/>
       <source>已连接 v{} (桌面端自管理)</source>
       <translation>Connected v{} (Desktop-managed)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="605"/>
+      <location filename="../../view/pages/setting_page.py" line="624"/>
       <source>已连接 v{} (商店安装)</source>
       <translation>Connected v{} (Store-installed)</translation>
     </message>
     <message>
-      <location filename="../../view/pages/setting_page.py" line="624"/>
+      <location filename="../../view/pages/setting_page.py" line="643"/>
       <source>选择导出路径</source>
       <translation>Select Export Path</translation>
     </message>
@@ -4853,7 +5367,7 @@ Data will be copied to new location and the app will then exit. Please manually 
   <context>
     <name>Shutdown</name>
     <message>
-      <location filename="../../../Ghost-Downloader-3.py" line="301"/>
+      <location filename="../../../Ghost-Downloader-3.py" line="306"/>
       <source>正在保存任务进度</source>
       <translation>Saving task progress</translation>
     </message>
@@ -5450,6 +5964,111 @@ Data will be copied to new location and the app will then exit. Please manually 
       <location filename="../../i18n.py" line="87"/>
       <source>新链接的内容与原任务不同，请重新添加任务</source>
       <translation>The new link&apos;s content differs from the original task; please add a new task</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="89"/>
+      <source>压缩包不允许包含符号链接：{path}</source>
+      <translation>Archive cannot contain symbolic links: {path}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="90"/>
+      <source>压缩包为空</source>
+      <translation>Archive is empty</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="91"/>
+      <source>压缩包须包含根目录或单层目录内的 manifest.toml</source>
+      <translation>Archive must contain manifest.toml at the root or within a single top-level directory</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="92"/>
+      <source>压缩包缺少 manifest.toml</source>
+      <translation>Archive is missing manifest.toml</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="93"/>
+      <source>压缩包不存在：{path}</source>
+      <translation>Archive does not exist: {path}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="94"/>
+      <source>无效的 ZIP 压缩包：{detail}</source>
+      <translation>Invalid ZIP archive: {detail}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="95"/>
+      <source>manifest.toml 格式无效：{detail}</source>
+      <translation>Invalid manifest.toml format: {detail}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="96"/>
+      <source>manifest.toml 缺少 [pack] 节</source>
+      <translation>manifest.toml is missing the [pack] section</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="97"/>
+      <source>manifest.toml 的 entry 无效</source>
+      <translation>Invalid entry in manifest.toml</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="98"/>
+      <source>功能包入口文件不存在：{entry}</source>
+      <translation>Feature pack entry file does not exist: {entry}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="99"/>
+      <source>manifest.toml 缺少有效的 class 字段</source>
+      <translation>manifest.toml is missing a valid class field</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="100"/>
+      <source>manifest.toml 的 dependencies 无效</source>
+      <translation>Invalid dependencies in manifest.toml</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="101"/>
+      <source>无效的市场源地址</source>
+      <translation>Invalid marketplace source URL</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="102"/>
+      <source>该市场源已存在</source>
+      <translation>This marketplace source already exists</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="103"/>
+      <source>不能卸载官方功能包</source>
+      <translation>Official feature packs cannot be uninstalled</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="104"/>
+      <source>无效的功能包 ID：{packId}</source>
+      <translation>Invalid feature pack ID: {packId}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="105"/>
+      <source>功能包 ID 与官方功能包冲突：{packId}</source>
+      <translation>Feature pack ID conflicts with an official feature pack: {packId}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="106"/>
+      <source>功能包需要 Ghost Downloader ≥ {version}</source>
+      <translation>Feature pack requires Ghost Downloader ≥ {version}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="107"/>
+      <source>缺少依赖功能包：{deps}</source>
+      <translation>Missing dependency feature packs: {deps}</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="108"/>
+      <source>未提供功能包仓库地址</source>
+      <translation>No feature pack repository URL provided</translation>
+    </message>
+    <message>
+      <location filename="../../i18n.py" line="109"/>
+      <source>无法获取功能包介绍</source>
+      <translation>Unable to fetch feature pack description</translation>
     </message>
     <message>
       <location filename="../../../features/bittorrent_pack/i18n.py" line="3"/>

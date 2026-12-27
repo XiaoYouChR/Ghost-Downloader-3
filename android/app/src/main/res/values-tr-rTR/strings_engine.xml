@@ -76,6 +76,7 @@
     <string name="engine_taskerrors_003f09ce" formatted="false">.app DMG\'de bulunamadı</string>
     <string name="engine_taskerrors_00a03c90" formatted="false">Mevcut platform tek tıklamayla kurulumu desteklemiyor N_m3u8DL-RE: {platform}</string>
     <string name="engine_taskerrors_03787752" formatted="false">Yönetici izni verilmedi</string>
+    <string name="engine_taskerrors_05d3b68d" formatted="false">Archive cannot contain symbolic links: {path}</string>
     <string name="engine_taskerrors_0d6855ac" formatted="false">En az bir dosya seçilmelidir</string>
     <string name="engine_taskerrors_0f898cca" formatted="false">Bağlantı reddedildi, lütfen ağ bağlantısını kontrol edin ({detail})</string>
     <string name="engine_taskerrors_11e7e853" formatted="false">BitTorrent oturumu başlatılamadı: {detail}</string>
@@ -93,6 +94,7 @@
     <string name="engine_taskerrors_2da7449d" formatted="false">Doğrulama başarısız</string>
     <string name="engine_taskerrors_2ea1c599" formatted="false">Sıkıştırılmış dosya açıldıktan sonra yürütülebilir dosya bulunamadı: {name}</string>
     <string name="engine_taskerrors_31ca06a4" formatted="false">Sürüm bilgisi alınamıyor</string>
+    <string name="engine_taskerrors_33ecb26a" formatted="false">Missing dependency feature packs: {deps}</string>
     <string name="engine_taskerrors_33ecddf3" formatted="false">YouTube decryption component missing or unavailable; please update or reinstall yt-dlp in Settings ({detail})</string>
     <string name="engine_taskerrors_382bd6ca" formatted="false">İndirme reddedildi (403), bağlantının süresi dolmuş olabilir ({detail})</string>
     <string name="engine_taskerrors_39f24d00" formatted="false">FFmpeg birleştirme başarısız oldu ({code}): {detail}</string>
@@ -106,22 +108,27 @@
     <string name="engine_taskerrors_44cfde1a" formatted="false">Bilibili baraj talebini yakaladı (412 risk kontrolü), lütfen daha sonra tekrar deneyin.</string>
     <string name="engine_taskerrors_4530d579" formatted="false">Elde edilen içerik geçerli bir oynatma listesi değil ve bağlantının süresi dolmuş olabilir ({detail})</string>
     <string name="engine_taskerrors_458e1c97" formatted="false">ED2k hatası: {detail}</string>
+    <string name="engine_taskerrors_478d6da3" formatted="false">Invalid manifest.toml format: {detail}</string>
     <string name="engine_taskerrors_4cc297f7" formatted="false">No permission to write output file; change the download directory or run as administrator and try again</string>
     <string name="engine_taskerrors_4d37344b" formatted="false">QR kod arayüzü eksik veri döndürdü</string>
     <string name="engine_taskerrors_4d8481e4" formatted="false">{target} için N_m3u8DL-RE kurulum paketi bulunamadı</string>
     <string name="engine_taskerrors_4dfe8b7f" formatted="false">FTP server returned an error ({code})</string>
     <string name="engine_taskerrors_4e986c00" formatted="false">{name} başlatılamadı: {detail}</string>
+    <string name="engine_taskerrors_4e9b7c24" formatted="false">Feature pack ID conflicts with an official feature pack: {packId}</string>
     <string name="engine_taskerrors_4ea1d8f6" formatted="false">Çıkış dosyası bulunamadı: {detail}</string>
     <string name="engine_taskerrors_5801d9fb" formatted="false">Torrent zaten indiriliyor</string>
     <string name="engine_taskerrors_59842ef7" formatted="false">Beklenmeyen bir hata oluştu: {detail}</string>
     <string name="engine_taskerrors_5c8d0116" formatted="false">No downloadable regular files found in this FTP directory</string>
+    <string name="engine_taskerrors_5cc0f9a3" formatted="false">No feature pack repository URL provided</string>
     <string name="engine_taskerrors_5d4ca5b8" formatted="false">Geçerli bir eD2k bağlantısı değil</string>
     <string name="engine_taskerrors_5f02ae55" formatted="false">HuggingFace Erişim Jetonu geçersiz veya süresi dolmuş, lütfen ayarlarda güncelleyin</string>
     <string name="engine_taskerrors_636feb01" formatted="false">Connection interrupted; downloaded content has been preserved ({detail})</string>
     <string name="engine_taskerrors_6376ae74" formatted="false">Katmanlı sarılmış bağlantılar desteklenmiyor</string>
     <string name="engine_taskerrors_63b90e6f" formatted="false">Henüz bu depoya erişim izni almadıysanız lütfen önce {url} adresinden başvuru yapın; onaylanırsa lütfen Erişim Simgesinin Geçitli Repo\'yu okuma iznine sahip olduğunu onaylayın</string>
     <string name="engine_taskerrors_644c1623" formatted="false">Doğrulama kodu gönderilemedi</string>
+    <string name="engine_taskerrors_650a37bd" formatted="false">Feature pack entry file does not exist: {entry}</string>
     <string name="engine_taskerrors_65100cb6" formatted="false">Bağlantı zaman aşımına uğradı, lütfen ağ bağlantısını kontrol edin ({detail})</string>
+    <string name="engine_taskerrors_654fd5eb" formatted="false">Archive must contain manifest.toml at the root or within a single top-level directory</string>
     <string name="engine_taskerrors_65a55fae" formatted="false">İndirme dizinine erişim izni yok: {folder}</string>
     <string name="engine_taskerrors_665a87c5" formatted="false">Sunucu, aralık isteğini durum koduyla reddetti: {status}</string>
     <string name="engine_taskerrors_6769c69d" formatted="false">{name}/{branch}/{path} alınamıyor</string>
@@ -132,12 +139,16 @@
     <string name="engine_taskerrors_736ace6b" formatted="false">Hedef dosya kullanılıyor</string>
     <string name="engine_taskerrors_759bd54d" formatted="false">HuggingFace bağlantısı çözülemiyor</string>
     <string name="engine_taskerrors_7c094a81" formatted="false">Sıkıştırılmış paket güvenli olmayan bir yol içeriyor: {path}</string>
+    <string name="engine_taskerrors_7d486bf9" formatted="false">manifest.toml is missing a valid class field</string>
     <string name="engine_taskerrors_7f009b78" formatted="false">Disk alanı yetersiz</string>
     <string name="engine_taskerrors_7fc757ff" formatted="false">{name} yüklü değil, lütfen ayarlara giderek yükleyin</string>
+    <string name="engine_taskerrors_805cbe0a" formatted="false">Official feature packs cannot be uninstalled</string>
     <string name="engine_taskerrors_83683bb0" formatted="false">{path} zaten başka bir dosya tarafından kullanılıyor</string>
+    <string name="engine_taskerrors_84e18773" formatted="false">Feature pack requires Ghost Downloader ≥ {version}</string>
     <string name="engine_taskerrors_87a20bae" formatted="false">BitTorrent hatası: {detail}</string>
     <string name="engine_taskerrors_8d67ac9d" formatted="false">Bu bağlantı değiştirme için kullanılamaz</string>
     <string name="engine_taskerrors_8db7e35f" formatted="false">yt-dlp nightly not found</string>
+    <string name="engine_taskerrors_8e7c4b4f" formatted="false">Invalid ZIP archive: {detail}</string>
     <string name="engine_taskerrors_9a141688" formatted="false">{port} bağlantı noktasını dinleme izniniz yok, lütfen bağlantı noktasını değiştirin</string>
     <string name="engine_taskerrors_9d9faea0" formatted="false">Sunucu isteği reddetti (403), bağlantının süresi dolmuş olabilir ({detail})</string>
     <string name="engine_taskerrors_9de6fcba" formatted="false">Video kullanılamıyor ve silinmiş veya özel hale getirilmiş olabilir ({detail})</string>
@@ -145,17 +156,21 @@
     <string name="engine_taskerrors_a279a5e4" formatted="false">{port} bağlantı noktasında dinlenilemiyor, ayrıntılar için günlüklere bakın</string>
     <string name="engine_taskerrors_a696d98b" formatted="false">Dosya geçerli bir medya biçimi değil, DRM korumalı olabilir veya indirme işlemi tamamlanmamış olabilir: {name}</string>
     <string name="engine_taskerrors_ab8e2ea4" formatted="false">FTP path does not exist or access is denied</string>
+    <string name="engine_taskerrors_ac0ea108" formatted="false">Archive is missing manifest.toml</string>
     <string name="engine_taskerrors_aeb6c8a8" formatted="false">Giriş başarısız</string>
     <string name="engine_taskerrors_b2404c3e" formatted="false">Desteklenmeyen sıkıştırma biçimi: {name}</string>
     <string name="engine_taskerrors_b263fa2f" formatted="false">The stream is encrypted; enter the decryption key in Edit Task Options and try again</string>
+    <string name="engine_taskerrors_b33e9ebb" formatted="false">This marketplace source already exists</string>
     <string name="engine_taskerrors_b38114ef" formatted="false">{name}/{branch}/{path} indirilemiyor</string>
     <string name="engine_taskerrors_b939736c" formatted="false">Video akış adresi alınamadı</string>
     <string name="engine_taskerrors_be076a1c" formatted="false">Sunucu bir hata döndürdü ({detail})</string>
     <string name="engine_taskerrors_c37e9d1f" formatted="false">Bağlantı ayrıştırılamadı</string>
     <string name="engine_taskerrors_c719c0e3" formatted="false">İndirilen dosya bulunamadı: {path}</string>
+    <string name="engine_taskerrors_c8aa9037" formatted="false">Invalid dependencies in manifest.toml</string>
     <string name="engine_taskerrors_c8c0d337" formatted="false">Alan adı çözümlenemiyor, lütfen ağ bağlantısını kontrol edin ({detail})</string>
     <string name="engine_taskerrors_c8f157ae" formatted="false">YouTube Cookie has expired or is restricted; please clear or re-import Cookies in Settings ({detail})</string>
     <string name="engine_taskerrors_cb78d2b2" formatted="false">FTP login authentication failed</string>
+    <string name="engine_taskerrors_cbe9dd44" formatted="false">Invalid marketplace source URL</string>
     <string name="engine_taskerrors_ccc42c81" formatted="false">SHA256 kontrolü başarısız oldu: {expected} bekleniyor, {actual}</string>
     <string name="engine_taskerrors_cebae8a6" formatted="false">YouTube insan doğrulaması gerektirir. Lütfen tarayıcı uzantısı aracılığıyla indirin veya çerezleri ayarlara manuel olarak aktarın ({detail})</string>
     <string name="engine_taskerrors_d00c6db1" formatted="false">{name} sürümü güncel değil, lütfen ayarlardan güncelleyin</string>
@@ -166,18 +181,24 @@
     <string name="engine_taskerrors_d6e17917" formatted="false">FTP connection timed out</string>
     <string name="engine_taskerrors_d8f17794" formatted="false">QuickJS runtime error; please reinstall yt-dlp in Settings ({detail})</string>
     <string name="engine_taskerrors_d9bdf99b" formatted="false">Üyelere özel video, üye hesabı çerezi gerektirir. Lütfen tarayıcı uzantısı aracılığıyla indirin veya çerezleri ayarlara manuel olarak aktarın ({detail})</string>
+    <string name="engine_taskerrors_db26caef" formatted="false">Invalid entry in manifest.toml</string>
+    <string name="engine_taskerrors_dc15e0c3" formatted="false">Unable to fetch feature pack description</string>
     <string name="engine_taskerrors_ddb58924" formatted="false">Giriş başarılı ancak geçerli çerezler alınamadı</string>
+    <string name="engine_taskerrors_de89d887" formatted="false">manifest.toml is missing the [pack] section</string>
     <string name="engine_taskerrors_e04dcec5" formatted="false">{name} için en son sürüm alınamıyor</string>
     <string name="engine_taskerrors_e073589e" formatted="false">Download failed ({detail})</string>
     <string name="engine_taskerrors_e17a3f49" formatted="false">Bu platform için güncelleme yok</string>
     <string name="engine_taskerrors_e1ebefaf" formatted="false">{repo} ({status}) deposuna erişilemiyor</string>
     <string name="engine_taskerrors_e365462d" formatted="false">Bu video bölgenizde mevcut değil, lütfen proxy\'yi yapılandırmayı deneyin ({detail})</string>
     <string name="engine_taskerrors_e446bb77" formatted="false">Dosya okunamıyor: {detail}</string>
+    <string name="engine_taskerrors_e4d7cc92" formatted="false">Archive does not exist: {path}</string>
     <string name="engine_taskerrors_e8a336df" formatted="false">Dosya okunamıyor veya yazılamıyor: {detail}</string>
+    <string name="engine_taskerrors_e8f64a57" formatted="false">Archive is empty</string>
     <string name="engine_taskerrors_ea45adb6" formatted="false">Yeni bağlantının içeriği orijinal görevden farklı, lütfen görevi tekrar ekleyin</string>
     <string name="engine_taskerrors_ebed5166" formatted="false">Sunucudan gelen veriler eksik</string>
     <string name="engine_taskerrors_f5662126" formatted="false">Yaş kısıtlamalı video, giriş yapılması gerekiyor. Lütfen tarayıcı uzantısı aracılığıyla indirin veya çerezleri ayarlara manuel olarak aktarın ({detail})</string>
     <string name="engine_taskerrors_f6fca4f3" formatted="false">FTP error: {detail}</string>
+    <string name="engine_taskerrors_f7b67b49" formatted="false">Invalid feature pack ID: {packId}</string>
     <string name="engine_taskerrors_f8b419f2" formatted="false">macOS indirme dizinine erişimi engelliyor; lütfen Sistem Ayarları &gt; Gizlilik ve Güvenlik &gt; Tam Disk Erişimi\'ne Ghost Downloader\'ı ekleyin</string>
     <string name="engine_taskerrors_fa6f8c0f" formatted="false">QR kodu alınamadı</string>
     <string name="engine_taskerrors_fc373444" formatted="false">Server returned an invalid range response</string>
