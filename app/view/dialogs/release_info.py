@@ -16,43 +16,55 @@ from app.view.components.markdown_viewer import MarkdownViewer
 from app.view.components.tree_view import AutoSizingTreeView
 
 if TYPE_CHECKING:
+    from app.services.coroutine_runner import CoroutineRunner
     from app.sources import Release, ReleaseAsset
 
 
 class ReleaseInfoDialog(MessageBoxBase):
-    def __init__(self, release: Release, parent=None):
+    def __init__(
+        self,
+        release: Release,
+        parent=None,
+        *,
+        coroutineRunner: CoroutineRunner | None = None,
+    ):
         super().__init__(parent)
-        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.setWindowModality(Qt.WindowModality.WindowModal)
         self._release = release
-
-        self.versionLabel = SubtitleLabel(release.version, self)
-        self.dateLabel = CaptionLabel(release.publishedAt[:10] if release.publishedAt else "", self)
-        self.prereleaseLabel = CaptionLabel(self.tr("⚠️ 预发布版本"), self)
-        self.detailButton = PrimaryToolButton(FluentIcon.LINK, self)
-        self.sponsorButton = ToolButton(FluentIcon.HEART, self)
-        self.descriptionEdit = MarkdownViewer(self, minimumVisibleLines=5, maximumVisibleLines=16)
-        self.assetView = AutoSizingTreeView(self, minimumVisibleRows=1, maximumVisibleRows=6)
-        self.assetModel = QStandardItemModel(self.assetView)
-        self.titleLayout = QHBoxLayout()
+        self._coroutineRunner = coroutineRunner
 
         self._initWidget()
         self._initLayout()
         self._bind()
 
     def _initWidget(self) -> None:
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowModality(Qt.WindowModality.WindowModal)
         self.widget.setMinimumWidth(min(580, self.width() - 48))
         self.yesButton.setText(self.tr("下载"))
+
+        self.versionLabel = SubtitleLabel(self._release.version, self)
         self.versionLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        self.dateLabel = CaptionLabel(self._release.publishedAt[:10] if self._release.publishedAt else "", self)
+        self.prereleaseLabel = CaptionLabel(self.tr("⚠️ 预发布版本"), self)
         self.prereleaseLabel.setVisible(self._release.prerelease)
+        self.detailButton = PrimaryToolButton(FluentIcon.LINK, self)
         self.detailButton.setToolTip(self.tr("打开发布页"))
         self.detailButton.installEventFilter(ToolTipFilter(self.detailButton))
+        self.sponsorButton = ToolButton(FluentIcon.HEART, self)
         self.sponsorButton.setToolTip(self.tr("赞助作者"))
         self.sponsorButton.installEventFilter(ToolTipFilter(self.sponsorButton))
 
+        self.descriptionEdit = MarkdownViewer(
+            self,
+            minimumVisibleLines=5,
+            maximumVisibleLines=16,
+            coroutineRunner=self._coroutineRunner,
+        )
         self.descriptionEdit.setMarkdown(self._release.body or self.tr("暂无更新说明"))
         self.descriptionEdit.moveCursor(QTextCursor.MoveOperation.Start)
 
+        self.assetView = AutoSizingTreeView(self, minimumVisibleRows=1, maximumVisibleRows=6)
+        self.assetModel = QStandardItemModel(self.assetView)
         self.assetView.setRootIsDecorated(False)
         self.assetView.setUniformRowHeights(True)
         self.assetView.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -65,7 +77,9 @@ class ReleaseInfoDialog(MessageBoxBase):
         self.assetView.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         self.assetView.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
 
-        for asset in self._release.assets:
+        from app.update import bestAsset
+        best = bestAsset(self._release)
+        for rowIndex, asset in enumerate(self._release.assets):
             row = [
                 QStandardItem(asset.name),
                 QStandardItem(toReadableSize(asset.size)),
@@ -75,23 +89,17 @@ class ReleaseInfoDialog(MessageBoxBase):
             for item in row:
                 item.setEditable(False)
             self.assetModel.appendRow(row)
+            if asset is best:
+                self.assetView.setCurrentIndex(self.assetModel.index(rowIndex, 0))
 
         self.assetView.setVisible(bool(self._release.assets))
-
-        from app.update import bestAsset
-        best = bestAsset(self._release)
-        if best is not None:
-            for row in range(self.assetModel.rowCount()):
-                item = self.assetModel.item(row, 0)
-                if item and item.data(Qt.ItemDataRole.UserRole) is best:
-                    self.assetView.setCurrentIndex(self.assetModel.index(row, 0))
-                    break
 
         if self._release.assets:
             needed = sum(self.assetView.sizeHintForColumn(i) for i in range(self.assetModel.columnCount()))
             self.widget.setMinimumWidth(max(self.widget.minimumWidth(), needed + 48 + 20))
 
     def _initLayout(self) -> None:
+        self.titleLayout = QHBoxLayout()
         self.titleLayout.setContentsMargins(0, 0, 0, 0)
         self.titleLayout.setSpacing(6)
         self.titleLayout.addWidget(self.versionLabel)
@@ -112,12 +120,8 @@ class ReleaseInfoDialog(MessageBoxBase):
 
     def selectedAsset(self) -> ReleaseAsset | None:
         index = self.assetView.currentIndex()
-        if not index.isValid():
-            return None
-        item = self.assetModel.itemFromIndex(index.siblingAtColumn(0))
-        if item is None:
-            return None
-        return item.data(Qt.ItemDataRole.UserRole)
+        item = self.assetModel.itemFromIndex(index.siblingAtColumn(0)) if index.isValid() else None
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else None
 
     def validate(self) -> bool:
         return self.selectedAsset() is not None

@@ -22,6 +22,7 @@ dependencies = [
     "pyobjc-framework-Quartz>=10.0; sys_platform == 'darwin'",
     "certifi>=2026.11.20",
     "winrt-runtime < 4; sys_platform == 'win32'",
+    "mistune>=3.4.0",
 ]
 
 [dependency-groups]
