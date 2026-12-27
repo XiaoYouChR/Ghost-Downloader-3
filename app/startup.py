@@ -94,19 +94,20 @@ def deleteBackupDir() -> None:
 
 
 def loadPacks(featureService: FeatureService, coroutineRunner: CoroutineRunner, speedMeter: SpeedMeter) -> None:
+    from app.config.cfg import cfg
+    from app.config.paths import FEATURES_DIR, MARKET_FEATURES_DIR, SEED_FEATURES_DIR
+    from app.loader import installPendingPacks, seedPacks
     from app.models.pack import PackServices
-    from app.services.update_service import installPendingPacks
-    from app.config.paths import FEATURES_DIR, SEED_FEATURES_DIR
-    from app.loader import seedPacks
 
     installPendingPacks(FEATURES_DIR)
     seedPacks(SEED_FEATURES_DIR, FEATURES_DIR)
+    installPendingPacks(MARKET_FEATURES_DIR)
 
-    services = PackServices(
-        coroutineRunner=coroutineRunner,
-        speedMeter=speedMeter,
+    featureService.load(
+        PackServices(coroutineRunner=coroutineRunner, speedMeter=speedMeter),
+        featuresDirs=(FEATURES_DIR, MARKET_FEATURES_DIR),
+        disabled=cfg.disabledPacks.value,
     )
-    featureService.load(services)
 
 
 def checkUpdateAtStartup(updateService: UpdateService) -> None:
