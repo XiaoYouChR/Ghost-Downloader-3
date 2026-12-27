@@ -100,6 +100,7 @@ def test_build_args_shakes_qfw_and_includes_pack_stdlib():
 
     assert "--include-package=qfluentwidgets" not in args
     assert "--include-package=qrcode" not in args
+    assert "--include-package=mistune.plugins" in args
     assert "--include-module=qrcode" in args
     assert "--include-module=aioftp" in args
     assert "--include-module=m3u8" not in args

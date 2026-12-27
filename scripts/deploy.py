@@ -22,6 +22,10 @@ MACOS_DOCUMENT_TYPES = [
 
 EXCLUDED_PACKS = {"jack_yao"}
 
+# mistune 通过 importlib.import_module 按名加载插件，Nuitka 静态分析无法发现子模块
+EXTRA_INCLUDE_PACKAGES = [
+    "mistune.plugins",
+]
 PLATFORM_INCLUDE_PACKAGES = {
     "win32": ["winrt"],
 }
@@ -170,7 +174,7 @@ def findIncludes() -> tuple[list[str], list[str]]:
     appModules = findImports(appFiles, ignoredTopLevels)
     qfwModules = findQfwModules([*appFiles, *featureFiles], PACKAGE_EXPORTS)
 
-    packages = sorted(PLATFORM_INCLUDE_PACKAGES.get(sys.platform, []))
+    packages = sorted(set(EXTRA_INCLUDE_PACKAGES) | set(PLATFORM_INCLUDE_PACKAGES.get(sys.platform, [])))
     platformModules = set(PLATFORM_INCLUDE_MODULES.get(sys.platform, []))
     modules = sorted((featureModules - appModules) | set(EXTRA_INCLUDE_MODULES) | platformModules | qfwModules)
     return packages, modules
