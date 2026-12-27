@@ -200,7 +200,7 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>XiaoYouChR</b></sub></a>
         <br />
-        <sub><b>327751 words</b></sub>
+        <sub><b>327765 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/hzzmonet"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17541058/medium/6d2519b5176d5dc224526a18f945002e.jpeg" />
@@ -254,14 +254,14 @@ Thanks to all contributors who have participated in this project!
           <br />
           <sub><b>(hoanghuy309)</b></sub></a>
         <br />
-        <sub><b>2972 words</b></sub>
+        <sub><b>3121 words</b></sub>
       </td>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/i0ntempest"><img alt="logo" style="width: 64px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17636930/medium/f6bf4e67c7b87221f2e7e04345f8c6b2.jpeg" />
           <br />
           <sub><b>i0ntempest</b></sub></a>
         <br />
-        <sub><b>2351 words</b></sub>
+        <sub><b>2476 words</b></sub>
       </td>
     </tr>
     <tr>
