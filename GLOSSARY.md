@@ -366,6 +366,20 @@ _Avoid_: Mirror、CDN、channel
 把一个 Pack 的新版本放到 Origin，客户端从此能收到它。只在 Pack 版本号变化时发生，与 App 的发版无关。
 _Avoid_: 发版、打包、release（指 App）
 
+### 功能包市场
+
+**Market**:
+桌面端发现、安装、管理与更新第三方 FeaturePack 的机制与界面。仅存在于桌面端，不涉及 Android。
+_Avoid_: 插件市场、store、extension marketplace
+
+**Registry**:
+提供 FeaturePack 目录索引的远端清单地址，包含官方维护的中心 Registry 与用户添加的自定义 Registry。
+_Avoid_: Source（指官方更新竞速端点）、Mirror、repository
+
+**Market Features Dir**:
+Data Folder 内存放第三方 FeaturePack 的独立运行时目录，与官方 Features Dir 和 Seed Features 物理隔离。
+_Avoid_: 与 Features Dir、Seed Features 混淆
+
 ### 网络
 
 **Proxy**:
