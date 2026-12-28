@@ -3047,7 +3047,7 @@ Permita apenas se você acabou de clicar em "Emparelhamento automático" na exte
     <message>
       <location filename="../../view/windows/main_window.py" line="237"/>
       <source>功能市场</source>
-      <translation type="unfinished"/>
+      <translation>Mercado de Funcionalidades</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="465"/>
@@ -3100,12 +3100,12 @@ Permita apenas se você acabou de clicar em "Emparelhamento automático" na exte
     <message>
       <location filename="../../view/components/markdown_viewer.py" line="461"/>
       <source>在浏览器中播放视频</source>
-      <translation type="unfinished"/>
+      <translation>Reproduzir vídeo no navegador</translation>
     </message>
     <message>
       <location filename="../../view/components/markdown_viewer.py" line="462"/>
       <source>详情</source>
-      <translation type="unfinished"/>
+      <translation>Detalhes</translation>
     </message>
   </context>
   <context>
@@ -3353,32 +3353,32 @@ Restam {0}, necessário {1}</translation>
       <location filename="../../view/dialogs/pack_dialogs.py" line="351"/>
       <location filename="../../view/pages/pack_page.py" line="1898"/>
       <source>Ghost Downloader 社区市场</source>
-      <translation type="unfinished"/>
+      <translation>Mercado da Comunidade do Ghost Downloader</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="223"/>
       <location filename="../../view/pages/pack_page.py" line="809"/>
       <source>待重启生效</source>
-      <translation type="unfinished"/>
+      <translation>Aguardando reinício para entrar em vigor</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="227"/>
       <location filename="../../view/pages/pack_page.py" line="811"/>
       <source>待重启卸载</source>
-      <translation type="unfinished"/>
+      <translation>Aguardando reinício para desinstalar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="233"/>
       <location filename="../../view/pages/pack_page.py" line="235"/>
       <location filename="../../view/pages/pack_page.py" line="2226"/>
       <source>安装失败</source>
-      <translation type="unfinished"/>
+      <translation>Falha na instalação</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="238"/>
       <location filename="../../view/pages/pack_page.py" line="966"/>
       <source>重试</source>
-      <translation type="unfinished"/>
+      <translation>Tentar novamente</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="240"/>
@@ -3386,18 +3386,18 @@ Restam {0}, necessário {1}</translation>
       <location filename="../../view/pages/pack_page.py" line="700"/>
       <location filename="../../view/pages/pack_page.py" line="1105"/>
       <source>更新</source>
-      <translation type="unfinished"/>
+      <translation>Atualizar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="243"/>
       <location filename="../../view/pages/pack_page.py" line="1745"/>
       <source>已安装</source>
-      <translation type="unfinished"/>
+      <translation>Instalado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="248"/>
       <source>不兼容</source>
-      <translation type="unfinished"/>
+      <translation>Incompatível</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="251"/>
@@ -3405,361 +3405,363 @@ Restam {0}, necessário {1}</translation>
       <location filename="../../view/pages/pack_page.py" line="933"/>
       <location filename="../../view/pages/pack_page.py" line="1106"/>
       <source>安装</source>
-      <translation type="unfinished"/>
+      <translation>Instalar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="499"/>
       <location filename="../../view/pages/pack_page.py" line="918"/>
       <source>甄选</source>
-      <translation type="unfinished"/>
+      <translation>Seleção Curada</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="510"/>
       <location filename="../../view/pages/pack_page.py" line="1140"/>
       <source>需 GD &gt;= {0}</source>
-      <translation type="unfinished"/>
+      <translation>Requer GD &gt;= {0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="704"/>
       <location filename="../../view/pages/pack_page.py" line="937"/>
       <location filename="../../view/pages/pack_page.py" line="1327"/>
       <source>打开目录</source>
-      <translation type="unfinished"/>
+      <translation>Abrir pasta</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="707"/>
       <location filename="../../view/pages/pack_page.py" line="940"/>
       <location filename="../../view/pages/pack_page.py" line="2310"/>
       <source>卸载</source>
-      <translation type="unfinished"/>
+      <translation>Desinstalar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="783"/>
       <source>更新中…</source>
-      <translation type="unfinished"/>
+      <translation>Atualizando…</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="786"/>
       <source>重启后生效</source>
-      <translation type="unfinished"/>
+      <translation>Terá efeito após reiniciar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="790"/>
       <source>更新失败</source>
-      <translation type="unfinished"/>
+      <translation>Falha na atualização</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="802"/>
       <source>更新中 {0}%</source>
-      <translation type="unfinished"/>
+      <translation>Atualizando {0}%</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="814"/>
       <source>操作失败</source>
-      <translation type="unfinished"/>
+      <translation>Falha na operação</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="816"/>
       <source>重试更新</source>
-      <translation type="unfinished"/>
+      <translation>Tentar atualizar novamente</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="820"/>
       <source>已禁用</source>
-      <translation type="unfinished"/>
+      <translation>Desativado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="823"/>
       <source>更新至 v{0}</source>
-      <translation type="unfinished"/>
+      <translation>Atualizar para v{0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="910"/>
       <source>返回</source>
-      <translation type="unfinished"/>
+      <translation>Voltar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="943"/>
       <source>在浏览器中打开仓库</source>
-      <translation type="unfinished"/>
+      <translation>Abrir repositório no navegador</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="957"/>
       <source>正在加载介绍…</source>
-      <translation type="unfinished"/>
+      <translation>Carregando descrição…</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="963"/>
       <location filename="../../view/pages/pack_page.py" line="1283"/>
       <source>暂无介绍</source>
-      <translation type="unfinished"/>
+      <translation>Nenhuma descrição disponível</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="971"/>
       <source>暂无更新日志</source>
-      <translation type="unfinished"/>
+      <translation>Nenhum registro de alterações disponível</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="977"/>
       <source>介绍</source>
-      <translation type="unfinished"/>
+      <translation>Descrição</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="978"/>
       <source>更新日志</source>
-      <translation type="unfinished"/>
+      <translation>Registro de alterações</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="979"/>
       <source>信息与依赖</source>
-      <translation type="unfinished"/>
+      <translation>Informações e dependências</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1126"/>
       <source>功能包</source>
-      <translation type="unfinished"/>
+      <translation>Pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1260"/>
       <source>无法加载介绍页面</source>
-      <translation type="unfinished"/>
+      <translation>Não foi possível carregar a página de descrição</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1290"/>
       <source>已复制到剪贴板</source>
-      <translation type="unfinished"/>
+      <translation>Copiado para a área de transferência</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1315"/>
       <source>基本信息</source>
-      <translation type="unfinished"/>
+      <translation>Informações básicas</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1317"/>
       <source>复制</source>
-      <translation type="unfinished"/>
+      <translation>Copiar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1319"/>
       <source>功能包 ID</source>
-      <translation type="unfinished"/>
+      <translation>ID do pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1320"/>
       <source>版本</source>
-      <translation type="unfinished"/>
+      <translation>Versão</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1320"/>
       <location filename="../../view/pages/pack_page.py" line="1324"/>
       <source>未知</source>
-      <translation type="unfinished"/>
+      <translation>Desconhecido</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1323"/>
       <source>兼容版本</source>
-      <translation type="unfinished"/>
+      <translation>Versão compatível</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1324"/>
       <source>来源</source>
-      <translation type="unfinished"/>
+      <translation>Fonte</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1327"/>
       <source>安装目录</source>
-      <translation type="unfinished"/>
+      <translation>Diretório de instalação</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1367"/>
       <source>此功能包依赖</source>
-      <translation type="unfinished"/>
+      <translation>Dependências deste pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1368"/>
       <source>依赖此功能包</source>
-      <translation type="unfinished"/>
+      <translation>Dependentes deste pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1375"/>
       <source>依赖关系</source>
-      <translation type="unfinished"/>
+      <translation>Relação de dependências</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1568"/>
       <source>功能包变更将在重启后生效</source>
-      <translation type="unfinished"/>
+      <translation>As alterações nos pacotes de recursos entrarão em vigor após reiniciar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1604"/>
       <source>向社区市场提交 Pull Request，或在市场设置中接入第三方源</source>
-      <translation type="unfinished"/>
+      <translation>Envie um Pull Request para o mercado da comunidade ou adicione uma fonte de terceiros nas configurações do mercado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1619"/>
       <source>开发并贡献你的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Desenvolva e contribua com seu pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1622"/>
       <source>社区市场</source>
-      <translation type="unfinished"/>
+      <translation>Mercado da comunidade</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1627"/>
       <source>前往仓库</source>
-      <translation type="unfinished"/>
+      <translation>Ir para o repositório</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1745"/>
       <source>市场</source>
-      <translation type="unfinished"/>
+      <translation>Mercado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1750"/>
       <source>全部更新</source>
-      <translation type="unfinished"/>
+      <translation>Atualizar tudo</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1753"/>
       <source>刷新市场目录</source>
-      <translation type="unfinished"/>
+      <translation>Atualizar catálogo do mercado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1755"/>
       <source>市场设置</source>
-      <translation type="unfinished"/>
+      <translation>Configurações do mercado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1756"/>
       <location filename="../../view/pages/pack_page.py" line="1896"/>
       <source>本地安装</source>
-      <translation type="unfinished"/>
+      <translation>Instalação local</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1766"/>
       <location filename="../../view/pages/pack_page.py" line="1963"/>
       <location filename="../../view/pages/pack_page.py" line="2065"/>
       <source>未找到匹配的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Nenhum pacote de recursos correspondente encontrado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1772"/>
       <location filename="../../view/pages/pack_page.py" line="1963"/>
       <source>暂未连接到市场源</source>
-      <translation type="unfinished"/>
+      <translation>Ainda não conectado à fonte do mercado</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1847"/>
       <source>搜索功能包</source>
-      <translation type="unfinished"/>
+      <translation>Pesquisar pacotes de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1887"/>
       <source>全部更新 ({0})</source>
-      <translation type="unfinished"/>
+      <translation>Atualizar tudo ({0})</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2000"/>
       <source>第三方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Pacote de recursos de terceiros</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2001"/>
       <source>官方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Pacote de recursos oficial</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2065"/>
       <source>暂无已安装的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Nenhum pacote de recursos instalado no momento</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2141"/>
       <source>官方</source>
-      <translation type="unfinished"/>
+      <translation>Oficial</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2197"/>
       <source>选择功能包压缩包</source>
-      <translation type="unfinished"/>
+      <translation>Selecionar arquivo compactado do pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2197"/>
       <source>功能包压缩包 (*.zip)</source>
-      <translation type="unfinished"/>
+      <translation>Arquivo compactado do pacote de recursos (*.zip)</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2205"/>
       <source>无法安装功能包</source>
-      <translation type="unfinished"/>
+      <translation>Não foi possível instalar o pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2212"/>
       <source>本地文件</source>
-      <translation type="unfinished"/>
+      <translation>Arquivo local</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2230"/>
       <source>功能包已就绪</source>
-      <translation type="unfinished"/>
+      <translation>Pacote de recursos pronto</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2231"/>
       <source>{0} 将在重启后生效</source>
-      <translation type="unfinished"/>
+      <translation>{0} entrará em vigor após reiniciar</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2282"/>
       <source>以下依赖此功能包的组件也将一并禁用：{0}</source>
-      <translation type="unfinished"/>
+      <translation>Os seguintes componentes que dependem deste pacote de recursos também serão desativados: {0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2285"/>
       <source>当前有 {0} 个未完成任务属于这些功能包，禁用期间会保留任务记录并在重新启用后恢复。</source>
-      <translation type="unfinished"/>
+      <translation>Atualmente há {0} tarefa(s) pendente(s) pertencente(s) a estes pacotes de recursos. Os registros das tarefas serão mantidos enquanto estiverem desativados e retomados ao reativá-los.</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2287"/>
       <source>禁用功能包</source>
-      <translation type="unfinished"/>
+      <translation>Desativar pacote de recursos</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2287"/>
       <source>确定继续吗？</source>
-      <translation type="unfinished"/>
+      <translation>Tem certeza de que deseja continuar?</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2294"/>
       <source>启用该功能包需要同时启用其依赖：{0}。
 
 确定继续吗？</source>
-      <translation type="unfinished"/>
+      <translation>Para ativar este pacote de funcionalidades, é necessário ativar também as dependências dele: {0}.
+
+Tem certeza de que deseja continuar?</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2295"/>
       <source>启用功能包</source>
-      <translation type="unfinished"/>
+      <translation>Ativar pacote de funcionalidades</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2305"/>
       <source>确定要卸载功能包 &quot;{0}&quot; 吗？变更将在重启后生效。</source>
-      <translation type="unfinished"/>
+      <translation>Tem certeza de que deseja desinstalar o pacote de funcionalidades &quot;{0}&quot;? As alterações entrarão em vigor após a reinicialização.</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2309"/>
       <source>注意：以下功能包依赖此组件：{0}</source>
-      <translation type="unfinished"/>
+      <translation>Atenção: os seguintes pacotes de funcionalidades dependem deste componente: {0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2310"/>
       <source>卸载功能包</source>
-      <translation type="unfinished"/>
+      <translation>Desinstalar pacote de funcionalidades</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2315"/>
       <source>卸载失败</source>
-      <translation type="unfinished"/>
+      <translation>Falha na desinstalação</translation>
     </message>
   </context>
   <context>
@@ -3767,57 +3769,57 @@ Restam {0}, necessário {1}</translation>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="208"/>
       <source>信任并安装</source>
-      <translation type="unfinished"/>
+      <translation>Confiar e instalar</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="209"/>
       <source>取消</source>
-      <translation type="unfinished"/>
+      <translation>Cancelar</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="211"/>
       <source>安装第三方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Instalar pacote de funcionalidades de terceiros</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="214"/>
       <source>安全提示</source>
-      <translation type="unfinished"/>
+      <translation>Aviso de segurança</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="214"/>
       <source>高风险来源提示</source>
-      <translation type="unfinished"/>
+      <translation>Aviso de fonte de alto risco</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="216"/>
       <source>第三方功能包不在沙盒中运行，拥有与 Ghost Downloader 相同的系统权限，请仅安装你信任的功能包。</source>
-      <translation type="unfinished"/>
+      <translation>Pacotes de funcionalidades de terceiros não são executados em um sandbox e têm as mesmas permissões de sistema que o Ghost Downloader. Instale apenas pacotes de funcionalidades em que você confia.</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="218"/>
       <source>该功能包来自自定义市场源或本地文件，未经社区市场审核，拥有与 Ghost Downloader 相同的系统权限。</source>
-      <translation type="unfinished"/>
+      <translation>Este pacote de funcionalidades vem de uma fonte de mercado personalizada ou de um arquivo local, não foi revisado pelo Mercado da Comunidade e tem as mesmas permissões de sistema que o Ghost Downloader.</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="233"/>
       <source>功能包 ID</source>
-      <translation type="unfinished"/>
+      <translation>ID do pacote de funcionalidades</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="234"/>
       <source>作者</source>
-      <translation type="unfinished"/>
+      <translation>Autor</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="234"/>
       <source>未知</source>
-      <translation type="unfinished"/>
+      <translation>Desconhecido</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="235"/>
       <source>来源</source>
-      <translation type="unfinished"/>
+      <translation>Fonte</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="241"/>

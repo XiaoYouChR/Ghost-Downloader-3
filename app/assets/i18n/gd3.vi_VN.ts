@@ -3047,7 +3047,7 @@ Chỉ cho phép nếu bạn vừa bấm vào &quot;Tự động ghép nối&quot
     <message>
       <location filename="../../view/windows/main_window.py" line="237"/>
       <source>功能市场</source>
-      <translation type="unfinished"/>
+      <translation>Chợ</translation>
     </message>
     <message>
       <location filename="../../view/windows/main_window.py" line="465"/>
@@ -3411,13 +3411,13 @@ Còn trống {0}, cần {1}</translation>
       <location filename="../../view/pages/pack_page.py" line="499"/>
       <location filename="../../view/pages/pack_page.py" line="918"/>
       <source>甄选</source>
-      <translation type="unfinished"/>
+      <translation>Nổi bật</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="510"/>
       <location filename="../../view/pages/pack_page.py" line="1140"/>
       <source>需 GD &gt;= {0}</source>
-      <translation type="unfinished"/>
+      <translation>Yêu cầu GD &gt;= {0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="704"/>
@@ -3471,7 +3471,7 @@ Còn trống {0}, cần {1}</translation>
     <message>
       <location filename="../../view/pages/pack_page.py" line="823"/>
       <source>更新至 v{0}</source>
-      <translation type="unfinished"/>
+      <translation>Cập nhật lên v{0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="910"/>
@@ -3512,254 +3512,256 @@ Còn trống {0}, cần {1}</translation>
     <message>
       <location filename="../../view/pages/pack_page.py" line="979"/>
       <source>信息与依赖</source>
-      <translation>Thông tin &amp; Các phụ thuộc</translation>
+      <translation>Thông Tin Và Các Phụ Thuộc</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1126"/>
       <source>功能包</source>
-      <translation type="unfinished"/>
+      <translation>Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1260"/>
       <source>无法加载介绍页面</source>
-      <translation type="unfinished"/>
+      <translation>Không thể tải trang mô tả</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1290"/>
       <source>已复制到剪贴板</source>
-      <translation type="unfinished"/>
+      <translation>Đã sao chép vào bảng tạm</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1315"/>
       <source>基本信息</source>
-      <translation type="unfinished"/>
+      <translation>Thông Tin Cơ Bản</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1317"/>
       <source>复制</source>
-      <translation type="unfinished"/>
+      <translation>Sao chép</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1319"/>
       <source>功能包 ID</source>
-      <translation type="unfinished"/>
+      <translation>ID Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1320"/>
       <source>版本</source>
-      <translation type="unfinished"/>
+      <translation>Phiên bản</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1320"/>
       <location filename="../../view/pages/pack_page.py" line="1324"/>
       <source>未知</source>
-      <translation type="unfinished"/>
+      <translation>Không rõ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1323"/>
       <source>兼容版本</source>
-      <translation type="unfinished"/>
+      <translation>Phiên Bản Tương Thích</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1324"/>
       <source>来源</source>
-      <translation type="unfinished"/>
+      <translation>Nguồn</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1327"/>
       <source>安装目录</source>
-      <translation type="unfinished"/>
+      <translation>Vị Trí Cài Đặt</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1367"/>
       <source>此功能包依赖</source>
-      <translation type="unfinished"/>
+      <translation>Phụ Thuộc vào</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1368"/>
       <source>依赖此功能包</source>
-      <translation type="unfinished"/>
+      <translation>Yêu Cầu Bởi</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1375"/>
       <source>依赖关系</source>
-      <translation type="unfinished"/>
+      <translation>Các phụ thuộc</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1568"/>
       <source>功能包变更将在重启后生效</source>
-      <translation type="unfinished"/>
+      <translation>Các thay đổi trong gói tính năng sẽ có hiệu lực sau khi khởi động lại máy</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1604"/>
       <source>向社区市场提交 Pull Request，或在市场设置中接入第三方源</source>
-      <translation type="unfinished"/>
+      <translation>Gửi Pull Request lên Chợ Cộng Đồng hoặc tích hợp kho lưu trữ của bên thứ ba trong Cài Đặt Chợ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1619"/>
       <source>开发并贡献你的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Phát triển và đóng góp các gói tính năng của bạn</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1622"/>
       <source>社区市场</source>
-      <translation type="unfinished"/>
+      <translation>Chợ Cộng Đồng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1627"/>
       <source>前往仓库</source>
-      <translation type="unfinished"/>
+      <translation>Tới Kho Lưu Trữ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1745"/>
       <source>市场</source>
-      <translation type="unfinished"/>
+      <translation>Chợ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1750"/>
       <source>全部更新</source>
-      <translation type="unfinished"/>
+      <translation>Cập Nhật Tất Cả</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1753"/>
       <source>刷新市场目录</source>
-      <translation type="unfinished"/>
+      <translation>Làm Mới Danh Mục Chợ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1755"/>
       <source>市场设置</source>
-      <translation type="unfinished"/>
+      <translation>Cài Đặt Chợ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1756"/>
       <location filename="../../view/pages/pack_page.py" line="1896"/>
       <source>本地安装</source>
-      <translation type="unfinished"/>
+      <translation>Cài Đặt từ Tệp</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1766"/>
       <location filename="../../view/pages/pack_page.py" line="1963"/>
       <location filename="../../view/pages/pack_page.py" line="2065"/>
       <source>未找到匹配的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Không tìm thấy gói phù hợp</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1772"/>
       <location filename="../../view/pages/pack_page.py" line="1963"/>
       <source>暂未连接到市场源</source>
-      <translation type="unfinished"/>
+      <translation>Chưa kết nối với nguồn chợ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1847"/>
       <source>搜索功能包</source>
-      <translation type="unfinished"/>
+      <translation>Tìm Kiếm Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="1887"/>
       <source>全部更新 ({0})</source>
-      <translation type="unfinished"/>
+      <translation>Cập Nhật Tất Cả ({0})</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2000"/>
       <source>第三方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Gói Chức Năng của Bên Thứ Ba</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2001"/>
       <source>官方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Gói Tính Năng Chính Thức</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2065"/>
       <source>暂无已安装的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Chưa có gói tính năng nào được cài đặt</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2141"/>
       <source>官方</source>
-      <translation type="unfinished"/>
+      <translation>Chính thức</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2197"/>
       <source>选择功能包压缩包</source>
-      <translation type="unfinished"/>
+      <translation>Chọn Tệp Nén Gói Chức Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2197"/>
       <source>功能包压缩包 (*.zip)</source>
-      <translation type="unfinished"/>
+      <translation>Tệp Nén Gói Chức Năng (*.zip)</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2205"/>
       <source>无法安装功能包</source>
-      <translation type="unfinished"/>
+      <translation>Không thể cài đặt gói tính năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2212"/>
       <source>本地文件</source>
-      <translation type="unfinished"/>
+      <translation>Tệp Cục Bộ</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2230"/>
       <source>功能包已就绪</source>
-      <translation type="unfinished"/>
+      <translation>Gói Tính Năng Đã Sẵn Sàng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2231"/>
       <source>{0} 将在重启后生效</source>
-      <translation type="unfinished"/>
+      <translation>{0} sẽ có hiệu lực sau khi khởi động lại</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2282"/>
       <source>以下依赖此功能包的组件也将一并禁用：{0}</source>
-      <translation type="unfinished"/>
+      <translation>Các thành phần sau đây phụ thuộc vào gói tính năng này cũng sẽ bị tắt: {0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2285"/>
       <source>当前有 {0} 个未完成任务属于这些功能包，禁用期间会保留任务记录并在重新启用后恢复。</source>
-      <translation type="unfinished"/>
+      <translation>Có {0} tác vụ chưa xong thuộc các gói tính năng này. Hồ sơ tác vụ sẽ được giữ lại trong thời gian bị tắt và sẽ được khôi phục khi bật lại.</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2287"/>
       <source>禁用功能包</source>
-      <translation type="unfinished"/>
+      <translation>Tắt Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2287"/>
       <source>确定继续吗？</source>
-      <translation type="unfinished"/>
+      <translation>Bạn có chắc muốn tiếp tục?</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2294"/>
       <source>启用该功能包需要同时启用其依赖：{0}。
 
 确定继续吗？</source>
-      <translation type="unfinished"/>
+      <translation>Bật gói tính năng này cũng bật các gói phụ thuộc của nó: {0}.
+
+Bạn có chắc muốn tiếp tục?</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2295"/>
       <source>启用功能包</source>
-      <translation type="unfinished"/>
+      <translation>Bật Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2305"/>
       <source>确定要卸载功能包 &quot;{0}&quot; 吗？变更将在重启后生效。</source>
-      <translation type="unfinished"/>
+      <translation>Bạn có chắc muốn gỡ cài đặt gói &quot;{0}&quot;? Các thay đổi sẽ có hiệu lực sau khi khởi động lại.</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2309"/>
       <source>注意：以下功能包依赖此组件：{0}</source>
-      <translation type="unfinished"/>
+      <translation>Lưu ý: Các gói sau đây phụ thuộc vào thành phần này: {0}</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2310"/>
       <source>卸载功能包</source>
-      <translation type="unfinished"/>
+      <translation>Gỡ Cài Đặt Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/pack_page.py" line="2315"/>
       <source>卸载失败</source>
-      <translation type="unfinished"/>
+      <translation>Gỡ Cài Đặt Thất Bại</translation>
     </message>
   </context>
   <context>
@@ -3767,62 +3769,62 @@ Còn trống {0}, cần {1}</translation>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="208"/>
       <source>信任并安装</source>
-      <translation type="unfinished"/>
+      <translation>Tin Tưởng Và Cài Đặt</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="209"/>
       <source>取消</source>
-      <translation type="unfinished"/>
+      <translation>Hủy bỏ</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="211"/>
       <source>安装第三方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Cài Đặt Gói Chức Năng của Bên Thứ Ba</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="214"/>
       <source>安全提示</source>
-      <translation type="unfinished"/>
+      <translation>Thông Báo An Ninh</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="214"/>
       <source>高风险来源提示</source>
-      <translation type="unfinished"/>
+      <translation>Cảnh Báo Nguồn Nguy Hiểm Cao</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="216"/>
       <source>第三方功能包不在沙盒中运行，拥有与 Ghost Downloader 相同的系统权限，请仅安装你信任的功能包。</source>
-      <translation type="unfinished"/>
+      <translation>Các gói chức năng của bên thứ ba không chạy trong môi trường sandbox và có cùng quyền hệ thống với Ghost Downloader. Vui lòng chỉ cài đặt các gói chức năng mà bạn tin tưởng.</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="218"/>
       <source>该功能包来自自定义市场源或本地文件，未经社区市场审核，拥有与 Ghost Downloader 相同的系统权限。</source>
-      <translation type="unfinished"/>
+      <translation>Gói tính năng này đến từ một nguồn tùy chỉnh trên chợ hoặc một tệp cục bộ, chưa được cộng đồng chợ xem xét và có cùng quyền truy cập hệ thống như Ghost Downloader.</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="233"/>
       <source>功能包 ID</source>
-      <translation type="unfinished"/>
+      <translation>ID Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="234"/>
       <source>作者</source>
-      <translation type="unfinished"/>
+      <translation>Tác giả</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="234"/>
       <source>未知</source>
-      <translation type="unfinished"/>
+      <translation>Không rõ</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="235"/>
       <source>来源</source>
-      <translation type="unfinished"/>
+      <translation>Nguồn</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="241"/>
       <source>仓库地址</source>
-      <translation type="unfinished"/>
+      <translation>URL Kho Lưu Trữ</translation>
     </message>
   </context>
   <context>
@@ -4147,32 +4149,32 @@ Ký tự đại diện: *.pcs.baidu.com (khớp tất cả tên miền phụ)</t
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="356"/>
       <source>内置中心市场源</source>
-      <translation type="unfinished"/>
+      <translation>Nguồn Chợ Chính Thức Được Tích Hợp</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="365"/>
       <source>移除市场源</source>
-      <translation type="unfinished"/>
+      <translation>Xóa Nguồn Chợ</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="419"/>
       <source>关闭</source>
-      <translation type="unfinished"/>
+      <translation>Đóng</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="421"/>
       <source>市场设置</source>
-      <translation type="unfinished"/>
+      <translation>Cài Đặt Chợ</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="424"/>
       <source>自动下载第三方功能包更新</source>
-      <translation type="unfinished"/>
+      <translation>Tự Động Tải Về Cập Nhật Gói Tính Năng Của Bên Thứ Ba</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="426"/>
       <source>检测到新版本时在后台下载并暂存，重启后生效</source>
-      <translation type="unfinished"/>
+      <translation>Khi phát hiện phiên bản mới, nó sẽ được tải xuống và lưu tạm thời trong nền và sẽ có hiệu lực sau khi khởi động lại</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="433"/>
@@ -4182,22 +4184,22 @@ Ký tự đại diện: *.pcs.baidu.com (khớp tất cả tên miền phụ)</t
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="435"/>
       <source>拉取功能包、介绍与图片时与镜像站竞速</source>
-      <translation type="unfinished"/>
+      <translation>Đua tốc độ với các máy chủ gương khi tải gói tính năng, mô tả và hình ảnh</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="442"/>
       <source>市场源</source>
-      <translation type="unfinished"/>
+      <translation>Nguồn Chợ</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="445"/>
       <source>输入自定义市场源 index.json 地址</source>
-      <translation type="unfinished"/>
+      <translation>Nhập Url index.json nguồn chợ tùy chỉnh của bạn</translation>
     </message>
     <message>
       <location filename="../../view/dialogs/pack_dialogs.py" line="450"/>
       <source>添加市场源</source>
-      <translation type="unfinished"/>
+      <translation>Thêm Nguồn Chợ</translation>
     </message>
   </context>
   <context>
@@ -4963,7 +4965,7 @@ di chuyển hoặc ổ đĩa chứa tệp chưa được kết nối</translatio
     <message>
       <location filename="../../view/pages/setting_page.py" line="405"/>
       <source>关闭后仍可在 关于 -&gt; 功能包 中打开</source>
-      <translation type="unfinished"/>
+      <translation>Nếu bị tắt, bạn vẫn có thể mở nó trong Giới thiệu -&gt; Gói Tính Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="410"/>
@@ -5031,12 +5033,12 @@ di chuyển hoặc ổ đĩa chứa tệp chưa được kết nối</translatio
     <message>
       <location filename="../../view/pages/setting_page.py" line="499"/>
       <source>管理功能包</source>
-      <translation type="unfinished"/>
+      <translation>Quản Lý Gói Chức Năng</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="500"/>
       <source>查看、启用或卸载已安装的功能包</source>
-      <translation type="unfinished"/>
+      <translation>Xem, bật hoặc gỡ cài đặt các gói tính năng đã cài đặt</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="508"/>
@@ -5097,7 +5099,7 @@ hoặc xem nhật ký để khắc phục sự cố</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="404"/>
       <source>在侧边栏显示功能市场</source>
-      <translation type="unfinished"/>
+      <translation>Hiển Thị Chợ trong Thanh Bên</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="439"/>
@@ -5966,92 +5968,92 @@ Dữ liệu sẽ được sao chép sang vị trí mới và ứng dụng sẽ t
     <message>
       <location filename="../../i18n.py" line="89"/>
       <source>压缩包不允许包含符号链接：{path}</source>
-      <translation type="unfinished"/>
+      <translation>Các tệp nén không được chứa liên kết tượng trưng: {path}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="90"/>
       <source>压缩包为空</source>
-      <translation type="unfinished"/>
+      <translation>Tệp nén bị rỗng</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="91"/>
       <source>压缩包须包含根目录或单层目录内的 manifest.toml</source>
-      <translation type="unfinished"/>
+      <translation>Tệp nén phải chứa tệp manifest.toml trong thư mục gốc hoặc thư mục một cấp</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="92"/>
       <source>压缩包缺少 manifest.toml</source>
-      <translation type="unfinished"/>
+      <translation>Tệp nén thiếu manifest.toml</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="93"/>
       <source>压缩包不存在：{path}</source>
-      <translation type="unfinished"/>
+      <translation>Tệp nén không tồn tại: {path}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="94"/>
       <source>无效的 ZIP 压缩包：{detail}</source>
-      <translation type="unfinished"/>
+      <translation>Tệp nén ZIP không hợp lệ: {detail}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="95"/>
       <source>manifest.toml 格式无效：{detail}</source>
-      <translation type="unfinished"/>
+      <translation>manifest.toml chứa định dạng không hợp lệ: {detail}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="96"/>
       <source>manifest.toml 缺少 [pack] 节</source>
-      <translation type="unfinished"/>
+      <translation>manifest.toml thiếu phần [pack]</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="97"/>
       <source>manifest.toml 的 entry 无效</source>
-      <translation type="unfinished"/>
+      <translation>manifest.toml có mục nhập không hợp lệ</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="98"/>
       <source>功能包入口文件不存在：{entry}</source>
-      <translation type="unfinished"/>
+      <translation>Tệp mục nhập gói tính năng không tồn tại: {entry}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="99"/>
       <source>manifest.toml 缺少有效的 class 字段</source>
-      <translation type="unfinished"/>
+      <translation>manifest.toml thiếu trường class hợp lệ</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="100"/>
       <source>manifest.toml 的 dependencies 无效</source>
-      <translation type="unfinished"/>
+      <translation>manifest.toml có các phụ thuộc không hợp lệ</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="101"/>
       <source>无效的市场源地址</source>
-      <translation type="unfinished"/>
+      <translation>Địa chỉ nguồn chợ không hợp lệ</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="102"/>
       <source>该市场源已存在</source>
-      <translation type="unfinished"/>
+      <translation>Nguồn chợ này đã có rồi</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="103"/>
       <source>不能卸载官方功能包</source>
-      <translation type="unfinished"/>
+      <translation>Không thể gỡ cài đặt các gói tính năng chính thức</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="104"/>
       <source>无效的功能包 ID：{packId}</source>
-      <translation type="unfinished"/>
+      <translation>ID gói tính năng không hợp lệ: {packId}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="105"/>
       <source>功能包 ID 与官方功能包冲突：{packId}</source>
-      <translation type="unfinished"/>
+      <translation>ID gói bị trùng với ID gói chính thức: {packId}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="106"/>
       <source>功能包需要 Ghost Downloader ≥ {version}</source>
-      <translation type="unfinished"/>
+      <translation>Gói này yêu cầu Ghost Downloader ≥ {version}</translation>
     </message>
     <message>
       <location filename="../../i18n.py" line="107"/>

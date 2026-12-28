@@ -4717,7 +4717,8 @@ will be limited to this value</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="266"/>
       <source>商店版扩展需等待审核后才能获得更新</source>
-      <translation>Store version updates may be delayed due to the review process</translation>
+      <translation>Store version updates may be delayed due to
+the review process</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="274"/>
@@ -4887,7 +4888,7 @@ change save location, file name, and other options</translation>
     <message>
       <location filename="../../view/pages/setting_page.py" line="312"/>
       <source>直接开始下载</source>
-      <translation>Start Download Directly</translation>
+      <translation>Start Downloading Immediately</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="312"/>
@@ -5353,7 +5354,7 @@ Data will be copied to new location and the app will then exit. Please manually 
     <message>
       <location filename="../../view/pages/setting_page.py" line="618"/>
       <source>未连接</source>
-      <translation>Not Connected</translation>
+      <translation>Disconnected</translation>
     </message>
     <message>
       <location filename="../../view/pages/setting_page.py" line="622"/>
